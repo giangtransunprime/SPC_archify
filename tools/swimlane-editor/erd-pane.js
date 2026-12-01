@@ -595,13 +595,14 @@ function erdPanel() {
     const t = tbl(eSel.id); if (!t) { eSel = null; return erdPanel(); }
     p.innerHTML = `<h3>Bảng ${esc(t.label)}</h3>
       <label>Tên bảng</label><input data-t="label" value="${esc(t.label)}">
-      <label>Nguồn của bảng (hiện dưới tiêu đề bảng, tối đa 3 dòng)</label><textarea data-t="sublabel" style="min-height:54px">${esc(t.sublabel || '')}</textarea>
+      <label>Nguồn của bảng (hiện dưới tiêu đề, tối đa 3 dòng; bọc **như vậy** để in đậm)</label><textarea data-t="sublabel" style="min-height:54px">${esc(t.sublabel || '')}</textarea>
       <label>Nhóm (ví dụ DIM, FACT, BRIDGE; cùng nhóm cùng màu)</label><input data-t="tag" value="${esc(t.tag || '')}">
       <label>Chiều rộng</label><input data-t="width" type="number" min="120" step="10" value="${tw(t)}">
       <h3 style="margin-top:14px">Cột (${t.attributes.length})</h3>
       ${t.attributes.map((a, i) => { const ks = keysOf(a).join(','); return `<div style="border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px">
         <div style="display:flex;gap:4px"><input data-ci="${i}" data-f="name" value="${esc(a.name)}" placeholder="tên cột" style="flex:1.1"><input data-ci="${i}" data-f="type" value="${esc(a.type || '')}" placeholder="kiểu dữ liệu" style="flex:1"></div>
         <input data-ci="${i}" data-f="description" value="${esc(a.description || '')}" placeholder="ghi chú cột (hiện khi rê chuột)" style="margin-top:4px">
+        <select data-ci="${i}" data-f="style" style="margin-top:4px">${[['', 'Cột bình thường'], ['muted', 'Mờ (cột không dùng)'], ['manual', 'Chữ tự gõ, không nối (chữ đỏ, biểu tượng bút)']].map(([v, l]) => `<option value="${v}"${(a.style || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <div style="display:flex;gap:4px;margin-top:4px"><select data-ci="${i}" data-f="key" style="flex:1">${KEY_OPTS.map(([v, l]) => `<option value="${v}"${ks === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <button data-act="up" data-ci="${i}" title="Lên">↑</button><button data-act="down" data-ci="${i}" title="Xuống">↓</button><button data-act="del" data-ci="${i}" title="Xóa cột">✕</button></div>
         ${ks.includes('fk') ? `<select data-ci="${i}" data-f="references" style="margin-top:4px">${refOptions(a.references)}</select>` : ''}</div>`; }).join('')}

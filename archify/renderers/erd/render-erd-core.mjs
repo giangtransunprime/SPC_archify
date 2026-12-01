@@ -138,33 +138,81 @@ const SUBLABEL_FONT = 9.5;
 const SUBLABEL_LINE = 12;
 const SUBLABEL_PAD = 6;
 const SUBLABEL_MAX_LINES = 3;
+// `**bold**` marks a stretch of the note. A word is a list of pieces of one
+// weight each, so punctuation glued to a bold word ("**name**,") stays glued; a
+// line is a list of words. Bold is measured a little wider so a wrapped line
+// never outgrows the table.
+const SUBLABEL_BOLD_ADVANCE = 1.08;
+const stripNoteMarks = (text) => String(text ?? '').replace(/\*\*/g, '');
+function noteWords(text) {
+  const words = [];
+  let previousEndsSpace = true;
+  String(text ?? '').replace(/\s+/g, ' ').trim().split('**').forEach((segment, index) => {
+    const bold = index % 2 === 1;
+    const tokens = segment.split(' ');
+    tokens.forEach((token, position) => {
+      if (!token) return;
+      const glued = position === 0 && !previousEndsSpace && words.length > 0;
+      if (glued) words[words.length - 1].push({ text: token, bold });
+      else words.push([{ text: token, bold }]);
+    });
+    if (segment) previousEndsSpace = segment.endsWith(' ');
+  });
+  return words;
+}
+const wordText = (word) => word.map((piece) => piece.text).join('');
+function noteWidth(words) {
+  const units = words.reduce((sum, word, index) => sum
+    + word.reduce((inner, piece) => inner + textUnits(piece.text) * (piece.bold ? SUBLABEL_BOLD_ADVANCE : 1), 0)
+    + (index ? textUnits(' ') : 0), 0);
+  return units * SUBLABEL_FONT * nodeTextFit.widthFactor;
+}
 function wrapSublabel(text, width) {
-  const note = String(text ?? '').replace(/\s+/g, ' ').trim();
-  if (!note) return [];
-  const fits = (value) => textUnits(value) * SUBLABEL_FONT * nodeTextFit.widthFactor <= width;
+  const words = noteWords(text);
+  if (!words.length) return [];
+  const fits = (list) => noteWidth(list) <= width;
   const lines = [];
-  let line = '';
-  const push = (value) => { lines.push(value); line = ''; };
-  for (const word of note.split(' ')) {
-    const next = line ? `${line} ${word}` : word;
-    if (fits(next)) { line = next; continue; }
-    if (line) push(line);
-    let rest = word;
-    while (!fits(rest)) {
-      let cut = rest.length - 1;
-      while (cut > 1 && !fits(rest.slice(0, cut))) cut -= 1;
-      push(rest.slice(0, cut));
-      rest = rest.slice(cut);
+  let line = [];
+  const push = (list) => { lines.push(list); line = []; };
+  for (const word of words) {
+    if (fits([...line, word])) { line = [...line, word]; continue; }
+    if (line.length) push(line);
+    // A word wider than a line is cut by characters, in the weight it opened with.
+    let rest = [{ text: wordText(word), bold: word[0].bold }];
+    while (!fits([rest])) {
+      let cut = rest[0].text.length - 1;
+      while (cut > 1 && !fits([[{ ...rest[0], text: rest[0].text.slice(0, cut) }]])) cut -= 1;
+      push([[{ ...rest[0], text: rest[0].text.slice(0, cut) }]]);
+      rest = [{ ...rest[0], text: rest[0].text.slice(cut) }];
     }
-    line = rest;
+    line = [rest];
   }
-  if (line) push(line);
+  if (line.length) push(line);
   if (lines.length <= SUBLABEL_MAX_LINES) return lines;
   const kept = lines.slice(0, SUBLABEL_MAX_LINES);
-  let last = kept[SUBLABEL_MAX_LINES - 1];
-  while (last.length > 1 && !fits(`${last}…`)) last = last.slice(0, -1);
-  kept[SUBLABEL_MAX_LINES - 1] = `${last}…`;
+  const last = kept[SUBLABEL_MAX_LINES - 1].map((word) => word.map((piece) => ({ ...piece })));
+  const tail = last[last.length - 1];
+  const end = tail[tail.length - 1];
+  end.text += '…';
+  while (end.text.length > 2 && !fits(last)) end.text = `${end.text.slice(0, -2)}…`;
+  kept[SUBLABEL_MAX_LINES - 1] = last;
   return kept;
+}
+// One line as SVG text content: runs of equal weight, the bold ones in a tspan.
+function sublabelMarkup(words) {
+  const runs = [];
+  words.forEach((word, index) => {
+    word.forEach((piece, position) => {
+      if (index > 0 && position === 0 && runs.length) runs[runs.length - 1].text += ' ';
+      const last = runs[runs.length - 1];
+      if (last && last.bold === piece.bold) last.text += piece.text;
+      else runs.push({ bold: piece.bold, text: piece.text });
+    });
+  });
+  return runs.map((run) => {
+    const text = esc(run.text);
+    return run.bold ? `<tspan font-weight="700">${text}</tspan>` : text;
+  }).join('');
 }
 
 const measuredEntities = asArray(er.entities).map((entity) => {
@@ -480,9 +528,10 @@ function renderCardinalityDefs() {
 // The ERD kinds are column keys and relationship ends, not `data-node-kind`
 // values, so the Viewer's counted node lens would mark every entry as zero.
 // The entries stay static and highlight their matches in the SVG on hover.
-const LEGEND_CATALOG = ['pk', 'fk', 'uk', 'one', 'many', 'optional']
+const LEGEND_CATALOG = ['pk', 'fk', 'uk', 'manual', 'one', 'many', 'optional']
   .map((kind) => ({ kind, label: i18nText(er.meta.locale, `legend.erd.${kind}`), interactive: false }));
 const KEY_KINDS = new Set(['pk', 'fk', 'uk']);
+const COLUMN_KINDS = new Set([...KEY_KINDS, 'manual']);   // legend entries that describe a column, drawn as a swatch rather than a line end
 
 // The kinds one relationship shows at its two ends; the legend hover matches
 // a route and its label by this list.
@@ -496,6 +545,7 @@ const presentKinds = new Set();
 for (const entity of entities.values()) {
   for (const attribute of entity.attributes) {
     for (const role of keyRoles(attribute)) presentKinds.add(role);
+    if (attribute.style === 'manual') presentKinds.add('manual');
   }
 }
 for (const relationship of relationships) {
@@ -516,8 +566,8 @@ const LEGEND_GROUP_LEAD = 10;
 // each entry reserves that difference and the hover pill never overlaps its
 // neighbour. Computed from the resolved label, so an authored label is measured.
 const erLegendEntries = resolveLegend(er.meta?.legend, LEGEND_CATALOG, presentKinds).map((entry, index, all) => {
-  const isKey = KEY_KINDS.has(entry.kind);
-  const lead = !isKey && index > 0 && KEY_KINDS.has(all[index - 1].kind) ? LEGEND_GROUP_LEAD : 0;
+  const isKey = COLUMN_KINDS.has(entry.kind);
+  const lead = !isKey && index > 0 && COLUMN_KINDS.has(all[index - 1].kind) ? LEGEND_GROUP_LEAD : 0;
   return {
     ...entry,
     lead,
@@ -1475,6 +1525,7 @@ function buildLayoutReport() {
         width: Math.round(entity.width),
         height: metrics.rowH,
         ...(attribute.description ? { description: attribute.description } : {}),
+        ...(attribute.style ? { style: attribute.style } : {}),
       })),
     })),
     relationships: relationships
@@ -1514,15 +1565,19 @@ function renderEntityColumnRows(entity) {
       : '';
     const primary = keyRoles(attribute).includes('pk');
     const note = attribute.description ? String(attribute.description) : '';
+    const manual = attribute.style === 'manual';
+    const muted = attribute.style === 'muted';
+    const pencil = manual && !keyRoles(attribute).length
+      ? `\n            <path class="er-manual-glyph" transform="translate(${entity.x + layout.padX} ${baseline - 9})" d="M1 8.2 L1.8 5.6 L6.6 0.8 L8.4 2.6 L3.6 7.4 Z M5.4 2 L7.2 3.8" fill="none" stroke-width="1.1" stroke-linejoin="round"/>` : '';
     const barHue = rowHue.get(`${entity.id}|${index}`);
     const bar = barHue ? `
             <rect x="${entity.x + 1}" y="${rowTop + 2}" width="3" height="${metrics.rowH - 4}" rx="1.5" class="er-row-bar" style="fill: var(--${barHue}-stroke)"/>` : '';
-    return `          <g data-detail="context" data-er-row="${index}"${note ? ` data-er-description="${esc(note)}"` : ''}>${note ? `
+    return `          <g data-detail="context" data-er-row="${index}"${muted ? ' class="er-row-muted"' : ''}${note ? ` data-er-description="${esc(note)}"` : ''}>${note ? `
             <title>${esc(`${attribute.name}: ${note}`)}</title>` : ''}${bar}
             <line x1="${entity.x}" y1="${rowTop}" x2="${entity.x + entity.width}" y2="${rowTop}" class="c-grid er-row-rule" stroke-width="0.5"/>
             ${zebra}
-            ${keyGlyph}
-            <text data-detail="context" x="${nameX}" y="${baseline}" class="t-primary${primary ? ' er-name-pk' : ''}" font-size="${nameFontSize}">${esc(attribute.name)}</text>
+            ${keyGlyph}${pencil}
+            <text data-detail="context" x="${nameX}" y="${baseline}" class="t-primary${primary ? ' er-name-pk' : ''}${manual ? ' er-name-manual' : ''}" font-size="${nameFontSize}">${esc(attribute.name)}</text>
             ${type}
           </g>`.replace(/[ \t]+$/gm, '');
   }).join('\n');
@@ -1533,13 +1588,13 @@ function renderEntity(entity) {
   const { labelFont, labelY, labelX } = entityHeader(entity);
   const passport = {
     kind: 'database',
-    sublabel: entity.sublabel,
+    sublabel: stripNoteMarks(entity.sublabel),
     tag: entity.tag,
     context: i18nText(er.meta.locale, 'node.context.erd'),
   };
   const rows = renderEntityColumnRows(entity);
   const sublabel = entity.sublabelLines.map((line, index) => `
-          <text data-detail="context" x="${entity.x + layout.padX}" y="${header + (index + 1) * SUBLABEL_LINE - 2}" class="er-sublabel" font-size="${SUBLABEL_FONT}">${esc(line)}</text>`).join('');
+          <text data-detail="context" x="${entity.x + layout.padX}" y="${header + (index + 1) * SUBLABEL_LINE - 2}" class="er-sublabel" font-size="${SUBLABEL_FONT}">${sublabelMarkup(line)}</text>`).join('');
   const r = 8;
   return `        <g ${focusNodeAttrs(entity.id, entity.label, passport, er.meta.locale)} class="${hueClassOf(entity.tag)}">
           ${focusNodeTitle(entity.label, passport)}
@@ -1601,6 +1656,9 @@ function legendSwatch(entry) {
   const divider = entry.lead && entry.x > layout.margin
     ? `<line x1="${entry.x - 4}" y1="${centerY - 8}" x2="${entry.x - 4}" y2="${centerY + 8}" class="er-legend-divider" stroke-width="1"/>`
     : '';
+  if (entry.kind === 'manual') {
+    return `${hit}<path class="er-manual-glyph" transform="translate(${x + LEGEND_KEY_SWATCH / 2 - 4.5} ${entry.baseline - 10.5})" d="M1 8.2 L1.8 5.6 L6.6 0.8 L8.4 2.6 L3.6 7.4 Z M5.4 2 L7.2 3.8" fill="none" stroke-width="1.1" stroke-linejoin="round" style="stroke: var(--security-stroke)"/>`;
+  }
   if (KEY_KINDS.has(entry.kind)) {
     return `${hit}<rect x="${x}" y="${entry.baseline - 10}" width="${LEGEND_KEY_SWATCH}" height="13" rx="3" class="er-key-badge" data-er-badge="${entry.kind}"/><text x="${x + LEGEND_KEY_SWATCH / 2}" y="${entry.baseline}" class="${KEY_ACCENT[entry.kind]}" text-anchor="middle" font-size="${layout.keyFont}" font-weight="600">${esc(entry.kind.toUpperCase())}</text>`;
   }
@@ -1671,7 +1729,10 @@ ${DOMAIN_HUES.map((hue) => `          svg[data-erd-ui="cards"] .er-hue-${hue} { 
           svg[data-erd-ui="cards"] .er-row-rule { stroke-opacity: 0; }
           svg[data-erd-ui="cards"] .er-zebra { fill: color-mix(in srgb, var(--er-hue) 6%, transparent); }
           svg[data-erd-ui="cards"] .er-name-pk { font-weight: 700; }
-          svg[data-erd-ui="cards"] .er-type { fill: var(--text-muted); opacity: .86; }${[...entities.values()].some((entity) => entity.sublabelLines.length) ? `
+          svg[data-erd-ui="cards"] .er-type { fill: var(--text-muted); opacity: .86; }${[...entities.values()].some((entity) => entity.attributes.some((attribute) => attribute.style)) ? `
+          svg[data-erd-ui="cards"] .er-row-muted text { opacity: .5; }
+          svg[data-erd-ui="cards"] .er-name-manual { fill: var(--security-stroke); }
+          svg[data-erd-ui="cards"] .er-manual-glyph { stroke: var(--security-stroke); }` : ''}${[...entities.values()].some((entity) => entity.sublabelLines.length) ? `
           svg[data-erd-ui="cards"] .er-sublabel { fill: var(--text-muted); }` : ''}
           svg[data-erd-ui="cards"] .er-key-badge { fill: var(--database-fill); stroke: none; }
           svg[data-erd-ui="cards"] .er-key-badge[data-er-badge="fk"] { fill: var(--messagebus-fill); }

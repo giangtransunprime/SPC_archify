@@ -444,6 +444,7 @@
   "legend.erd.one": "واحد",
   "legend.erd.many": "متعدّد",
   "legend.erd.optional": "اختياري",
+  "legend.erd.manual": "مُدخل يدويًا (غير مرتبط)",
   "diagram.description.tree": "مخطّطُ هرميةٍ مُولَّد بـArchify.",
   "node.context.tree.root": "جذر",
   "node.context.tree.branch": "فرع",

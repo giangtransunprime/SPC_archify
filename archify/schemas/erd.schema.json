@@ -83,6 +83,9 @@
                 },
                 "optional": {
                   "$ref": "common.schema.json#/$defs/legendEntry"
+                },
+                "manual": {
+                  "$ref": "common.schema.json#/$defs/legendEntry"
                 }
               }
             }
@@ -242,6 +245,13 @@
                 "description": {
                   "type": "string",
                   "minLength": 1
+                },
+                "style": {
+                  "enum": [
+                    "muted",
+                    "manual"
+                  ],
+                  "description": "muted: the column is drawn faint (not used). manual: typed by hand and not joined, drawn in the warning ink with a pencil."
                 }
               },
               "if": {

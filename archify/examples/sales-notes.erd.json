@@ -6,11 +6,12 @@
   "entities": [
     {
       "id": "dim_product", "label": "dim_product", "row": 0, "col": 0, "width": 280,
-      "sublabel": "Source: product export, sheet Full SP. One row is one product.",
+      "sublabel": "Source: **product export**, sheet **Full SP**. One row is one product.",
       "attributes": [
         { "name": "product_id", "type": "bigint", "key": "pk", "description": "Product ID in the source system" },
         { "name": "barcode", "type": "text", "key": "uk", "description": "Barcode, equal to the warehouse SKU" },
-        { "name": "cost", "type": "numeric(12,2)" }
+        { "name": "cost", "type": "numeric(12,2)", "style": "muted" },
+        { "name": "seller_sku", "type": "text", "style": "manual", "description": "Typed by the seller, not joined" }
       ]
     },
     {

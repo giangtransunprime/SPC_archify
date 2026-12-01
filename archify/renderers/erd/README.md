@@ -83,6 +83,14 @@ keeps the edge anchor, as does one that leaves the top or bottom of a table, and
 a relationship anchored to a column is not bundled into a trunk. Ends that meet
 the same row are spread by a few units so their cardinality glyphs stay apart.
 
+An attribute's `style` marks how a column is used. `muted` draws the name and
+type faint, for a column nobody reads. `manual` draws the name in the warning ink
+with a pencil where a key badge would sit, for a column typed by hand and not
+joined to anything; the legend then adds a "typed by hand" entry (its label is in
+every bundled catalog, and the non-English ones are not native-reviewed). In an
+entity's `sublabel`, `**text**` draws that stretch in bold; the marks are removed
+from the tooltip, the accessible name and `data-node-sublabel`.
+
 A relationship's `hue` (one of `database`, `frontend`, `backend`, `cloud`,
 `messagebus`, `security`) gives its line, end symbols and label that theme hue,
 and, with `layout.anchor: "column"`, draws a bar of the same hue beside each

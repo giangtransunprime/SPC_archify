@@ -38,3 +38,5 @@ model's Arabic plural limitations.
 
 Other reusable, unenrolled examples live in `../examples/locales/`; supply
 them through `meta.translations`.
+
+`legend.erd.manual` (the ERD legend entry for a hand-typed column) was added in all six catalogs; the non-English wording was written with the key and is not native-reviewed.

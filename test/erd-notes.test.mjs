@@ -39,3 +39,22 @@ test('erd schema without notes keeps its output unchanged', () => {
   const { svg } = renderErd(erd);
   assert.doesNotMatch(svg, /er-sublabel|data-er-description/);
 });
+
+test('erd column style draws muted and manual rows and adds a legend entry for manual', () => {
+  const { svg, report } = renderErd(example());
+  assert.match(svg, /data-er-row="2" class="er-row-muted"/);
+  assert.match(svg, /class="t-primary er-name-manual"[^>]*>seller_sku</);
+  assert.match(svg, /class="er-manual-glyph"/);
+  assert.match(svg, /data-legend-semantic-kind="manual"/);
+  assert.equal(report.entities[0].rows[2].style, 'muted');
+  const plain = example();
+  for (const a of plain.entities[0].attributes) delete a.style;
+  assert.doesNotMatch(renderErd(plain).svg, /er-row-muted|er-name-manual|er-manual-glyph|semantic-kind="manual"/);
+});
+
+test('erd sublabel bold marks become tspans and are stripped from the tooltip and data attribute', () => {
+  const { svg } = renderErd(example());
+  assert.match(svg, /<tspan font-weight="700">product export<\/tspan>/);
+  assert.match(svg, /data-node-sublabel="Source: product export, sheet Full SP\./);
+  assert.doesNotMatch(svg, /\*\*/);
+});
