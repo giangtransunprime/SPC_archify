@@ -52,7 +52,7 @@ Phải qua đủ 4 cổng: validate, deliver, check, browser-check. Không báo 
 ## Ứng dụng SPC Flowchart (kéo thả)
 
 - Mở `/Applications/SPC Flowchart.app`. Tab Lưu đồ và Bảng CSDL; xuất JSON, JSON lưới, HTML archify, trang chung, in PDF.
-- Màn hình khởi động: tạo trang vẽ tự do, lưu đồ làn dọc, sơ đồ bảng CSDL, mở tệp, tiếp tục bản đang làm (tự lưu). Tab Vẽ tự do có 45 hình và các loại đường nối như draw.io, xoay, nhóm, nhiều trang, mở và xuất `.drawio`, xuất JSON, SVG, PNG, PDF (không phải sơ đồ archify, không qua `finalize`).
+- Màn hình khởi động: tạo trang vẽ tự do, lưu đồ làn dọc, sơ đồ bảng CSDL, mở tệp, tiếp tục bản đang làm (tự lưu). Tab Vẽ tự do có 45 hình và các loại đường nối như draw.io, xoay, nhóm, nhiều trang, chèn ảnh, chữ đậm nghiêng, mở và xuất `.drawio`, xuất JSON, SVG, PNG, PDF (không phải sơ đồ archify, không qua `finalize`).
 - Dựng lại sau khi sửa editor: `node tools/swimlane-editor/build.mjs`, rồi `tools/swimlane-editor/mac-app/build.sh --install`. Không sửa tay file `swimlane-editor.html`.
 - Kiểm editor: `node --test test/swimlane-editor.test.mjs`.
 

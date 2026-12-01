@@ -115,6 +115,7 @@ body.in-app .bar{padding-top:8px}
     <button id="bFZoomOut" title="Thu nhỏ">−</button><button id="bFZoomIn" title="Phóng to">＋</button><button id="bFFit" title="Vừa khung">Vừa khung</button>
     <label title="Hút theo lưới 10 và hiện lưới"><input type="checkbox" id="cFGrid" checked> lưới</label>
     <span class="sep"></span>
+    <button id="bFImg" title="Chèn ảnh từ máy (cũng kéo thả hoặc dán được ảnh vào trang)">Chèn ảnh</button><input type="file" id="fImg" accept="image/*" hidden>
     <button id="bFPng" title="Tải ảnh PNG của trang đang xem">Xuất PNG</button><button id="bFDrawio" title="Tải tệp .drawio để mở trong draw.io (diagrams.net)">Xuất .drawio</button>
     <span class="sep"></span>
     </span>
@@ -58179,13 +58180,13 @@ const fEdge = (id) => F.edges.find((e) => e.id === id);
 const fNewId = (p) => { let id; do id = p + (fSeq++); while (fShape(id) || fEdge(id)); return id; };
 const mctx = document.createElement('canvas').getContext('2d');
 const fmeasure = (str, fs, bold) => { mctx.font = (bold ? '700 ' : '') + fs + 'px ' + FONT; return mctx.measureText(str).width; };
-function fwrap(text, maxW, fs) {
+function fwrap(text, maxW, fs, bold) {
   const lines = [];
   for (const para of String(text || '').split('\n')) {
     let cur = '';
     for (const word of para.split(/\s+/).filter(Boolean)) {
       const next = cur ? cur + ' ' + word : word;
-      if (!cur || fmeasure(next, fs) <= maxW) cur = next; else { lines.push(cur); cur = word; }
+      if (!cur || fmeasure(next, fs, bold) <= maxW) cur = next; else { lines.push(cur); cur = word; }
     }
     lines.push(cur);
   }
@@ -58274,6 +58275,7 @@ function shapeBody(s) {
     case 'cloud': return `<path d="M${x + 0.25 * w} ${y + 0.8 * h} C${x - 0.05 * w} ${y + 0.8 * h} ${x - 0.05 * w} ${y + 0.4 * h} ${x + 0.22 * w} ${y + 0.42 * h} C${x + 0.2 * w} ${y + 0.1 * h} ${x + 0.55 * w} ${y + 0.05 * h} ${x + 0.6 * w} ${y + 0.3 * h} C${x + 0.75 * w} ${y + 0.1 * h} ${x + w} ${y + 0.3 * h} ${x + 0.88 * w} ${y + 0.5 * h} C${x + 1.08 * w} ${y + 0.65 * h} ${x + 0.95 * w} ${y + 0.9 * h} ${x + 0.75 * w} ${y + 0.8 * h} Z" ${st}/>`;
     case 'document': return `<path d="M${x} ${y} H${x + w} V${y + h * 0.85} C${x + w * 0.75} ${y + h * 0.7} ${x + w * 0.5} ${y + h} ${x} ${y + h * 0.86} Z" ${st}/>`;
     case 'note': return `<polygon points="${x},${y} ${x + w - 16},${y} ${x + w},${y + 16} ${x + w},${y + h} ${x},${y + h}" ${st}/><polyline points="${x + w - 16},${y} ${x + w - 16},${y + 16} ${x + w},${y + 16}" fill="none" stroke="${s.stroke}" stroke-width="${s.sw}"/>`;
+    case 'image': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent" stroke="none"/><image href="${esc(s.src || '')}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
     case 'trapezoid': return poly([[x + 0.15 * w, y], [x + 0.85 * w, y], [x + w, y + h], [x, y + h]], st);
     case 'pentagon': return poly(Array.from({ length: 5 }, (_, i) => [x + w / 2 + (w / 2) * Math.cos(-Math.PI / 2 + i * 2 * Math.PI / 5), y + h / 2 + (h / 2) * Math.sin(-Math.PI / 2 + i * 2 * Math.PI / 5)]), st);
     case 'star': return poly(Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 0.4 : 1, a = -Math.PI / 2 + i * Math.PI / 5; return [x + w / 2 + (w / 2) * r * Math.cos(a), y + h / 2 + (h / 2) * r * Math.sin(a)]; }), st);
@@ -58307,10 +58309,10 @@ function shapeBody(s) {
 }
 function shapeText(s) {
   if (!s.text) return '';
-  const fs = s.fs || 13, pad = 8, lines = fwrap(s.text, Math.max(20, s.w - pad * 2), fs), lh = fs * 1.25;
+  const fs = s.fs || 13, pad = 8, lines = fwrap(s.text, Math.max(20, s.w - pad * 2), fs, s.bold), lh = fs * 1.25;
   const cy = s.type === 'actor' ? s.y + s.h + lh : s.y + s.h / 2, top = cy - (lines.length * lh) / 2 + fs;
   const align = s.align || (s.type === 'text' ? 'l' : 'c'), tx = align === 'l' ? s.x + pad : align === 'r' ? s.x + s.w - pad : s.x + s.w / 2;
-  return `<text font-family='${FONT}' font-size="${fs}" fill="${s.color || '#1d1d1f'}" text-anchor="${align === 'l' ? 'start' : align === 'r' ? 'end' : 'middle'}" pointer-events="none">${lines.map((l, i) => `<tspan x="${tx}" y="${top + i * lh - 3}">${esc(l)}</tspan>`).join('')}</text>`;
+  return `<text font-family='${FONT}' font-size="${fs}" fill="${s.color || '#1d1d1f'}"${s.bold ? ' font-weight="700"' : ''}${s.italic ? ' font-style="italic"' : ''}${s.underline ? ' text-decoration="underline"' : ''} text-anchor="${align === 'l' ? 'start' : align === 'r' ? 'end' : 'middle'}" pointer-events="none">${lines.map((l, i) => `<tspan x="${tx}" y="${top + i * lh - 3}">${esc(l)}</tspan>`).join('')}</text>`;
 }
 function arrowMarkup(p, from, color, sw) {
   const ang = Math.atan2(p.y - from.y, p.x - from.x), L = 9 + sw, W = 4.5 + sw / 2;
@@ -58388,6 +58390,22 @@ function addShape(type, cx, cy) {
   const s = { id, type, x: fsnap(cx - w / 2), y: fsnap(cy - h / 2), w, h, text: type === 'text' ? 'Chữ' : '', fill: type === 'text' || type === 'actor' ? 'transparent' : '#ffffff', stroke: type === 'text' ? 'transparent' : '#1d1d1f', sw: 1.5, fs: 13, color: '#1d1d1f' };
   fmut(() => { F.shapes.push(s); });
   fSel = new Set([id]); freeDraw(); freePanel();
+}
+function addImageFile(file, cx, cy) {
+  if (!file || !/^image\//.test(file.type)) { say('Chỉ chèn được tệp ảnh (PNG, JPG, GIF, SVG, WebP)', true); return; }
+  if (file.size > 6 * 1024 * 1024) { say('Ảnh lớn hơn 6 MB, hãy thu nhỏ trước khi chèn', true); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 320 / Math.max(img.naturalWidth, img.naturalHeight, 1)), w = Math.max(20, Math.round(img.naturalWidth * k)), h = Math.max(20, Math.round(img.naturalHeight * k)), id = fNewId('n');
+      fmut(() => { F.shapes.push({ id, type: 'image', src: reader.result, x: fsnap(cx - w / 2), y: fsnap(cy - h / 2), w, h, text: '', fill: 'transparent', stroke: 'transparent', sw: 0, fs: 13, color: '#1d1d1f' }); });
+      fSel = new Set([id]); freeDraw(); freePanel();
+    };
+    img.onerror = () => say('Không đọc được ảnh này', true);
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
 }
 function addLine(kind, x, y) {
   const k = LINE_KINDS.find((q) => q[0] === kind); if (!k) return;
@@ -58628,8 +58646,10 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     } else { fvp.x -= ev.deltaX; fvp.y -= ev.deltaY; }   // two-finger scroll pans
     freeDraw();
   }, { passive: false });
-  stage.addEventListener('dragover', (ev) => { if (ev.dataTransfer.types.includes('text/spc-free')) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; } });
+  stage.addEventListener('dragover', (ev) => { if (ev.dataTransfer.types.includes('text/spc-free') || ev.dataTransfer.types.includes('Files')) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; } });
   stage.addEventListener('drop', (ev) => {
+    const file = ev.dataTransfer.files?.[0];
+    if (file) { ev.preventDefault(); const [fx, fy] = fworld(ev); addImageFile(file, fx, fy); return; }
     const raw = ev.dataTransfer.getData('text/spc-free'); if (!raw) return; ev.preventDefault();
     const o = JSON.parse(raw), [x, y] = fworld(ev);
     if (o.shape) addShape(o.shape, x, y); else if (o.line) addLine(o.line, x, y);
@@ -58668,6 +58688,11 @@ document.addEventListener('keydown', (ev) => {
   }
 });
 document.addEventListener('keyup', (ev) => { if (ev.key === ' ') fSpace = false; });
+document.addEventListener('paste', (ev) => {   // an image on the clipboard becomes a picture on the page
+  if (tab !== 'free' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+  const file = [...(ev.clipboardData?.files || [])].find((f) => /^image\//.test(f.type));
+  if (file) { ev.preventDefault(); const [cx, cy] = viewCenter(); addImageFile(file, cx, cy); }
+});
 
 // ---------- inspector ----------
 function colorField(label, field, value, list) {
@@ -58687,6 +58712,7 @@ function freePanel() {
       ${colorField('Màu chữ', 'color', s.color || '#1d1d1f', FSTROKES)}
       <div class="row2"><div><label>Cỡ chữ</label><input type="number" data-f="fs" min="8" max="72" value="${s.fs || 13}"></div><div><label>Độ dày viền</label><input type="number" data-f="sw" min="0" max="8" step="0.5" value="${s.sw}"></div></div>
       <label>Căn chữ</label><select data-f="align">${[['', 'Giữa (mặc định)'], ['l', 'Trái'], ['c', 'Giữa'], ['r', 'Phải']].map(([v, t]) => `<option value="${v}"${(s.align || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <div class="swrow"><label><input type="checkbox" data-f="bold"${s.bold ? ' checked' : ''} style="width:auto"> <b>Đậm</b></label><label><input type="checkbox" data-f="italic"${s.italic ? ' checked' : ''} style="width:auto"> <i>Nghiêng</i></label><label><input type="checkbox" data-f="underline"${s.underline ? ' checked' : ''} style="width:auto"> <u>Gạch chân</u></label></div>
       <label><input type="checkbox" data-f="dash"${s.dash ? ' checked' : ''} style="width:auto"> viền nét đứt</label>
       <div class="row2"><div><label>Góc xoay (độ)</label><input type="number" data-f="rot" min="0" max="359" step="15" value="${s.rot || 0}"></div><div><label>&nbsp;</label><button id="fRot90">Xoay 90°</button></div></div>
       <div class="row2"><div><label>Rộng</label><input type="number" data-f="w" min="20" value="${Math.round(s.w)}"></div><div><label>Cao</label><input type="number" data-f="h" min="20" value="${Math.round(s.h)}"></div></div>
@@ -58720,7 +58746,7 @@ function freePanel() {
   }
 }
 function bindFree(p, id) {
-  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label')) || (f === 'rot' && !(v % 360))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') delete o.bend; });
+  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') delete o.bend; });
   p.querySelectorAll('[data-f]').forEach((el) => {
     const f = el.dataset.f;
     if (el.classList.contains('sw')) { el.onclick = () => set(f, el.dataset.v); return; }
@@ -58770,7 +58796,8 @@ function drawioPage(pg) {
   let cells = '<mxCell id="0"/><mxCell id="1" parent="0"/>';
   const none = (c) => (!c || c === 'transparent' ? 'none' : c);
   for (const sh of pg.shapes) {
-    const st = `${DRAWIO[sh.type] || 'rounded=0'};whiteSpace=wrap;html=1;fillColor=${none(sh.fill)};strokeColor=${none(sh.stroke)};strokeWidth=${sh.sw ?? 1.5};fontSize=${sh.fs || 13};fontColor=${sh.color || '#1d1d1f'};${sh.dash ? 'dashed=1;' : ''}${sh.rot ? 'rotation=' + sh.rot + ';' : ''}${sh.align === 'l' ? 'align=left;' : sh.align === 'r' ? 'align=right;' : ''}`;
+    const fontStyle = (sh.bold ? 1 : 0) + (sh.italic ? 2 : 0) + (sh.underline ? 4 : 0);
+    const st = `${sh.type === 'image' ? 'shape=image;imageAspect=1;image=' + String(sh.src || '').replace(';base64', '') : DRAWIO[sh.type] || 'rounded=0'};${fontStyle ? 'fontStyle=' + fontStyle + ';' : ''}whiteSpace=wrap;html=1;fillColor=${none(sh.fill)};strokeColor=${none(sh.stroke)};strokeWidth=${sh.sw ?? 1.5};fontSize=${sh.fs || 13};fontColor=${sh.color || '#1d1d1f'};${sh.dash ? 'dashed=1;' : ''}${sh.rot ? 'rotation=' + sh.rot + ';' : ''}${sh.align === 'l' ? 'align=left;' : sh.align === 'r' ? 'align=right;' : ''}`;
     cells += `<mxCell id="${sh.id}" value="${xmlAttr(sh.text || '')}" style="${xmlAttr(st)}" vertex="1" parent="1"><mxGeometry x="${Math.round(sh.x)}" y="${Math.round(sh.y)}" width="${Math.round(sh.w)}" height="${Math.round(sh.h)}" as="geometry"/></mxCell>`;
   }
   const byId = Object.fromEntries(pg.shapes.map((x) => [x.id, x]));
@@ -58818,7 +58845,8 @@ function drawioModelToPage(model, name) {
     const id = c.getAttribute('id'), g = geo[id]; if (!g) continue;
     const w = +g.getAttribute('width') || 100, h = +g.getAttribute('height') || 60, st = styleOf(c.getAttribute('style')), o = st.o, pos = abs(id), type = drawioShapeType(st, w, h), nid = 'n' + seqN++;
     idMap[id] = nid;
-    const sh = { id: nid, type, x: Math.round(pos.x), y: Math.round(pos.y), w: Math.round(w), h: Math.round(h), text: htmlText(c.getAttribute('value')), fill: color(o.fillColor, type === 'text' ? 'transparent' : '#ffffff'), stroke: color(o.strokeColor, type === 'text' ? 'transparent' : '#1d1d1f'), sw: +o.strokeWidth || 1.5, fs: +o.fontSize || 13, color: o.fontColor || '#1d1d1f' };
+    const fs0 = +o.fontStyle || 0, imgSrc = o.image ? o.image.replace(/^(data:image\/[a-z+.-]+),/i, '$1;base64,') : '';
+    const sh = { id: nid, type: imgSrc ? 'image' : type, ...(imgSrc ? { src: imgSrc } : {}), ...(fs0 & 1 ? { bold: true } : {}), ...(fs0 & 2 ? { italic: true } : {}), ...(fs0 & 4 ? { underline: true } : {}), x: Math.round(pos.x), y: Math.round(pos.y), w: Math.round(w), h: Math.round(h), text: htmlText(c.getAttribute('value')), fill: color(o.fillColor, type === 'text' ? 'transparent' : '#ffffff'), stroke: color(o.strokeColor, type === 'text' ? 'transparent' : '#1d1d1f'), sw: +o.strokeWidth || 1.5, fs: +o.fontSize || 13, color: o.fontColor || '#1d1d1f' };
     if (o.dashed === '1') sh.dash = true; if (+o.rotation) sh.rot = ((+o.rotation % 360) + 360) % 360; if (o.align === 'left') sh.align = 'l'; if (o.align === 'right') sh.align = 'r';
     shapes.push(sh);
   }
@@ -58891,6 +58919,7 @@ function freeLoad(j) {
 // ---------- toolbar wiring ----------
 $('bFUndo').onclick = freeUndo; $('bFRedo').onclick = freeRedo; $('bFDel').onclick = delFree;
 $('bFFit').onclick = freeFit; $('bFZoomIn').onclick = () => freeZoom(1.2); $('bFZoomOut').onclick = () => freeZoom(1 / 1.2);
+$('bFImg').onclick = () => $('fImg').click(); $('fImg').onchange = (ev) => { const [cx, cy] = viewCenter(); addImageFile(ev.target.files[0], cx, cy); ev.target.value = ''; };
 $('bFPng').onclick = freeExportPng; $('bFDrawio').onclick = freeExportDrawio;
 $('cFGrid').onchange = () => { F.grid = $('cFGrid').checked; freeDraw(); };
 $('freeSearch').oninput = (ev) => buildPalette(ev.target.value);

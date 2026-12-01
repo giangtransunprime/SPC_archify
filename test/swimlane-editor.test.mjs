@@ -151,3 +151,12 @@ test('free canvas has the extended palette, rotation, groups, pages and draw.io 
   const swift = fs.readFileSync(new URL('mac-app/main.swift', dir), 'utf8');
   assert.match(swift, /filenameExtension: "drawio"/);
 });
+
+test('free canvas inserts pictures and styles text, and the app registers .drawio files', () => {
+  for (const name of ['function addImageFile(', "case 'image':"]) assert.ok(built.includes(name), name);
+  assert.match(source, /id="bFImg"/);
+  assert.match(built, /addEventListener\('paste'/);
+  assert.match(built, /fontStyle=/);
+  const plist = fs.readFileSync(new URL('mac-app/Info.plist', dir), 'utf8');
+  assert.match(plist, /<string>drawio<\/string>/);
+});
