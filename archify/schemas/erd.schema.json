@@ -246,6 +246,29 @@
                   "type": "string",
                   "minLength": 1
                 },
+                "details": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "description": "Labelled facts about the column, shown as a small card when its row is hovered or focused."
+                },
                 "style": {
                   "enum": [
                     "muted",

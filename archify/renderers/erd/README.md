@@ -83,6 +83,16 @@ keeps the edge anchor, as does one that leaves the top or bottom of a table, and
 a relationship anchored to a column is not bundled into a trunk. Ends that meet
 the same row are spread by a few units so their cardinality glyphs stay apart.
 
+An attribute's `details` (up to six `{label, value}` pairs) opens as a small card
+when the row is hovered or focused, with the column name and its `description`
+as the title. The cards are drawn after everything else so one is always on top,
+and a CSS rule per card shows it, so no script and no change to the Viewer is
+involved. The card sits to the right of its table, flips to the left at the
+canvas edge and is clamped inside the canvas; a row with a card is focusable and
+its accessible name lists the pairs, and the card replaces that row's native
+tooltip. On a touch screen the card shows while the row has focus; it does not
+appear in a static image or print.
+
 An attribute's `style` marks how a column is used. `muted` draws the name and
 type faint, for a column nobody reads. `manual` draws the name in the warning ink
 with a pencil where a key badge would sit, for a column typed by hand and not

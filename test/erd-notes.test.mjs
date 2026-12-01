@@ -58,3 +58,23 @@ test('erd sublabel bold marks become tspans and are stripped from the tooltip an
   assert.match(svg, /data-node-sublabel="Source: product export, sheet Full SP\./);
   assert.doesNotMatch(svg, /\*\*/);
 });
+
+test('erd column details become a hidden card shown by a CSS rule on hover or focus', () => {
+  const { svg, report } = renderErd(example());
+  assert.match(svg, /<g id="er-card-dim_product-1" class="er-card"/);
+  assert.match(svg, /svg\[data-erd-ui="cards"\]:has\(\[data-er-card="dim_product-1"\]:is\(:hover, :focus-visible\)\) #er-card-dim_product-1 \{ display: block; \}/);
+  assert.match(svg, /data-er-card="dim_product-1" tabindex="0" role="group" aria-label="barcode: Barcode, equal to the warehouse SKU; Meaning: /);
+  // the card replaces the native tooltip of that row, but another row keeps its own
+  assert.doesNotMatch(svg, /<title>barcode:/);
+  assert.match(svg, /<title>seller_sku: Typed by the seller/);
+  assert.equal(report.entities[0].rows[1].details.length, 4);
+});
+
+test('erd detail card stays inside the canvas and a schema without details has no card', () => {
+  const { svg } = renderErd(example());
+  const [x, y] = svg.match(/id="er-card-dim_product-1" class="er-card" transform="translate\((-?\d+) (-?\d+)\)"/).slice(1).map(Number);
+  assert.ok(x >= 4 && y >= 4);
+  const plain = example();
+  for (const entity of plain.entities) for (const a of entity.attributes) delete a.details;
+  assert.doesNotMatch(renderErd(plain).svg, /er-card|data-er-card/);
+});

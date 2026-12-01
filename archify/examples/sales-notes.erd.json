@@ -9,7 +9,15 @@
       "sublabel": "Source: **product export**, sheet **Full SP**. One row is one product.",
       "attributes": [
         { "name": "product_id", "type": "bigint", "key": "pk", "description": "Product ID in the source system" },
-        { "name": "barcode", "type": "text", "key": "uk", "description": "Barcode, equal to the warehouse SKU" },
+        {
+          "name": "barcode", "type": "text", "key": "uk", "description": "Barcode, equal to the warehouse SKU",
+          "details": [
+            { "label": "Meaning", "value": "Unique code printed on the product, the same as the SKU used by the warehouse." },
+            { "label": "Issued by", "value": "The warehouse system, when the product is first received." },
+            { "label": "Example", "value": "2000214008835" },
+            { "label": "Joined?", "value": "Yes, it is the join key between the product list and the stock list." }
+          ]
+        },
         { "name": "cost", "type": "numeric(12,2)", "style": "muted" },
         { "name": "seller_sku", "type": "text", "style": "manual", "description": "Typed by the seller, not joined" }
       ]

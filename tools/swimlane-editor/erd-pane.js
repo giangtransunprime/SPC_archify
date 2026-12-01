@@ -602,6 +602,7 @@ function erdPanel() {
       ${t.attributes.map((a, i) => { const ks = keysOf(a).join(','); return `<div style="border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px">
         <div style="display:flex;gap:4px"><input data-ci="${i}" data-f="name" value="${esc(a.name)}" placeholder="tên cột" style="flex:1.1"><input data-ci="${i}" data-f="type" value="${esc(a.type || '')}" placeholder="kiểu dữ liệu" style="flex:1"></div>
         <input data-ci="${i}" data-f="description" value="${esc(a.description || '')}" placeholder="ghi chú cột (hiện khi rê chuột)" style="margin-top:4px">
+        <textarea data-ci="${i}" data-f="details" rows="2" placeholder="chi tiết (hiện thẻ khi rê chuột), mỗi dòng một mục: Nhãn: giá trị" style="margin-top:4px;min-height:44px">${esc((a.details || []).map((d) => d.label + ': ' + d.value).join('\n'))}</textarea>
         <select data-ci="${i}" data-f="style" style="margin-top:4px">${[['', 'Cột bình thường'], ['muted', 'Mờ (cột không dùng)'], ['manual', 'Chữ tự gõ, không nối (chữ đỏ, biểu tượng bút)']].map(([v, l]) => `<option value="${v}"${(a.style || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <div style="display:flex;gap:4px;margin-top:4px"><select data-ci="${i}" data-f="key" style="flex:1">${KEY_OPTS.map(([v, l]) => `<option value="${v}"${ks === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <button data-act="up" data-ci="${i}" title="Lên">↑</button><button data-act="down" data-ci="${i}" title="Xuống">↓</button><button data-act="del" data-ci="${i}" title="Xóa cột">✕</button></div>
@@ -621,6 +622,10 @@ function erdPanel() {
         if (f === 'name') { const old = a.name; for (const o of E.entities) for (const b of o.attributes) if (b.references === q.id + '.' + old) b.references = q.id + '.' + v; a.name = v; }
         else if (f === 'key') { setKeys(a, v ? v.split(',') : []); if (keysOf(a).includes('fk') && !a.references) { /* the select appears; the user picks a target */ } }
         else if (f === 'references') { if (v) a.references = v; else delete a.references; if (v) { const [tid] = v.split('.'); if (!E.relationships.some((r) => r.from === q.id && r.to === tid) && tid !== q.id) E.relationships.push({ from: q.id, to: tid, fromCardinality: 'many', toCardinality: 'one' }); } }
+        else if (f === 'details') {
+          const list = v.split('\n').map((l) => { const k = l.indexOf(':'); return k > 0 ? { label: l.slice(0, k).trim(), value: l.slice(k + 1).trim() } : null; }).filter((d) => d && d.label && d.value).slice(0, 6);
+          if (list.length) a.details = list; else delete a.details;
+        }
         else if (v === '') delete a[f]; else a[f] = v;
       }, true);
     }));

@@ -1526,6 +1526,7 @@ function buildLayoutReport() {
         height: metrics.rowH,
         ...(attribute.description ? { description: attribute.description } : {}),
         ...(attribute.style ? { style: attribute.style } : {}),
+        ...(columnDetails(attribute).length ? { details: columnDetails(attribute).slice(0, 6).map((item) => ({ label: String(item.label), value: String(item.value) })) } : {}),
       })),
     })),
     relationships: relationships
@@ -1539,6 +1540,99 @@ function buildLayoutReport() {
 }
 
 // ---- Rendering ---------------------------------------------------------------
+// ---- Detail cards --------------------------------------------------------------
+// A column's `details` ([{label, value}], at most six) open as a small card when
+// the row is hovered or focused. The cards are drawn last, so one is always above
+// every table and the legend, and a CSS rule per card shows it; no script is involved. The card
+// sits to the right of its table, flips to the left when the canvas ends there,
+// and is clamped inside the canvas as a last resort.
+const CARD_W = 264;
+const CARD_PAD = 10;
+const CARD_LINE = 12.5;
+const CARD_FONT = 9.5;
+const CARD_TITLE_FONT = 10.5;
+const CARD_VALUE_LINES = 4;
+const CARD_GAP = 8;
+const columnDetails = (attribute) => (Array.isArray(attribute.details) ? attribute.details : [])
+  .filter((item) => item && String(item.label ?? '').trim() && String(item.value ?? '').trim());
+const cardKey = (entity, index) => `${entity.id}-${index}`;
+function wrapPlain(text, width, font, maxLines) {
+  const fits = (value) => textUnits(value) * font * nodeTextFit.widthFactor <= width;
+  const lines = [];
+  let line = '';
+  for (const word of String(text ?? '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word;
+    if (fits(next)) { line = next; continue; }
+    if (line) lines.push(line);
+    line = word;
+    while (!fits(line) && line.length > 1) {
+      let cut = line.length - 1;
+      while (cut > 1 && !fits(line.slice(0, cut))) cut -= 1;
+      lines.push(line.slice(0, cut));
+      line = line.slice(cut);
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    let last = lines[maxLines - 1];
+    while (last.length > 1 && !fits(`${last}…`)) last = last.slice(0, -1);
+    lines[maxLines - 1] = `${last}…`;
+  }
+  return lines;
+}
+function detailCard(entity, attribute, index) {
+  const items = columnDetails(attribute).slice(0, 6);
+  const innerW = CARD_W - CARD_PAD * 2;
+  const labelCol = Math.min(96, Math.max(...items.map((item) => textUnits(String(item.label)) * CARD_FONT * nodeTextFit.widthFactor * 1.08)) + 10);
+  const intro = attribute.description ? wrapPlain(attribute.description, innerW, CARD_FONT, 2) : [];
+  let y = CARD_PAD + CARD_TITLE_FONT;
+  const parts = [`<text x="${CARD_PAD}" y="${y}" class="t-primary" font-size="${CARD_TITLE_FONT}" font-weight="700">${esc(attribute.name)}</text>`];
+  for (const line of intro) {
+    y += CARD_LINE;
+    parts.push(`<text x="${CARD_PAD}" y="${y}" class="er-card-muted" font-size="${CARD_FONT}">${esc(line)}</text>`);
+  }
+  y += 6;
+  parts.push(`<line x1="${CARD_PAD}" y1="${y}" x2="${CARD_W - CARD_PAD}" y2="${y}" class="er-card-rule" stroke-width="0.6"/>`);
+  for (const item of items) {
+    const lines = wrapPlain(item.value, innerW - labelCol, CARD_FONT, CARD_VALUE_LINES);
+    y += CARD_LINE + 3;
+    parts.push(`<text x="${CARD_PAD}" y="${y}" class="er-card-muted" font-size="${CARD_FONT}" font-weight="700">${esc(String(item.label))}</text>`);
+    lines.forEach((line, lineIndex) => {
+      if (lineIndex) y += CARD_LINE;
+      parts.push(`<text x="${CARD_PAD + labelCol}" y="${y}" class="t-primary" font-size="${CARD_FONT}">${esc(line)}</text>`);
+    });
+  }
+  const height = y + CARD_PAD;
+  const rowTop = entity.y + metrics.headerH + entity.sublabelHeight + index * metrics.rowH;
+  const right = entity.x + entity.width + CARD_GAP;
+  let x = right + CARD_W + 4 <= viewBox[0] ? right : entity.x - CARD_GAP - CARD_W;
+  x = Math.max(4, Math.min(x, viewBox[0] - CARD_W - 4));
+  const top = Math.max(4, Math.min(rowTop - 4, viewBox[1] - height - 4));
+  return { key: cardKey(entity, index), x, y: top, height, parts };
+}
+function renderDetailCards() {
+  const cards = [];
+  for (const entity of entities.values()) {
+    entity.attributes.forEach((attribute, index) => {
+      if (columnDetails(attribute).length) cards.push(detailCard(entity, attribute, index));
+    });
+  }
+  if (!cards.length) return '';
+  return `\n        <!-- Column detail cards (shown on hover or focus) -->\n${cards.map((card) => `        <g id="er-card-${esc(card.key)}" class="er-card" transform="translate(${Math.round(card.x)} ${Math.round(card.y)})" aria-hidden="true">
+          <rect width="${CARD_W}" height="${Math.round(card.height)}" rx="8" class="er-card-box" stroke-width="1"/>
+          ${card.parts.join('\n          ')}
+        </g>`).join('\n')}\n`;
+}
+const hasDetailCards = () => [...entities.values()].some((entity) => entity.attributes.some((attribute) => columnDetails(attribute).length));
+const detailCardCss = () => (!hasDetailCards() ? '' : `
+          svg[data-erd-ui="cards"] .er-card { display: none; pointer-events: none; }
+          svg[data-erd-ui="cards"] .er-card-box { fill: var(--mask); stroke: var(--database-stroke); }
+          svg[data-erd-ui="cards"] .er-card-muted { fill: var(--text-muted); }
+          svg[data-erd-ui="cards"] .er-card-rule { stroke: var(--lane-stroke); }
+${[...entities.values()].flatMap((entity) => entity.attributes.flatMap((attribute, index) => (columnDetails(attribute).length
+    ? [`          svg[data-erd-ui="cards"]:has([data-er-card="${cardKey(entity, index)}"]:is(:hover, :focus-visible)) #er-card-${cardKey(entity, index)} { display: block; }`] : []))).join('\n')}`);
+
 function renderEntityColumnRows(entity) {
   const keyColumn = keyColumnWidth(entity);
   return entity.attributes.map((attribute, index) => {
@@ -1565,6 +1659,13 @@ function renderEntityColumnRows(entity) {
       : '';
     const primary = keyRoles(attribute).includes('pk');
     const note = attribute.description ? String(attribute.description) : '';
+    const detailItems = columnDetails(attribute).slice(0, 6);
+    const hasCard = detailItems.length > 0;
+    const cardAttrs = hasCard
+      ? ` data-er-card="${cardKey(entity, index)}" tabindex="0" role="group" aria-label="${esc([`${attribute.name}${note ? `: ${note}` : ''}`, ...detailItems.map((item) => `${item.label}: ${item.value}`)].join('; '))}"`
+      : '';
+    const hit = hasCard
+      ? `\n            <rect class="er-row-hit" x="${entity.x}" y="${rowTop}" width="${entity.width}" height="${metrics.rowH}" fill="transparent"/>` : '';
     const manual = attribute.style === 'manual';
     const muted = attribute.style === 'muted';
     const pencil = manual && !keyRoles(attribute).length
@@ -1572,7 +1673,7 @@ function renderEntityColumnRows(entity) {
     const barHue = rowHue.get(`${entity.id}|${index}`);
     const bar = barHue ? `
             <rect x="${entity.x + 1}" y="${rowTop + 2}" width="3" height="${metrics.rowH - 4}" rx="1.5" class="er-row-bar" style="fill: var(--${barHue}-stroke)"/>` : '';
-    return `          <g data-detail="context" data-er-row="${index}"${muted ? ' class="er-row-muted"' : ''}${note ? ` data-er-description="${esc(note)}"` : ''}>${note ? `
+    return `          <g data-detail="context" data-er-row="${index}"${muted ? ' class="er-row-muted"' : ''}${note ? ` data-er-description="${esc(note)}"` : ''}${cardAttrs}>${hit}${note && !hasCard ? `
             <title>${esc(`${attribute.name}: ${note}`)}</title>` : ''}${bar}
             <line x1="${entity.x}" y1="${rowTop}" x2="${entity.x + entity.width}" y2="${rowTop}" class="c-grid er-row-rule" stroke-width="0.5"/>
             ${zebra}
@@ -1729,7 +1830,7 @@ ${DOMAIN_HUES.map((hue) => `          svg[data-erd-ui="cards"] .er-hue-${hue} { 
           svg[data-erd-ui="cards"] .er-row-rule { stroke-opacity: 0; }
           svg[data-erd-ui="cards"] .er-zebra { fill: color-mix(in srgb, var(--er-hue) 6%, transparent); }
           svg[data-erd-ui="cards"] .er-name-pk { font-weight: 700; }
-          svg[data-erd-ui="cards"] .er-type { fill: var(--text-muted); opacity: .86; }${[...entities.values()].some((entity) => entity.attributes.some((attribute) => attribute.style)) ? `
+          svg[data-erd-ui="cards"] .er-type { fill: var(--text-muted); opacity: .86; }${detailCardCss()}${[...entities.values()].some((entity) => entity.attributes.some((attribute) => attribute.style)) ? `
           svg[data-erd-ui="cards"] .er-row-muted text { opacity: .5; }
           svg[data-erd-ui="cards"] .er-name-manual { fill: var(--security-stroke); }
           svg[data-erd-ui="cards"] .er-manual-glyph { stroke: var(--security-stroke); }` : ''}${[...entities.values()].some((entity) => entity.sublabelLines.length) ? `
@@ -1775,7 +1876,7 @@ ${[...entities.values()].map(renderEntity).join('\n\n')}
 ${relationships.map((relationship, index) => (renderableRelationship(relationship) ? renderRelationshipLabel(relationship, index) : '')).filter(Boolean).join('\n')}
 
         <!-- Legend -->
-${renderLegend()}
+${renderLegend()}${renderDetailCards()}
       </svg>`;
 }
 
