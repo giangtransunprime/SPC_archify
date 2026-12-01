@@ -881,3 +881,4 @@ document.querySelectorAll('.al').forEach((b) => { b.onclick = () => erdAlign(b.d
 window.addEventListener('resize', () => { if (tab === 'erd') erdDraw(); });
 window.__erd = { get E() { return E; }, out: erdOut, outGrid: erdOutGrid, issues: erdIssues, linkFK, emut, setTab, load: erdLoad };
 if ($('seedErd').dataset.tab === 'erd') setTab('erd');
+window.__mark = JSON.stringify([S, E]);   // state the desktop app compares against before it closes

@@ -5,13 +5,14 @@
 import Cocoa
 import WebKit
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
     var window: NSWindow!
     var web: WKWebView!
     var loaded = false
     var queuedFiles: [URL] = []
     var printers: [WKWebView] = []
     var printDelegates: [PrintLoader] = []
+    var closing = false
 
     func applicationDidFinishLaunching(_ note: Notification) {
         NSApp.setActivationPolicy(.regular)
@@ -27,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                           backing: .buffered, defer: false)
         window.title = "SPC Flowchart"
         window.titlebarAppearsTransparent = true
+        window.delegate = self
         window.contentView = web
         window.minSize = NSSize(width: 980, height: 620)
         window.setFrameAutosaveName("SPCFlowchartMain")
@@ -39,6 +41,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    // MARK: Asking before unsaved work is lost
+    func askIfDirty(_ done: @escaping (Bool) -> Void) {
+        web.evaluateJavaScript("window.spcDirty && window.spcDirty()") { [weak self] result, _ in
+            guard let self = self, (result as? Bool) == true else { done(true); return }
+            let alert = NSAlert()
+            alert.messageText = "Thoát mà chưa lưu?"
+            alert.informativeText = "Sơ đồ đang sửa chưa được xuất hoặc lưu. Thoát bây giờ sẽ mất các thay đổi."
+            alert.addButton(withTitle: "Ở lại")
+            alert.addButton(withTitle: "Thoát không lưu")
+            alert.beginSheetModal(for: self.window) { done($0 == .alertSecondButtonReturn) }
+        }
+    }
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if closing { return true }
+        askIfDirty { [weak self] ok in
+            guard ok, let self = self else { return }
+            self.closing = true
+            sender.close()
+        }
+        return false
+    }
+    func applicationShouldTerminate(_ app: NSApplication) -> NSApplication.TerminateReply {
+        if closing { return .terminateNow }
+        askIfDirty { [weak self] ok in
+            if ok { self?.closing = true }
+            NSApp.reply(toApplicationShouldTerminate: ok)
+        }
+        return .terminateLater
+    }
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
 
     // MARK: Opening files from Finder
@@ -117,7 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = parameters.allowsMultipleSelection
-        panel.allowedFileTypes = ["json"]
+        panel.allowedContentTypes = [.json]
         panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
     }
 

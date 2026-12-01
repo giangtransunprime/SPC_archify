@@ -585,7 +585,7 @@ $('bDec').onclick = () => addStep('decision');
 $('bLane').onclick = () => addLane();
 $('bConn').onclick = () => { connectMode = !connectMode; connectFrom = null; say(connectMode ? 'Bấm bước nguồn rồi bước đích (Esc để thoát)' : ''); buttons(); };
 $('bDel').onclick = delSel; $('bUndo').onclick = () => (tab === 'erd' ? erdUndo() : undo()); $('bRedo').onclick = () => (tab === 'erd' ? erdRedo() : redo()); $('bNum').onclick = renumber;
-function save(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+function save(name, text, type){ try { window.__mark = JSON.stringify([S, E]); } catch (e) {} const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 const fname = () => ((S.meta?.title || 'quy-trinh').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'quy-trinh');
 $('bJson').onclick = () => { if (tab === 'erd') return erdExportJson(); save(fname() + '.swimlane.json', JSON.stringify(out(), null, 2), 'application/json'); say('Đã xuất JSON, dùng được với archify finalize swimlane'); };
 // ---------- one page with both diagrams ----------
@@ -658,6 +658,8 @@ async function openJsonText(name, text){   // also called by the desktop app whe
   } catch (e) { say('Không mở được: ' + e.message, true); }
 }
 window.spcOpenJson = openJsonText;
+// true when either diagram changed since it was last exported or saved; the desktop app asks before closing
+window.spcDirty = () => { try { return JSON.stringify([S, E]) !== window.__mark; } catch (e) { return false; } };
 
 window.__editor = { get S(){ return S; }, get R(){ return R; }, out, mutate, addStep, addEdge };
 const err0 = render(); if (err0) say(err0, true);

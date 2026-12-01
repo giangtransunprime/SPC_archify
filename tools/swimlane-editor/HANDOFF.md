@@ -35,6 +35,12 @@ Cách làm và ràng buộc đã kiểm bằng `archify finalize erd` (qua đủ
   ghi `row/col` kèm `tag` và `layout.mode: grid`. Nhóm không lấp đầy hình chữ nhật ô, hoặc hai bảng cùng ô, thì báo
   rõ ô nào lệch và không xuất file. Trước khi lưu, editor chạy thử `renderErd` trên file sắp xuất.
 
+## Ứng dụng macOS (SPC Flowchart) và skill
+
+- `tools/swimlane-editor/mac-app/`: vỏ Swift (WKWebView) bọc `swimlane-editor.html`. Dựng và cài: `node tools/swimlane-editor/build.mjs` rồi `tools/swimlane-editor/mac-app/build.sh --install` (vào `/Applications/SPC Flowchart.app`, bundle `local.sunprime.spcflowchart`, ký ad-hoc, arm64). Vỏ gọi các hàm của editor: `window.spcOpenJson(tên, nội dung)` (mở JSON từ Finder hoặc menu), `window.spcDirty()` (hỏi trước khi thoát), và nhận `spcPrint` (in trang archify bằng hộp in hệ thống).
+- Skill `/spc_flowchart2`: nguồn ở `tools/swimlane-editor/skill/spc_flowchart2/SKILL.md`; chép thư mục đó vào `~/.claude/skills/`.
+- Giao diện editor kiểu macOS nằm trong khối `<style>` của `swimlane-editor.src.html` (biến màu `--glass`, `--accent`...).
+
 ## Dựng và kiểm
 
 ```bash
