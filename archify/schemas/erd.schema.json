@@ -121,6 +121,12 @@
         "origin": {
           "$ref": "common.schema.json#/$defs/point"
         },
+        "cardinalityStyle": {
+          "enum": [
+            "text"
+          ],
+          "description": "text: each end of a relationship carries a small 1 or N (0..1, 0..N when optional) instead of the crow's foot."
+        },
         "anchor": {
           "enum": [
             "column"
@@ -357,6 +363,17 @@
           },
           "width": {
             "$ref": "common.schema.json#/$defs/relationshipWidth"
+          },
+          "hue": {
+            "enum": [
+              "database",
+              "frontend",
+              "backend",
+              "cloud",
+              "messagebus",
+              "security"
+            ],
+            "description": "One of the theme's hues. The line, its end symbols, its label and the row bar beside each joined column take this hue instead of the variant's ink."
           }
         },
         "allOf": [

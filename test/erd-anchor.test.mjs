@@ -47,3 +47,22 @@ test('ends meeting one row are spread so their glyphs stay apart', () => {
   assert.equal(ends.length, 2);
   assert.ok(Math.abs(ends[0] - ends[1]) >= 7);
 });
+
+test('relationship hue inks the line, its markers and a bar beside each joined column', () => {
+  const erd = base('column');
+  erd.relationships[0].hue = 'frontend';
+  const { svg } = renderErd(erd);
+  assert.match(svg, /<path[^>]*style="stroke: var\(--frontend-stroke\)"/);
+  assert.match(svg, /id="er-many-start-frontend"[^>]*style="stroke: var\(--frontend-stroke\)"/);
+  assert.equal((svg.match(/class="er-row-bar" style="fill: var\(--frontend-stroke\)"/g) || []).length, 2);
+  assert.doesNotMatch(renderErd(base('column')).svg, /class="er-row-bar"|id="er-[a-z-]*-frontend"/);
+});
+
+test('cardinalityStyle text draws 1 and N beside each end instead of the crow\'s foot', () => {
+  const erd = base('column');
+  erd.layout.cardinalityStyle = 'text';
+  const { svg } = renderErd(erd);
+  assert.doesNotMatch(svg, /marker-start=|<marker id="er-/);
+  const labels = [...svg.matchAll(/class="er-end-label"[^>]*>([^<]*)</g)].map((m) => m[1]);
+  assert.deepEqual(labels.sort(), ['1', '1', 'N', 'N']);
+});

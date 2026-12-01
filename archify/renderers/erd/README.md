@@ -83,6 +83,14 @@ keeps the edge anchor, as does one that leaves the top or bottom of a table, and
 a relationship anchored to a column is not bundled into a trunk. Ends that meet
 the same row are spread by a few units so their cardinality glyphs stay apart.
 
+A relationship's `hue` (one of `database`, `frontend`, `backend`, `cloud`,
+`messagebus`, `security`) gives its line, end symbols and label that theme hue,
+and, with `layout.anchor: "column"`, draws a bar of the same hue beside each
+joined column. A hued relationship is not bundled into a trunk. With
+`layout.cardinalityStyle: "text"` each end carries a small `1` or `N` (`0..1`,
+`0..N` when optional) instead of the crow's foot, and the legend follows. Both
+options are absent by default and then change nothing.
+
 Relationships route through the orthogonal router the other typed renderers use
 (`../architecture/routing.mjs`), so the same contracts apply: automatic port
 spreading on a shared entity, the endpoint-side contract, the route-rhythm

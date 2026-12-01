@@ -491,13 +491,19 @@ function erdIssues() {
   for (const id of overlapping()) out.push('Bảng ' + (tbl(id)?.label || id) + ' đang đè lên bảng khác (kéo ra cho tách nhau)');
   return out;
 }
+function erdLayoutOpts() { // archify layout options chosen in the toolbar, or null when none is on
+  const l = {};
+  if ($('cAnchor')?.checked) l.anchor = 'column';
+  if ($('cText')?.checked) l.cardinalityStyle = 'text';
+  return Object.keys(l).length ? { mode: 'grid', ...l } : null;
+}
 function erdOut() {
   const o = JSON.parse(JSON.stringify(E));
   o.schema_version = 1; o.diagram_type = 'erd';
   o.meta ||= {}; if (!o.meta.title) o.meta.title = 'Sơ đồ CSDL';
   o.meta.output = (slug(o.meta.title).toLowerCase() || 'erd') + '.html';
   delete o.meta.locale;
-  if ($('cAnchor')?.checked) o.layout = { mode: 'grid', anchor: 'column' };   // every table has a pos, so the grid only switches on the anchor option
+  const lay = erdLayoutOpts(); if (lay) o.layout = lay;   // every table has a pos, so the grid block only switches the options on
   const mx = Math.min(...o.entities.map((t) => t.pos[0])), my = Math.min(...o.entities.map((t) => t.pos[1])); // archify wants a positive canvas
   const dx = mx < 32 ? 40 - mx : 0, dy = my < 32 ? 40 - my : 0;
   for (const t of o.entities) {
@@ -547,7 +553,7 @@ function erdOutGrid() {
   const plan = erdGridPlan(); if (plan.errors.length) return { errors: plan.errors };
   const o = erdOut();
   for (const t of o.entities) { const m = tbl(t.id); delete t.pos; t.row = plan.row.get(t.id); t.col = plan.col.get(t.id); if (m.tag) t.tag = m.tag; }
-  o.layout = { mode: 'grid', ...($('cAnchor')?.checked ? { anchor: 'column' } : {}) };
+  o.layout = { mode: 'grid', ...(erdLayoutOpts() || {}) };
   try { ArchifyBrowser.buildErdPage(o); } catch (e) { return { errors: ['archify không vẽ được bố cục lưới này: ' + ArchifyBrowser.diagnosticsOf(e).join(' | ')] }; }
   return { out: o };
 }
@@ -636,6 +642,7 @@ function erdPanel() {
       <label>Phía ${esc(B?.label)}</label>${sel('toCardinality', r.toCardinality)}
       <label><input type="checkbox" data-r="toOptional"${r.toOptional ? ' checked' : ''} style="width:auto"> không bắt buộc (hình tròn)</label>
       <label>Nhãn</label><input data-r="label" value="${esc(r.label || '')}">
+      <label>Màu đường nối (cùng màu với vạch ở dòng cột)</label><select data-r="hue">${[['', 'Theo kiểu nét'], ['database', 'Tím'], ['frontend', 'Xanh nhạt'], ['backend', 'Xanh dương'], ['cloud', 'Xanh lá'], ['messagebus', 'Cam'], ['security', 'Vàng']].map(([v, l]) => `<option value="${v}"${(r.hue || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <label>Kiểu nét</label><select data-r="variant">${[['', 'Liền'], ['dashed', 'Đứt nét'], ['emphasis', 'Nhấn mạnh'], ['security', 'Cảnh báo']].map(([v, l]) => `<option value="${v}"${(r.variant || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <div class="row"><button id="rRev">Đảo chiều</button><button id="rDel">Xóa quan hệ</button></div>${hint}`;
     p.querySelectorAll('[data-r]').forEach((el) => el.addEventListener('change', () => {
@@ -666,7 +673,7 @@ function setTab(t) {
 let erdFitted = false;
 $('tFlow').onclick = () => setTab('flow'); $('tErd').onclick = () => setTab('erd');
 $('bTbl').onclick = addTable; $('bAddCol').onclick = () => addCol(); $('bDelE').onclick = delSelErd;
-$('bJsonGrid').onclick = erdExportGrid; $('cAnchor').onchange = () => erdDraw(true); $('bFit').onclick = erdFit; $('bArr').onclick = autoArrange;
+$('bJsonGrid').onclick = erdExportGrid; $('cAnchor').onchange = $('cText').onchange = () => erdDraw(true); $('bFit').onclick = erdFit; $('bArr').onclick = autoArrange;
 window.addEventListener('resize', () => { if (tab === 'erd') erdDraw(); });
 window.__erd = { get E() { return E; }, out: erdOut, outGrid: erdOutGrid, issues: erdIssues, linkFK, emut, setTab, load: erdLoad };
 if ($('seedErd').dataset.tab === 'erd') setTab('erd');

@@ -389,10 +389,18 @@ function markerStyleOf(relationship) {
   return relationship.variant ?? 'default';
 }
 
+// `relationship.hue` names one of the theme's six hues; the line, its glyphs,
+// its label and the row bar at each end then take that hue's ink. A hued
+// relationship is never bundled into a trunk, because a trunk is drawn in one
+// shared style.
+const relationshipHue = (relationship) => relationship.hue || null;
+const cardinalityText = er.layout?.cardinalityStyle === 'text';
+
 function cardinalityMarkerId(relationship, endpoint) {
   const cardinality = cardinalityOf(relationship, endpoint);
   const optional = optionalOf(relationship, endpoint) ? '-optional' : '';
-  return `er-${cardinality}${optional}-${endpoint === 'from' ? 'start' : 'end'}`;
+  const hue = relationshipHue(relationship);
+  return `er-${cardinality}${optional}-${endpoint === 'from' ? 'start' : 'end'}${hue ? `-${hue}` : ''}`;
 }
 
 // Crow's foot notation: the foot opens toward the entity whose cardinality it
@@ -436,24 +444,29 @@ function cardinalityGlyphParts({ cardinality, optional, mirror = false }) {
   return parts;
 }
 
-function cardinalityMarkerMarkup(id, { cardinality, optional, mirror }) {
+function cardinalityMarkerMarkup(id, { cardinality, optional, mirror, hue }) {
   const refX = mirror ? 0 : MARKER_TOE_X;
-  return `          <marker id="${esc(id)}" markerWidth="${MARKER_GLYPH_WIDTH}" markerHeight="18" refX="${refX}" refY="8" orient="auto" markerUnits="userSpaceOnUse" class="a-default" style="stroke: var(--text-muted)" stroke-width="1.75">
+  const ink = hue ? `var(--${hue}-stroke)` : 'var(--text-muted)';
+  return `          <marker id="${esc(id)}" markerWidth="${MARKER_GLYPH_WIDTH}" markerHeight="18" refX="${refX}" refY="8" orient="auto" markerUnits="userSpaceOnUse" class="a-default" style="stroke: ${ink}" stroke-width="1.75">
             ${cardinalityGlyphParts({ cardinality, optional, mirror }).join('\n            ')}
           </marker>`;
 }
 
 function renderCardinalityDefs() {
+  if (cardinalityText) return '';
   const used = new Set();
   for (const relationship of relationships) {
-    used.add(`${cardinalityOf(relationship, 'from')}|${optionalOf(relationship, 'from')}|start`);
-    used.add(`${cardinalityOf(relationship, 'to')}|${optionalOf(relationship, 'to')}|end`);
+    const hue = relationshipHue(relationship) || '';
+    used.add(`${cardinalityOf(relationship, 'from')}|${optionalOf(relationship, 'from')}|start|${hue}`);
+    used.add(`${cardinalityOf(relationship, 'to')}|${optionalOf(relationship, 'to')}|end|${hue}`);
   }
   const ids = [];
-  for (const cardinality of ['one', 'many']) {
-    for (const optional of [false, true]) {
-      for (const end of ['start', 'end']) {
-        ids.push({ id: `er-${cardinality}${optional ? '-optional' : ''}-${end}`, cardinality, optional, mirror: end === 'start', key: `${cardinality}|${optional}|${end}` });
+  for (const hue of ['', ...DOMAIN_HUES]) {
+    for (const cardinality of ['one', 'many']) {
+      for (const optional of [false, true]) {
+        for (const end of ['start', 'end']) {
+          ids.push({ id: `er-${cardinality}${optional ? '-optional' : ''}-${end}${hue ? `-${hue}` : ''}`, cardinality, optional, mirror: end === 'start', hue: hue || null, key: `${cardinality}|${optional}|${end}|${hue}` });
+        }
       }
     }
   }
@@ -591,6 +604,7 @@ const bandKey = (entity) => (
 // meet the same row are spread a few units so their glyphs do not overlap.
 const columnAnchored = er.layout?.anchor === 'column';
 const columnPins = new Map();
+const rowHue = new Map();   // `${entity}|${row}` -> hue, for the bar beside a hued relationship's column
 if (columnAnchored) {
   const rowOf = (entity, name) => entity.attributes.findIndex((attribute) => attribute.name === name);
   const joined = (relationship) => {
@@ -608,7 +622,12 @@ if (columnAnchored) {
   };
   for (const relationship of relationships) {
     const rows = joined(relationship);
-    if (rows && rows.from >= 0 && rows.to >= 0) columnPins.set(relationship, rows);
+    if (rows && rows.from >= 0 && rows.to >= 0) {
+      columnPins.set(relationship, rows);
+      if (relationship.hue) {
+        for (const key of [`${relationship.from}|${rows.from}`, `${relationship.to}|${rows.to}`]) if (!rowHue.has(key)) rowHue.set(key, relationship.hue);
+      }
+    }
   }
 }
 const columnRowCenter = (entity, row) => entity.y + metrics.headerH + entity.sublabelHeight + row * metrics.rowH + metrics.rowH / 2;
@@ -733,6 +752,7 @@ const isHorizontalSide = (side) => (side === 'left' || side === 'right');
 function relationshipAutoRouted(relationship) {
   return renderableRelationship(relationship)
     && !columnPins.has(relationship)
+    && !relationship.hue
     && !relationship.via
     && (!relationship.route || relationship.route === 'auto')
     && relationship.channelX === undefined
@@ -1494,8 +1514,11 @@ function renderEntityColumnRows(entity) {
       : '';
     const primary = keyRoles(attribute).includes('pk');
     const note = attribute.description ? String(attribute.description) : '';
+    const barHue = rowHue.get(`${entity.id}|${index}`);
+    const bar = barHue ? `
+            <rect x="${entity.x + 1}" y="${rowTop + 2}" width="3" height="${metrics.rowH - 4}" rx="1.5" class="er-row-bar" style="fill: var(--${barHue}-stroke)"/>` : '';
     return `          <g data-detail="context" data-er-row="${index}"${note ? ` data-er-description="${esc(note)}"` : ''}>${note ? `
-            <title>${esc(`${attribute.name}: ${note}`)}</title>` : ''}
+            <title>${esc(`${attribute.name}: ${note}`)}</title>` : ''}${bar}
             <line x1="${entity.x}" y1="${rowTop}" x2="${entity.x + entity.width}" y2="${rowTop}" class="c-grid er-row-rule" stroke-width="0.5"/>
             ${zebra}
             ${keyGlyph}
@@ -1531,12 +1554,31 @@ ${rows}
         </g>`;
 }
 
+// Text cardinality: a small "1" or "N" (with "0.." when the end is optional) beside
+// each end, outside the table edge, in the relationship's ink.
+function renderEndLabels(relationship, points) {
+  const hue = relationshipHue(relationship);
+  const style = hue ? `fill: var(--${hue}-stroke)` : 'fill: var(--text-muted)';
+  const ends = [['from', points[0], connectionEndpointSide(relationship, 'source')], ['to', points[points.length - 1], connectionEndpointSide(relationship, 'target')]];
+  return ends.map(([end, [x, y], side]) => {
+    const text = `${optionalOf(relationship, end) ? '0..' : ''}${cardinalityOf(relationship, end) === 'many' ? 'N' : '1'}`;
+    const horizontal = side === 'left' || side === 'right';
+    const tx = horizontal ? x + (side === 'left' ? -5 : 5) : x + 6;
+    const ty = horizontal ? y - 4 : y + (side === 'top' ? -5 : 11);
+    const anchor = horizontal ? (side === 'left' ? 'end' : 'start') : 'start';
+    return `\n        <text data-detail="context" x="${tx}" y="${ty}" class="er-end-label" style="${style}" font-size="10" font-weight="700" text-anchor="${anchor}">${text}</text>`;
+  }).join('');
+}
+
 function renderRelationshipPath(relationship, index) {
   const [cls] = arrowClassMap[markerStyleOf(relationship)] || arrowClassMap.default;
   const routed = pathFor(relationship);
   const d = bundledRelationshipD(routed, relationshipTrunkRuns(relationship));
   const strokeWidth = relationshipStrokeWidth(relationship);
-  return `        <path ${focusEdgeAttrs(relationship.from, relationship.to, relationship.label, index, relationship.id)} data-er-ends="${relationshipEnds(relationship).join(' ')}" data-composition-points="${routePointsValue(routed.points)}" d="${d}" class="${cls}"${animateAttr(er.meta, 'edge', index)} stroke-width="${strokeWidth}" marker-start="url(#${cardinalityMarkerId(relationship, 'from')})" marker-end="url(#${cardinalityMarkerId(relationship, 'to')})"/>`;
+  const hue = relationshipHue(relationship);
+  const ink = hue ? ` style="stroke: var(--${hue}-stroke)"` : '';
+  const markers = cardinalityText ? '' : ` marker-start="url(#${cardinalityMarkerId(relationship, 'from')})" marker-end="url(#${cardinalityMarkerId(relationship, 'to')})"`;
+  return `        <path ${focusEdgeAttrs(relationship.from, relationship.to, relationship.label, index, relationship.id)} data-er-ends="${relationshipEnds(relationship).join(' ')}" data-composition-points="${routePointsValue(routed.points)}" d="${d}" class="${cls}"${ink}${animateAttr(er.meta, 'edge', index)} stroke-width="${strokeWidth}"${markers}/>${cardinalityText ? renderEndLabels(relationship, routed.points) : ''}`;
 }
 
 function renderRelationshipLabel(relationship, index) {
@@ -1545,7 +1587,7 @@ function renderRelationshipLabel(relationship, index) {
   const box = relationshipLabelBox(relationship);
   return `        <g data-detail="context" ${focusEdgeAttrs(relationship.from, relationship.to, relationship.label, index, relationship.id)} data-er-ends="${relationshipEnds(relationship).join(' ')}">
           <rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="3" class="c-mask"/>
-          <text x="${lx}" y="${ly}" class="${variantAccent(relationship.variant)}" font-size="${RELATIONSHIP_LABEL_FONT}" text-anchor="middle">${esc(relationship.label)}</text>
+          <text x="${lx}" y="${ly}" class="${relationship.hue ? `t-${relationship.hue}` : variantAccent(relationship.variant)}" font-size="${RELATIONSHIP_LABEL_FONT}" text-anchor="middle">${esc(relationship.label)}</text>
         </g>`;
 }
 
@@ -1563,6 +1605,10 @@ function legendSwatch(entry) {
     return `${hit}<rect x="${x}" y="${entry.baseline - 10}" width="${LEGEND_KEY_SWATCH}" height="13" rx="3" class="er-key-badge" data-er-badge="${entry.kind}"/><text x="${x + LEGEND_KEY_SWATCH / 2}" y="${entry.baseline}" class="${KEY_ACCENT[entry.kind]}" text-anchor="middle" font-size="${layout.keyFont}" font-weight="600">${esc(entry.kind.toUpperCase())}</text>`;
   }
   const edgeX = x + LEGEND_END_SWATCH - 2;
+  if (cardinalityText) {
+    const text = entry.kind === 'optional' ? '0..' : entry.kind === 'many' ? 'N' : '1';
+    return `${divider}${hit}<line x1="${x}" y1="${centerY}" x2="${edgeX}" y2="${centerY}" class="er-legend-route" stroke-width="1.5"/><line x1="${edgeX}" y1="${centerY - 7}" x2="${edgeX}" y2="${centerY + 7}" class="er-legend-edge" stroke-width="2"/><text x="${edgeX - 4}" y="${centerY - 4}" text-anchor="end" font-size="10" font-weight="700" style="fill: var(--text-muted)">${text}</text>`;
+  }
   const glyph = cardinalityGlyphParts({
     cardinality: entry.kind === 'optional' ? null : entry.kind,
     optional: entry.kind === 'optional',
