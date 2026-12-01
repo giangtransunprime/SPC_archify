@@ -75,7 +75,10 @@ function edgePts(e) {
   if (e.kind === 'curved') {   // a cubic curve leaving each glued end along its side, sampled into a polyline
     const dist = Math.hypot(B.x - A.x, B.y - A.y), d = Math.min(120, 30 + dist * 0.35);
     const dir = (P, Q) => (P.side ? NORMAL[P.side] : [(Q.x - P.x) / (dist || 1), (Q.y - P.y) / (dist || 1)]);
-    const na = dir(A, B), nb = dir(B, A), c1 = { x: A.x + na[0] * d, y: A.y + na[1] * d }, c2 = { x: B.x + nb[0] * d, y: B.y + nb[1] * d }, out = [];
+    const na = dir(A, B), nb = dir(B, A);
+    let c1 = { x: A.x + na[0] * d, y: A.y + na[1] * d }, c2 = { x: B.x + nb[0] * d, y: B.y + nb[1] * d };
+    if (e.cp) { const c = { x: (8 * e.cp.x - A.x - B.x) / 6, y: (8 * e.cp.y - A.y - B.y) / 6 }; c1 = c; c2 = c; }   // the curve passes through the dragged point at its middle
+    const out = [];
     for (let i = 0; i <= 24; i++) { const t = i / 24, u = 1 - t; out.push({ x: u * u * u * A.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * B.x, y: u * u * u * A.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * B.y }); }
     return out;
   }
@@ -187,7 +190,7 @@ function edgeMarkup(e, selected) {
 }
 const HANDLE = 7;
 const rotHandle = (s) => rotAbout(s, s.x + s.w / 2, s.y - 30, 1);
-const bendHandle = (e) => { if (e.kind !== 'elbow') return null; const p = edgePts(e); return p.length === 4 ? { x: (p[1].x + p[2].x) / 2, y: (p[1].y + p[2].y) / 2, horizontal: Math.abs(p[1].y - p[2].y) < 0.01 } : null; };
+const bendHandle = (e) => { if (e.kind === 'curved') { const p = edgePts(e), m = p[12]; return { x: m.x, y: m.y, curve: true }; } if (e.kind !== 'elbow') return null; const p = edgePts(e); return p.length === 4 ? { x: (p[1].x + p[2].x) / 2, y: (p[1].y + p[2].y) / 2, horizontal: Math.abs(p[1].y - p[2].y) < 0.01 } : null; };
 function handlesOf(s) { const [x0, y0, x1, y1] = rectOfS(s), xm = (x0 + x1) / 2, ym = (y0 + y1) / 2; return { nw: [x0, y0], n: [xm, y0], ne: [x1, y0], e: [x1, ym], se: [x1, y1], s: [xm, y1], sw: [x0, y1], w: [x0, ym] }; }
 function freeContent(withUi) {
   let m = '';
@@ -288,7 +291,7 @@ function freePaste() {
   if (!fClip) { say('Chưa sao chép gì', true); return; }
   const map = {}, dx = 30, dy = 30, ids = [];
   const gmap = {};
-  const shapes = fClip.shapes.map((s) => { const id = fNewId('n'); map[s.id] = id; ids.push(id); const n = { ...s, id, x: s.x + dx, y: s.y + dy }; if (s.grp) n.grp = gmap[s.grp] ||= fNewId('g'); return n; });
+  const shapes = fClip.shapes.map((s) => { const id = fNewId('n'); map[s.id] = id; ids.push(id); const n = { ...s, id, x: s.x + dx, y: s.y + dy }; if (s.grp) n.grp = s.grp.split('/').map((q) => (gmap[q] ||= fNewId('g'))).join('/'); return n; });
   const edges = fClip.edges.map((e) => {
     const id = fNewId('e'); ids.push(id); const n = { ...JSON.parse(JSON.stringify(e)), id };
     for (const k of ['a', 'b']) if (n[k].shape) n[k].shape = map[n[k].shape]; else { n[k].x += dx; n[k].y += dy; }
@@ -325,17 +328,18 @@ function freeAlign(kind) {
 }
 const expandGroups = (ids) => {   // a shape in a group brings the whole group along
   const out = new Set(ids);
-  for (const id of ids) { const s = fShape(id); if (s?.grp) for (const q of F.shapes) if (q.grp === s.grp) out.add(q.id); }
+  const top = (g) => g.split('/')[0];   // nested groups are stored outermost first ("outer/inner"); a click takes the outermost
+  for (const id of ids) { const s = fShape(id); if (s?.grp) for (const q of F.shapes) if (q.grp && top(q.grp) === top(s.grp)) out.add(q.id); }
   return out;
 };
 function groupSel() {
   const ids = [...fSel].filter(fShape);
   if (ids.length < 2) { say('Cần chọn từ hai hình để nhóm', true); return; }
   const g = fNewId('g');
-  fmut(() => { for (const id of ids) fShape(id).grp = g; });
+  fmut(() => { for (const id of ids) { const o = fShape(id); o.grp = o.grp ? g + '/' + o.grp : g; } });
   say('Đã nhóm ' + ids.length + ' hình (Cmd + Shift + G để bỏ nhóm)');
 }
-function ungroupSel() { fmut(() => { for (const id of fSel) { const s = fShape(id); if (s) delete s.grp; } }); }
+function ungroupSel() { fmut(() => { for (const id of fSel) { const s = fShape(id); if (s?.grp) { const r = s.grp.split('/').slice(1).join('/'); if (r) s.grp = r; else delete s.grp; } } }); }   // peels the outermost level
 function freeFit() {
   const r = $('freeSvg').getBoundingClientRect(), b = fBounds(), bw = Math.max(1, b[2] - b[0]), bh = Math.max(1, b[3] - b[1]);
   fvp.k = Math.min(1.5, Math.max(0.15, Math.min((r.width - 80) / bw, (r.height - 80) / bh)));
@@ -377,7 +381,7 @@ function fhit(x, y) {
   for (const id of fSel) {
     const e = fEdge(id); if (!e) continue;
     for (const kk of ['a', 'b']) { const p = endPt(e, kk); if (Math.hypot(x - p.x, y - p.y) < 9 * k) return { t: 'eend', id, k: kk }; }
-    const bh = bendHandle(e); if (bh && Math.hypot(x - bh.x, y - bh.y) < 9 * k) return { t: 'ebend', id, horizontal: bh.horizontal };
+    const bh = bendHandle(e); if (bh && Math.hypot(x - bh.x, y - bh.y) < 9 * k) return { t: 'ebend', id, horizontal: bh.horizontal, curve: bh.curve };
   }
   const sel = [...fSel].map(fShape).filter(Boolean);
   if (sel.length === 1) {
@@ -402,7 +406,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     if (!h) { if (!ev.shiftKey && fSel.size) { fSel = new Set(); freePanel(); } fDrag = { kind: 'band', x0: x, y0: y, x, y, base: ev.shiftKey ? [...fSel] : [] }; freeDraw(); return; }
     if (h.t === 'eend') { fDrag = { kind: 'eend', id: h.id, k: h.k, before: fSnap(), moved: false }; return; }
     if (h.t === 'rotate') { fDrag = { kind: 'rotate', id: h.id, before: fSnap(), moved: false }; return; }
-    if (h.t === 'ebend') { fDrag = { kind: 'ebend', id: h.id, horizontal: h.horizontal, before: fSnap(), moved: false }; return; }
+    if (h.t === 'ebend') { fDrag = { kind: 'ebend', id: h.id, horizontal: h.horizontal, curve: h.curve, before: fSnap(), moved: false }; return; }
     if (h.t === 'resize') { const s = fShape(h.id); fDrag = { kind: 'resize', id: h.id, h: h.h, o: { x: s.x, y: s.y, w: s.w, h: s.h }, before: fSnap(), moved: false }; return; }
     if (h.t === 'port') { fDrag = { kind: 'edge', from: { shape: h.id, port: h.p }, x0: x, y0: y, moved: false }; return; }
     if (h.t === 'edge') { fSel = ev.shiftKey ? new Set([...fSel, h.id]) : new Set([h.id]); freeDraw(); freePanel(); fDrag = { kind: 'moveE', id: h.id, before: fSnap(), x0: x, y0: y, moved: false, orig: JSON.parse(JSON.stringify(fEdge(h.id))) }; return; }
@@ -437,7 +441,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
       if (a % 360) s0.rot = a % 360; else delete s0.rot;
       freeDraw(); return;
     }
-    if (d.kind === 'ebend') { d.moved = true; fEdge(d.id).bend = fsnap(d.horizontal ? y : x); freeDraw(); return; }
+    if (d.kind === 'ebend') { d.moved = true; if (d.curve) fEdge(d.id).cp = { x: fsnap(x), y: fsnap(y) }; else fEdge(d.id).bend = fsnap(d.horizontal ? y : x); freeDraw(); return; }
     if (d.kind === 'resize') {
       d.moved = true; const s = fShape(d.id), o = d.o; let { x: nx, y: ny, w: nw, h: nh } = o;
       const px = fsnap(x), py = fsnap(y);
@@ -599,7 +603,7 @@ function freePanel() {
   }
 }
 function bindFree(p, id) {
-  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') delete o.bend; });
+  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; } });
   p.querySelectorAll('[data-f]').forEach((el) => {
     const f = el.dataset.f;
     if (el.classList.contains('sw')) { el.onclick = () => set(f, el.dataset.v); return; }
@@ -754,7 +758,14 @@ function freeExportPng() {
   img.onerror = () => say('Không tạo được PNG', true);
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
-function freePrintHtml() { const { w, h, svg } = freeSvgString(); return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${w >= h ? 'landscape' : 'portrait'};margin:12mm}html,body{margin:0}svg{width:100%;height:auto;max-height:100vh}</style></head><body>${svg}</body></html>`; }
+function freePrintHtml() {   // one printed sheet per page of the drawing
+  syncPage(); const keep = F.cur, parts = [];
+  try {
+    for (let i = 0; i < F.pages.length; i++) { F.shapes = F.pages[i].shapes || []; F.edges = F.pages[i].edges || []; const { w, h, svg } = freeSvgString(); parts.push(`<section class="${w >= h ? 'l' : 'p'}">${svg}</section>`); }
+  } finally { F.shapes = F.pages[keep].shapes; F.edges = F.pages[keep].edges; }
+  const land = parts.length && parts[0].startsWith('<section class="l"');
+  return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${land ? 'landscape' : 'portrait'};margin:12mm}html,body{margin:0}section{break-after:page;page-break-after:always}section:last-child{break-after:auto;page-break-after:auto}svg{width:100%;height:auto;max-height:95vh}</style></head><body>${parts.join('')}</body></html>`;
+}
 function freePrint() {
   const html = freePrintHtml(), native = window.webkit?.messageHandlers?.spcPrint;
   if (native) { native.postMessage(html); return; }

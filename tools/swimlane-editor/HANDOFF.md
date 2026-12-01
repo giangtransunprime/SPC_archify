@@ -65,7 +65,7 @@ Không sửa tay file `.html` đã dựng.
 
 3. **Ghi chú theo cột.** Trang mẫu có chữ "Nguồn" dài và ghi chú theo cột, nhưng schema chỉ có `name/type/key/references`.
    Hiện ghi chú đặt trong `type`. Cân nhắc mở rộng schema (`description` cho cột, `sublabel` hiển thị trong header).
-5. **Chức năng kiểu draw.io còn thiếu:** chỉnh điểm uốn cho đường chỉ có hai điểm (đang chỉ dời được các đoạn bên trong), nhóm lồng nhau, lưu thẳng vào thư mục người dùng, căn lề và lưới hút cho tab Lưu đồ (bước nằm theo ô nên chưa cần).
+5. **Chức năng kiểu draw.io còn thiếu:** chỉnh điểm uốn cho đường chỉ có hai điểm (đang chỉ dời được các đoạn bên trong), lớp (layer), lưu thẳng vào thư mục người dùng, căn lề và lưới hút cho tab Lưu đồ (bước nằm theo ô nên chưa cần).
 6. ~~Giao diện tiếng Việt cho trang archify~~ đã có: `archify/locales/vi.json` (`meta.locale: vi`), chưa có người bản ngữ rà.
 
 ## Quy tắc khi làm
@@ -73,3 +73,6 @@ Không sửa tay file `.html` đã dựng.
 - Văn bản tiếng Việt trong sơ đồ và giao diện dùng văn phong hành chính chính xác, không giọng AI, không dấu gạch ngang dài.
 - Mỗi công ty hoặc dự án xử lý riêng, không trộn dữ liệu giữa các thư mục con.
 - Mỗi lần chạy `finalize` dùng `--out-dir` mới.
+
+
+- **Trang vẽ tự do, bổ sung:** nhóm lồng nhau (`grp` lưu dạng `ngoài/trong`, bấm chọn cả nhóm ngoài cùng, Cmd + Shift + G bóc một cấp); đường cong kéo được điểm giữa (`cp`, chấm xanh giữa đường); In PDF ra mỗi trang vẽ một tờ. Chưa thử bằng chuột thật trong ứng dụng vì màn hình khóa.
