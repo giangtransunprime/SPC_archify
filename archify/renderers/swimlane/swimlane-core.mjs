@@ -158,12 +158,18 @@ export function renderSwimlane(sl) {
     step.h = Math.max(decision ? 66 : step.shape === 'terminator' ? 44 : 48, textH + (decision ? 30 : step.shape === 'terminator' ? 20 : 16));
     const descWidth = layout.descW - 30;
     const paragraphs = [];
+    // `tables` names the database tables the step reads or writes; they are listed
+    // as one more muted line after the system, led by "DB:" so no UI text needs a
+    // translation, and the ids stay on the step as data-swimlane-tables.
+    step.tables = [...new Set(asArray(step.tables))];
+    const tablesLine = step.tables.length ? `DB: ${step.tables.join(', ')}` : '';
+    const systemLines = [step.system, tablesLine].filter(Boolean).flatMap((line) => wrap(line, descWidth, layout.systemFont));
     if (step.description) {
       const prefix = stepNumber(step);
       const lines = wrap(step.description, descWidth - (prefix ? textWidth(`${prefix} `, layout.descFont, 700) : 0), layout.descFont);
-      paragraphs.push({ prefix, lines, system: step.system ? wrap(step.system, descWidth, layout.systemFont) : [], stepId: step.id });
-    } else if (step.system) {
-      paragraphs.push({ prefix: stepNumber(step), lines: [], system: wrap(step.system, descWidth, layout.systemFont), stepId: step.id });
+      paragraphs.push({ prefix, lines, system: systemLines, stepId: step.id });
+    } else if (systemLines.length) {
+      paragraphs.push({ prefix: stepNumber(step), lines: [], system: systemLines, stepId: step.id });
     }
     step.paragraphs = paragraphs;
   }
@@ -511,7 +517,7 @@ export function renderSwimlane(sl) {
     y += step.labelLines.length * layout.lineH - 2;
     const tag = step.tagLines.map((line, i) => `<text data-detail="fine" x="${f(step.cx)}" y="${f(y + 2 + i * 13)}" class="${accent}" font-size="${layout.tagFont}" text-anchor="middle">${esc(line)}</text>`).join('\n          ');
     void rows;
-    return `        <g ${focusNodeAttrs(step.id, step.label, passport, locale)} data-swimlane-lane="${esc(lanes[step.lane].id)}" data-swimlane-row="${step.row}" data-swimlane-shape="${step.shape}">
+    return `        <g ${focusNodeAttrs(step.id, step.label, passport, locale)} data-swimlane-lane="${esc(lanes[step.lane].id)}" data-swimlane-row="${step.row}" data-swimlane-shape="${step.shape}"${asArray(step.tables).length ? ` data-swimlane-tables="${esc(asArray(step.tables).join(' '))}"` : ''}>
             ${focusNodeTitle(step.label, passport)}
             ${mask}
             ${shape}${bars}
@@ -576,7 +582,7 @@ ${renderExtraColumns()}` : ''}
     descriptionX: descX,
     ...(extraColumns.length ? { columns: extraColumns.map((column) => ({ id: column.id, x: column.x, width: column.width })), cells: cellReport } : {}),
     descriptions: descBoxes,
-    steps: steps.map((s) => ({ id: s.id, lane: lanes[s.lane].id, row: s.row, shape: s.shape, x: s.x, y: s.y, width: s.w, height: s.h })),
+    steps: steps.map((s) => ({ id: s.id, lane: lanes[s.lane].id, row: s.row, shape: s.shape, x: s.x, y: s.y, width: s.w, height: s.h, ...(asArray(s.tables).length ? { tables: s.tables } : {}) })),
       edges: routed.map((r) => ({ index: r.edge.index, from: r.from.id, to: r.to.id, route: r.name, points: r.points })),
     };
   }

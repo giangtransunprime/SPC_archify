@@ -69,6 +69,7 @@ button:disabled{opacity:.4;cursor:default}
     </span>
     <button id="bJson">Xuất JSON</button>
     <button id="bPage" title="Tải trang archify đang xem, dùng được độc lập">Xuất HTML archify</button>
+    <button id="bCombo" title="Một trang có cả lưu đồ và sơ đồ bảng, kèm bảng đối chiếu; bấm bước hoặc bảng để thấy phần liên quan ở bên kia">Xuất trang chung</button>
     <button id="bHtml" title="Tải lại chính trình chỉnh sửa này kèm quy trình hiện tại">Lưu file làm việc</button>
     <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,application/json" hidden>
     <span id="msg" class="hint" style="margin:0 0 0 auto"></span>
@@ -401,6 +402,26 @@ function renumber(){
 
 // ---------- side panel ----------
 const EDGE_VARIANTS = [['', 'Liền'], ['dashed', 'Đứt nét'], ['emphasis', 'Nhấn mạnh'], ['security', 'Cảnh báo']];
+// ---------- link between a step and the tables it uses ----------
+// The ids live in the step (steps[].tables) and name entities of the table diagram.
+const tableList = () => { try { return E.entities; } catch { return []; } };   // E is declared by the table pane, after this script runs
+function tablesField(s){
+  const known = tableList(), ids = new Set(known.map((t) => t.id)), mine = s.tables || [];
+  const rows = known.map((t) => `<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" data-tbl="${esc(t.id)}" style="width:auto"${mine.includes(t.id) ? ' checked' : ''}> ${esc(t.label)}</label>`);
+  const lost = mine.filter((id) => !ids.has(id)).map((id) => `<label class="err" style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" data-tbl="${esc(id)}" style="width:auto" checked> ${esc(id)}: không còn trong sơ đồ bảng (bỏ chọn để gỡ)</label>`);
+  const jumps = mine.filter((id) => ids.has(id)).map((id) => `<a href="#" data-goto="${esc(id)}">Mở bảng ${esc(known.find((t) => t.id === id).label)} →</a>`);
+  return `<label>Bảng CSDL bước này đọc hoặc ghi</label>${known.length ? rows.join('') : '<div class="hint">Chưa có bảng nào ở tab Bảng CSDL.</div>'}${lost.join('')}${jumps.length ? `<div class="hint">${jumps.join('<br>')}</div>` : ''}`;
+}
+function bindTables(p, stepId){
+  p.querySelectorAll('[data-tbl]').forEach((el) => el.addEventListener('change', () => {
+    const list = [...p.querySelectorAll('[data-tbl]')].filter((x) => x.checked).map((x) => x.dataset.tbl);
+    mutate(() => { const t = S.steps.find((x) => x.id === stepId); if (list.length) t.tables = list; else delete t.tables; });
+  }));
+  p.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); gotoTable(a.dataset.goto); }));
+}
+function gotoTable(id){ setTab('erd'); eSel = { kind: 'table', id }; erdDraw(); erdPanel(); erdButtons(); }
+function gotoStep(id){ setTab('flow'); sel = { kind: 'step', id }; drawOverlay(); panel(); buttons(); }
+
 function bindFields(p, target, after){
   p.querySelectorAll('[data-f]').forEach((el) => {
     el.addEventListener('change', () => {
@@ -423,10 +444,12 @@ function panel(){
       <label>Ghi chú nhỏ phía trên (tag)</label><input data-f="tag" value="${esc(s.tag || '')}">
       <label>Hình dạng</label><select data-f="shape"><option value="step"${s.shape === 'step' ? ' selected' : ''}>Bước (chữ nhật)</option><option value="decision"${s.shape === 'decision' ? ' selected' : ''}>Quyết định (hình thoi)</option><option value="terminator"${s.shape === 'terminator' ? ' selected' : ''}>Bắt đầu hoặc kết thúc (hình bầu dục)</option><option value="subprocess"${s.shape === 'subprocess' ? ' selected' : ''}>Quy trình con (hai vạch bên)</option></select>
       <label>Màu</label><select data-f="type">${Object.keys(TONE_LABEL).map((t) => `<option value="${t}"${s.type === t ? ' selected' : ''}>${TONE_LABEL[t]}</option>`).join('')}</select>
+      ${tablesField(s)}
       ${(S.layout?.columns || []).map((c) => `<label>${esc(c.title)} (cột phụ)</label><input data-cell="${esc(c.id)}" value="${esc(s.cells?.[c.id] || '')}">`).join('')}
       <label>Làn</label><select data-f="lane">${S.lanes.map((l) => `<option value="${esc(l.id)}"${s.lane === l.id ? ' selected' : ''}>${esc(l.label)}</option>`).join('')}</select>
       <div class="row"><button id="pDup">Nhân đôi</button><button id="pDel">Xóa bước</button></div>${hint}`;
     bindFields(p, () => S.steps.find((x) => x.id === sel.id), () => { drawOverlay(); });
+    bindTables(p, s.id);
     p.querySelectorAll('[data-cell]').forEach((el) => el.addEventListener('change', () => {
       const id = el.dataset.cell, v = el.value.trim();
       mutate(() => { const t = S.steps.find((x) => x.id === sel.id); t.cells ||= {}; if (v) t.cells[id] = v; else delete t.cells[id]; if (!Object.keys(t.cells).length) delete t.cells; });
@@ -483,6 +506,45 @@ $('bDel').onclick = delSel; $('bUndo').onclick = () => (tab === 'erd' ? erdUndo(
 function save(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 const fname = () => ((S.meta?.title || 'quy-trinh').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'quy-trinh');
 $('bJson').onclick = () => { if (tab === 'erd') return erdExportJson(); save(fname() + '.swimlane.json', JSON.stringify(out(), null, 2), 'application/json'); say('Đã xuất JSON, dùng được với archify finalize swimlane'); };
+// ---------- one page with both diagrams ----------
+function combinedPage({ title, flow, erdHtml, links, labels }){
+  const byStep = {}, byTable = {};
+  for (const l of links){ byStep[l.id] = l.tables; for (const t of l.tables) (byTable[t] ||= []).push(l.id); }
+  const data = JSON.stringify({ byStep, byTable }).replace(/</g, '\\u003c');
+  const rows = links.map((l) => `<tr data-step="${esc(l.id)}"><td>${esc(l.label)}</td><td>${l.tables.map((t) => l.missing.includes(t) ? `<span class="chip bad" title="Bảng này không còn trong sơ đồ bảng">⚠ ${esc(t)}</span>` : `<span class="chip">${esc(labels[t] || t)}</span>`).join(' ')}</td></tr>`).join('');
+  const css = 'body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7f9;color:#1d2430}@media(prefers-color-scheme:dark){body{background:#12161c;color:#e6eaf0}iframe,table{border-color:#3b4658!important}.chip{background:#1a2029!important}}header{padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:18px;margin:0}h2{font-size:14px;margin:0 0 6px}main{padding:0 16px 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:1000px){.grid{grid-template-columns:1fr}}iframe{width:100%;height:72vh;border:1px solid #c5ccd8;border-radius:8px;background:#fff}table{border-collapse:collapse;width:100%;margin-top:14px;border:1px solid #c5ccd8}td,th{padding:6px 10px;border-bottom:1px solid #c5ccd8;text-align:left;vertical-align:top}tbody tr{cursor:pointer}tr.on{background:rgba(37,99,235,.14)}.chip{display:inline-block;padding:1px 8px;border:1px solid #c5ccd8;border-radius:10px;background:#fff;font-size:12px}.chip.bad{color:#d92d20;border-color:#d92d20}button{font:inherit;padding:4px 10px;border:1px solid #c5ccd8;border-radius:6px;background:transparent;color:inherit;cursor:pointer}.hint{color:#667085;font-size:12px}';
+  const script = `(function(){var L=JSON.parse(document.getElementById('lk').textContent),f1=document.getElementById('f1'),f2=document.getElementById('f2');
+var css='.lk-on rect,.lk-on polygon,.lk-on path.er-table-header{stroke:#2563eb!important;stroke-width:3.2!important}.lk-on{filter:drop-shadow(0 0 5px rgba(37,99,235,.6))}';
+function prep(fr){var d=fr.contentDocument;if(d&&!d.getElementById('lk-style')){var st=d.createElement('style');st.id='lk-style';st.textContent=css;d.head.appendChild(st);}return d;}
+function node(fr,id){var d=fr.contentDocument;return d&&d.getElementById('node-'+id);}
+function clear(){[f1,f2].forEach(function(fr){var d=fr.contentDocument;if(d)d.querySelectorAll('.lk-on').forEach(function(e){e.classList.remove('lk-on');});});document.querySelectorAll('tr.on').forEach(function(r){r.classList.remove('on');});}
+function show(steps,tables){clear();var first=[];steps.forEach(function(id){var n=node(f1,id);if(n){n.classList.add('lk-on');first.push([f1,n]);}document.querySelectorAll('tr[data-step="'+id+'"]').forEach(function(r){r.classList.add('on');});});
+tables.forEach(function(id){var n=node(f2,id);if(n){n.classList.add('lk-on');first.push([f2,n]);}});
+var seen={};first.forEach(function(p){var k=p[0].id;if(seen[k])return;seen[k]=1;try{p[1].scrollIntoView({block:'center',inline:'center'});}catch(e){}});}
+function wire(fr,kind){var d=prep(fr);if(!d||d.__lk)return;d.__lk=1;d.addEventListener('click',function(ev){var g=ev.target.closest&&ev.target.closest('[data-node-id]');if(!g)return;var id=g.getAttribute('data-node-id');
+if(kind==='flow')show([id],L.byStep[id]||[]);else show(L.byTable[id]||[],[id]);},true);}
+f1.addEventListener('load',function(){wire(f1,'flow');});f2.addEventListener('load',function(){wire(f2,'erd');});
+if(f1.contentDocument&&f1.contentDocument.readyState==='complete')wire(f1,'flow');if(f2.contentDocument&&f2.contentDocument.readyState==='complete')wire(f2,'erd');
+document.querySelectorAll('tbody tr').forEach(function(r){r.addEventListener('click',function(){var id=r.dataset.step;show([id],L.byStep[id]||[]);});});
+document.getElementById('off').addEventListener('click',clear);document.addEventListener('keydown',function(e){if(e.key==='Escape')clear();});})();`;
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${css}</style></head><body>
+<header><h1>${esc(title)}</h1><button id="off" type="button">Bỏ làm nổi bật</button><span class="hint">Bấm một bước, một bảng hoặc một dòng ở bảng đối chiếu để thấy phần liên quan ở bên kia. Esc để bỏ.</span></header>
+<main><div class="grid"><section><h2>Lưu đồ</h2><iframe id="f1" title="Lưu đồ" srcdoc="${esc(flow)}"></iframe></section><section><h2>Bảng cơ sở dữ liệu</h2><iframe id="f2" title="Bảng cơ sở dữ liệu" srcdoc="${esc(erdHtml)}"></iframe></section></div>
+<table><thead><tr><th>Bước</th><th>Bảng CSDL liên quan</th></tr></thead><tbody>${rows || '<tr><td colspan="2">Chưa có bước nào gắn với bảng.</td></tr>'}</tbody></table></main>
+<script type="application/json" id="lk">${data}<\/script><script>${script}<\/script></body></html>`;
+}
+function exportCombined(){
+  if (!lastHtml){ say('Chưa có trang lưu đồ để ghép', true); return; }
+  const bad = erdIssues(); if (bad.length){ say('Chưa xuất được trang chung: sơ đồ bảng còn lỗi: ' + bad[0], true); return; }
+  let erdHtml; try { erdHtml = ArchifyBrowser.buildErdPage(erdOut()).html; } catch (e){ say('Chưa xuất được trang chung: archify không vẽ được sơ đồ bảng (' + ArchifyBrowser.diagnosticsOf(e).join(' | ') + ')', true); return; }
+  const ids = new Set(E.entities.map((t) => t.id)), labels = Object.fromEntries(E.entities.map((t) => [t.id, t.label]));
+  const links = S.steps.filter((s) => (s.tables || []).length).map((s) => ({ id: s.id, label: s.label, tables: s.tables, missing: s.tables.filter((t) => !ids.has(t)) }));
+  const title = (S.meta?.title || 'Quy trình') + ' và ' + (E.meta?.title || 'sơ đồ bảng');
+  save(fname() + '.chung.html', combinedPage({ title, flow: lastHtml, erdHtml, links, labels }), 'text/html');
+  const lost = links.reduce((n, l) => n + l.missing.length, 0);
+  say('Đã tải trang chung' + (lost ? ' (có ' + lost + ' liên kết tới bảng không còn, đã đánh dấu ⚠ trong bảng đối chiếu)' : ''), !!lost);
+}
+$('bCombo').onclick = exportCombined;
 $('bPage').onclick = () => { if (tab === 'erd') return erdExportPage(); save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
 $('bHtml').onclick = () => {
   const json = JSON.stringify(out()).replace(/</g, '\\u003c'), ej = JSON.stringify(erdOut()).replace(/</g, '\\u003c');

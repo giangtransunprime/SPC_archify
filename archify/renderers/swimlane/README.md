@@ -40,6 +40,12 @@ the columns.
 first or last step) and `subprocess` (a box with a bar on each side, for a step that
 is itself a process).
 
+`tables` on a step lists the ids of the database tables it reads or writes (the
+entities of an `erd` diagram). The renderer adds a muted `DB: a, b` line under the
+description, keeps the ids as `data-swimlane-tables`, and reports them in
+`--layout-json`. The ids live in another file, so they are not checked here; the
+visual editor checks them and builds a page that shows both diagrams side by side.
+
 `layout.columns` adds up to two columns after the description, each with an `id`, a
 `title` and a `width` (default 120). A step fills its cell with
 `cells: { "<column id>": "text" }`; cells of one column and row stack, and a row

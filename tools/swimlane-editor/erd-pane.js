@@ -588,6 +588,11 @@ function erdLoad(j) {
 // ---------- side panel ----------
 const refOptions = (cur) => '<option value="">— chọn cột —</option>' + E.entities.map((t) => t.attributes.map((a) => { const v = t.id + '.' + a.name; return `<option value="${esc(v)}"${cur === v ? ' selected' : ''}>${esc(t.label)}.${esc(a.name)}</option>`; }).join('')).join('');
 const CARD = [['one', '1 (một)'], ['many', 'N (nhiều)']];
+function usedBy(tableId) { // steps of the flow diagram that name this table (steps[].tables)
+  const steps = S.steps.filter((x) => (x.tables || []).includes(tableId));
+  if (!steps.length) return '<h3 style="margin-top:14px">Bước dùng bảng này</h3><div class="hint">Chưa có bước nào. Chọn bảng ở bước trong tab Lưu đồ.</div>';
+  return `<h3 style="margin-top:14px">Bước dùng bảng này (${steps.length})</h3>${steps.map((x) => `<div><a href="#" data-step="${esc(x.id)}">${esc(x.label)} →</a></div>`).join('')}`;
+}
 function erdPanel() {
   if (tab !== 'erd') return;
   const p = $('side'), hint = `<div class="hint"><b>Kéo tiêu đề</b> để dời bảng. Chọn bảng rồi <b>kéo chấm xanh</b> ở mép một cột sang bảng khác (hoặc cột khác) để tạo khóa ngoại và quan hệ 1-N. <b>Nhấp đúp</b> tên bảng để đổi tên. Cuộn chuột để thu phóng, kéo nền để di chuyển.</div>`;
@@ -607,7 +612,9 @@ function erdPanel() {
         <div style="display:flex;gap:4px;margin-top:4px"><select data-ci="${i}" data-f="key" style="flex:1">${KEY_OPTS.map(([v, l]) => `<option value="${v}"${ks === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <button data-act="up" data-ci="${i}" title="Lên">↑</button><button data-act="down" data-ci="${i}" title="Xuống">↓</button><button data-act="del" data-ci="${i}" title="Xóa cột">✕</button></div>
         ${ks.includes('fk') ? `<select data-ci="${i}" data-f="references" style="margin-top:4px">${refOptions(a.references)}</select>` : ''}</div>`; }).join('')}
+      ${usedBy(t.id)}
       <div class="row"><button id="pAddCol">＋ Thêm cột</button><button id="pDelT">Xóa bảng</button></div>${hint}`;
+    p.querySelectorAll('[data-step]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); gotoStep(a.dataset.step); }));
     p.querySelectorAll('[data-t]').forEach((el) => el.addEventListener('change', () => {
       const f = el.dataset.t; let v = el.value;
       if (f === 'label' && !v.trim()) { erdPanel(); return; }

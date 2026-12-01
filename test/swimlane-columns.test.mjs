@@ -45,3 +45,13 @@ test('column mistakes are reported, not drawn', () => {
   const overlap = training(); overlap.layout.columns[1].spans.push({ from: 's4', to: 's6', text: 'y' });
   assert.throws(() => renderSwimlane(overlap), /validation failed/i);
 });
+
+test('steps[].tables is listed as a DB line, kept as data and reported', () => {
+  const diagram = training();
+  diagram.steps.find((s) => s.id === 's6').tables = ['Dim_Plan', 'Fact_Plan', 'Dim_Plan'];
+  const { svg, report } = renderSwimlane(diagram);
+  assert.match(svg, /data-swimlane-tables="Dim_Plan Fact_Plan"/);
+  assert.match(svg, />DB: Dim_Plan, Fact_Plan</);
+  assert.equal(JSON.stringify(report.steps.find((s) => s.id === 's6').tables), JSON.stringify(['Dim_Plan', 'Fact_Plan']));
+  assert.doesNotMatch(renderSwimlane(training()).svg, /DB: |data-swimlane-tables/);
+});

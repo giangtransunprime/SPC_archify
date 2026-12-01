@@ -246,6 +246,13 @@
             ],
             "description": "step: rounded box. decision: diamond. terminator: oval, for a first or last step. subprocess: box with a bar on each side, for a step that is itself a process."
           },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "description": "Ids of the database tables (entities of an erd diagram) this step reads or writes. The ids live in another file, so they are not checked here; the editor and the combined page check them."
+          },
           "cells": {
             "type": "object",
             "description": "Text for the step in each extra column, keyed by layout.columns[].id.",

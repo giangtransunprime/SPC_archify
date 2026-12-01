@@ -89,3 +89,12 @@ test('grid export keeps domain tags: archify draws one band per tag for row/col 
   const { html } = sandbox.ArchifyBrowser.buildErdPage(erd);
   assert.equal((html.match(/class="er-band-pill"/g) || []).length, 2);
 });
+
+test('editor links steps and tables both ways and builds one page with two diagrams', () => {
+  for (const name of ['function tablesField(', 'function gotoTable(', 'function gotoStep(', 'function combinedPage(', 'function exportCombined(', 'function usedBy(']) {
+    assert.ok(built.includes(name), name);
+  }
+  assert.match(source, /id="bCombo"/);
+  assert.match(built, /<iframe id="f1"/);
+  assert.match(built, /data-swimlane-tables|lk-on/);
+});

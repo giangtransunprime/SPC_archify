@@ -27,6 +27,7 @@ Cách làm và ràng buộc đã kiểm bằng `archify finalize erd` (qua đủ
   (bảng, từng dòng cột, đường nối). Khi archify từ chối bố cục (bảng đè nhau, khóa ngoại thiếu đích...), editor
   chuyển sang bản nháp riêng để người dùng kéo cho hết lỗi, rồi tự chuyển lại. Trang cuối cùng đã qua cổng
   kiểm tra vẫn chỉ có khi chạy `archify finalize erd`.
+- **Nối lưu đồ với bảng CSDL**: mỗi bước có `tables` (id bảng). Ở tab Lưu đồ, bảng bên phải của bước có danh sách bảng để chọn và liên kết nhảy sang bảng; ở tab Bảng CSDL, bảng bên phải liệt kê các bước dùng bảng đó và nhảy ngược lại. Id không còn trong sơ đồ bảng được đánh dấu ⚠. Nút "Xuất trang chung" tạo một trang HTML có hai iframe (hai trang archify thật), bảng đối chiếu, và làm nổi bật phần liên quan ở bên kia khi bấm một bước, một bảng hoặc một dòng đối chiếu. Trang chung là trang bao do editor sinh, chưa qua cổng `finalize`.
 - **Xuất JSON lưới** (nút trong tab Bảng CSDL): gom cột theo khoảng ngang chồng nhau, hàng theo đỉnh bảng gần nhau,
   ghi `row/col` kèm `tag` và `layout.mode: grid`. Nhóm không lấp đầy hình chữ nhật ô, hoặc hai bảng cùng ô, thì báo
   rõ ô nào lệch và không xuất file. Trước khi lưu, editor chạy thử `renderErd` trên file sắp xuất.
@@ -50,8 +51,6 @@ Không sửa tay file `.html` đã dựng.
 
 3. **Ghi chú theo cột.** Trang mẫu có chữ "Nguồn" dài và ghi chú theo cột, nhưng schema chỉ có `name/type/key/references`.
    Hiện ghi chú đặt trong `type`. Cân nhắc mở rộng schema (`description` cho cột, `sublabel` hiển thị trong header).
-4. **Nối lưu đồ với bảng CSDL.** Cho bước swimlane có trường `system` trỏ tới một bảng, bấm để nhảy sang tab CSDL
-   và ngược lại; xuất một trang HTML chung có hai sơ đồ (cách ghép hai iframe đã mô tả trong skill spc-flowchart).
 5. **Chức năng kiểu draw.io còn thiếu:** chọn nhiều đối tượng, sao chép dán, căn lề, lưới hút, kéo đầu quan hệ
    sang cột khác, chỉnh đường nối, nhóm (container), in ra PDF, lưu thẳng vào thư mục người dùng.
 6. **Giao diện tiếng Việt cho trang archify** (hiện nút bấm của archify là tiếng Anh, `meta.locale: vi` chưa có bản dịch).
