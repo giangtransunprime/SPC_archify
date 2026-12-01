@@ -57219,8 +57219,8 @@ $('bPdf').onclick = () => {
   const frame = tab === 'erd' ? $('erdPv') : $('pv');
   if (tab === 'erd' && erdMode !== 'archify'){ say('Bản nháp chưa in được: sửa cho archify vẽ được sơ đồ rồi in', true); return; }
   // Print the diagram alone: the viewer's "how to read" notes would add a second page.
-  // The diagram box gets a fixed page-sized height and the svg scales into it (viewBox, "meet"), so a tall diagram still fits on one sheet.
-  const onlyDiagram = '@media print{.reader-rail,.cards,.toolbar,.archify-toast{display:none!important}@page{size:landscape;margin:10mm}html,body{height:auto!important;overflow:visible!important}.container{height:auto!important;max-width:none!important}.diagram-container{height:185mm!important;width:100%!important;overflow:visible!important;transform:none!important}.diagram-container>svg{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important}}';
+  // The diagram box gets a fixed height that leaves room for the title on one landscape sheet and the svg scales into it (viewBox, "meet"), so a tall diagram still fits on one sheet.
+  const onlyDiagram = '@media print{.reader-rail,.cards,.toolbar,.archify-toast{display:none!important}@page{size:landscape;margin:10mm}html,body{height:auto!important;overflow:visible!important}.container{height:auto!important;max-width:none!important}.diagram-container{height:122mm!important;width:100%!important;overflow:visible!important;transform:none!important}.diagram-container>svg{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important}}';
   const native = window.webkit?.messageHandlers?.spcPrint;   // the desktop app prints the archify page itself
   if (native){ native.postMessage((tab === 'erd' ? erdPage : lastHtml).replace('</head>', '<style>' + onlyDiagram + '</style></head>')); return; }
   try { const st = frame.contentDocument.createElement('style'); st.textContent = onlyDiagram; frame.contentDocument.head.appendChild(st); frame.contentWindow.focus(); frame.contentWindow.print(); say('Trong hộp thoại in, chọn "Lưu dưới dạng PDF" để có tệp PDF'); }
@@ -58356,7 +58356,7 @@ function freeContent(withUi) {
 }
 function freeOverlay() {
   let o = '';
-  const sel = [...fSel].map(fShape).filter(Boolean);
+  const sel = [...fSel].map(fShape).filter((q) => q && fVisible(q));
   for (const s of sel) o += `<rect x="${s.x - 3}" y="${s.y - 3}" width="${s.w + 6}" height="${s.h + 6 + (s.type === 'actor' ? 20 : 0)}" rx="4" fill="none" stroke="#007aff" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"${s.rot ? ` transform="rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})"` : ''}/>`;
   if (sel.length === 1 && !fDrag?.kind?.startsWith('e')) {
     const s = sel[0];
@@ -58939,10 +58939,11 @@ function freeExportPng() {
 function freePrintHtml() {   // one printed sheet per page of the drawing
   syncPage(); const keep = F.cur, parts = [];
   try {
-    for (let i = 0; i < F.pages.length; i++) { F.shapes = F.pages[i].shapes || []; F.edges = F.pages[i].edges || []; const { w, h, svg } = freeSvgString(); parts.push(`<section class="${w >= h ? 'l' : 'p'}">${svg}</section>`); }
+    const used = F.pages.map((pg, i) => i).filter((i) => (F.pages[i].shapes || []).some(fVisible) || (F.pages[i].edges || []).some(fVisible));   // blank pages are not printed
+    for (const i of used.length ? used : [keep]) { F.shapes = F.pages[i].shapes || []; F.edges = F.pages[i].edges || []; const { w, h, svg } = freeSvgString(); parts.push(`<section class="${w >= h ? 'l' : 'p'}">${svg}</section>`); }
   } finally { F.shapes = F.pages[keep].shapes; F.edges = F.pages[keep].edges; }
   const land = parts.length && parts[0].startsWith('<section class="l"');
-  return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${land ? 'landscape' : 'portrait'};margin:12mm}html,body{margin:0}section{break-after:page;page-break-after:always}section:last-child{break-after:auto;page-break-after:auto}svg{width:100%;height:auto;max-height:95vh}</style></head><body>${parts.join('')}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${land ? 'landscape' : 'portrait'};margin:12mm}html,body{margin:0}section{break-after:page;page-break-after:always}section:last-child{break-after:auto;page-break-after:auto}svg{width:100%;height:auto;max-height:88vh}</style></head><body>${parts.join('')}</body></html>`;
 }
 function freePrint() {
   const html = freePrintHtml(), native = window.webkit?.messageHandlers?.spcPrint;

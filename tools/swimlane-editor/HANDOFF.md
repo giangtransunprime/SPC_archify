@@ -77,4 +77,4 @@ Không sửa tay file `.html` đã dựng.
 
 - **Trang vẽ tự do, bổ sung:** nhóm lồng nhau (`grp` lưu dạng `ngoài/trong`, bấm chọn cả nhóm ngoài cùng, Cmd + Shift + G bóc một cấp); đường cong kéo được điểm giữa (`cp`, chấm xanh giữa đường); In PDF ra mỗi trang vẽ một tờ. Chưa thử bằng chuột thật trong ứng dụng vì màn hình khóa.
 - **Lớp (layer) trong trang vẽ tự do:** `F.layers` (id, name, hide, lock) và `F.curLayer` dùng chung cho mọi trang; mỗi hình hoặc đường nối ghi lớp ở `ly` (không có thì thuộc lớp dưới cùng). Ẩn lớp thì không vẽ, không xuất SVG, PNG, in; khóa lớp thì không chọn được bằng chuột. Bảng Lớp nằm cuối cột bên phải (`layersPanel`). Chưa ánh xạ sang lớp của `.drawio` (xuất .drawio vẫn đặt mọi thứ vào một lớp).
-- **In PDF trang archify:** CSS in đặt khung sơ đồ cao 185 mm và co svg theo khung, nên sơ đồ cao vẫn vừa một tờ ngang; chưa thử ra giấy thật trong ứng dụng.
+- **In PDF trang archify:** CSS in đặt khung sơ đồ cao 122 mm và co svg theo khung. Đã đo trong ứng dụng: 185 mm và 158 mm đều tràn sang tờ thứ hai (hộp thoại in của macOS trừ thêm lề), nên hạ xuống 122 mm; lần chỉnh cuối chưa xem lại hộp thoại in. Trang vẽ tự do: trang trống không được in.

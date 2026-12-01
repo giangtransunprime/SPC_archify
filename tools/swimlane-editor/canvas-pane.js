@@ -207,7 +207,7 @@ function freeContent(withUi) {
 }
 function freeOverlay() {
   let o = '';
-  const sel = [...fSel].map(fShape).filter(Boolean);
+  const sel = [...fSel].map(fShape).filter((q) => q && fVisible(q));
   for (const s of sel) o += `<rect x="${s.x - 3}" y="${s.y - 3}" width="${s.w + 6}" height="${s.h + 6 + (s.type === 'actor' ? 20 : 0)}" rx="4" fill="none" stroke="#007aff" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"${s.rot ? ` transform="rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})"` : ''}/>`;
   if (sel.length === 1 && !fDrag?.kind?.startsWith('e')) {
     const s = sel[0];
@@ -790,10 +790,11 @@ function freeExportPng() {
 function freePrintHtml() {   // one printed sheet per page of the drawing
   syncPage(); const keep = F.cur, parts = [];
   try {
-    for (let i = 0; i < F.pages.length; i++) { F.shapes = F.pages[i].shapes || []; F.edges = F.pages[i].edges || []; const { w, h, svg } = freeSvgString(); parts.push(`<section class="${w >= h ? 'l' : 'p'}">${svg}</section>`); }
+    const used = F.pages.map((pg, i) => i).filter((i) => (F.pages[i].shapes || []).some(fVisible) || (F.pages[i].edges || []).some(fVisible));   // blank pages are not printed
+    for (const i of used.length ? used : [keep]) { F.shapes = F.pages[i].shapes || []; F.edges = F.pages[i].edges || []; const { w, h, svg } = freeSvgString(); parts.push(`<section class="${w >= h ? 'l' : 'p'}">${svg}</section>`); }
   } finally { F.shapes = F.pages[keep].shapes; F.edges = F.pages[keep].edges; }
   const land = parts.length && parts[0].startsWith('<section class="l"');
-  return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${land ? 'landscape' : 'portrait'};margin:12mm}html,body{margin:0}section{break-after:page;page-break-after:always}section:last-child{break-after:auto;page-break-after:auto}svg{width:100%;height:auto;max-height:95vh}</style></head><body>${parts.join('')}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${land ? 'landscape' : 'portrait'};margin:12mm}html,body{margin:0}section{break-after:page;page-break-after:always}section:last-child{break-after:auto;page-break-after:auto}svg{width:100%;height:auto;max-height:88vh}</style></head><body>${parts.join('')}</body></html>`;
 }
 function freePrint() {
   const html = freePrintHtml(), native = window.webkit?.messageHandlers?.spcPrint;
