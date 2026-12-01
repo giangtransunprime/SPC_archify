@@ -56,6 +56,7 @@ const out = source
   .replace('/*__ARCHIFY_BUNDLE__*/', () => bundle)
   .replace('/*__ERD_PANE__*/', () => erdPane)
   .replace('/*__CANVAS_PANE__*/', () => canvasPane)
+  .replace('__VERSION__', () => { try { return fs.readFileSync(path.join(editorDir, 'mac-app', 'VERSION'), 'utf8').trim(); } catch { return 'dev'; } })
   .replace('__SEED_ERD__', () => JSON.stringify(JSON.parse(erdSeed)).replace(/</g, '\\u003c'))
   .replace('__SEED__', () => JSON.stringify(JSON.parse(seed)).replace(/</g, '\\u003c'));
 fs.writeFileSync(path.join(editorDir, 'swimlane-editor.html'), out);

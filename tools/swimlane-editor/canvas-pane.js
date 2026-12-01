@@ -679,12 +679,13 @@ const DRAWIO = { rect: 'rounded=0', square: 'rounded=0', rounded: 'rounded=1', t
 const PORTXY = { t: [0.5, 0], r: [1, 0.5], b: [0.5, 1], l: [0, 0.5] };
 const xmlAttr = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\n/g, '&#xa;');
 function drawioPage(pg) {
-  let cells = '<mxCell id="0"/><mxCell id="1" parent="0"/>';
+  const lid = (o) => { const i = F.layers.findIndex((l) => l.id === o.ly); return i <= 0 ? '1' : 'ly_' + F.layers[i].id; };   // the bottom layer keeps draw.io's default id "1"
+  let cells = '<mxCell id="0"/>' + F.layers.map((l, i) => `<mxCell id="${i === 0 ? '1' : 'ly_' + xmlAttr(l.id)}" value="${xmlAttr(l.name)}" parent="0"${l.hide ? ' visible="0"' : ''}${l.lock ? ' style="locked=1;"' : ''}/>`).join('');
   const none = (c) => (!c || c === 'transparent' ? 'none' : c);
   for (const sh of pg.shapes) {
     const fontStyle = (sh.bold ? 1 : 0) + (sh.italic ? 2 : 0) + (sh.underline ? 4 : 0);
     const st = `${sh.type === 'image' ? 'shape=image;imageAspect=1;image=' + String(sh.src || '').replace(';base64', '') : DRAWIO[sh.type] || 'rounded=0'};${fontStyle ? 'fontStyle=' + fontStyle + ';' : ''}whiteSpace=wrap;html=1;fillColor=${none(sh.fill)};strokeColor=${none(sh.stroke)};strokeWidth=${sh.sw ?? 1.5};fontSize=${sh.fs || 13};fontColor=${sh.color || '#1d1d1f'};${sh.dash ? 'dashed=1;' : ''}${sh.rot ? 'rotation=' + sh.rot + ';' : ''}${sh.align === 'l' ? 'align=left;' : sh.align === 'r' ? 'align=right;' : ''}`;
-    cells += `<mxCell id="${sh.id}" value="${xmlAttr(sh.text || '')}" style="${xmlAttr(st)}" vertex="1" parent="1"><mxGeometry x="${Math.round(sh.x)}" y="${Math.round(sh.y)}" width="${Math.round(sh.w)}" height="${Math.round(sh.h)}" as="geometry"/></mxCell>`;
+    cells += `<mxCell id="${sh.id}" value="${xmlAttr(sh.text || '')}" style="${xmlAttr(st)}" vertex="1" parent="${lid(sh)}"><mxGeometry x="${Math.round(sh.x)}" y="${Math.round(sh.y)}" width="${Math.round(sh.w)}" height="${Math.round(sh.h)}" as="geometry"/></mxCell>`;
   }
   const byId = Object.fromEntries(pg.shapes.map((x) => [x.id, x]));
   for (const e of pg.edges) {
@@ -695,7 +696,7 @@ function drawioPage(pg) {
       if (end.shape && byId[end.shape]) { const [px, py] = PORTXY[end.port]; st += `${exit}X=${px};${exit}Y=${py};`; }
       else pts += `<mxPoint x="${Math.round(end.x)}" y="${Math.round(end.y)}" as="${a}Point"/>`;
     }
-    cells += `<mxCell id="${e.id}" value="${xmlAttr(e.label || '')}" style="${xmlAttr(st)}" edge="1" parent="1"${e.a.shape && byId[e.a.shape] ? ` source="${e.a.shape}"` : ''}${e.b.shape && byId[e.b.shape] ? ` target="${e.b.shape}"` : ''}><mxGeometry relative="1" as="geometry">${pts}</mxGeometry></mxCell>`;
+    cells += `<mxCell id="${e.id}" value="${xmlAttr(e.label || '')}" style="${xmlAttr(st)}" edge="1" parent="${lid(e)}"${e.a.shape && byId[e.a.shape] ? ` source="${e.a.shape}"` : ''}${e.b.shape && byId[e.b.shape] ? ` target="${e.b.shape}"` : ''}><mxGeometry relative="1" as="geometry">${pts}</mxGeometry></mxCell>`;
   }
   return `<diagram id="${xmlAttr(pg.id || 'p1')}" name="${xmlAttr(pg.name || 'Trang')}"><mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" page="0" math="0" shadow="0"><root>${cells}</root></mxGraphModel></diagram>`;
 }
@@ -726,6 +727,9 @@ function drawioModelToPage(model, name) {
   const abs = (id) => { if (origin[id]) return origin[id]; const c = cells.find((q) => q.getAttribute('id') === id), g = geo[id], par = c?.getAttribute('parent'); const base = par && par !== '0' && par !== '1' && geo[par] ? abs(par) : { x: 0, y: 0 }; return (origin[id] = { x: base.x + (+g?.getAttribute('x') || 0), y: base.y + (+g?.getAttribute('y') || 0) }); };
   const color = (v, d) => (v === undefined ? d : v === 'none' ? 'transparent' : v);
   let seqN = 1;
+  const layerCells = cells.filter((c) => c.getAttribute('parent') === '0' && c.getAttribute('id') !== '0' && c.getAttribute('vertex') !== '1' && c.getAttribute('edge') !== '1');
+  const layerOf = (c) => { let cur = c, n = 0; while (cur && n++ < 30) { const par = cur.getAttribute('parent'); if (par === '0') return cur.getAttribute('id'); cur = cells.find((q) => q.getAttribute('id') === par); } return null; };
+  const lname = (id) => { const lc = layerCells.find((q) => q.getAttribute('id') === id); return lc ? lc.getAttribute('value') || 'Lớp ' + (layerCells.indexOf(lc) + 1) : null; };
   for (const c of cells) {
     if (c.getAttribute('vertex') !== '1') continue;
     const id = c.getAttribute('id'), g = geo[id]; if (!g) continue;
@@ -734,7 +738,7 @@ function drawioModelToPage(model, name) {
     const fs0 = +o.fontStyle || 0, imgSrc = o.image ? o.image.replace(/^(data:image\/[a-z+.-]+),/i, '$1;base64,') : '';
     const sh = { id: nid, type: imgSrc ? 'image' : type, ...(imgSrc ? { src: imgSrc } : {}), ...(fs0 & 1 ? { bold: true } : {}), ...(fs0 & 2 ? { italic: true } : {}), ...(fs0 & 4 ? { underline: true } : {}), x: Math.round(pos.x), y: Math.round(pos.y), w: Math.round(w), h: Math.round(h), text: htmlText(c.getAttribute('value')), fill: color(o.fillColor, type === 'text' ? 'transparent' : '#ffffff'), stroke: color(o.strokeColor, type === 'text' ? 'transparent' : '#1d1d1f'), sw: +o.strokeWidth || 1.5, fs: +o.fontSize || 13, color: o.fontColor || '#1d1d1f' };
     if (o.dashed === '1') sh.dash = true; if (+o.rotation) sh.rot = ((+o.rotation % 360) + 360) % 360; if (o.align === 'left') sh.align = 'l'; if (o.align === 'right') sh.align = 'r';
-    shapes.push(sh);
+    sh.lyName = lname(layerOf(c)); shapes.push(sh);
   }
   const byNew = Object.fromEntries(shapes.map((x) => [x.id, x]));
   let en = 1;
@@ -752,9 +756,10 @@ function drawioModelToPage(model, name) {
       if (!end.port) { const oth = ends[other].shape ? { x: ends[other].target.x + ends[other].target.w / 2, y: ends[other].target.y + ends[other].target.h / 2 } : ends[other], t = end.target, dx = oth.x - (t.x + t.w / 2), dy = oth.y - (t.y + t.h / 2); end.port = Math.abs(dx) * t.h > Math.abs(dy) * t.w ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'b' : 't'); }
     }
     for (const k of ['a', 'b']) delete ends[k].target;
-    edges.push({ id: 'e' + en++, a: ends.a, b: ends.b, kind: o.curved === '1' ? 'curved' : /orthogonal|elbow/i.test(o.edgeStyle || '') ? 'elbow' : 'straight', arrow: o.endArrow === 'none' ? (o.startArrow && o.startArrow !== 'none' ? 'none' : 'none') : (o.startArrow && o.startArrow !== 'none' ? 'both' : 'end'), dash: o.dashed === '1', color: o.strokeColor || '#1d1d1f', sw: +o.strokeWidth || 1.6, ...(htmlText(c.getAttribute('value')) ? { label: htmlText(c.getAttribute('value')) } : {}) });
+    edges.push({ lyName: lname(layerOf(c)), id: 'e' + en++, a: ends.a, b: ends.b, kind: o.curved === '1' ? 'curved' : /orthogonal|elbow/i.test(o.edgeStyle || '') ? 'elbow' : 'straight', arrow: o.endArrow === 'none' ? (o.startArrow && o.startArrow !== 'none' ? 'none' : 'none') : (o.startArrow && o.startArrow !== 'none' ? 'both' : 'end'), dash: o.dashed === '1', color: o.strokeColor || '#1d1d1f', sw: +o.strokeWidth || 1.6, ...(htmlText(c.getAttribute('value')) ? { label: htmlText(c.getAttribute('value')) } : {}) });
   }
-  return { id: 'p' + Math.random().toString(36).slice(2, 7), name: name || 'Trang', shapes, edges };
+  const layers = layerCells.map((c, i) => ({ name: c.getAttribute('value') || 'Lớp ' + (i + 1), hide: c.getAttribute('visible') === '0', lock: /locked=1/.test(c.getAttribute('style') || '') }));
+  return { id: 'p' + Math.random().toString(36).slice(2, 7), name: name || 'Trang', shapes, edges, layers };
 }
 async function freeImportDrawio(text, fileName) {
   const doc = new DOMParser().parseFromString(text, 'text/xml');
@@ -766,7 +771,9 @@ async function freeImportDrawio(text, fileName) {
     pages.push(drawioModelToPage(model, dg.getAttribute?.('name')));
   }
   if (!pages.length) throw new Error('Không thấy sơ đồ nào trong tệp .drawio');
-  freeLoad({ meta: { title: (fileName || 'Sơ đồ draw.io').replace(/\.(drawio|xml)$/i, '') }, grid: true, pages, cur: 0 });
+  const layers = []; const idOf = (name) => { let l = layers.find((q) => q.name === name); if (!l) { l = { id: 'L' + (layers.length + 1), name }; layers.push(l); } return l; };   // layers are shared by name across pages
+  for (const pg of pages) { for (const l of pg.layers || []) { const t = idOf(l.name); if (l.hide) t.hide = true; if (l.lock) t.lock = true; } for (const o of [...pg.shapes, ...pg.edges]) { if (o.lyName) o.ly = idOf(o.lyName).id; delete o.lyName; } delete pg.layers; }
+  freeLoad({ meta: { title: (fileName || 'Sơ đồ draw.io').replace(/\.(drawio|xml)$/i, '') }, grid: true, layers: layers.length ? layers : undefined, pages, cur: 0 });
 }
 
 // ---------- export, load ----------

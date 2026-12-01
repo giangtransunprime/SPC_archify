@@ -6,7 +6,8 @@ hộp lưu khi tải tệp, hộp mở tệp, hộp in PDF cho trang archify, th
 ```bash
 node tools/swimlane-editor/build.mjs                 # tạo swimlane-editor.html
 tools/swimlane-editor/mac-app/build.sh               # dựng build/SPC Flowchart.app
-tools/swimlane-editor/mac-app/build.sh --install     # dựng và cài vào /Applications
+tools/swimlane-editor/mac-app/build.sh --install     # dựng và cài vào /Applications (thay bản cũ)
+tools/swimlane-editor/mac-app/build.sh --zip         # thêm build/SPC-Flowchart-<phiên bản>.zip, xóa zip cũ
 ```
 
 Chỉ cần công cụ dòng lệnh của Swift (không cần Xcode) và Pillow để vẽ biểu tượng. Ứng dụng ký ad-hoc, nhắm arm64.
