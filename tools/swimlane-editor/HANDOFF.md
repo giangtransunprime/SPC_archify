@@ -27,6 +27,9 @@ Cách làm và ràng buộc đã kiểm bằng `archify finalize erd` (qua đủ
   (bảng, từng dòng cột, đường nối). Khi archify từ chối bố cục (bảng đè nhau, khóa ngoại thiếu đích...), editor
   chuyển sang bản nháp riêng để người dùng kéo cho hết lỗi, rồi tự chuyển lại. Trang cuối cùng đã qua cổng
   kiểm tra vẫn chỉ có khi chạy `archify finalize erd`.
+- **Xuất JSON lưới** (nút trong tab Bảng CSDL): gom cột theo khoảng ngang chồng nhau, hàng theo đỉnh bảng gần nhau,
+  ghi `row/col` kèm `tag` và `layout.mode: grid`. Nhóm không lấp đầy hình chữ nhật ô, hoặc hai bảng cùng ô, thì báo
+  rõ ô nào lệch và không xuất file. Trước khi lưu, editor chạy thử `renderErd` trên file sắp xuất.
 
 ## Dựng và kiểm
 
@@ -45,8 +48,6 @@ Không sửa tay file `.html` đã dựng.
 
 ## Việc nên làm tiếp (theo thứ tự)
 
-2. **Xuất theo lưới có nhóm.** Cho tùy chọn xuất `row/col` (gom cột theo x, hàng theo y) để giữ được nhóm
-   DIM/FACT/BRIDGE như trang mẫu của người dùng. Điều kiện của archify: các thành viên một nhóm phải lấp đầy một hình chữ nhật ô.
 3. **Ghi chú theo cột.** Trang mẫu có chữ "Nguồn" dài và ghi chú theo cột, nhưng schema chỉ có `name/type/key/references`.
    Hiện ghi chú đặt trong `type`. Cân nhắc mở rộng schema (`description` cho cột, `sublabel` hiển thị trong header).
 4. **Nối lưu đồ với bảng CSDL.** Cho bước swimlane có trường `system` trỏ tới một bảng, bấm để nhảy sang tab CSDL

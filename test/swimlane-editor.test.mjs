@@ -68,3 +68,24 @@ test('built editor previews an erd with the shared archify renderer and reports 
   assert.equal(report.entities[0].rows[1].y, 40 + report.entities[0].headerHeight + report.entities[0].rows[0].height);
   assert.equal(report.relationships.length, 1);
 });
+
+test('grid export keeps domain tags: archify draws one band per tag for row/col placement', () => {
+  assert.match(built, /function erdExportGrid\(\)/);
+  const [bundle] = [...built.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const sandbox = { URL, URLSearchParams, TextEncoder, TextDecoder, console };
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(`${bundle}\nglobalThis.ArchifyBrowser = ArchifyBrowser;`, sandbox);
+  const attrs = [{ name: 'id', type: 'bigint', key: 'pk' }];
+  const erd = {
+    schema_version: 1, diagram_type: 'erd', meta: { title: 'Lưới' }, layout: { mode: 'grid' },
+    entities: [
+      { id: 'D1', label: 'D1', tag: 'DIM', row: 0, col: 0, attributes: attrs },
+      { id: 'D2', label: 'D2', tag: 'DIM', row: 1, col: 0, attributes: attrs },
+      { id: 'F1', label: 'F1', tag: 'FACT', row: 0, col: 1, attributes: attrs },
+    ],
+    relationships: [{ from: 'F1', to: 'D1', fromCardinality: 'many', toCardinality: 'one' }],
+  };
+  const { html } = sandbox.ArchifyBrowser.buildErdPage(erd);
+  assert.equal((html.match(/class="er-band"/g) || []).length, 2);
+});

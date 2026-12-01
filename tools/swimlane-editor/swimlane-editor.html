@@ -62,6 +62,7 @@ button:disabled{opacity:.4;cursor:default}
     <span class="sep"></span>
     <button id="bFit" title="Thu phóng vừa khung">Vừa khung</button>
     <button id="bArr" title="Xếp lại các bảng thành lưới, gom theo nhóm">Tự xếp</button>
+    <button id="bJsonGrid" title="Xuất JSON đặt bảng theo ô lưới (hàng, cột) để archify vẽ khung nhóm DIM, FACT...">Xuất JSON lưới</button>
     <span class="sep"></span>
     </span>
     <button id="bJson">Xuất JSON</button>
@@ -56542,6 +56543,53 @@ function erdOut() {
   }
   return o;
 }
+// Grid export. Columns are the groups of tables whose horizontal spans overlap, rows the groups whose tops lie
+// within one header of each other; the cell of a table is its (row, col) rank. archify draws a domain band only
+// when the tables of one tag fill a solid rectangle of cells, so anything else is reported, never exported.
+const cellName = (r, c) => 'hàng ' + (r + 1) + ', cột ' + (c + 1);
+function erdGridPlan() {
+  const ts = E.entities, errors = [];
+  const byX = [...ts].sort((a, b) => a.pos[0] - b.pos[0]), col = new Map();
+  let ci = -1, end = -Infinity;
+  for (const t of byX) { if (t.pos[0] >= end) ci++; col.set(t.id, ci); end = Math.max(end, t.pos[0] + tw(t)); }
+  const byY = [...ts].sort((a, b) => a.pos[1] - b.pos[1] || a.pos[0] - b.pos[0]), row = new Map();
+  let ri = -1, anchor = -Infinity;
+  for (const t of byY) { if (t.pos[1] - anchor > HEAD_H + 18) { ri++; anchor = t.pos[1]; } row.set(t.id, ri); }
+  const cells = new Map();
+  for (const t of ts) {
+    const k = row.get(t.id) + ',' + col.get(t.id), o = cells.get(k);
+    if (o) errors.push('Bảng ' + o.label + ' và ' + t.label + ' cùng rơi vào ô ' + cellName(row.get(t.id), col.get(t.id)) + '. Kéo một trong hai bảng sang hàng hoặc cột khác cho tách nhau.');
+    else cells.set(k, t);
+  }
+  const tags = new Map();
+  for (const t of ts) if (t.tag) (tags.get(t.tag) || tags.set(t.tag, []).get(t.tag)).push(t);
+  for (const [tag, ms] of tags) {
+    const rs = ms.map((t) => row.get(t.id)), cs = ms.map((t) => col.get(t.id));
+    const [r0, r1, c0, c1] = [Math.min(...rs), Math.max(...rs), Math.min(...cs), Math.max(...cs)];
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const held = cells.get(r + ',' + c);
+      if (held && held.tag === tag) continue;
+      errors.push('Nhóm ' + tag + ' chưa lấp đầy một hình chữ nhật ô: ô ' + cellName(r, c) + (held ? ' đang do bảng ' + held.label + (held.tag ? ' (nhóm ' + held.tag + ')' : ' (chưa có nhóm)') + ' giữ' : ' còn trống')
+        + '. Xếp các bảng của nhóm thành một hàng, một cột hoặc một khối đầy ô, hoặc bỏ nhóm của bảng lệch.');
+    }
+  }
+  return { errors, row, col };
+}
+function erdOutGrid() {
+  const bad = erdIssues(); if (bad.length) return { errors: bad };
+  const plan = erdGridPlan(); if (plan.errors.length) return { errors: plan.errors };
+  const o = erdOut();
+  for (const t of o.entities) { const m = tbl(t.id); delete t.pos; t.row = plan.row.get(t.id); t.col = plan.col.get(t.id); if (m.tag) t.tag = m.tag; }
+  o.layout = { mode: 'grid' };
+  try { ArchifyBrowser.buildErdPage(o); } catch (e) { return { errors: ['archify không vẽ được bố cục lưới này: ' + ArchifyBrowser.diagnosticsOf(e).join(' | ')] }; }
+  return { out: o };
+}
+function erdExportGrid() {
+  const r = erdOutGrid();
+  if (r.errors) { say('Chưa xuất được bản lưới: ' + r.errors[0] + (r.errors.length > 1 ? ' (còn ' + (r.errors.length - 1) + ' lỗi nữa)' : ''), true); return; }
+  save(erdFile() + '.grid.erd.json', JSON.stringify(r.out, null, 2), 'application/json');
+  say('Đã xuất JSON lưới: archify tự tính vị trí theo hàng và cột nên bảng có thể xê dịch so với trên màn hình, nhóm được vẽ thành khung.');
+}
 const erdFile = () => slug(E.meta?.title).toLowerCase().replace(/_/g, '-') || 'so-do-csdl';
 function erdExportJson() {
   const bad = erdIssues(); if (bad.length) { say('Chưa xuất được: ' + bad[0] + (bad.length > 1 ? ' (và ' + (bad.length - 1) + ' lỗi nữa)' : ''), true); return; }
@@ -56650,9 +56698,9 @@ function setTab(t) {
 let erdFitted = false;
 $('tFlow').onclick = () => setTab('flow'); $('tErd').onclick = () => setTab('erd');
 $('bTbl').onclick = addTable; $('bAddCol').onclick = () => addCol(); $('bDelE').onclick = delSelErd;
-$('bFit').onclick = erdFit; $('bArr').onclick = autoArrange;
+$('bJsonGrid').onclick = erdExportGrid; $('bFit').onclick = erdFit; $('bArr').onclick = autoArrange;
 window.addEventListener('resize', () => { if (tab === 'erd') erdDraw(); });
-window.__erd = { get E() { return E; }, out: erdOut, issues: erdIssues, linkFK, emut, setTab, load: erdLoad };
+window.__erd = { get E() { return E; }, out: erdOut, outGrid: erdOutGrid, issues: erdIssues, linkFK, emut, setTab, load: erdLoad };
 if ($('seedErd').dataset.tab === 'erd') setTab('erd');
 
 </script>
