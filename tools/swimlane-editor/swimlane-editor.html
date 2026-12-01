@@ -237,7 +237,7 @@ body.in-app .bar{padding-top:8px}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 2.5.1</p>
+    <p class="startver">Phiên bản 2.7.2</p>
   </div>
 </div>
 <div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
@@ -58472,8 +58472,13 @@ function midArrows(pts, dir, color) {   // filter direction like Power BI: small
   if (dir === 'ab') return tri(mid, 1); if (dir === 'ba') return tri(mid, -1);
   return tri({ x: mid.x - t.x * 8, y: mid.y - t.y * 8 }, -1) + tri({ x: mid.x + t.x * 8, y: mid.y + t.y * 8 }, 1);
 }
+const REL_COLORS = ['#1f6feb', '#0f9d58', '#c2185b', '#e08600', '#d1361b', '#8e44ad', '#00838f', '#5b6b7a'];
+function relColor(e) {   // a relationship between two tables gets its own colour (stable per line) unless the user picked one; the linked fields wear the same colour
+  if (!erdEdge(e)) return e.color || '#1d1d1f'; if (e.color && e.color !== '#1d1d1f' && e.color !== '#4b5563') return e.color;   // the two old default greys count as 'not chosen'
+  let h = 7; for (const c of String(e.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return REL_COLORS[h % REL_COLORS.length];
+}
 function edgeMarkup(e, selected, lit) {   // lit: true = related to the focus (glows), false = dimmed, undefined = no focus
-  const pts = edgePts(e), color = e.color || '#1d1d1f', sw = e.sw || 1.6, d = pts.map((p) => p.x + ',' + p.y).join(' ');
+  const pts = edgePts(e), color = relColor(e), sw = e.sw || 1.6, d = pts.map((p) => p.x + ',' + p.y).join(' ');
   let m = `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round"${dashOf(e) ? ` stroke-dasharray="${dashOf(e)}"` : ''}/>`;
   const n = pts.length; m += midArrows(pts, e.fdir, color);
   if (e.arrow === 'end' || e.arrow === 'both') m += arrowMarkup(pts[n - 1], pts[n - 2], color, sw);
@@ -58487,13 +58492,30 @@ function edgeMarkup(e, selected, lit) {   // lit: true = related to the focus (g
   if (lit) m = `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="${sw + 7}" stroke-opacity=".22" stroke-linejoin="round" pointer-events="none"/><polyline points="${d}" fill="none" stroke="#007aff" stroke-width="${sw + 2.5}" stroke-opacity=".55" stroke-linejoin="round" pointer-events="none"/>` + m;
   return `<g data-e="${e.id}"${lit === false ? ' opacity=".18"' : ''}>${m}</g>`;
 }
-function litEdges() {   // edges that belong to what the user is pointing at: a hovered field, else the selected tables / relationship
-  if (fHoverRow && !fDrag) return new Set(F.edges.filter((e) => ['a', 'b'].some((k) => e[k].shape === fHoverRow.id && e[k].row === fHoverRow.row)).map((e) => e.id));
+let fPin = null, fHoverEdge = null, fEditT = 0;   // fPin = {id,row}: a table (row -1) or a field kept lit by double-click
+function litEdges() {   // edges that belong to what the user points at: a pinned field/table, else a hovered line or field, else the selection
+  const touching = (pred) => new Set(F.edges.filter((e) => ['a', 'b'].some((k) => pred(e[k]))).map((e) => e.id));
+  if (fPin) { if (fShape(fPin.id)) return touching((q) => q.shape === fPin.id && (fPin.row < 0 || q.row === fPin.row)); fPin = null; }
+  if (fDrag) return null;
+  if (fHoverEdge && fEdge(fHoverEdge)) return new Set([fHoverEdge]);
+  if (fHoverRow) return touching((q) => q.shape === fHoverRow.id && q.row === fHoverRow.row);
   const shp = [...fSel].filter((id) => fShape(id)), ed = [...fSel].filter((id) => fEdge(id));
   if (!shp.length && !ed.length) return null;
   const set = new Set(ed);
   for (const e of F.edges) if (['a', 'b'].some((k) => e[k].shape && shp.includes(e[k].shape))) set.add(e.id);
   return set.size ? set : null;
+}
+function relStripes() {   // coloured bar at the left of every field that takes part in a relationship, same colour as its line
+  let o = ''; const used = {};
+  for (const e of F.edges.filter(fVisible)) {
+    if (!erdEdge(e)) continue;
+    for (const k of ['a', 'b']) {
+      const q = fShape(e[k].shape), r = e[k].row; if (!q || !(r >= 0) || !(q.attrs || [])[r]) continue;
+      const key = q.id + ':' + r, n = used[key] = (used[key] || 0) + 1;
+      o += `<rect x="${q.x + 1 + (n - 1) * 5}" y="${erdTop(q) + r * ERD_ROW + 2}" width="4" height="${ERD_ROW - 4}" rx="2" fill="${relColor(e)}" pointer-events="none"/>`;
+    }
+  }
+  return o;
 }
 const HANDLE = 7;
 const rotHandle = (s) => rotAbout(s, s.x + s.w / 2, s.y - 30, 1);
@@ -58505,9 +58527,12 @@ const bdOn = () => F.backdrop && (fRenderPage === null ? (F.cur || 0) : fRenderP
 function freeContent(withUi) {
   let m = '';
   if (bdOn()) m += `<svg x="0" y="0" width="${F.backdrop.w}" height="${F.backdrop.h}" viewBox="0 0 ${F.backdrop.w} ${F.backdrop.h}" overflow="visible" pointer-events="none" data-bd="1">${F.backdrop.inner}</svg>`;
-  for (const s of F.shapes.filter(fVisible)) m += `<g data-s="${s.id}"${s.rot ? ` transform="rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})"` : ''}>${shapeBody(s)}${shapeText(s)}</g>`;
+  const lit = withUi ? litEdges() : null; let inv = null;
+  if (lit && fPin) { inv = new Set([fPin.id]); for (const id of lit) { const e = fEdge(id); if (e) { inv.add(e.a.shape); inv.add(e.b.shape); } } }   // pinned: tables with no link to it fade away
+  for (const s of F.shapes.filter(fVisible)) m += `<g data-s="${s.id}"${s.rot ? ` transform="rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})"` : ''}${inv && s.type === 'erd' && !inv.has(s.id) ? ' opacity=".3"' : ''}>${shapeBody(s)}${shapeText(s)}</g>`;
+  m += relStripes();
   // edges are drawn under the shapes' text but over their fill, like draw.io connectors
-  const lit = withUi ? litEdges() : null, edges = F.edges.filter(fVisible).map((e) => edgeMarkup(e, withUi && fSel.has(e.id), lit ? lit.has(e.id) : undefined)).join('');
+  const edges = F.edges.filter(fVisible).map((e) => edgeMarkup(e, withUi && fSel.has(e.id), lit ? lit.has(e.id) : undefined)).join('');
   return edges + m + (withUi ? freeOverlay() : '');
 }
 function freeOverlay() {
@@ -58524,6 +58549,8 @@ function freeOverlay() {
       for (const p of ['t', 'b']) { const q = portOut(s, p); o += `<circle cx="${q.x}" cy="${q.y}" r="6" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; }
     } else for (const p of ['t', 'r', 'b', 'l']) { const q = portOut(s, p); o += `<circle cx="${q.x}" cy="${q.y}" r="6" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; }
   }
+  { const lit = litEdges();
+    if (lit) for (const id of lit) { const e = fEdge(id); if (!e || !erdEdge(e)) continue; for (const k of ['a', 'b']) { const q = fShape(e[k].shape), r = e[k].row; if (q && r >= 0 && (q.attrs || [])[r]) o += `<rect x="${q.x + 2}" y="${erdTop(q) + r * ERD_ROW}" width="${q.w - 4}" height="${ERD_ROW}" rx="4" fill="${relColor(e)}" fill-opacity=".22" pointer-events="none"/>`; } } }
   if (fHoverRow && !fDrag) { const hs = fShape(fHoverRow.id); if (hs && hs.type === 'erd' && (hs.attrs || [])[fHoverRow.row]) { const ry = erdTop(hs) + fHoverRow.row * ERD_ROW, cy = ry + ERD_ROW / 2; o += `<rect x="${hs.x + 2}" y="${ry}" width="${hs.w - 4}" height="${ERD_ROW}" rx="4" fill="#007aff" fill-opacity=".09" pointer-events="none"/>`; if (!fSel.has(hs.id)) for (const px of [hs.x - 13, hs.x + hs.w + 13]) o += `<circle cx="${px}" cy="${cy}" r="5" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; } }
   if (fHover && fDrag?.kind === 'edge') { const s = fShape(fHover); if (s) o += `<rect x="${s.x - 4}" y="${s.y - 4}" width="${s.w + 8}" height="${s.h + 8}" rx="6" fill="#007aff" fill-opacity=".1" stroke="#007aff" stroke-width="2" pointer-events="none"/>`; }
   for (const id of fSel) {
@@ -58742,12 +58769,13 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
 (() => {
   const svg = $('freeSvg'), stage = $('freeCanvas');
   svg.addEventListener('pointerdown', (ev) => {
+    clearTimeout(fEditT);
     if (ev.button !== 0 && ev.button !== 1) return;
     $('freeEdit')?.remove();
     const [x, y] = fworld(ev), h = ev.button === 1 || fSpace ? null : fhit(x, y);
     svg.setPointerCapture(ev.pointerId);
     if (ev.button === 1 || fSpace) { fDrag = { kind: 'pan', sx: ev.clientX, sy: ev.clientY, vx: fvp.x, vy: fvp.y }; return; }
-    if (!h) { if (!ev.shiftKey && fSel.size) { fSel = new Set(); freePanel(); } fDrag = { kind: 'band', x0: x, y0: y, x, y, base: ev.shiftKey ? [...fSel] : [] }; freeDraw(); return; }
+    if (!h) { fPin = null; if (!ev.shiftKey && fSel.size) { fSel = new Set(); freePanel(); } fDrag = { kind: 'band', x0: x, y0: y, x, y, base: ev.shiftKey ? [...fSel] : [] }; freeDraw(); return; }
     if (h.t === 'eend') { fDrag = { kind: 'eend', id: h.id, k: h.k, before: fSnap(), moved: false }; return; }
     if (h.t === 'rotate') { fDrag = { kind: 'rotate', id: h.id, before: fSnap(), moved: false }; return; }
     if (h.t === 'ewp' && ev.altKey) { fmut(() => { const e = fEdge(h.id); e.wp.splice(h.i, 1); if (!e.wp.length) delete e.wp; }, true); return; }   // Alt + click removes a waypoint
@@ -58771,7 +58799,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     fDrag = { kind: 'move', ids, orig: Object.fromEntries(ids.map((i) => [i, [fShape(i).x, fShape(i).y]])), x0: x, y0: y, before: fSnap(), moved: false, primary: h.id, edit: edit0 && (edit0.row >= 0 || y < sh0.y + ERD_HEAD) ? edit0 : null };
     freeDraw();
   });
-  svg.addEventListener('pointerleave', () => { if (fHoverRow) { fHoverRow = null; freeDraw(); } });
+  svg.addEventListener('pointerleave', () => { if (fHoverRow || fHoverEdge) { fHoverRow = null; fHoverEdge = null; freeDraw(); } });
   svg.addEventListener('pointermove', (ev) => {
     if (!fDrag) { hoverErd(ev); return; }
     if (fDrag.kind === 'pan') { fvp.x = fDrag.vx + ev.clientX - fDrag.sx; fvp.y = fDrag.vy + ev.clientY - fDrag.sy; freeDraw(); return; }
@@ -58830,13 +58858,13 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
       fSel = expandGroups([...d.base, ...hit, ...hitE]); freeDraw(); freePanel(); return;
     }
     const commit = () => { fHist.push(d.before); if (fHist.length > 150) fHist.shift(); fFut = []; autosave(); freeDraw(); freePanel(); };
-    if (['move', 'moveE', 'resize', 'rotate', 'ebend', 'ewp'].includes(d.kind)) { if (d.moved) commit(); else { freeDraw(); if (d.edit) erdEdit(d.primary, d.edit.row, d.edit.part); } return; }
+    if (['move', 'moveE', 'resize', 'rotate', 'ebend', 'ewp'].includes(d.kind)) { if (d.moved) commit(); else { freeDraw(); if (d.edit) { const ed = d.edit, pid = d.primary; clearTimeout(fEditT); fEditT = setTimeout(() => erdEdit(pid, ed.row, ed.part), 280); } } return; }
     if (d.kind === 'edge') {
       if (!d.moved) { freeDraw(); return; }
       const t = fhit(x, y), tgt = t && (t.t === 'shape' || t.t === 'port') ? fShape(t.id) : null, id = fNewId('e');
       const src = endAt(d.from), b = tgt && (tgt.id !== d.from.shape || tgt.type === 'erd') ? endFor(tgt, x, y, src) : { x: fsnap(x), y: fsnap(y) };
       const rel = d.from.row !== undefined || (b.row !== undefined);   // field to field: a relationship, drawn as an elbow line with 1 and N
-      fmut(() => { F.edges.push({ id, ly: F.curLayer, a: d.from, b, kind: rel ? 'elbow' : 'straight', arrow: rel ? 'none' : 'end', dash: false, color: rel ? '#4b5563' : '#1d1d1f', sw: 1.6, ...(rel ? { ca: 'N', cb: '1' } : {}) }); });
+      fmut(() => { F.edges.push({ id, ly: F.curLayer, a: d.from, b, kind: rel ? 'elbow' : 'straight', arrow: rel ? 'none' : 'end', dash: false, color: rel ? '' : '#1d1d1f', sw: 1.6, ...(rel ? { ca: 'N', cb: '1' } : {}) }); });
       fSel = new Set([id]); freeDraw(); freePanel(); return;
     }
     if (d.kind === 'eend') {
@@ -58847,7 +58875,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
   });
   svg.addEventListener('dblclick', (ev) => {
     const [x, y] = fworld(ev), h = fhit(x, y);
-    if (h && h.t === 'shape' && fShape(h.id)?.type === 'erd') { const q = fShape(h.id); fSel = new Set([h.id]); freeDraw(); freePanel(); const i = erdRowAt(q, y); erdEdit(h.id, i >= 0 ? i : -1, x > q.x + q.w * 0.55 ? 'type' : 'name'); }
+    if (h && h.t === 'shape' && fShape(h.id)?.type === 'erd') { clearTimeout(fEditT); document.getElementById('freeEdit')?.remove(); const q = fShape(h.id), i = erdRowAt(q, y), row = y < q.y + ERD_HEAD ? -1 : i; fPin = fPin && fPin.id === h.id && fPin.row === row ? null : { id: h.id, row }; fSel = new Set([h.id]); freeDraw(); freePanel(); }   // double-click lights every link of the field (or table) and keeps it lit; again to release
     else if (h && h.t === 'edge' && fEdge(h.id) && erdEdge(fEdge(h.id))) openRelDialog(h.id);
     else if (h && (h.t === 'shape' || h.t === 'edge')) freeEditText(h.id);
     else if (!h && bdOn() && !ev.altKey && x >= 0 && y >= 0 && x <= F.backdrop.w && y <= F.backdrop.h && window.editBackdropSource) editBackdropSource();   // double-click the diagram itself: edit its source tab (Alt + double-click still adds text)
@@ -58875,8 +58903,9 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
 function hoverErd(ev) {   // a table row under the cursor lights up and offers connector dots without selecting the table first
   if (tab !== 'free') return; const [x, y] = fworld(ev); let hit = null;
   for (let i = F.shapes.length - 1; i >= 0; i--) { const q = F.shapes[i]; if (q.type !== 'erd' || !fFree(q)) continue; if (x >= q.x - 18 && x <= q.x + q.w + 18 && y >= q.y && y <= q.y + q.h) { const row = erdRowAt(q, y); if (row >= 0) hit = { id: q.id, row }; break; } }
-  const same = (!hit && !fHoverRow) || (hit && fHoverRow && hit.id === fHoverRow.id && hit.row === fHoverRow.row);
-  if (!same) { fHoverRow = hit; freeDraw(); }
+  let he = null; if (!hit) { const h = fhit(x, y); if (h && h.t === 'edge' && fEdge(h.id) && erdEdge(fEdge(h.id))) he = h.id; }
+  const same = ((!hit && !fHoverRow) || (hit && fHoverRow && hit.id === fHoverRow.id && hit.row === fHoverRow.row)) && he === fHoverEdge;
+  if (!same) { fHoverRow = hit; fHoverEdge = he; freeDraw(); }
 }
 function erdAddField(id) {
   const q = fShape(id); if (!q) return; fmut(() => { fShape(id).attrs.push({ name: '', type: '', key: '' }); }, true); erdEdit(id, fShape(id).attrs.length - 1, 'name');
@@ -58929,7 +58958,7 @@ document.addEventListener('keydown', (ev) => {
   else if (mod && key === 'g') { ev.preventDefault(); ev.shiftKey ? ungroupSel() : groupSel(); }
   else if (mod && key === 'z') { ev.preventDefault(); ev.shiftKey ? freeRedo() : freeUndo(); }
   else if (mod && key === 'y') { ev.preventDefault(); freeRedo(); }
-  else if (ev.key === 'Escape') { fSel = new Set(); freeDraw(); freePanel(); }
+  else if (ev.key === 'Escape') { fSel = new Set(); fPin = null; freeDraw(); freePanel(); }
   else if (key.startsWith('arrow') && fSel.size) {
     ev.preventDefault(); const st = ev.shiftKey ? 50 : 10, dx = key === 'arrowleft' ? -st : key === 'arrowright' ? st : 0, dy = key === 'arrowup' ? -st : key === 'arrowdown' ? st : 0;
     fmut(() => { for (const id of fSel) { const s = fShape(id); if (s) { s.x += dx; s.y += dy; } } });
@@ -59000,7 +59029,7 @@ function openRelDialog(focusId) {
       q('#nTa').onchange = (e) => { nw.ta = e.target.value; nw.fa = 0; draw(); }; q('#nTb').onchange = (e) => { nw.tb = e.target.value; nw.fb = 0; draw(); };
       q('#nFa').onchange = (e) => { nw.fa = +e.target.value; }; q('#nFb').onchange = (e) => { nw.fb = +e.target.value; }; q('#nCard').onchange = (e) => { nw.card = e.target.value; };
       q('#nGo').onclick = () => {
-        const c = RCARD.find((x) => x[0] === nw.card), id = fNewId('e'); fmut(() => { const e = { id, ly: F.curLayer, a: { shape: nw.ta, port: 'r', row: nw.fa }, b: { shape: nw.tb, port: 'l', row: nw.fb }, kind: 'elbow', arelrow: 'none', color: '#4b5563', sw: 1.6, ca: c[1], cb: c[2] }; if (e.a.row < 0) delete e.a.row; if (e.b.row < 0) delete e.b.row; autoPorts(e); F.edges.push(e); });
+        const c = RCARD.find((x) => x[0] === nw.card), id = fNewId('e'); fmut(() => { const e = { id, ly: F.curLayer, a: { shape: nw.ta, port: 'r', row: nw.fa }, b: { shape: nw.tb, port: 'l', row: nw.fb }, kind: 'elbow', arelrow: 'none', color: '', sw: 1.6, ca: c[1], cb: c[2] }; if (e.a.row < 0) delete e.a.row; if (e.b.row < 0) delete e.b.row; autoPorts(e); F.edges.push(e); });
         focusId = id; draw(); box.querySelector('.relrow.hot')?.scrollIntoView({ block: 'nearest' });
       };
     }

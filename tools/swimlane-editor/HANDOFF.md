@@ -104,3 +104,9 @@ Không sửa tay file `.html` đã dựng.
 ## 2.5.x–2.6.0 (canvas tự do)
 - Bấm vào một trường của bảng CSDL đang được chọn → mở ô sửa tại chỗ (`erdEdit`, có chốt blur `born`); Esc bỏ trường trống mới thêm.
 - 2.6.0: làm sáng quan hệ như Power BI. `litEdges()` trong canvas-pane.js: rê vào một trường → chỉ đường của trường đó sáng; chọn bảng/đường → các đường liên quan sáng (viền xanh), phần còn lại mờ (opacity .18). Chỉ vẽ khi `withUi`, nên xuất PNG/PDF/HTML không bị ảnh hưởng.
+
+## 2.7.x (quan hệ có màu, rê chuột và nhấp đúp)
+- `relColor(e)`: mỗi quan hệ bảng–bảng tự có màu riêng (băm theo id, bảng `REL_COLORS`), trừ khi người dùng chọn màu (hai màu xám mặc định cũ `#1d1d1f` và `#4b5563` coi như chưa chọn). `relStripes()` vẽ vạch màu 4px bên trái mỗi trường tham gia quan hệ, trùng màu đường. Có trong cả bản xuất.
+- Rê chuột (nhẹ): vào trường hoặc vào đường quan hệ → đường liên quan sáng, đường khác mờ, hai trường hai đầu được tô màu. Chỉ khi chỉnh sửa.
+- Nhấp đúp (ghim): vào trường hoặc tiêu đề bảng → `fPin`, giữ sáng cho tới khi nhấp đúp lại cùng chỗ, bấm vùng trống hoặc Esc; bảng không liên quan mờ còn 30%.
+- Sửa trường: bấm vào trường của bảng đang chọn, chờ 280ms mới mở ô sửa (nhấp đúp huỷ ô sửa để ghim). Nhấp đúp vào đường quan hệ vẫn mở hộp thoại quan hệ.
