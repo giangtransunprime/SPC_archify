@@ -161,7 +161,7 @@ body.in-app .bar{padding-top:8px}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 1.2.0</p>
+    <p class="startver">Phiên bản 1.3.0</p>
   </div>
 </div>
 <script id="seed" type="application/json">{"schema_version":1,"diagram_type":"swimlane","meta":{"title":"Order Fulfilment Swimlane","output":"examples/swimlane-order-fulfilment-rendered.html","quality_profile":"showcase"},"lanes":[{"id":"customer","label":"Customer"},{"id":"sales","label":"Sales team"},{"id":"warehouse","label":"Warehouse"},{"id":"finance","label":"Finance"},{"id":"issues","label":"Returns","variant":"exception"}],"steps":[{"id":"order","lane":"customer","type":"external","label":"1. Place order","description":"The customer places an order on the web shop or by message.","system":"Web shop, chat"},{"id":"check","lane":"sales","shape":"decision","label":"2. In stock?","description":"Sales checks the available stock for every line of the order.","system":"Stock sheet"},{"id":"confirm","lane":"sales","type":"frontend","label":"3. Confirm order","tag":"customer notified","description":"Sales confirms the order and sends the pick instruction to the warehouse.","system":"Order form"},{"id":"pick","lane":"warehouse","type":"backend","label":"4. Pick and ship","description":"The warehouse picks, packs and ships the goods, then records the stock movement.","system":"Delivery note"},{"id":"invoice","lane":"finance","type":"database","label":"5. Issue invoice","description":"Finance issues the invoice once delivery is confirmed and posts it to the ledger.","system":"Invoice, ledger"},{"id":"return","lane":"issues","type":"security","label":"6. Handle return","description":"A returned or damaged item is booked back into stock and the invoice is adjusted.","system":"Return slip"}],"edges":[{"from":"order","to":"check","label":"order","variant":"emphasis"},{"from":"check","to":"confirm","label":"yes","variant":"default"},{"from":"confirm","to":"pick","label":"pick list","variant":"emphasis"},{"from":"pick","to":"invoice","label":"delivered","variant":"default"},{"from":"pick","to":"return","label":"returned","variant":"security"}],"cards":[{"dot":"emerald","title":"How to read it","items":["Each column is one role and time runs top to bottom","The description beside a row explains the step in that row"]}]}</script>
@@ -58228,8 +58228,17 @@ function endPt(e, k) {
   return { x: end.x, y: end.y, side: null };
 }
 const NORMAL = { t: [0, -1], r: [1, 0], b: [0, 1], l: [-1, 0] };
+const ctrlPts = (e) => [endPt(e, 'a'), ...(e.kind === 'elbow' ? [] : e.wp || []), endPt(e, 'b')];   // the points a user can grab on a straight or curved line
 function edgePts(e) {
   const A = endPt(e, 'a'), B = endPt(e, 'b');
+  if (e.kind === 'curved' && e.wp?.length) {   // a smooth curve through every waypoint (Catmull-Rom, sampled)
+    const c = [A, ...e.wp, B], out = [];
+    for (let i = 0; i < c.length - 1; i++) {
+      const p0 = c[i - 1] || c[i], p1 = c[i], p2 = c[i + 1], p3 = c[i + 2] || c[i + 1];
+      for (let k = 0; k < 14; k++) { const t = k / 14, t2 = t * t, t3 = t2 * t; out.push({ x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3), y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3) }); }
+    }
+    out.push({ x: B.x, y: B.y }); return out;
+  }
   if (e.kind === 'curved') {   // a cubic curve leaving each glued end along its side, sampled into a polyline
     const dist = Math.hypot(B.x - A.x, B.y - A.y), d = Math.min(120, 30 + dist * 0.35);
     const dir = (P, Q) => (P.side ? NORMAL[P.side] : [(Q.x - P.x) / (dist || 1), (Q.y - P.y) / (dist || 1)]);
@@ -58348,7 +58357,8 @@ function edgeMarkup(e, selected) {
 }
 const HANDLE = 7;
 const rotHandle = (s) => rotAbout(s, s.x + s.w / 2, s.y - 30, 1);
-const bendHandle = (e) => { if (e.kind === 'curved') { const p = edgePts(e), m = p[12]; return { x: m.x, y: m.y, curve: true }; } if (e.kind !== 'elbow') return null; const p = edgePts(e); return p.length === 4 ? { x: (p[1].x + p[2].x) / 2, y: (p[1].y + p[2].y) / 2, horizontal: Math.abs(p[1].y - p[2].y) < 0.01 } : null; };
+const bendHandle = (e) => { if (e.kind === 'curved') { if (e.wp?.length || !e.cp) return null;   // old files keep their single drag point
+    const p = edgePts(e), m = p[12]; return { x: m.x, y: m.y, curve: true }; } if (e.kind !== 'elbow') return null; const p = edgePts(e); return p.length === 4 ? { x: (p[1].x + p[2].x) / 2, y: (p[1].y + p[2].y) / 2, horizontal: Math.abs(p[1].y - p[2].y) < 0.01 } : null; };
 function handlesOf(s) { const [x0, y0, x1, y1] = rectOfS(s), xm = (x0 + x1) / 2, ym = (y0 + y1) / 2; return { nw: [x0, y0], n: [xm, y0], ne: [x1, y0], e: [x1, ym], se: [x1, y1], s: [xm, y1], sw: [x0, y1], w: [x0, ym] }; }
 function freeContent(withUi) {
   let m = '';
@@ -58371,8 +58381,8 @@ function freeOverlay() {
   for (const id of fSel) {
     const e = fEdge(id); if (!e) continue;
     for (const k of ['a', 'b']) { const p = endPt(e, k); o += `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#fff" stroke="#007aff" stroke-width="2" data-eend="${e.id}:${k}"/>`; }
-    if (e.kind === 'straight' || !e.kind) {   // waypoint handles: round = existing point, small diamond = drag to add one
-      const pts = edgePts(e);
+    if (e.kind !== 'elbow') {   // waypoint handles: round = existing point, small diamond = drag to add one
+      const pts = ctrlPts(e);
       for (let i = 0; i < pts.length - 1; i++) { const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2; o += `<rect x="${mx - 4}" y="${my - 4}" width="8" height="8" transform="rotate(45 ${mx} ${my})" fill="#fff" stroke="#007aff" stroke-width="1.5" opacity=".8"/>`; }
       for (const q of e.wp || []) o += `<circle cx="${q.x}" cy="${q.y}" r="5" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`;
     }
@@ -58544,10 +58554,10 @@ function fhit(x, y) {
   for (const id of fSel) {
     const e = fEdge(id); if (!e) continue; let hitW = null;
     for (const kk of ['a', 'b']) { const p = endPt(e, kk); if (Math.hypot(x - p.x, y - p.y) < 9 * k) return { t: 'eend', id, k: kk }; }
-    if (e.kind === 'straight' || !e.kind) {
+    if (e.kind !== 'elbow') {
       (e.wp || []).forEach((q, i) => { if (!hitW && Math.hypot(x - q.x, y - q.y) < 9 * k) hitW = { t: 'ewp', id, i }; });
       if (hitW) return hitW;
-      const pts = edgePts(e);
+      const pts = ctrlPts(e);
       for (let i = 0; i < pts.length - 1; i++) { const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2; if (Math.hypot(x - mx, y - my) < 8 * k) return { t: 'emid', id, i }; }
     }
     const bh = bendHandle(e); if (bh && Math.hypot(x - bh.x, y - bh.y) < 9 * k) return { t: 'ebend', id, horizontal: bh.horizontal, curve: bh.curve };
@@ -58802,7 +58812,7 @@ function freePanel0() {
   }
 }
 function bindFree(p, id) {
-  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; delete o.wp; } });
+  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; if (v === 'elbow') delete o.wp; } });
   p.querySelectorAll('[data-f]').forEach((el) => {
     const f = el.dataset.f;
     if (el.classList.contains('sw')) { el.onclick = () => set(f, el.dataset.v); return; }
@@ -58928,7 +58938,7 @@ function drawioModelToPage(model, name) {
     }
     for (const k of ['a', 'b']) delete ends[k].target;
     edges.push({ lyName: lname(layerOf(c)), id: 'e' + en++, a: ends.a, b: ends.b, kind: o.curved === '1' ? 'curved' : /orthogonal|elbow/i.test(o.edgeStyle || '') ? 'elbow' : 'straight', arrow: o.endArrow === 'none' ? (o.startArrow && o.startArrow !== 'none' ? 'none' : 'none') : (o.startArrow && o.startArrow !== 'none' ? 'both' : 'end'), dash: o.dashed === '1', color: o.strokeColor || '#1d1d1f', sw: +o.strokeWidth || 1.6, ...(htmlText(c.getAttribute('value')) ? { label: htmlText(c.getAttribute('value')) } : {}) });
-    { const ne = edges[edges.length - 1], wps = [...(g?.querySelectorAll('Array[as="points"] > mxPoint') || [])].map((q) => ({ x: Math.round(+q.getAttribute('x') || 0), y: Math.round(+q.getAttribute('y') || 0) })); if (wps.length && ne.kind === 'straight') ne.wp = wps; }
+    { const ne = edges[edges.length - 1], wps = [...(g?.querySelectorAll('Array[as="points"] > mxPoint') || [])].map((q) => ({ x: Math.round(+q.getAttribute('x') || 0), y: Math.round(+q.getAttribute('y') || 0) })); if (wps.length && ne.kind !== 'elbow') ne.wp = wps; }
   }
   const layers = layerCells.map((c, i) => ({ name: c.getAttribute('value') || 'Lớp ' + (i + 1), hide: c.getAttribute('visible') === '0', lock: /locked=1/.test(c.getAttribute('style') || '') }));
   return { id: 'p' + Math.random().toString(36).slice(2, 7), name: name || 'Trang', shapes, edges, layers };
