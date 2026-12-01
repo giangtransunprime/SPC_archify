@@ -40201,7 +40201,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
   }
   validate55.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
   var swimlaneSchema = validate58;
-  var schema308 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://github.com/tt-a1i/archify/schemas/swimlane.schema.json", "title": "Archify Vertical Swimlane Flowchart", "type": "object", "additionalProperties": false, "required": ["schema_version", "diagram_type", "meta", "lanes", "steps", "edges"], "properties": { "schema_version": { "const": 1 }, "diagram_type": { "const": "swimlane" }, "meta": { "type": "object", "additionalProperties": false, "required": ["title", "output"], "properties": { "title": { "type": "string", "minLength": 1 }, "locale": { "$ref": "common.schema.json#/$defs/locale" }, "translations": { "$ref": "common.schema.json#/$defs/translations" }, "subtitle": { "type": "string" }, "output": { "$ref": "common.schema.json#/$defs/portableOutputPath" }, "animation": { "enum": ["trace", "none"] }, "visual_preset": { "enum": ["classic", "signal-flow", "blueprint", "editorial"] }, "quality_profile": { "enum": ["standard", "showcase"] }, "repository": { "$ref": "common.schema.json#/$defs/repository" }, "views": { "$ref": "common.schema.json#/$defs/guidedViews" }, "legend": { "type": "object", "additionalProperties": false, "properties": { "mode": { "$ref": "common.schema.json#/$defs/legendMode" }, "entries": { "type": "object", "additionalProperties": false, "properties": { "frontend": { "$ref": "common.schema.json#/$defs/legendEntry" }, "backend": { "$ref": "common.schema.json#/$defs/legendEntry" }, "database": { "$ref": "common.schema.json#/$defs/legendEntry" }, "cloud": { "$ref": "common.schema.json#/$defs/legendEntry" }, "security": { "$ref": "common.schema.json#/$defs/legendEntry" }, "messagebus": { "$ref": "common.schema.json#/$defs/legendEntry" }, "external": { "$ref": "common.schema.json#/$defs/legendEntry" } } } } } } }, "lanes": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string", "minLength": 1 }, "variant": { "enum": ["normal", "exception"] } } } }, "layout": { "type": "object", "additionalProperties": false, "properties": { "laneWidth": { "type": "number", "minimum": 110, "maximum": 220, "description": "Width of each lane column in px." }, "descriptionWidth": { "type": "number", "minimum": 240, "maximum": 640, "description": "Width of the description column in px." }, "descriptionTitle": { "type": "string", "minLength": 1, "description": "Heading of the description column." } } }, "steps": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "lane", "label"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "lane": { "$ref": "common.schema.json#/$defs/id" }, "row": { "type": "integer", "minimum": 1, "description": "Row from the top. Defaults to one below the previous step; set the same row on two steps to place them side by side." }, "type": { "$ref": "common.schema.json#/$defs/componentType" }, "shape": { "enum": ["step", "decision"] }, "label": { "type": "string", "minLength": 1 }, "tag": { "type": "string" }, "number": { "type": "string", "minLength": 1, "description": "Step number shown in the description column; defaults to the step label prefix." }, "description": { "type": "string" }, "system": { "type": "string" }, "sources": { "$ref": "common.schema.json#/$defs/sourceReferences" } } } }, "edges": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "from": { "$ref": "common.schema.json#/$defs/id" }, "to": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string" }, "variant": { "$ref": "common.schema.json#/$defs/variant" }, "route": { "enum": ["auto", "side-first", "down-first"] }, "fromSide": { "enum": ["left", "right", "top", "bottom"] }, "toSide": { "enum": ["left", "right", "top", "bottom"] } } } }, "cards": { "$ref": "common.schema.json#/$defs/cards" } } };
+  var schema308 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://github.com/tt-a1i/archify/schemas/swimlane.schema.json", "title": "Archify Vertical Swimlane Flowchart", "type": "object", "additionalProperties": false, "required": ["schema_version", "diagram_type", "meta", "lanes", "steps", "edges"], "properties": { "schema_version": { "const": 1 }, "diagram_type": { "const": "swimlane" }, "meta": { "type": "object", "additionalProperties": false, "required": ["title", "output"], "properties": { "title": { "type": "string", "minLength": 1 }, "locale": { "$ref": "common.schema.json#/$defs/locale" }, "translations": { "$ref": "common.schema.json#/$defs/translations" }, "subtitle": { "type": "string" }, "output": { "$ref": "common.schema.json#/$defs/portableOutputPath" }, "animation": { "enum": ["trace", "none"] }, "visual_preset": { "enum": ["classic", "signal-flow", "blueprint", "editorial"] }, "quality_profile": { "enum": ["standard", "showcase"] }, "repository": { "$ref": "common.schema.json#/$defs/repository" }, "views": { "$ref": "common.schema.json#/$defs/guidedViews" }, "legend": { "type": "object", "additionalProperties": false, "properties": { "mode": { "$ref": "common.schema.json#/$defs/legendMode" }, "entries": { "type": "object", "additionalProperties": false, "properties": { "frontend": { "$ref": "common.schema.json#/$defs/legendEntry" }, "backend": { "$ref": "common.schema.json#/$defs/legendEntry" }, "database": { "$ref": "common.schema.json#/$defs/legendEntry" }, "cloud": { "$ref": "common.schema.json#/$defs/legendEntry" }, "security": { "$ref": "common.schema.json#/$defs/legendEntry" }, "messagebus": { "$ref": "common.schema.json#/$defs/legendEntry" }, "external": { "$ref": "common.schema.json#/$defs/legendEntry" } } } } } } }, "lanes": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string", "minLength": 1 }, "variant": { "enum": ["normal", "exception"] } } } }, "layout": { "type": "object", "additionalProperties": false, "properties": { "laneWidth": { "type": "number", "minimum": 110, "maximum": 220, "description": "Width of each lane column in px." }, "descriptionWidth": { "type": "number", "minimum": 240, "maximum": 640, "description": "Width of the description column in px." }, "descriptionTitle": { "type": "string", "minLength": 1, "description": "Heading of the description column." }, "columns": { "type": "array", "maxItems": 2, "description": "Up to two extra columns after the description, for a time, a form or any short fact per step. A step fills its cell with cells[columnId].", "items": { "type": "object", "additionalProperties": false, "required": ["id", "title"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "title": { "type": "string", "minLength": 1 }, "width": { "type": "number", "minimum": 70, "maximum": 300, "description": "Width of the column in px (default 120)." }, "spans": { "type": "array", "description": "One tall cell that covers every row from the step `from` to the step `to`, for a fact that belongs to several steps.", "items": { "type": "object", "additionalProperties": false, "required": ["from", "to", "text"], "properties": { "from": { "$ref": "common.schema.json#/$defs/id" }, "to": { "$ref": "common.schema.json#/$defs/id" }, "text": { "type": "string", "minLength": 1 } } } } } } } } }, "steps": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "lane", "label"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "lane": { "$ref": "common.schema.json#/$defs/id" }, "row": { "type": "integer", "minimum": 1, "description": "Row from the top. Defaults to one below the previous step; set the same row on two steps to place them side by side." }, "type": { "$ref": "common.schema.json#/$defs/componentType" }, "shape": { "enum": ["step", "decision", "terminator", "subprocess"], "description": "step: rounded box. decision: diamond. terminator: oval, for a first or last step. subprocess: box with a bar on each side, for a step that is itself a process." }, "cells": { "type": "object", "description": "Text for the step in each extra column, keyed by layout.columns[].id.", "additionalProperties": { "type": "string" } }, "label": { "type": "string", "minLength": 1 }, "tag": { "type": "string" }, "number": { "type": "string", "minLength": 1, "description": "Step number shown in the description column; defaults to the step label prefix." }, "description": { "type": "string" }, "system": { "type": "string" }, "sources": { "$ref": "common.schema.json#/$defs/sourceReferences" } } } }, "edges": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "from": { "$ref": "common.schema.json#/$defs/id" }, "to": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string" }, "variant": { "$ref": "common.schema.json#/$defs/variant" }, "route": { "enum": ["auto", "side-first", "down-first"] }, "fromSide": { "enum": ["left", "right", "top", "bottom"] }, "toSide": { "enum": ["left", "right", "top", "bottom"] } } } }, "cards": { "$ref": "common.schema.json#/$defs/cards" } } };
   function validate59(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
     let vErrors = null;
     let errors = 0;
@@ -41826,7 +41826,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
         let data47 = data.layout;
         if (data47 && typeof data47 == "object" && !Array.isArray(data47)) {
           for (const key15 in data47) {
-            if (!(key15 === "laneWidth" || key15 === "descriptionWidth" || key15 === "descriptionTitle")) {
+            if (!(key15 === "laneWidth" || key15 === "descriptionWidth" || key15 === "descriptionTitle" || key15 === "columns")) {
               const err123 = { instancePath: instancePath + "/layout", schemaPath: "#/properties/layout/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key15 }, message: "must NOT have additional properties" };
               if (vErrors === null) {
                 vErrors = [err123];
@@ -41920,481 +41920,481 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
               errors++;
             }
           }
-        } else {
-          const err132 = { instancePath: instancePath + "/layout", schemaPath: "#/properties/layout/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-          if (vErrors === null) {
-            vErrors = [err132];
-          } else {
-            vErrors.push(err132);
-          }
-          errors++;
-        }
-      }
-      if (data.steps !== void 0) {
-        let data51 = data.steps;
-        if (Array.isArray(data51)) {
-          if (data51.length < 1) {
-            const err133 = { instancePath: instancePath + "/steps", schemaPath: "#/properties/steps/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
-            if (vErrors === null) {
-              vErrors = [err133];
-            } else {
-              vErrors.push(err133);
-            }
-            errors++;
-          }
-          const len1 = data51.length;
-          for (let i1 = 0; i1 < len1; i1++) {
-            let data52 = data51[i1];
-            if (data52 && typeof data52 == "object" && !Array.isArray(data52)) {
-              if (data52.id === void 0) {
-                const err134 = { instancePath: instancePath + "/steps/" + i1, schemaPath: "#/properties/steps/items/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+          if (data47.columns !== void 0) {
+            let data51 = data47.columns;
+            if (Array.isArray(data51)) {
+              if (data51.length > 2) {
+                const err132 = { instancePath: instancePath + "/layout/columns", schemaPath: "#/properties/layout/properties/columns/maxItems", keyword: "maxItems", params: { limit: 2 }, message: "must NOT have more than 2 items" };
                 if (vErrors === null) {
-                  vErrors = [err134];
+                  vErrors = [err132];
                 } else {
-                  vErrors.push(err134);
+                  vErrors.push(err132);
                 }
                 errors++;
               }
-              if (data52.lane === void 0) {
-                const err135 = { instancePath: instancePath + "/steps/" + i1, schemaPath: "#/properties/steps/items/required", keyword: "required", params: { missingProperty: "lane" }, message: "must have required property 'lane'" };
-                if (vErrors === null) {
-                  vErrors = [err135];
-                } else {
-                  vErrors.push(err135);
-                }
-                errors++;
-              }
-              if (data52.label === void 0) {
-                const err136 = { instancePath: instancePath + "/steps/" + i1, schemaPath: "#/properties/steps/items/required", keyword: "required", params: { missingProperty: "label" }, message: "must have required property 'label'" };
-                if (vErrors === null) {
-                  vErrors = [err136];
-                } else {
-                  vErrors.push(err136);
-                }
-                errors++;
-              }
-              for (const key16 in data52) {
-                if (!func1.call(schema308.properties.steps.items.properties, key16)) {
-                  const err137 = { instancePath: instancePath + "/steps/" + i1, schemaPath: "#/properties/steps/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key16 }, message: "must NOT have additional properties" };
-                  if (vErrors === null) {
-                    vErrors = [err137];
-                  } else {
-                    vErrors.push(err137);
-                  }
-                  errors++;
-                }
-              }
-              if (data52.id !== void 0) {
-                let data53 = data52.id;
-                if (typeof data53 === "string") {
-                  if (!pattern16.test(data53)) {
-                    const err138 = { instancePath: instancePath + "/steps/" + i1 + "/id", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
+              const len1 = data51.length;
+              for (let i1 = 0; i1 < len1; i1++) {
+                let data52 = data51[i1];
+                if (data52 && typeof data52 == "object" && !Array.isArray(data52)) {
+                  if (data52.id === void 0) {
+                    const err133 = { instancePath: instancePath + "/layout/columns/" + i1, schemaPath: "#/properties/layout/properties/columns/items/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
                     if (vErrors === null) {
-                      vErrors = [err138];
+                      vErrors = [err133];
                     } else {
-                      vErrors.push(err138);
+                      vErrors.push(err133);
                     }
                     errors++;
                   }
-                } else {
-                  const err139 = { instancePath: instancePath + "/steps/" + i1 + "/id", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err139];
-                  } else {
-                    vErrors.push(err139);
-                  }
-                  errors++;
-                }
-              }
-              if (data52.lane !== void 0) {
-                let data54 = data52.lane;
-                if (typeof data54 === "string") {
-                  if (!pattern16.test(data54)) {
-                    const err140 = { instancePath: instancePath + "/steps/" + i1 + "/lane", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
+                  if (data52.title === void 0) {
+                    const err134 = { instancePath: instancePath + "/layout/columns/" + i1, schemaPath: "#/properties/layout/properties/columns/items/required", keyword: "required", params: { missingProperty: "title" }, message: "must have required property 'title'" };
                     if (vErrors === null) {
-                      vErrors = [err140];
+                      vErrors = [err134];
                     } else {
-                      vErrors.push(err140);
+                      vErrors.push(err134);
                     }
                     errors++;
                   }
-                } else {
-                  const err141 = { instancePath: instancePath + "/steps/" + i1 + "/lane", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err141];
-                  } else {
-                    vErrors.push(err141);
-                  }
-                  errors++;
-                }
-              }
-              if (data52.row !== void 0) {
-                let data55 = data52.row;
-                if (!(typeof data55 == "number" && (!(data55 % 1) && !isNaN(data55)) && isFinite(data55))) {
-                  const err142 = { instancePath: instancePath + "/steps/" + i1 + "/row", schemaPath: "#/properties/steps/items/properties/row/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
-                  if (vErrors === null) {
-                    vErrors = [err142];
-                  } else {
-                    vErrors.push(err142);
-                  }
-                  errors++;
-                }
-                if (typeof data55 == "number" && isFinite(data55)) {
-                  if (data55 < 1 || isNaN(data55)) {
-                    const err143 = { instancePath: instancePath + "/steps/" + i1 + "/row", schemaPath: "#/properties/steps/items/properties/row/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
-                    if (vErrors === null) {
-                      vErrors = [err143];
-                    } else {
-                      vErrors.push(err143);
+                  for (const key16 in data52) {
+                    if (!(key16 === "id" || key16 === "title" || key16 === "width" || key16 === "spans")) {
+                      const err135 = { instancePath: instancePath + "/layout/columns/" + i1, schemaPath: "#/properties/layout/properties/columns/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key16 }, message: "must NOT have additional properties" };
+                      if (vErrors === null) {
+                        vErrors = [err135];
+                      } else {
+                        vErrors.push(err135);
+                      }
+                      errors++;
                     }
-                    errors++;
                   }
-                }
-              }
-              if (data52.type !== void 0) {
-                let data56 = data52.type;
-                if (!(data56 === "frontend" || data56 === "backend" || data56 === "database" || data56 === "cloud" || data56 === "security" || data56 === "messagebus" || data56 === "external")) {
-                  const err144 = { instancePath: instancePath + "/steps/" + i1 + "/type", schemaPath: "common.schema.json#/$defs/componentType/enum", keyword: "enum", params: { allowedValues: schema60.enum }, message: "must be equal to one of the allowed values" };
-                  if (vErrors === null) {
-                    vErrors = [err144];
-                  } else {
-                    vErrors.push(err144);
-                  }
-                  errors++;
-                }
-              }
-              if (data52.shape !== void 0) {
-                let data57 = data52.shape;
-                if (!(data57 === "step" || data57 === "decision")) {
-                  const err145 = { instancePath: instancePath + "/steps/" + i1 + "/shape", schemaPath: "#/properties/steps/items/properties/shape/enum", keyword: "enum", params: { allowedValues: schema308.properties.steps.items.properties.shape.enum }, message: "must be equal to one of the allowed values" };
-                  if (vErrors === null) {
-                    vErrors = [err145];
-                  } else {
-                    vErrors.push(err145);
-                  }
-                  errors++;
-                }
-              }
-              if (data52.label !== void 0) {
-                let data58 = data52.label;
-                if (typeof data58 === "string") {
-                  if (func3(data58) < 1) {
-                    const err146 = { instancePath: instancePath + "/steps/" + i1 + "/label", schemaPath: "#/properties/steps/items/properties/label/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-                    if (vErrors === null) {
-                      vErrors = [err146];
-                    } else {
-                      vErrors.push(err146);
-                    }
-                    errors++;
-                  }
-                } else {
-                  const err147 = { instancePath: instancePath + "/steps/" + i1 + "/label", schemaPath: "#/properties/steps/items/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err147];
-                  } else {
-                    vErrors.push(err147);
-                  }
-                  errors++;
-                }
-              }
-              if (data52.tag !== void 0) {
-                if (typeof data52.tag !== "string") {
-                  const err148 = { instancePath: instancePath + "/steps/" + i1 + "/tag", schemaPath: "#/properties/steps/items/properties/tag/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err148];
-                  } else {
-                    vErrors.push(err148);
-                  }
-                  errors++;
-                }
-              }
-              if (data52.number !== void 0) {
-                let data60 = data52.number;
-                if (typeof data60 === "string") {
-                  if (func3(data60) < 1) {
-                    const err149 = { instancePath: instancePath + "/steps/" + i1 + "/number", schemaPath: "#/properties/steps/items/properties/number/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-                    if (vErrors === null) {
-                      vErrors = [err149];
-                    } else {
-                      vErrors.push(err149);
-                    }
-                    errors++;
-                  }
-                } else {
-                  const err150 = { instancePath: instancePath + "/steps/" + i1 + "/number", schemaPath: "#/properties/steps/items/properties/number/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err150];
-                  } else {
-                    vErrors.push(err150);
-                  }
-                  errors++;
-                }
-              }
-              if (data52.description !== void 0) {
-                if (typeof data52.description !== "string") {
-                  const err151 = { instancePath: instancePath + "/steps/" + i1 + "/description", schemaPath: "#/properties/steps/items/properties/description/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err151];
-                  } else {
-                    vErrors.push(err151);
-                  }
-                  errors++;
-                }
-              }
-              if (data52.system !== void 0) {
-                if (typeof data52.system !== "string") {
-                  const err152 = { instancePath: instancePath + "/steps/" + i1 + "/system", schemaPath: "#/properties/steps/items/properties/system/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err152];
-                  } else {
-                    vErrors.push(err152);
-                  }
-                  errors++;
-                }
-              }
-              if (data52.sources !== void 0) {
-                let data63 = data52.sources;
-                if (Array.isArray(data63)) {
-                  if (data63.length > 3) {
-                    const err153 = { instancePath: instancePath + "/steps/" + i1 + "/sources", schemaPath: "common.schema.json#/$defs/sourceReferences/maxItems", keyword: "maxItems", params: { limit: 3 }, message: "must NOT have more than 3 items" };
-                    if (vErrors === null) {
-                      vErrors = [err153];
-                    } else {
-                      vErrors.push(err153);
-                    }
-                    errors++;
-                  }
-                  if (data63.length < 1) {
-                    const err154 = { instancePath: instancePath + "/steps/" + i1 + "/sources", schemaPath: "common.schema.json#/$defs/sourceReferences/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
-                    if (vErrors === null) {
-                      vErrors = [err154];
-                    } else {
-                      vErrors.push(err154);
-                    }
-                    errors++;
-                  }
-                  const len2 = data63.length;
-                  for (let i2 = 0; i2 < len2; i2++) {
-                    let data64 = data63[i2];
-                    if (data64 && typeof data64 == "object" && !Array.isArray(data64)) {
-                      if (data64.path === void 0) {
-                        const err155 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2, schemaPath: "common.schema.json#/$defs/sourceReferences/items/required", keyword: "required", params: { missingProperty: "path" }, message: "must have required property 'path'" };
+                  if (data52.id !== void 0) {
+                    let data53 = data52.id;
+                    if (typeof data53 === "string") {
+                      if (!pattern16.test(data53)) {
+                        const err136 = { instancePath: instancePath + "/layout/columns/" + i1 + "/id", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
                         if (vErrors === null) {
-                          vErrors = [err155];
+                          vErrors = [err136];
                         } else {
-                          vErrors.push(err155);
+                          vErrors.push(err136);
                         }
                         errors++;
                       }
-                      for (const key17 in data64) {
-                        if (!(key17 === "path" || key17 === "line" || key17 === "end_line" || key17 === "label")) {
-                          const err156 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2, schemaPath: "common.schema.json#/$defs/sourceReferences/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key17 }, message: "must NOT have additional properties" };
-                          if (vErrors === null) {
-                            vErrors = [err156];
-                          } else {
-                            vErrors.push(err156);
-                          }
-                          errors++;
-                        }
+                    } else {
+                      const err137 = { instancePath: instancePath + "/layout/columns/" + i1 + "/id", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                      if (vErrors === null) {
+                        vErrors = [err137];
+                      } else {
+                        vErrors.push(err137);
                       }
-                      if (data64.path !== void 0) {
-                        let data65 = data64.path;
-                        if (typeof data65 === "string") {
-                          if (func3(data65) > 240) {
-                            const err157 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2 + "/path", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/path/maxLength", keyword: "maxLength", params: { limit: 240 }, message: "must NOT have more than 240 characters" };
+                      errors++;
+                    }
+                  }
+                  if (data52.title !== void 0) {
+                    let data54 = data52.title;
+                    if (typeof data54 === "string") {
+                      if (func3(data54) < 1) {
+                        const err138 = { instancePath: instancePath + "/layout/columns/" + i1 + "/title", schemaPath: "#/properties/layout/properties/columns/items/properties/title/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                        if (vErrors === null) {
+                          vErrors = [err138];
+                        } else {
+                          vErrors.push(err138);
+                        }
+                        errors++;
+                      }
+                    } else {
+                      const err139 = { instancePath: instancePath + "/layout/columns/" + i1 + "/title", schemaPath: "#/properties/layout/properties/columns/items/properties/title/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                      if (vErrors === null) {
+                        vErrors = [err139];
+                      } else {
+                        vErrors.push(err139);
+                      }
+                      errors++;
+                    }
+                  }
+                  if (data52.width !== void 0) {
+                    let data55 = data52.width;
+                    if (typeof data55 == "number" && isFinite(data55)) {
+                      if (data55 > 300 || isNaN(data55)) {
+                        const err140 = { instancePath: instancePath + "/layout/columns/" + i1 + "/width", schemaPath: "#/properties/layout/properties/columns/items/properties/width/maximum", keyword: "maximum", params: { comparison: "<=", limit: 300 }, message: "must be <= 300" };
+                        if (vErrors === null) {
+                          vErrors = [err140];
+                        } else {
+                          vErrors.push(err140);
+                        }
+                        errors++;
+                      }
+                      if (data55 < 70 || isNaN(data55)) {
+                        const err141 = { instancePath: instancePath + "/layout/columns/" + i1 + "/width", schemaPath: "#/properties/layout/properties/columns/items/properties/width/minimum", keyword: "minimum", params: { comparison: ">=", limit: 70 }, message: "must be >= 70" };
+                        if (vErrors === null) {
+                          vErrors = [err141];
+                        } else {
+                          vErrors.push(err141);
+                        }
+                        errors++;
+                      }
+                    } else {
+                      const err142 = { instancePath: instancePath + "/layout/columns/" + i1 + "/width", schemaPath: "#/properties/layout/properties/columns/items/properties/width/type", keyword: "type", params: { type: "number" }, message: "must be number" };
+                      if (vErrors === null) {
+                        vErrors = [err142];
+                      } else {
+                        vErrors.push(err142);
+                      }
+                      errors++;
+                    }
+                  }
+                  if (data52.spans !== void 0) {
+                    let data56 = data52.spans;
+                    if (Array.isArray(data56)) {
+                      const len2 = data56.length;
+                      for (let i2 = 0; i2 < len2; i2++) {
+                        let data57 = data56[i2];
+                        if (data57 && typeof data57 == "object" && !Array.isArray(data57)) {
+                          if (data57.from === void 0) {
+                            const err143 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2, schemaPath: "#/properties/layout/properties/columns/items/properties/spans/items/required", keyword: "required", params: { missingProperty: "from" }, message: "must have required property 'from'" };
                             if (vErrors === null) {
-                              vErrors = [err157];
+                              vErrors = [err143];
                             } else {
-                              vErrors.push(err157);
+                              vErrors.push(err143);
                             }
                             errors++;
                           }
-                          if (func3(data65) < 1) {
-                            const err158 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2 + "/path", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/path/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                          if (data57.to === void 0) {
+                            const err144 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2, schemaPath: "#/properties/layout/properties/columns/items/properties/spans/items/required", keyword: "required", params: { missingProperty: "to" }, message: "must have required property 'to'" };
                             if (vErrors === null) {
-                              vErrors = [err158];
+                              vErrors = [err144];
                             } else {
-                              vErrors.push(err158);
+                              vErrors.push(err144);
                             }
                             errors++;
+                          }
+                          if (data57.text === void 0) {
+                            const err145 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2, schemaPath: "#/properties/layout/properties/columns/items/properties/spans/items/required", keyword: "required", params: { missingProperty: "text" }, message: "must have required property 'text'" };
+                            if (vErrors === null) {
+                              vErrors = [err145];
+                            } else {
+                              vErrors.push(err145);
+                            }
+                            errors++;
+                          }
+                          for (const key17 in data57) {
+                            if (!(key17 === "from" || key17 === "to" || key17 === "text")) {
+                              const err146 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2, schemaPath: "#/properties/layout/properties/columns/items/properties/spans/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key17 }, message: "must NOT have additional properties" };
+                              if (vErrors === null) {
+                                vErrors = [err146];
+                              } else {
+                                vErrors.push(err146);
+                              }
+                              errors++;
+                            }
+                          }
+                          if (data57.from !== void 0) {
+                            let data58 = data57.from;
+                            if (typeof data58 === "string") {
+                              if (!pattern16.test(data58)) {
+                                const err147 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2 + "/from", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
+                                if (vErrors === null) {
+                                  vErrors = [err147];
+                                } else {
+                                  vErrors.push(err147);
+                                }
+                                errors++;
+                              }
+                            } else {
+                              const err148 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2 + "/from", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                              if (vErrors === null) {
+                                vErrors = [err148];
+                              } else {
+                                vErrors.push(err148);
+                              }
+                              errors++;
+                            }
+                          }
+                          if (data57.to !== void 0) {
+                            let data59 = data57.to;
+                            if (typeof data59 === "string") {
+                              if (!pattern16.test(data59)) {
+                                const err149 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2 + "/to", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
+                                if (vErrors === null) {
+                                  vErrors = [err149];
+                                } else {
+                                  vErrors.push(err149);
+                                }
+                                errors++;
+                              }
+                            } else {
+                              const err150 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2 + "/to", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                              if (vErrors === null) {
+                                vErrors = [err150];
+                              } else {
+                                vErrors.push(err150);
+                              }
+                              errors++;
+                            }
+                          }
+                          if (data57.text !== void 0) {
+                            let data60 = data57.text;
+                            if (typeof data60 === "string") {
+                              if (func3(data60) < 1) {
+                                const err151 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2 + "/text", schemaPath: "#/properties/layout/properties/columns/items/properties/spans/items/properties/text/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                                if (vErrors === null) {
+                                  vErrors = [err151];
+                                } else {
+                                  vErrors.push(err151);
+                                }
+                                errors++;
+                              }
+                            } else {
+                              const err152 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2 + "/text", schemaPath: "#/properties/layout/properties/columns/items/properties/spans/items/properties/text/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                              if (vErrors === null) {
+                                vErrors = [err152];
+                              } else {
+                                vErrors.push(err152);
+                              }
+                              errors++;
+                            }
                           }
                         } else {
-                          const err159 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2 + "/path", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/path/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                          const err153 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans/" + i2, schemaPath: "#/properties/layout/properties/columns/items/properties/spans/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                           if (vErrors === null) {
-                            vErrors = [err159];
+                            vErrors = [err153];
                           } else {
-                            vErrors.push(err159);
-                          }
-                          errors++;
-                        }
-                      }
-                      if (data64.line !== void 0) {
-                        let data66 = data64.line;
-                        if (!(typeof data66 == "number" && (!(data66 % 1) && !isNaN(data66)) && isFinite(data66))) {
-                          const err160 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2 + "/line", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/line/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
-                          if (vErrors === null) {
-                            vErrors = [err160];
-                          } else {
-                            vErrors.push(err160);
-                          }
-                          errors++;
-                        }
-                        if (typeof data66 == "number" && isFinite(data66)) {
-                          if (data66 < 1 || isNaN(data66)) {
-                            const err161 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2 + "/line", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/line/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
-                            if (vErrors === null) {
-                              vErrors = [err161];
-                            } else {
-                              vErrors.push(err161);
-                            }
-                            errors++;
-                          }
-                        }
-                      }
-                      if (data64.end_line !== void 0) {
-                        let data67 = data64.end_line;
-                        if (!(typeof data67 == "number" && (!(data67 % 1) && !isNaN(data67)) && isFinite(data67))) {
-                          const err162 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2 + "/end_line", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/end_line/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
-                          if (vErrors === null) {
-                            vErrors = [err162];
-                          } else {
-                            vErrors.push(err162);
-                          }
-                          errors++;
-                        }
-                        if (typeof data67 == "number" && isFinite(data67)) {
-                          if (data67 < 1 || isNaN(data67)) {
-                            const err163 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2 + "/end_line", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/end_line/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
-                            if (vErrors === null) {
-                              vErrors = [err163];
-                            } else {
-                              vErrors.push(err163);
-                            }
-                            errors++;
-                          }
-                        }
-                      }
-                      if (data64.label !== void 0) {
-                        let data68 = data64.label;
-                        if (typeof data68 === "string") {
-                          if (func3(data68) > 48) {
-                            const err164 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2 + "/label", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/label/maxLength", keyword: "maxLength", params: { limit: 48 }, message: "must NOT have more than 48 characters" };
-                            if (vErrors === null) {
-                              vErrors = [err164];
-                            } else {
-                              vErrors.push(err164);
-                            }
-                            errors++;
-                          }
-                          if (func3(data68) < 1) {
-                            const err165 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2 + "/label", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/label/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-                            if (vErrors === null) {
-                              vErrors = [err165];
-                            } else {
-                              vErrors.push(err165);
-                            }
-                            errors++;
-                          }
-                        } else {
-                          const err166 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2 + "/label", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                          if (vErrors === null) {
-                            vErrors = [err166];
-                          } else {
-                            vErrors.push(err166);
+                            vErrors.push(err153);
                           }
                           errors++;
                         }
                       }
                     } else {
-                      const err167 = { instancePath: instancePath + "/steps/" + i1 + "/sources/" + i2, schemaPath: "common.schema.json#/$defs/sourceReferences/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                      const err154 = { instancePath: instancePath + "/layout/columns/" + i1 + "/spans", schemaPath: "#/properties/layout/properties/columns/items/properties/spans/type", keyword: "type", params: { type: "array" }, message: "must be array" };
                       if (vErrors === null) {
-                        vErrors = [err167];
+                        vErrors = [err154];
                       } else {
-                        vErrors.push(err167);
+                        vErrors.push(err154);
                       }
                       errors++;
                     }
                   }
                 } else {
-                  const err168 = { instancePath: instancePath + "/steps/" + i1 + "/sources", schemaPath: "common.schema.json#/$defs/sourceReferences/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+                  const err155 = { instancePath: instancePath + "/layout/columns/" + i1, schemaPath: "#/properties/layout/properties/columns/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                   if (vErrors === null) {
-                    vErrors = [err168];
+                    vErrors = [err155];
                   } else {
-                    vErrors.push(err168);
+                    vErrors.push(err155);
                   }
                   errors++;
                 }
               }
             } else {
-              const err169 = { instancePath: instancePath + "/steps/" + i1, schemaPath: "#/properties/steps/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+              const err156 = { instancePath: instancePath + "/layout/columns", schemaPath: "#/properties/layout/properties/columns/type", keyword: "type", params: { type: "array" }, message: "must be array" };
               if (vErrors === null) {
-                vErrors = [err169];
+                vErrors = [err156];
               } else {
-                vErrors.push(err169);
+                vErrors.push(err156);
               }
               errors++;
             }
           }
         } else {
-          const err170 = { instancePath: instancePath + "/steps", schemaPath: "#/properties/steps/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+          const err157 = { instancePath: instancePath + "/layout", schemaPath: "#/properties/layout/type", keyword: "type", params: { type: "object" }, message: "must be object" };
           if (vErrors === null) {
-            vErrors = [err170];
+            vErrors = [err157];
           } else {
-            vErrors.push(err170);
+            vErrors.push(err157);
           }
           errors++;
         }
       }
-      if (data.edges !== void 0) {
-        let data69 = data.edges;
-        if (Array.isArray(data69)) {
-          const len3 = data69.length;
+      if (data.steps !== void 0) {
+        let data61 = data.steps;
+        if (Array.isArray(data61)) {
+          if (data61.length < 1) {
+            const err158 = { instancePath: instancePath + "/steps", schemaPath: "#/properties/steps/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
+            if (vErrors === null) {
+              vErrors = [err158];
+            } else {
+              vErrors.push(err158);
+            }
+            errors++;
+          }
+          const len3 = data61.length;
           for (let i3 = 0; i3 < len3; i3++) {
-            let data70 = data69[i3];
-            if (data70 && typeof data70 == "object" && !Array.isArray(data70)) {
-              if (data70.from === void 0) {
-                const err171 = { instancePath: instancePath + "/edges/" + i3, schemaPath: "#/properties/edges/items/required", keyword: "required", params: { missingProperty: "from" }, message: "must have required property 'from'" };
+            let data62 = data61[i3];
+            if (data62 && typeof data62 == "object" && !Array.isArray(data62)) {
+              if (data62.id === void 0) {
+                const err159 = { instancePath: instancePath + "/steps/" + i3, schemaPath: "#/properties/steps/items/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
                 if (vErrors === null) {
-                  vErrors = [err171];
+                  vErrors = [err159];
                 } else {
-                  vErrors.push(err171);
+                  vErrors.push(err159);
                 }
                 errors++;
               }
-              if (data70.to === void 0) {
-                const err172 = { instancePath: instancePath + "/edges/" + i3, schemaPath: "#/properties/edges/items/required", keyword: "required", params: { missingProperty: "to" }, message: "must have required property 'to'" };
+              if (data62.lane === void 0) {
+                const err160 = { instancePath: instancePath + "/steps/" + i3, schemaPath: "#/properties/steps/items/required", keyword: "required", params: { missingProperty: "lane" }, message: "must have required property 'lane'" };
                 if (vErrors === null) {
-                  vErrors = [err172];
+                  vErrors = [err160];
                 } else {
-                  vErrors.push(err172);
+                  vErrors.push(err160);
                 }
                 errors++;
               }
-              for (const key18 in data70) {
-                if (!(key18 === "id" || key18 === "from" || key18 === "to" || key18 === "label" || key18 === "variant" || key18 === "route" || key18 === "fromSide" || key18 === "toSide")) {
-                  const err173 = { instancePath: instancePath + "/edges/" + i3, schemaPath: "#/properties/edges/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key18 }, message: "must NOT have additional properties" };
+              if (data62.label === void 0) {
+                const err161 = { instancePath: instancePath + "/steps/" + i3, schemaPath: "#/properties/steps/items/required", keyword: "required", params: { missingProperty: "label" }, message: "must have required property 'label'" };
+                if (vErrors === null) {
+                  vErrors = [err161];
+                } else {
+                  vErrors.push(err161);
+                }
+                errors++;
+              }
+              for (const key18 in data62) {
+                if (!func1.call(schema308.properties.steps.items.properties, key18)) {
+                  const err162 = { instancePath: instancePath + "/steps/" + i3, schemaPath: "#/properties/steps/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key18 }, message: "must NOT have additional properties" };
                   if (vErrors === null) {
-                    vErrors = [err173];
+                    vErrors = [err162];
                   } else {
-                    vErrors.push(err173);
+                    vErrors.push(err162);
                   }
                   errors++;
                 }
               }
-              if (data70.id !== void 0) {
-                let data71 = data70.id;
-                if (typeof data71 === "string") {
-                  if (!pattern16.test(data71)) {
-                    const err174 = { instancePath: instancePath + "/edges/" + i3 + "/id", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
+              if (data62.id !== void 0) {
+                let data63 = data62.id;
+                if (typeof data63 === "string") {
+                  if (!pattern16.test(data63)) {
+                    const err163 = { instancePath: instancePath + "/steps/" + i3 + "/id", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
                     if (vErrors === null) {
-                      vErrors = [err174];
+                      vErrors = [err163];
                     } else {
-                      vErrors.push(err174);
+                      vErrors.push(err163);
                     }
                     errors++;
                   }
                 } else {
-                  const err175 = { instancePath: instancePath + "/edges/" + i3 + "/id", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  const err164 = { instancePath: instancePath + "/steps/" + i3 + "/id", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err164];
+                  } else {
+                    vErrors.push(err164);
+                  }
+                  errors++;
+                }
+              }
+              if (data62.lane !== void 0) {
+                let data64 = data62.lane;
+                if (typeof data64 === "string") {
+                  if (!pattern16.test(data64)) {
+                    const err165 = { instancePath: instancePath + "/steps/" + i3 + "/lane", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
+                    if (vErrors === null) {
+                      vErrors = [err165];
+                    } else {
+                      vErrors.push(err165);
+                    }
+                    errors++;
+                  }
+                } else {
+                  const err166 = { instancePath: instancePath + "/steps/" + i3 + "/lane", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err166];
+                  } else {
+                    vErrors.push(err166);
+                  }
+                  errors++;
+                }
+              }
+              if (data62.row !== void 0) {
+                let data65 = data62.row;
+                if (!(typeof data65 == "number" && (!(data65 % 1) && !isNaN(data65)) && isFinite(data65))) {
+                  const err167 = { instancePath: instancePath + "/steps/" + i3 + "/row", schemaPath: "#/properties/steps/items/properties/row/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
+                  if (vErrors === null) {
+                    vErrors = [err167];
+                  } else {
+                    vErrors.push(err167);
+                  }
+                  errors++;
+                }
+                if (typeof data65 == "number" && isFinite(data65)) {
+                  if (data65 < 1 || isNaN(data65)) {
+                    const err168 = { instancePath: instancePath + "/steps/" + i3 + "/row", schemaPath: "#/properties/steps/items/properties/row/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
+                    if (vErrors === null) {
+                      vErrors = [err168];
+                    } else {
+                      vErrors.push(err168);
+                    }
+                    errors++;
+                  }
+                }
+              }
+              if (data62.type !== void 0) {
+                let data66 = data62.type;
+                if (!(data66 === "frontend" || data66 === "backend" || data66 === "database" || data66 === "cloud" || data66 === "security" || data66 === "messagebus" || data66 === "external")) {
+                  const err169 = { instancePath: instancePath + "/steps/" + i3 + "/type", schemaPath: "common.schema.json#/$defs/componentType/enum", keyword: "enum", params: { allowedValues: schema60.enum }, message: "must be equal to one of the allowed values" };
+                  if (vErrors === null) {
+                    vErrors = [err169];
+                  } else {
+                    vErrors.push(err169);
+                  }
+                  errors++;
+                }
+              }
+              if (data62.shape !== void 0) {
+                let data67 = data62.shape;
+                if (!(data67 === "step" || data67 === "decision" || data67 === "terminator" || data67 === "subprocess")) {
+                  const err170 = { instancePath: instancePath + "/steps/" + i3 + "/shape", schemaPath: "#/properties/steps/items/properties/shape/enum", keyword: "enum", params: { allowedValues: schema308.properties.steps.items.properties.shape.enum }, message: "must be equal to one of the allowed values" };
+                  if (vErrors === null) {
+                    vErrors = [err170];
+                  } else {
+                    vErrors.push(err170);
+                  }
+                  errors++;
+                }
+              }
+              if (data62.cells !== void 0) {
+                let data68 = data62.cells;
+                if (data68 && typeof data68 == "object" && !Array.isArray(data68)) {
+                  for (const key19 in data68) {
+                    if (typeof data68[key19] !== "string") {
+                      const err171 = { instancePath: instancePath + "/steps/" + i3 + "/cells/" + key19.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/properties/steps/items/properties/cells/additionalProperties/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                      if (vErrors === null) {
+                        vErrors = [err171];
+                      } else {
+                        vErrors.push(err171);
+                      }
+                      errors++;
+                    }
+                  }
+                } else {
+                  const err172 = { instancePath: instancePath + "/steps/" + i3 + "/cells", schemaPath: "#/properties/steps/items/properties/cells/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                  if (vErrors === null) {
+                    vErrors = [err172];
+                  } else {
+                    vErrors.push(err172);
+                  }
+                  errors++;
+                }
+              }
+              if (data62.label !== void 0) {
+                let data70 = data62.label;
+                if (typeof data70 === "string") {
+                  if (func3(data70) < 1) {
+                    const err173 = { instancePath: instancePath + "/steps/" + i3 + "/label", schemaPath: "#/properties/steps/items/properties/label/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                    if (vErrors === null) {
+                      vErrors = [err173];
+                    } else {
+                      vErrors.push(err173);
+                    }
+                    errors++;
+                  }
+                } else {
+                  const err174 = { instancePath: instancePath + "/steps/" + i3 + "/label", schemaPath: "#/properties/steps/items/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err174];
+                  } else {
+                    vErrors.push(err174);
+                  }
+                  errors++;
+                }
+              }
+              if (data62.tag !== void 0) {
+                if (typeof data62.tag !== "string") {
+                  const err175 = { instancePath: instancePath + "/steps/" + i3 + "/tag", schemaPath: "#/properties/steps/items/properties/tag/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                   if (vErrors === null) {
                     vErrors = [err175];
                   } else {
@@ -42403,11 +42403,11 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
                   errors++;
                 }
               }
-              if (data70.from !== void 0) {
-                let data72 = data70.from;
+              if (data62.number !== void 0) {
+                let data72 = data62.number;
                 if (typeof data72 === "string") {
-                  if (!pattern16.test(data72)) {
-                    const err176 = { instancePath: instancePath + "/edges/" + i3 + "/from", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
+                  if (func3(data72) < 1) {
+                    const err176 = { instancePath: instancePath + "/steps/" + i3 + "/number", schemaPath: "#/properties/steps/items/properties/number/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
                     if (vErrors === null) {
                       vErrors = [err176];
                     } else {
@@ -42416,7 +42416,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
                     errors++;
                   }
                 } else {
-                  const err177 = { instancePath: instancePath + "/edges/" + i3 + "/from", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  const err177 = { instancePath: instancePath + "/steps/" + i3 + "/number", schemaPath: "#/properties/steps/items/properties/number/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                   if (vErrors === null) {
                     vErrors = [err177];
                   } else {
@@ -42425,20 +42425,20 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
                   errors++;
                 }
               }
-              if (data70.to !== void 0) {
-                let data73 = data70.to;
-                if (typeof data73 === "string") {
-                  if (!pattern16.test(data73)) {
-                    const err178 = { instancePath: instancePath + "/edges/" + i3 + "/to", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
-                    if (vErrors === null) {
-                      vErrors = [err178];
-                    } else {
-                      vErrors.push(err178);
-                    }
-                    errors++;
+              if (data62.description !== void 0) {
+                if (typeof data62.description !== "string") {
+                  const err178 = { instancePath: instancePath + "/steps/" + i3 + "/description", schemaPath: "#/properties/steps/items/properties/description/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err178];
+                  } else {
+                    vErrors.push(err178);
                   }
-                } else {
-                  const err179 = { instancePath: instancePath + "/edges/" + i3 + "/to", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  errors++;
+                }
+              }
+              if (data62.system !== void 0) {
+                if (typeof data62.system !== "string") {
+                  const err179 = { instancePath: instancePath + "/steps/" + i3 + "/system", schemaPath: "#/properties/steps/items/properties/system/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                   if (vErrors === null) {
                     vErrors = [err179];
                   } else {
@@ -42447,171 +42447,161 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
                   errors++;
                 }
               }
-              if (data70.label !== void 0) {
-                if (typeof data70.label !== "string") {
-                  const err180 = { instancePath: instancePath + "/edges/" + i3 + "/label", schemaPath: "#/properties/edges/items/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err180];
-                  } else {
-                    vErrors.push(err180);
-                  }
-                  errors++;
-                }
-              }
-              if (data70.variant !== void 0) {
-                let data75 = data70.variant;
-                if (!(data75 === "default" || data75 === "emphasis" || data75 === "security" || data75 === "dashed")) {
-                  const err181 = { instancePath: instancePath + "/edges/" + i3 + "/variant", schemaPath: "common.schema.json#/$defs/variant/enum", keyword: "enum", params: { allowedValues: schema67.enum }, message: "must be equal to one of the allowed values" };
-                  if (vErrors === null) {
-                    vErrors = [err181];
-                  } else {
-                    vErrors.push(err181);
-                  }
-                  errors++;
-                }
-              }
-              if (data70.route !== void 0) {
-                let data76 = data70.route;
-                if (!(data76 === "auto" || data76 === "side-first" || data76 === "down-first")) {
-                  const err182 = { instancePath: instancePath + "/edges/" + i3 + "/route", schemaPath: "#/properties/edges/items/properties/route/enum", keyword: "enum", params: { allowedValues: schema308.properties.edges.items.properties.route.enum }, message: "must be equal to one of the allowed values" };
-                  if (vErrors === null) {
-                    vErrors = [err182];
-                  } else {
-                    vErrors.push(err182);
-                  }
-                  errors++;
-                }
-              }
-              if (data70.fromSide !== void 0) {
-                let data77 = data70.fromSide;
-                if (!(data77 === "left" || data77 === "right" || data77 === "top" || data77 === "bottom")) {
-                  const err183 = { instancePath: instancePath + "/edges/" + i3 + "/fromSide", schemaPath: "#/properties/edges/items/properties/fromSide/enum", keyword: "enum", params: { allowedValues: schema308.properties.edges.items.properties.fromSide.enum }, message: "must be equal to one of the allowed values" };
-                  if (vErrors === null) {
-                    vErrors = [err183];
-                  } else {
-                    vErrors.push(err183);
-                  }
-                  errors++;
-                }
-              }
-              if (data70.toSide !== void 0) {
-                let data78 = data70.toSide;
-                if (!(data78 === "left" || data78 === "right" || data78 === "top" || data78 === "bottom")) {
-                  const err184 = { instancePath: instancePath + "/edges/" + i3 + "/toSide", schemaPath: "#/properties/edges/items/properties/toSide/enum", keyword: "enum", params: { allowedValues: schema308.properties.edges.items.properties.toSide.enum }, message: "must be equal to one of the allowed values" };
-                  if (vErrors === null) {
-                    vErrors = [err184];
-                  } else {
-                    vErrors.push(err184);
-                  }
-                  errors++;
-                }
-              }
-            } else {
-              const err185 = { instancePath: instancePath + "/edges/" + i3, schemaPath: "#/properties/edges/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-              if (vErrors === null) {
-                vErrors = [err185];
-              } else {
-                vErrors.push(err185);
-              }
-              errors++;
-            }
-          }
-        } else {
-          const err186 = { instancePath: instancePath + "/edges", schemaPath: "#/properties/edges/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-          if (vErrors === null) {
-            vErrors = [err186];
-          } else {
-            vErrors.push(err186);
-          }
-          errors++;
-        }
-      }
-      if (data.cards !== void 0) {
-        let data79 = data.cards;
-        if (Array.isArray(data79)) {
-          const len4 = data79.length;
-          for (let i4 = 0; i4 < len4; i4++) {
-            let data80 = data79[i4];
-            if (data80 && typeof data80 == "object" && !Array.isArray(data80)) {
-              if (data80.dot === void 0) {
-                const err187 = { instancePath: instancePath + "/cards/" + i4, schemaPath: "common.schema.json#/$defs/cards/items/required", keyword: "required", params: { missingProperty: "dot" }, message: "must have required property 'dot'" };
-                if (vErrors === null) {
-                  vErrors = [err187];
-                } else {
-                  vErrors.push(err187);
-                }
-                errors++;
-              }
-              if (data80.title === void 0) {
-                const err188 = { instancePath: instancePath + "/cards/" + i4, schemaPath: "common.schema.json#/$defs/cards/items/required", keyword: "required", params: { missingProperty: "title" }, message: "must have required property 'title'" };
-                if (vErrors === null) {
-                  vErrors = [err188];
-                } else {
-                  vErrors.push(err188);
-                }
-                errors++;
-              }
-              if (data80.items === void 0) {
-                const err189 = { instancePath: instancePath + "/cards/" + i4, schemaPath: "common.schema.json#/$defs/cards/items/required", keyword: "required", params: { missingProperty: "items" }, message: "must have required property 'items'" };
-                if (vErrors === null) {
-                  vErrors = [err189];
-                } else {
-                  vErrors.push(err189);
-                }
-                errors++;
-              }
-              for (const key19 in data80) {
-                if (!(key19 === "dot" || key19 === "title" || key19 === "items")) {
-                  const err190 = { instancePath: instancePath + "/cards/" + i4, schemaPath: "common.schema.json#/$defs/cards/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key19 }, message: "must NOT have additional properties" };
-                  if (vErrors === null) {
-                    vErrors = [err190];
-                  } else {
-                    vErrors.push(err190);
-                  }
-                  errors++;
-                }
-              }
-              if (data80.dot !== void 0) {
-                let data81 = data80.dot;
-                if (!(data81 === "cyan" || data81 === "emerald" || data81 === "violet" || data81 === "amber" || data81 === "rose" || data81 === "orange" || data81 === "slate")) {
-                  const err191 = { instancePath: instancePath + "/cards/" + i4 + "/dot", schemaPath: "common.schema.json#/$defs/cards/items/properties/dot/enum", keyword: "enum", params: { allowedValues: schema72.items.properties.dot.enum }, message: "must be equal to one of the allowed values" };
-                  if (vErrors === null) {
-                    vErrors = [err191];
-                  } else {
-                    vErrors.push(err191);
-                  }
-                  errors++;
-                }
-              }
-              if (data80.title !== void 0) {
-                let data82 = data80.title;
-                if (typeof data82 === "string") {
-                  if (func3(data82) < 1) {
-                    const err192 = { instancePath: instancePath + "/cards/" + i4 + "/title", schemaPath: "common.schema.json#/$defs/cards/items/properties/title/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+              if (data62.sources !== void 0) {
+                let data75 = data62.sources;
+                if (Array.isArray(data75)) {
+                  if (data75.length > 3) {
+                    const err180 = { instancePath: instancePath + "/steps/" + i3 + "/sources", schemaPath: "common.schema.json#/$defs/sourceReferences/maxItems", keyword: "maxItems", params: { limit: 3 }, message: "must NOT have more than 3 items" };
                     if (vErrors === null) {
-                      vErrors = [err192];
+                      vErrors = [err180];
                     } else {
-                      vErrors.push(err192);
+                      vErrors.push(err180);
                     }
                     errors++;
                   }
-                } else {
-                  const err193 = { instancePath: instancePath + "/cards/" + i4 + "/title", schemaPath: "common.schema.json#/$defs/cards/items/properties/title/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err193];
-                  } else {
-                    vErrors.push(err193);
+                  if (data75.length < 1) {
+                    const err181 = { instancePath: instancePath + "/steps/" + i3 + "/sources", schemaPath: "common.schema.json#/$defs/sourceReferences/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
+                    if (vErrors === null) {
+                      vErrors = [err181];
+                    } else {
+                      vErrors.push(err181);
+                    }
+                    errors++;
                   }
-                  errors++;
-                }
-              }
-              if (data80.items !== void 0) {
-                let data83 = data80.items;
-                if (Array.isArray(data83)) {
-                  const len5 = data83.length;
-                  for (let i5 = 0; i5 < len5; i5++) {
-                    if (typeof data83[i5] !== "string") {
-                      const err194 = { instancePath: instancePath + "/cards/" + i4 + "/items/" + i5, schemaPath: "common.schema.json#/$defs/cards/items/properties/items/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  const len4 = data75.length;
+                  for (let i4 = 0; i4 < len4; i4++) {
+                    let data76 = data75[i4];
+                    if (data76 && typeof data76 == "object" && !Array.isArray(data76)) {
+                      if (data76.path === void 0) {
+                        const err182 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4, schemaPath: "common.schema.json#/$defs/sourceReferences/items/required", keyword: "required", params: { missingProperty: "path" }, message: "must have required property 'path'" };
+                        if (vErrors === null) {
+                          vErrors = [err182];
+                        } else {
+                          vErrors.push(err182);
+                        }
+                        errors++;
+                      }
+                      for (const key20 in data76) {
+                        if (!(key20 === "path" || key20 === "line" || key20 === "end_line" || key20 === "label")) {
+                          const err183 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4, schemaPath: "common.schema.json#/$defs/sourceReferences/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key20 }, message: "must NOT have additional properties" };
+                          if (vErrors === null) {
+                            vErrors = [err183];
+                          } else {
+                            vErrors.push(err183);
+                          }
+                          errors++;
+                        }
+                      }
+                      if (data76.path !== void 0) {
+                        let data77 = data76.path;
+                        if (typeof data77 === "string") {
+                          if (func3(data77) > 240) {
+                            const err184 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4 + "/path", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/path/maxLength", keyword: "maxLength", params: { limit: 240 }, message: "must NOT have more than 240 characters" };
+                            if (vErrors === null) {
+                              vErrors = [err184];
+                            } else {
+                              vErrors.push(err184);
+                            }
+                            errors++;
+                          }
+                          if (func3(data77) < 1) {
+                            const err185 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4 + "/path", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/path/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                            if (vErrors === null) {
+                              vErrors = [err185];
+                            } else {
+                              vErrors.push(err185);
+                            }
+                            errors++;
+                          }
+                        } else {
+                          const err186 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4 + "/path", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/path/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                          if (vErrors === null) {
+                            vErrors = [err186];
+                          } else {
+                            vErrors.push(err186);
+                          }
+                          errors++;
+                        }
+                      }
+                      if (data76.line !== void 0) {
+                        let data78 = data76.line;
+                        if (!(typeof data78 == "number" && (!(data78 % 1) && !isNaN(data78)) && isFinite(data78))) {
+                          const err187 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4 + "/line", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/line/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
+                          if (vErrors === null) {
+                            vErrors = [err187];
+                          } else {
+                            vErrors.push(err187);
+                          }
+                          errors++;
+                        }
+                        if (typeof data78 == "number" && isFinite(data78)) {
+                          if (data78 < 1 || isNaN(data78)) {
+                            const err188 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4 + "/line", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/line/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
+                            if (vErrors === null) {
+                              vErrors = [err188];
+                            } else {
+                              vErrors.push(err188);
+                            }
+                            errors++;
+                          }
+                        }
+                      }
+                      if (data76.end_line !== void 0) {
+                        let data79 = data76.end_line;
+                        if (!(typeof data79 == "number" && (!(data79 % 1) && !isNaN(data79)) && isFinite(data79))) {
+                          const err189 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4 + "/end_line", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/end_line/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
+                          if (vErrors === null) {
+                            vErrors = [err189];
+                          } else {
+                            vErrors.push(err189);
+                          }
+                          errors++;
+                        }
+                        if (typeof data79 == "number" && isFinite(data79)) {
+                          if (data79 < 1 || isNaN(data79)) {
+                            const err190 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4 + "/end_line", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/end_line/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
+                            if (vErrors === null) {
+                              vErrors = [err190];
+                            } else {
+                              vErrors.push(err190);
+                            }
+                            errors++;
+                          }
+                        }
+                      }
+                      if (data76.label !== void 0) {
+                        let data80 = data76.label;
+                        if (typeof data80 === "string") {
+                          if (func3(data80) > 48) {
+                            const err191 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4 + "/label", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/label/maxLength", keyword: "maxLength", params: { limit: 48 }, message: "must NOT have more than 48 characters" };
+                            if (vErrors === null) {
+                              vErrors = [err191];
+                            } else {
+                              vErrors.push(err191);
+                            }
+                            errors++;
+                          }
+                          if (func3(data80) < 1) {
+                            const err192 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4 + "/label", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/label/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                            if (vErrors === null) {
+                              vErrors = [err192];
+                            } else {
+                              vErrors.push(err192);
+                            }
+                            errors++;
+                          }
+                        } else {
+                          const err193 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4 + "/label", schemaPath: "common.schema.json#/$defs/sourceReferences/items/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                          if (vErrors === null) {
+                            vErrors = [err193];
+                          } else {
+                            vErrors.push(err193);
+                          }
+                          errors++;
+                        }
+                      }
+                    } else {
+                      const err194 = { instancePath: instancePath + "/steps/" + i3 + "/sources/" + i4, schemaPath: "common.schema.json#/$defs/sourceReferences/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                       if (vErrors === null) {
                         vErrors = [err194];
                       } else {
@@ -42621,7 +42611,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
                     }
                   }
                 } else {
-                  const err195 = { instancePath: instancePath + "/cards/" + i4 + "/items", schemaPath: "common.schema.json#/$defs/cards/items/properties/items/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+                  const err195 = { instancePath: instancePath + "/steps/" + i3 + "/sources", schemaPath: "common.schema.json#/$defs/sourceReferences/type", keyword: "type", params: { type: "array" }, message: "must be array" };
                   if (vErrors === null) {
                     vErrors = [err195];
                   } else {
@@ -42631,7 +42621,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
                 }
               }
             } else {
-              const err196 = { instancePath: instancePath + "/cards/" + i4, schemaPath: "common.schema.json#/$defs/cards/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+              const err196 = { instancePath: instancePath + "/steps/" + i3, schemaPath: "#/properties/steps/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
               if (vErrors === null) {
                 vErrors = [err196];
               } else {
@@ -42641,7 +42631,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
             }
           }
         } else {
-          const err197 = { instancePath: instancePath + "/cards", schemaPath: "common.schema.json#/$defs/cards/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+          const err197 = { instancePath: instancePath + "/steps", schemaPath: "#/properties/steps/type", keyword: "type", params: { type: "array" }, message: "must be array" };
           if (vErrors === null) {
             vErrors = [err197];
           } else {
@@ -42650,12 +42640,317 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
           errors++;
         }
       }
+      if (data.edges !== void 0) {
+        let data81 = data.edges;
+        if (Array.isArray(data81)) {
+          const len5 = data81.length;
+          for (let i5 = 0; i5 < len5; i5++) {
+            let data82 = data81[i5];
+            if (data82 && typeof data82 == "object" && !Array.isArray(data82)) {
+              if (data82.from === void 0) {
+                const err198 = { instancePath: instancePath + "/edges/" + i5, schemaPath: "#/properties/edges/items/required", keyword: "required", params: { missingProperty: "from" }, message: "must have required property 'from'" };
+                if (vErrors === null) {
+                  vErrors = [err198];
+                } else {
+                  vErrors.push(err198);
+                }
+                errors++;
+              }
+              if (data82.to === void 0) {
+                const err199 = { instancePath: instancePath + "/edges/" + i5, schemaPath: "#/properties/edges/items/required", keyword: "required", params: { missingProperty: "to" }, message: "must have required property 'to'" };
+                if (vErrors === null) {
+                  vErrors = [err199];
+                } else {
+                  vErrors.push(err199);
+                }
+                errors++;
+              }
+              for (const key21 in data82) {
+                if (!(key21 === "id" || key21 === "from" || key21 === "to" || key21 === "label" || key21 === "variant" || key21 === "route" || key21 === "fromSide" || key21 === "toSide")) {
+                  const err200 = { instancePath: instancePath + "/edges/" + i5, schemaPath: "#/properties/edges/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key21 }, message: "must NOT have additional properties" };
+                  if (vErrors === null) {
+                    vErrors = [err200];
+                  } else {
+                    vErrors.push(err200);
+                  }
+                  errors++;
+                }
+              }
+              if (data82.id !== void 0) {
+                let data83 = data82.id;
+                if (typeof data83 === "string") {
+                  if (!pattern16.test(data83)) {
+                    const err201 = { instancePath: instancePath + "/edges/" + i5 + "/id", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
+                    if (vErrors === null) {
+                      vErrors = [err201];
+                    } else {
+                      vErrors.push(err201);
+                    }
+                    errors++;
+                  }
+                } else {
+                  const err202 = { instancePath: instancePath + "/edges/" + i5 + "/id", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err202];
+                  } else {
+                    vErrors.push(err202);
+                  }
+                  errors++;
+                }
+              }
+              if (data82.from !== void 0) {
+                let data84 = data82.from;
+                if (typeof data84 === "string") {
+                  if (!pattern16.test(data84)) {
+                    const err203 = { instancePath: instancePath + "/edges/" + i5 + "/from", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
+                    if (vErrors === null) {
+                      vErrors = [err203];
+                    } else {
+                      vErrors.push(err203);
+                    }
+                    errors++;
+                  }
+                } else {
+                  const err204 = { instancePath: instancePath + "/edges/" + i5 + "/from", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err204];
+                  } else {
+                    vErrors.push(err204);
+                  }
+                  errors++;
+                }
+              }
+              if (data82.to !== void 0) {
+                let data85 = data82.to;
+                if (typeof data85 === "string") {
+                  if (!pattern16.test(data85)) {
+                    const err205 = { instancePath: instancePath + "/edges/" + i5 + "/to", schemaPath: "common.schema.json#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$" }, message: 'must match pattern "^[a-zA-Z][a-zA-Z0-9_-]*$"' };
+                    if (vErrors === null) {
+                      vErrors = [err205];
+                    } else {
+                      vErrors.push(err205);
+                    }
+                    errors++;
+                  }
+                } else {
+                  const err206 = { instancePath: instancePath + "/edges/" + i5 + "/to", schemaPath: "common.schema.json#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err206];
+                  } else {
+                    vErrors.push(err206);
+                  }
+                  errors++;
+                }
+              }
+              if (data82.label !== void 0) {
+                if (typeof data82.label !== "string") {
+                  const err207 = { instancePath: instancePath + "/edges/" + i5 + "/label", schemaPath: "#/properties/edges/items/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err207];
+                  } else {
+                    vErrors.push(err207);
+                  }
+                  errors++;
+                }
+              }
+              if (data82.variant !== void 0) {
+                let data87 = data82.variant;
+                if (!(data87 === "default" || data87 === "emphasis" || data87 === "security" || data87 === "dashed")) {
+                  const err208 = { instancePath: instancePath + "/edges/" + i5 + "/variant", schemaPath: "common.schema.json#/$defs/variant/enum", keyword: "enum", params: { allowedValues: schema67.enum }, message: "must be equal to one of the allowed values" };
+                  if (vErrors === null) {
+                    vErrors = [err208];
+                  } else {
+                    vErrors.push(err208);
+                  }
+                  errors++;
+                }
+              }
+              if (data82.route !== void 0) {
+                let data88 = data82.route;
+                if (!(data88 === "auto" || data88 === "side-first" || data88 === "down-first")) {
+                  const err209 = { instancePath: instancePath + "/edges/" + i5 + "/route", schemaPath: "#/properties/edges/items/properties/route/enum", keyword: "enum", params: { allowedValues: schema308.properties.edges.items.properties.route.enum }, message: "must be equal to one of the allowed values" };
+                  if (vErrors === null) {
+                    vErrors = [err209];
+                  } else {
+                    vErrors.push(err209);
+                  }
+                  errors++;
+                }
+              }
+              if (data82.fromSide !== void 0) {
+                let data89 = data82.fromSide;
+                if (!(data89 === "left" || data89 === "right" || data89 === "top" || data89 === "bottom")) {
+                  const err210 = { instancePath: instancePath + "/edges/" + i5 + "/fromSide", schemaPath: "#/properties/edges/items/properties/fromSide/enum", keyword: "enum", params: { allowedValues: schema308.properties.edges.items.properties.fromSide.enum }, message: "must be equal to one of the allowed values" };
+                  if (vErrors === null) {
+                    vErrors = [err210];
+                  } else {
+                    vErrors.push(err210);
+                  }
+                  errors++;
+                }
+              }
+              if (data82.toSide !== void 0) {
+                let data90 = data82.toSide;
+                if (!(data90 === "left" || data90 === "right" || data90 === "top" || data90 === "bottom")) {
+                  const err211 = { instancePath: instancePath + "/edges/" + i5 + "/toSide", schemaPath: "#/properties/edges/items/properties/toSide/enum", keyword: "enum", params: { allowedValues: schema308.properties.edges.items.properties.toSide.enum }, message: "must be equal to one of the allowed values" };
+                  if (vErrors === null) {
+                    vErrors = [err211];
+                  } else {
+                    vErrors.push(err211);
+                  }
+                  errors++;
+                }
+              }
+            } else {
+              const err212 = { instancePath: instancePath + "/edges/" + i5, schemaPath: "#/properties/edges/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+              if (vErrors === null) {
+                vErrors = [err212];
+              } else {
+                vErrors.push(err212);
+              }
+              errors++;
+            }
+          }
+        } else {
+          const err213 = { instancePath: instancePath + "/edges", schemaPath: "#/properties/edges/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+          if (vErrors === null) {
+            vErrors = [err213];
+          } else {
+            vErrors.push(err213);
+          }
+          errors++;
+        }
+      }
+      if (data.cards !== void 0) {
+        let data91 = data.cards;
+        if (Array.isArray(data91)) {
+          const len6 = data91.length;
+          for (let i6 = 0; i6 < len6; i6++) {
+            let data92 = data91[i6];
+            if (data92 && typeof data92 == "object" && !Array.isArray(data92)) {
+              if (data92.dot === void 0) {
+                const err214 = { instancePath: instancePath + "/cards/" + i6, schemaPath: "common.schema.json#/$defs/cards/items/required", keyword: "required", params: { missingProperty: "dot" }, message: "must have required property 'dot'" };
+                if (vErrors === null) {
+                  vErrors = [err214];
+                } else {
+                  vErrors.push(err214);
+                }
+                errors++;
+              }
+              if (data92.title === void 0) {
+                const err215 = { instancePath: instancePath + "/cards/" + i6, schemaPath: "common.schema.json#/$defs/cards/items/required", keyword: "required", params: { missingProperty: "title" }, message: "must have required property 'title'" };
+                if (vErrors === null) {
+                  vErrors = [err215];
+                } else {
+                  vErrors.push(err215);
+                }
+                errors++;
+              }
+              if (data92.items === void 0) {
+                const err216 = { instancePath: instancePath + "/cards/" + i6, schemaPath: "common.schema.json#/$defs/cards/items/required", keyword: "required", params: { missingProperty: "items" }, message: "must have required property 'items'" };
+                if (vErrors === null) {
+                  vErrors = [err216];
+                } else {
+                  vErrors.push(err216);
+                }
+                errors++;
+              }
+              for (const key22 in data92) {
+                if (!(key22 === "dot" || key22 === "title" || key22 === "items")) {
+                  const err217 = { instancePath: instancePath + "/cards/" + i6, schemaPath: "common.schema.json#/$defs/cards/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key22 }, message: "must NOT have additional properties" };
+                  if (vErrors === null) {
+                    vErrors = [err217];
+                  } else {
+                    vErrors.push(err217);
+                  }
+                  errors++;
+                }
+              }
+              if (data92.dot !== void 0) {
+                let data93 = data92.dot;
+                if (!(data93 === "cyan" || data93 === "emerald" || data93 === "violet" || data93 === "amber" || data93 === "rose" || data93 === "orange" || data93 === "slate")) {
+                  const err218 = { instancePath: instancePath + "/cards/" + i6 + "/dot", schemaPath: "common.schema.json#/$defs/cards/items/properties/dot/enum", keyword: "enum", params: { allowedValues: schema72.items.properties.dot.enum }, message: "must be equal to one of the allowed values" };
+                  if (vErrors === null) {
+                    vErrors = [err218];
+                  } else {
+                    vErrors.push(err218);
+                  }
+                  errors++;
+                }
+              }
+              if (data92.title !== void 0) {
+                let data94 = data92.title;
+                if (typeof data94 === "string") {
+                  if (func3(data94) < 1) {
+                    const err219 = { instancePath: instancePath + "/cards/" + i6 + "/title", schemaPath: "common.schema.json#/$defs/cards/items/properties/title/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                    if (vErrors === null) {
+                      vErrors = [err219];
+                    } else {
+                      vErrors.push(err219);
+                    }
+                    errors++;
+                  }
+                } else {
+                  const err220 = { instancePath: instancePath + "/cards/" + i6 + "/title", schemaPath: "common.schema.json#/$defs/cards/items/properties/title/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err220];
+                  } else {
+                    vErrors.push(err220);
+                  }
+                  errors++;
+                }
+              }
+              if (data92.items !== void 0) {
+                let data95 = data92.items;
+                if (Array.isArray(data95)) {
+                  const len7 = data95.length;
+                  for (let i7 = 0; i7 < len7; i7++) {
+                    if (typeof data95[i7] !== "string") {
+                      const err221 = { instancePath: instancePath + "/cards/" + i6 + "/items/" + i7, schemaPath: "common.schema.json#/$defs/cards/items/properties/items/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                      if (vErrors === null) {
+                        vErrors = [err221];
+                      } else {
+                        vErrors.push(err221);
+                      }
+                      errors++;
+                    }
+                  }
+                } else {
+                  const err222 = { instancePath: instancePath + "/cards/" + i6 + "/items", schemaPath: "common.schema.json#/$defs/cards/items/properties/items/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+                  if (vErrors === null) {
+                    vErrors = [err222];
+                  } else {
+                    vErrors.push(err222);
+                  }
+                  errors++;
+                }
+              }
+            } else {
+              const err223 = { instancePath: instancePath + "/cards/" + i6, schemaPath: "common.schema.json#/$defs/cards/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+              if (vErrors === null) {
+                vErrors = [err223];
+              } else {
+                vErrors.push(err223);
+              }
+              errors++;
+            }
+          }
+        } else {
+          const err224 = { instancePath: instancePath + "/cards", schemaPath: "common.schema.json#/$defs/cards/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+          if (vErrors === null) {
+            vErrors = [err224];
+          } else {
+            vErrors.push(err224);
+          }
+          errors++;
+        }
+      }
     } else {
-      const err198 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+      const err225 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
       if (vErrors === null) {
-        vErrors = [err198];
+        vErrors = [err225];
       } else {
-        vErrors.push(err198);
+        vErrors.push(err225);
       }
       errors++;
     }
@@ -42664,8 +42959,8 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
   }
   validate58.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
   var explainerSchema = validate61;
-  var schema334 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://github.com/tt-a1i/archify/schemas/explainer.schema.json", "title": "Archify Explainer v1", "type": "object", "additionalProperties": false, "required": ["schema_version", "diagram_type", "meta", "answer", "panels", "sources"], "properties": { "schema_version": { "const": 1 }, "diagram_type": { "const": "explainer" }, "meta": { "type": "object", "additionalProperties": false, "required": ["id", "title"], "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/short" }, "output": { "$ref": "common.schema.json#/$defs/portableOutputPath" }, "locale": { "$ref": "common.schema.json#/$defs/locale" }, "quality_profile": { "$ref": "common.schema.json#/$defs/qualityProfile" }, "style": { "enum": ["clean", "editorial", "product", "swiss"] }, "repository": { "$ref": "common.schema.json#/$defs/repository" } } }, "answer": { "type": "object", "additionalProperties": false, "required": ["summary"], "properties": { "summary": { "$ref": "#/$defs/text" }, "reasons": { "type": "array", "items": { "$ref": "#/$defs/text" }, "maxItems": 4 }, "scope": { "$ref": "#/$defs/text" } } }, "panels": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "title", "blocks"], "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/short" }, "span": { "type": "integer", "minimum": 1, "maximum": 12 }, "blocks": { "type": "array", "items": { "$ref": "#/$defs/block" }, "minItems": 1, "maxItems": 500 } } }, "minItems": 1, "maxItems": 500 }, "sources": { "type": "array", "items": { "$ref": "#/$defs/source" }, "minItems": 0, "maxItems": 500 } }, "$defs": { "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$", "maxLength": 100 }, "text": { "type": "string", "minLength": 1, "maxLength": 2e4 }, "short": { "type": "string", "minLength": 1, "maxLength": 500 }, "refs": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "prose": { "type": "object", "additionalProperties": false, "required": ["id", "type", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "prose" }, "text": { "$ref": "#/$defs/text" } } }, "list": { "type": "object", "additionalProperties": false, "required": ["id", "type", "items"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "list" }, "items": { "type": "array", "items": { "$ref": "#/$defs/text" }, "minItems": 1, "maxItems": 500 }, "ordered": { "type": "boolean" }, "checklist": { "type": "boolean" } } }, "callout": { "type": "object", "additionalProperties": false, "required": ["id", "type", "level", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "callout" }, "level": { "enum": ["note", "warning", "open-question"] }, "title": { "$ref": "#/$defs/short" }, "text": { "$ref": "#/$defs/text" } } }, "comparison": { "type": "object", "additionalProperties": false, "required": ["id", "type", "columns", "rows"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "comparison" }, "labelColumn": { "$ref": "#/$defs/short" }, "columns": { "type": "array", "items": { "$ref": "#/$defs/short" }, "minItems": 1, "maxItems": 500 }, "rows": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "cells"], "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/short" }, "cells": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["text"], "properties": { "text": { "$ref": "#/$defs/text" }, "assessment": { "enum": ["good", "caution", "bad"] }, "verdict": { "$ref": "#/$defs/short" } } }, "minItems": 1, "maxItems": 500 } } }, "minItems": 1, "maxItems": 500 } } }, "facts": { "type": "object", "additionalProperties": false, "required": ["id", "type", "entries"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "facts" }, "entries": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["key", "value"], "properties": { "key": { "$ref": "#/$defs/short" }, "value": { "$ref": "#/$defs/text" } } }, "minItems": 1, "maxItems": 500 } } }, "metric": { "type": "object", "additionalProperties": false, "required": ["id", "type", "label"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "metric" }, "label": { "$ref": "#/$defs/short" }, "value": { "type": "number" }, "limit": { "type": "number", "exclusiveMinimum": 0 }, "unit": { "$ref": "#/$defs/short" }, "note": { "$ref": "#/$defs/text" }, "typical": { "type": "boolean" } } }, "steps": { "type": "object", "additionalProperties": false, "required": ["id", "type", "items"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "steps" }, "items": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "text": { "$ref": "#/$defs/text" }, "detail": { "$ref": "#/$defs/text" }, "target": { "type": "object", "additionalProperties": false, "required": ["diagram"], "properties": { "diagram": { "$ref": "#/$defs/id" }, "node": { "$ref": "#/$defs/id" }, "route": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/id" }], "items": false, "minItems": 2, "maxItems": 2 }, "edges": { "$ref": "#/$defs/refs" } } } } }, "minItems": 1, "maxItems": 500 } } }, "diagram": { "type": "object", "additionalProperties": false, "required": ["id", "type", "diagramType"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "diagram" }, "diagramType": { "enum": ["architecture", "workflow", "sequence", "dataflow", "lifecycle", "erd", "class", "tree", "timeline", "waterfall"] }, "spec": { "type": "object" }, "source": { "$ref": "#/$defs/short" }, "nodeSources": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/id" }, "maxProperties": 500 }, "changes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["target", "change"], "properties": { "target": { "$ref": "#/$defs/id" }, "change": { "enum": ["added", "removed", "modified"] } } }, "minItems": 1, "maxItems": 500 } }, "oneOf": [{ "properties": { "spec": {} }, "required": ["spec"] }, { "properties": { "source": {} }, "required": ["source"] }] }, "code": { "type": "object", "additionalProperties": false, "required": ["id", "type", "source"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "code" }, "source": { "$ref": "#/$defs/id" }, "language": { "$ref": "#/$defs/short" } } }, "snippet": { "type": "object", "additionalProperties": false, "required": ["id", "type", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "snippet" }, "language": { "$ref": "#/$defs/short" }, "title": { "$ref": "#/$defs/short" }, "text": { "$ref": "#/$defs/text" } } }, "diff": { "type": "object", "additionalProperties": false, "required": ["id", "type", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "diff" }, "text": { "$ref": "#/$defs/text" }, "caption": { "$ref": "#/$defs/text" } } }, "image": { "type": "object", "additionalProperties": false, "required": ["id", "type", "path", "alt"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "image" }, "path": { "$ref": "#/$defs/short" }, "alt": { "$ref": "#/$defs/text" }, "caption": { "$ref": "#/$defs/text" } } }, "block": { "type": "object", "required": ["type"], "properties": { "type": { "enum": ["prose", "list", "callout", "comparison", "facts", "metric", "steps", "diagram", "code", "snippet", "chart", "diff", "image"] } }, "allOf": [{ "if": { "properties": { "type": { "const": "prose" } } }, "then": { "$ref": "#/$defs/prose" } }, { "if": { "properties": { "type": { "const": "list" } } }, "then": { "$ref": "#/$defs/list" } }, { "if": { "properties": { "type": { "const": "callout" } } }, "then": { "$ref": "#/$defs/callout" } }, { "if": { "properties": { "type": { "const": "comparison" } } }, "then": { "$ref": "#/$defs/comparison" } }, { "if": { "properties": { "type": { "const": "facts" } } }, "then": { "$ref": "#/$defs/facts" } }, { "if": { "properties": { "type": { "const": "metric" } } }, "then": { "$ref": "#/$defs/metric" } }, { "if": { "properties": { "type": { "const": "steps" } } }, "then": { "$ref": "#/$defs/steps" } }, { "if": { "properties": { "type": { "const": "diagram" } } }, "then": { "$ref": "#/$defs/diagram" } }, { "if": { "properties": { "type": { "const": "code" } } }, "then": { "$ref": "#/$defs/code" } }, { "if": { "properties": { "type": { "const": "snippet" } } }, "then": { "$ref": "#/$defs/snippet" } }, { "if": { "properties": { "type": { "const": "chart" } } }, "then": { "$ref": "#/$defs/chart" } }, { "if": { "properties": { "type": { "const": "diff" } } }, "then": { "$ref": "#/$defs/diff" } }, { "if": { "properties": { "type": { "const": "image" } } }, "then": { "$ref": "#/$defs/image" } }] }, "source": { "type": "object", "additionalProperties": false, "required": ["id", "title"], "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" }, "url": { "type": "string", "minLength": 1 }, "path": { "$ref": "#/$defs/short" }, "lines": { "type": "array", "prefixItems": [{ "type": "integer", "minimum": 1 }, { "type": "integer", "minimum": 1 }], "items": false, "minItems": 2, "maxItems": 2 }, "revision": { "type": "string", "pattern": "^[a-fA-F0-9]{40}$" } } }, "chart": { "type": "object", "additionalProperties": false, "required": ["id", "type"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "chart" }, "title": { "$ref": "#/$defs/short" }, "text": { "$ref": "#/$defs/text" }, "data": { "type": "object", "additionalProperties": false, "required": ["path", "kind", "x", "y"], "properties": { "path": { "$ref": "#/$defs/short" }, "kind": { "enum": ["bar", "line", "pie"] }, "x": { "$ref": "#/$defs/short" }, "y": { "type": "array", "items": { "$ref": "#/$defs/short" }, "minItems": 1, "maxItems": 6 }, "unit": { "$ref": "#/$defs/short" } } } } } } };
-  var schema346 = { "type": "object", "required": ["type"], "properties": { "type": { "enum": ["prose", "list", "callout", "comparison", "facts", "metric", "steps", "diagram", "code", "snippet", "chart", "diff", "image"] } }, "allOf": [{ "if": { "properties": { "type": { "const": "prose" } } }, "then": { "$ref": "#/$defs/prose" } }, { "if": { "properties": { "type": { "const": "list" } } }, "then": { "$ref": "#/$defs/list" } }, { "if": { "properties": { "type": { "const": "callout" } } }, "then": { "$ref": "#/$defs/callout" } }, { "if": { "properties": { "type": { "const": "comparison" } } }, "then": { "$ref": "#/$defs/comparison" } }, { "if": { "properties": { "type": { "const": "facts" } } }, "then": { "$ref": "#/$defs/facts" } }, { "if": { "properties": { "type": { "const": "metric" } } }, "then": { "$ref": "#/$defs/metric" } }, { "if": { "properties": { "type": { "const": "steps" } } }, "then": { "$ref": "#/$defs/steps" } }, { "if": { "properties": { "type": { "const": "diagram" } } }, "then": { "$ref": "#/$defs/diagram" } }, { "if": { "properties": { "type": { "const": "code" } } }, "then": { "$ref": "#/$defs/code" } }, { "if": { "properties": { "type": { "const": "snippet" } } }, "then": { "$ref": "#/$defs/snippet" } }, { "if": { "properties": { "type": { "const": "chart" } } }, "then": { "$ref": "#/$defs/chart" } }, { "if": { "properties": { "type": { "const": "diff" } } }, "then": { "$ref": "#/$defs/diff" } }, { "if": { "properties": { "type": { "const": "image" } } }, "then": { "$ref": "#/$defs/image" } }] };
+  var schema337 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://github.com/tt-a1i/archify/schemas/explainer.schema.json", "title": "Archify Explainer v1", "type": "object", "additionalProperties": false, "required": ["schema_version", "diagram_type", "meta", "answer", "panels", "sources"], "properties": { "schema_version": { "const": 1 }, "diagram_type": { "const": "explainer" }, "meta": { "type": "object", "additionalProperties": false, "required": ["id", "title"], "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/short" }, "output": { "$ref": "common.schema.json#/$defs/portableOutputPath" }, "locale": { "$ref": "common.schema.json#/$defs/locale" }, "quality_profile": { "$ref": "common.schema.json#/$defs/qualityProfile" }, "style": { "enum": ["clean", "editorial", "product", "swiss"] }, "repository": { "$ref": "common.schema.json#/$defs/repository" } } }, "answer": { "type": "object", "additionalProperties": false, "required": ["summary"], "properties": { "summary": { "$ref": "#/$defs/text" }, "reasons": { "type": "array", "items": { "$ref": "#/$defs/text" }, "maxItems": 4 }, "scope": { "$ref": "#/$defs/text" } } }, "panels": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "title", "blocks"], "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/short" }, "span": { "type": "integer", "minimum": 1, "maximum": 12 }, "blocks": { "type": "array", "items": { "$ref": "#/$defs/block" }, "minItems": 1, "maxItems": 500 } } }, "minItems": 1, "maxItems": 500 }, "sources": { "type": "array", "items": { "$ref": "#/$defs/source" }, "minItems": 0, "maxItems": 500 } }, "$defs": { "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$", "maxLength": 100 }, "text": { "type": "string", "minLength": 1, "maxLength": 2e4 }, "short": { "type": "string", "minLength": 1, "maxLength": 500 }, "refs": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "prose": { "type": "object", "additionalProperties": false, "required": ["id", "type", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "prose" }, "text": { "$ref": "#/$defs/text" } } }, "list": { "type": "object", "additionalProperties": false, "required": ["id", "type", "items"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "list" }, "items": { "type": "array", "items": { "$ref": "#/$defs/text" }, "minItems": 1, "maxItems": 500 }, "ordered": { "type": "boolean" }, "checklist": { "type": "boolean" } } }, "callout": { "type": "object", "additionalProperties": false, "required": ["id", "type", "level", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "callout" }, "level": { "enum": ["note", "warning", "open-question"] }, "title": { "$ref": "#/$defs/short" }, "text": { "$ref": "#/$defs/text" } } }, "comparison": { "type": "object", "additionalProperties": false, "required": ["id", "type", "columns", "rows"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "comparison" }, "labelColumn": { "$ref": "#/$defs/short" }, "columns": { "type": "array", "items": { "$ref": "#/$defs/short" }, "minItems": 1, "maxItems": 500 }, "rows": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "cells"], "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/short" }, "cells": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["text"], "properties": { "text": { "$ref": "#/$defs/text" }, "assessment": { "enum": ["good", "caution", "bad"] }, "verdict": { "$ref": "#/$defs/short" } } }, "minItems": 1, "maxItems": 500 } } }, "minItems": 1, "maxItems": 500 } } }, "facts": { "type": "object", "additionalProperties": false, "required": ["id", "type", "entries"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "facts" }, "entries": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["key", "value"], "properties": { "key": { "$ref": "#/$defs/short" }, "value": { "$ref": "#/$defs/text" } } }, "minItems": 1, "maxItems": 500 } } }, "metric": { "type": "object", "additionalProperties": false, "required": ["id", "type", "label"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "metric" }, "label": { "$ref": "#/$defs/short" }, "value": { "type": "number" }, "limit": { "type": "number", "exclusiveMinimum": 0 }, "unit": { "$ref": "#/$defs/short" }, "note": { "$ref": "#/$defs/text" }, "typical": { "type": "boolean" } } }, "steps": { "type": "object", "additionalProperties": false, "required": ["id", "type", "items"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "steps" }, "items": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "text": { "$ref": "#/$defs/text" }, "detail": { "$ref": "#/$defs/text" }, "target": { "type": "object", "additionalProperties": false, "required": ["diagram"], "properties": { "diagram": { "$ref": "#/$defs/id" }, "node": { "$ref": "#/$defs/id" }, "route": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/id" }], "items": false, "minItems": 2, "maxItems": 2 }, "edges": { "$ref": "#/$defs/refs" } } } } }, "minItems": 1, "maxItems": 500 } } }, "diagram": { "type": "object", "additionalProperties": false, "required": ["id", "type", "diagramType"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "diagram" }, "diagramType": { "enum": ["architecture", "workflow", "sequence", "dataflow", "lifecycle", "erd", "class", "tree", "timeline", "waterfall"] }, "spec": { "type": "object" }, "source": { "$ref": "#/$defs/short" }, "nodeSources": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/id" }, "maxProperties": 500 }, "changes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["target", "change"], "properties": { "target": { "$ref": "#/$defs/id" }, "change": { "enum": ["added", "removed", "modified"] } } }, "minItems": 1, "maxItems": 500 } }, "oneOf": [{ "properties": { "spec": {} }, "required": ["spec"] }, { "properties": { "source": {} }, "required": ["source"] }] }, "code": { "type": "object", "additionalProperties": false, "required": ["id", "type", "source"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "code" }, "source": { "$ref": "#/$defs/id" }, "language": { "$ref": "#/$defs/short" } } }, "snippet": { "type": "object", "additionalProperties": false, "required": ["id", "type", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "snippet" }, "language": { "$ref": "#/$defs/short" }, "title": { "$ref": "#/$defs/short" }, "text": { "$ref": "#/$defs/text" } } }, "diff": { "type": "object", "additionalProperties": false, "required": ["id", "type", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "diff" }, "text": { "$ref": "#/$defs/text" }, "caption": { "$ref": "#/$defs/text" } } }, "image": { "type": "object", "additionalProperties": false, "required": ["id", "type", "path", "alt"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "image" }, "path": { "$ref": "#/$defs/short" }, "alt": { "$ref": "#/$defs/text" }, "caption": { "$ref": "#/$defs/text" } } }, "block": { "type": "object", "required": ["type"], "properties": { "type": { "enum": ["prose", "list", "callout", "comparison", "facts", "metric", "steps", "diagram", "code", "snippet", "chart", "diff", "image"] } }, "allOf": [{ "if": { "properties": { "type": { "const": "prose" } } }, "then": { "$ref": "#/$defs/prose" } }, { "if": { "properties": { "type": { "const": "list" } } }, "then": { "$ref": "#/$defs/list" } }, { "if": { "properties": { "type": { "const": "callout" } } }, "then": { "$ref": "#/$defs/callout" } }, { "if": { "properties": { "type": { "const": "comparison" } } }, "then": { "$ref": "#/$defs/comparison" } }, { "if": { "properties": { "type": { "const": "facts" } } }, "then": { "$ref": "#/$defs/facts" } }, { "if": { "properties": { "type": { "const": "metric" } } }, "then": { "$ref": "#/$defs/metric" } }, { "if": { "properties": { "type": { "const": "steps" } } }, "then": { "$ref": "#/$defs/steps" } }, { "if": { "properties": { "type": { "const": "diagram" } } }, "then": { "$ref": "#/$defs/diagram" } }, { "if": { "properties": { "type": { "const": "code" } } }, "then": { "$ref": "#/$defs/code" } }, { "if": { "properties": { "type": { "const": "snippet" } } }, "then": { "$ref": "#/$defs/snippet" } }, { "if": { "properties": { "type": { "const": "chart" } } }, "then": { "$ref": "#/$defs/chart" } }, { "if": { "properties": { "type": { "const": "diff" } } }, "then": { "$ref": "#/$defs/diff" } }, { "if": { "properties": { "type": { "const": "image" } } }, "then": { "$ref": "#/$defs/image" } }] }, "source": { "type": "object", "additionalProperties": false, "required": ["id", "title"], "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" }, "url": { "type": "string", "minLength": 1 }, "path": { "$ref": "#/$defs/short" }, "lines": { "type": "array", "prefixItems": [{ "type": "integer", "minimum": 1 }, { "type": "integer", "minimum": 1 }], "items": false, "minItems": 2, "maxItems": 2 }, "revision": { "type": "string", "pattern": "^[a-fA-F0-9]{40}$" } } }, "chart": { "type": "object", "additionalProperties": false, "required": ["id", "type"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "chart" }, "title": { "$ref": "#/$defs/short" }, "text": { "$ref": "#/$defs/text" }, "data": { "type": "object", "additionalProperties": false, "required": ["path", "kind", "x", "y"], "properties": { "path": { "$ref": "#/$defs/short" }, "kind": { "enum": ["bar", "line", "pie"] }, "x": { "$ref": "#/$defs/short" }, "y": { "type": "array", "items": { "$ref": "#/$defs/short" }, "minItems": 1, "maxItems": 6 }, "unit": { "$ref": "#/$defs/short" } } } } } } };
+  var schema349 = { "type": "object", "required": ["type"], "properties": { "type": { "enum": ["prose", "list", "callout", "comparison", "facts", "metric", "steps", "diagram", "code", "snippet", "chart", "diff", "image"] } }, "allOf": [{ "if": { "properties": { "type": { "const": "prose" } } }, "then": { "$ref": "#/$defs/prose" } }, { "if": { "properties": { "type": { "const": "list" } } }, "then": { "$ref": "#/$defs/list" } }, { "if": { "properties": { "type": { "const": "callout" } } }, "then": { "$ref": "#/$defs/callout" } }, { "if": { "properties": { "type": { "const": "comparison" } } }, "then": { "$ref": "#/$defs/comparison" } }, { "if": { "properties": { "type": { "const": "facts" } } }, "then": { "$ref": "#/$defs/facts" } }, { "if": { "properties": { "type": { "const": "metric" } } }, "then": { "$ref": "#/$defs/metric" } }, { "if": { "properties": { "type": { "const": "steps" } } }, "then": { "$ref": "#/$defs/steps" } }, { "if": { "properties": { "type": { "const": "diagram" } } }, "then": { "$ref": "#/$defs/diagram" } }, { "if": { "properties": { "type": { "const": "code" } } }, "then": { "$ref": "#/$defs/code" } }, { "if": { "properties": { "type": { "const": "snippet" } } }, "then": { "$ref": "#/$defs/snippet" } }, { "if": { "properties": { "type": { "const": "chart" } } }, "then": { "$ref": "#/$defs/chart" } }, { "if": { "properties": { "type": { "const": "diff" } } }, "then": { "$ref": "#/$defs/diff" } }, { "if": { "properties": { "type": { "const": "image" } } }, "then": { "$ref": "#/$defs/image" } }] };
   function validate63(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
     let vErrors = null;
     let errors = 0;
@@ -42990,7 +43285,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     return errors === 0;
   }
   validate65.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-  var schema353 = { "type": "object", "additionalProperties": false, "required": ["id", "type", "level", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "callout" }, "level": { "enum": ["note", "warning", "open-question"] }, "title": { "$ref": "#/$defs/short" }, "text": { "$ref": "#/$defs/text" } } };
+  var schema356 = { "type": "object", "additionalProperties": false, "required": ["id", "type", "level", "text"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "callout" }, "level": { "enum": ["note", "warning", "open-question"] }, "title": { "$ref": "#/$defs/short" }, "text": { "$ref": "#/$defs/text" } } };
   function validate67(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
     let vErrors = null;
     let errors = 0;
@@ -43094,7 +43389,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
       if (data.level !== void 0) {
         let data2 = data.level;
         if (!(data2 === "note" || data2 === "warning" || data2 === "open-question")) {
-          const err9 = { instancePath: instancePath + "/level", schemaPath: "#/properties/level/enum", keyword: "enum", params: { allowedValues: schema353.properties.level.enum }, message: "must be equal to one of the allowed values" };
+          const err9 = { instancePath: instancePath + "/level", schemaPath: "#/properties/level/enum", keyword: "enum", params: { allowedValues: schema356.properties.level.enum }, message: "must be equal to one of the allowed values" };
           if (vErrors === null) {
             vErrors = [err9];
           } else {
@@ -43178,7 +43473,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     return errors === 0;
   }
   validate67.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-  var schema357 = { "type": "object", "additionalProperties": false, "required": ["id", "type", "columns", "rows"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "comparison" }, "labelColumn": { "$ref": "#/$defs/short" }, "columns": { "type": "array", "items": { "$ref": "#/$defs/short" }, "minItems": 1, "maxItems": 500 }, "rows": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "cells"], "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/short" }, "cells": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["text"], "properties": { "text": { "$ref": "#/$defs/text" }, "assessment": { "enum": ["good", "caution", "bad"] }, "verdict": { "$ref": "#/$defs/short" } } }, "minItems": 1, "maxItems": 500 } } }, "minItems": 1, "maxItems": 500 } } };
+  var schema360 = { "type": "object", "additionalProperties": false, "required": ["id", "type", "columns", "rows"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "comparison" }, "labelColumn": { "$ref": "#/$defs/short" }, "columns": { "type": "array", "items": { "$ref": "#/$defs/short" }, "minItems": 1, "maxItems": 500 }, "rows": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "cells"], "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/short" }, "cells": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["text"], "properties": { "text": { "$ref": "#/$defs/text" }, "assessment": { "enum": ["good", "caution", "bad"] }, "verdict": { "$ref": "#/$defs/short" } } }, "minItems": 1, "maxItems": 500 } } }, "minItems": 1, "maxItems": 500 } } };
   function validate69(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
     let vErrors = null;
     let errors = 0;
@@ -43577,7 +43872,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
                       if (data10.assessment !== void 0) {
                         let data12 = data10.assessment;
                         if (!(data12 === "good" || data12 === "caution" || data12 === "bad")) {
-                          const err37 = { instancePath: instancePath + "/rows/" + i1 + "/cells/" + i2 + "/assessment", schemaPath: "#/properties/rows/items/properties/cells/items/properties/assessment/enum", keyword: "enum", params: { allowedValues: schema357.properties.rows.items.properties.cells.items.properties.assessment.enum }, message: "must be equal to one of the allowed values" };
+                          const err37 = { instancePath: instancePath + "/rows/" + i1 + "/cells/" + i2 + "/assessment", schemaPath: "#/properties/rows/items/properties/cells/items/properties/assessment/enum", keyword: "enum", params: { allowedValues: schema360.properties.rows.items.properties.cells.items.properties.assessment.enum }, message: "must be equal to one of the allowed values" };
                           if (vErrors === null) {
                             vErrors = [err37];
                           } else {
@@ -44684,7 +44979,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     return errors === 0;
   }
   validate75.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-  var schema385 = { "type": "object", "additionalProperties": false, "required": ["id", "type", "diagramType"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "diagram" }, "diagramType": { "enum": ["architecture", "workflow", "sequence", "dataflow", "lifecycle", "erd", "class", "tree", "timeline", "waterfall"] }, "spec": { "type": "object" }, "source": { "$ref": "#/$defs/short" }, "nodeSources": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/id" }, "maxProperties": 500 }, "changes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["target", "change"], "properties": { "target": { "$ref": "#/$defs/id" }, "change": { "enum": ["added", "removed", "modified"] } } }, "minItems": 1, "maxItems": 500 } }, "oneOf": [{ "properties": { "spec": {} }, "required": ["spec"] }, { "properties": { "source": {} }, "required": ["source"] }] };
+  var schema388 = { "type": "object", "additionalProperties": false, "required": ["id", "type", "diagramType"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "diagram" }, "diagramType": { "enum": ["architecture", "workflow", "sequence", "dataflow", "lifecycle", "erd", "class", "tree", "timeline", "waterfall"] }, "spec": { "type": "object" }, "source": { "$ref": "#/$defs/short" }, "nodeSources": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/id" }, "maxProperties": 500 }, "changes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["target", "change"], "properties": { "target": { "$ref": "#/$defs/id" }, "change": { "enum": ["added", "removed", "modified"] } } }, "minItems": 1, "maxItems": 500 } }, "oneOf": [{ "properties": { "spec": {} }, "required": ["spec"] }, { "properties": { "source": {} }, "required": ["source"] }] };
   function validate79(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
     let vErrors = null;
     let errors = 0;
@@ -44845,7 +45140,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
       if (data.diagramType !== void 0) {
         let data2 = data.diagramType;
         if (!(data2 === "architecture" || data2 === "workflow" || data2 === "sequence" || data2 === "dataflow" || data2 === "lifecycle" || data2 === "erd" || data2 === "class" || data2 === "tree" || data2 === "timeline" || data2 === "waterfall")) {
-          const err11 = { instancePath: instancePath + "/diagramType", schemaPath: "#/properties/diagramType/enum", keyword: "enum", params: { allowedValues: schema385.properties.diagramType.enum }, message: "must be equal to one of the allowed values" };
+          const err11 = { instancePath: instancePath + "/diagramType", schemaPath: "#/properties/diagramType/enum", keyword: "enum", params: { allowedValues: schema388.properties.diagramType.enum }, message: "must be equal to one of the allowed values" };
           if (vErrors === null) {
             vErrors = [err11];
           } else {
@@ -45079,7 +45374,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
               if (data8.change !== void 0) {
                 let data10 = data8.change;
                 if (!(data10 === "added" || data10 === "removed" || data10 === "modified")) {
-                  const err33 = { instancePath: instancePath + "/changes/" + i0 + "/change", schemaPath: "#/properties/changes/items/properties/change/enum", keyword: "enum", params: { allowedValues: schema385.properties.changes.items.properties.change.enum }, message: "must be equal to one of the allowed values" };
+                  const err33 = { instancePath: instancePath + "/changes/" + i0 + "/change", schemaPath: "#/properties/changes/items/properties/change/enum", keyword: "enum", params: { allowedValues: schema388.properties.changes.items.properties.change.enum }, message: "must be equal to one of the allowed values" };
                   if (vErrors === null) {
                     vErrors = [err33];
                   } else {
@@ -45484,7 +45779,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     return errors === 0;
   }
   validate83.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-  var schema400 = { "type": "object", "additionalProperties": false, "required": ["id", "type"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "chart" }, "title": { "$ref": "#/$defs/short" }, "text": { "$ref": "#/$defs/text" }, "data": { "type": "object", "additionalProperties": false, "required": ["path", "kind", "x", "y"], "properties": { "path": { "$ref": "#/$defs/short" }, "kind": { "enum": ["bar", "line", "pie"] }, "x": { "$ref": "#/$defs/short" }, "y": { "type": "array", "items": { "$ref": "#/$defs/short" }, "minItems": 1, "maxItems": 6 }, "unit": { "$ref": "#/$defs/short" } } } } };
+  var schema403 = { "type": "object", "additionalProperties": false, "required": ["id", "type"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "const": "chart" }, "title": { "$ref": "#/$defs/short" }, "text": { "$ref": "#/$defs/text" }, "data": { "type": "object", "additionalProperties": false, "required": ["path", "kind", "x", "y"], "properties": { "path": { "$ref": "#/$defs/short" }, "kind": { "enum": ["bar", "line", "pie"] }, "x": { "$ref": "#/$defs/short" }, "y": { "type": "array", "items": { "$ref": "#/$defs/short" }, "minItems": 1, "maxItems": 6 }, "unit": { "$ref": "#/$defs/short" } } } } };
   function validate85(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
     let vErrors = null;
     let errors = 0;
@@ -45713,7 +46008,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
           if (data4.kind !== void 0) {
             let data6 = data4.kind;
             if (!(data6 === "bar" || data6 === "line" || data6 === "pie")) {
-              const err21 = { instancePath: instancePath + "/data/kind", schemaPath: "#/properties/data/properties/kind/enum", keyword: "enum", params: { allowedValues: schema400.properties.data.properties.kind.enum }, message: "must be equal to one of the allowed values" };
+              const err21 = { instancePath: instancePath + "/data/kind", schemaPath: "#/properties/data/properties/kind/enum", keyword: "enum", params: { allowedValues: schema403.properties.data.properties.kind.enum }, message: "must be equal to one of the allowed values" };
               if (vErrors === null) {
                 vErrors = [err21];
               } else {
@@ -46963,7 +47258,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
       if (data.type !== void 0) {
         let data13 = data.type;
         if (!(data13 === "prose" || data13 === "list" || data13 === "callout" || data13 === "comparison" || data13 === "facts" || data13 === "metric" || data13 === "steps" || data13 === "diagram" || data13 === "code" || data13 === "snippet" || data13 === "chart" || data13 === "diff" || data13 === "image")) {
-          const err27 = { instancePath: instancePath + "/type", schemaPath: "#/properties/type/enum", keyword: "enum", params: { allowedValues: schema346.properties.type.enum }, message: "must be equal to one of the allowed values" };
+          const err27 = { instancePath: instancePath + "/type", schemaPath: "#/properties/type/enum", keyword: "enum", params: { allowedValues: schema349.properties.type.enum }, message: "must be equal to one of the allowed values" };
           if (vErrors === null) {
             vErrors = [err27];
           } else {
@@ -47769,7 +48064,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
           if (data2.style !== void 0) {
             let data8 = data2.style;
             if (!(data8 === "clean" || data8 === "editorial" || data8 === "product" || data8 === "swiss")) {
-              const err40 = { instancePath: instancePath + "/meta/style", schemaPath: "#/properties/meta/properties/style/enum", keyword: "enum", params: { allowedValues: schema334.properties.meta.properties.style.enum }, message: "must be equal to one of the allowed values" };
+              const err40 = { instancePath: instancePath + "/meta/style", schemaPath: "#/properties/meta/properties/style/enum", keyword: "enum", params: { allowedValues: schema337.properties.meta.properties.style.enum }, message: "must be equal to one of the allowed values" };
               if (vErrors === null) {
                 vErrors = [err40];
               } else {
@@ -52382,6 +52677,52 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
       }
       if (edge.from === edge.to) fail("swimlane/self-edge", `Edge ${edge.index} connects step "${edge.from}" to itself.`, { path: `/edges/${edge.index}` }, { id: edge.from }, ["Describe a retry or loop in the step description instead."]);
     }
+    const extraColumns = asArray(sl.layout?.columns).slice(0, 2).map((column, index) => ({
+      index,
+      id: column.id,
+      title: column.title,
+      width: column.width ?? 120,
+      spans: asArray(column.spans)
+    }));
+    {
+      const ids = /* @__PURE__ */ new Set();
+      for (const column of extraColumns) {
+        if (ids.has(column.id)) fail("swimlane/duplicate-column", `Column id "${column.id}" is declared twice.`, { path: `/layout/columns/${column.index}/id` }, { id: column.id }, ["Give every column a unique id."]);
+        ids.add(column.id);
+      }
+      for (const step of steps) {
+        for (const key of Object.keys(step.cells ?? {})) {
+          if (!ids.has(key)) fail("swimlane/unknown-column", `Step "${step.id}" fills column "${key}", which is not declared in layout.columns.`, { path: `/steps/${step.index}/cells/${key}`, nodeId: step.id }, { column: key }, ["Declare the column in layout.columns[].", "Use a declared column id."]);
+        }
+      }
+      for (const column of extraColumns) {
+        const covered = [];
+        column.spans.forEach((span, spanIndex) => {
+          const from = stepById.get(span.from);
+          const to = stepById.get(span.to);
+          const path = `/layout/columns/${column.index}/spans/${spanIndex}`;
+          if (!from || !to) {
+            fail("swimlane/unknown-step", `Span ${spanIndex} of column "${column.id}" names step "${!from ? span.from : span.to}", which is not declared.`, { path }, { id: !from ? span.from : span.to }, ["Declare the step in steps[].", "Correct the step id."]);
+            return;
+          }
+          if (from.row > to.row) {
+            fail("swimlane/span-order", `Span ${spanIndex} of column "${column.id}" starts at row ${from.row} and ends at row ${to.row}.`, { path }, { from: span.from, to: span.to }, ["Swap from and to so the span runs top to bottom."]);
+            return;
+          }
+          for (const other of covered) {
+            if (from.row <= other.to && to.row >= other.from) {
+              fail("swimlane/span-overlap", `Spans in column "${column.id}" overlap at rows ${Math.max(from.row, other.from)} to ${Math.min(to.row, other.to)}.`, { path }, { column: column.id }, ["Shorten one span so the rows do not overlap."]);
+            }
+          }
+          covered.push({ from: from.row, to: to.row });
+          for (const step of steps) {
+            if (step.row >= from.row && step.row <= to.row && step.cells?.[column.id] !== void 0) {
+              fail("swimlane/span-cell-conflict", `Step "${step.id}" fills column "${column.id}" inside a span that already covers its row.`, { path: `/steps/${step.index}/cells/${column.id}`, nodeId: step.id }, { column: column.id, span: spanIndex }, ["Remove the step cell or shorten the span."]);
+            }
+          }
+        });
+      }
+    }
     if (problems.length) throwDiagnosticProblems("Swimlane validation failed", problems, { code: "swimlane/input", subject: { diagramType: "swimlane" }, diagnostics: details });
     const textWidth = (text, font, weight = 400) => textUnits(text) * font * ADVANCE * (weight >= 600 ? 1.06 : 1);
     function wrap(text, maxWidth, font, weight = 400) {
@@ -52401,12 +52742,12 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     const stepNumber = (step) => step.number ?? step.label.match(/^\s*([0-9]+[A-Za-z]?\.?)(?=\s)/)?.[1] ?? "";
     for (const step of steps) {
       const decision = step.shape === "decision";
-      const innerW = decision ? layout.nodeW * 0.64 : layout.nodeW - 14;
+      const innerW = decision ? layout.nodeW * 0.64 : step.shape === "terminator" ? layout.nodeW - 26 : step.shape === "subprocess" ? layout.nodeW - 32 : layout.nodeW - 14;
       step.labelLines = wrap(step.label, innerW, layout.labelFont, 700);
       step.tagLines = step.tag ? wrap(step.tag, decision ? layout.nodeW * 0.7 : layout.nodeW - 12, layout.tagFont) : [];
       const textH = step.labelLines.length * layout.lineH + step.tagLines.length * 13;
       step.w = layout.nodeW;
-      step.h = Math.max(decision ? 66 : 48, textH + (decision ? 30 : 16));
+      step.h = Math.max(decision ? 66 : step.shape === "terminator" ? 44 : 48, textH + (decision ? 30 : step.shape === "terminator" ? 20 : 16));
       const descWidth = layout.descW - 30;
       const paragraphs = [];
       if (step.description) {
@@ -52421,11 +52762,29 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     const rowNumbers = [...new Set(steps.map((step) => step.row))].sort((a, b) => a - b);
     const maxRow = rowNumbers.at(-1);
     const rowH = /* @__PURE__ */ new Map();
+    const CELL_FONT = 11;
+    const CELL_LINE = 14;
+    const cellBox = (text, columnWidth) => {
+      const lines = wrap(text, columnWidth - 12 - 12, CELL_FONT);
+      return { lines, height: lines.length * CELL_LINE + 10 };
+    };
+    for (const step of steps) {
+      step.cellBoxes = extraColumns.filter((column) => step.cells?.[column.id] !== void 0 && String(step.cells[column.id]).trim() !== "").map((column) => ({ column, text: String(step.cells[column.id]), ...cellBox(step.cells[column.id], column.width) }));
+    }
     for (let row = 1; row <= maxRow; row += 1) {
       const here = steps.filter((step) => step.row === row);
       const nodeH = Math.max(0, ...here.map((step) => step.h));
       const descH = here.reduce((sum, step) => sum + step.paragraphs.reduce((inner, p) => inner + p.lines.length * 16.5 + p.system.length * 14.5 + 8, 0), 0);
-      rowH.set(row, Math.ceil(Math.max(layout.minRowH, nodeH + 38, descH + 20)));
+      const cellH = Math.max(0, ...extraColumns.map((column) => here.reduce((sum, step) => sum + step.cellBoxes.filter((box) => box.column === column).reduce((inner, box) => inner + box.height + 4, 0), 0)));
+      rowH.set(row, Math.ceil(Math.max(layout.minRowH, nodeH + 38, descH + 20, cellH ? cellH + 16 : 0)));
+    }
+    for (const column of extraColumns) {
+      column.spanBoxes = column.spans.map((span) => ({ span, from: stepById.get(span.from).row, to: stepById.get(span.to).row, ...cellBox(span.text, column.width) }));
+      for (const box of column.spanBoxes) {
+        let have = 0;
+        for (let row = box.from; row <= box.to; row += 1) have += rowH.get(row);
+        if (have < box.height + 16) rowH.set(box.to, rowH.get(box.to) + Math.ceil(box.height + 16 - have));
+      }
     }
     const rowTop = /* @__PURE__ */ new Map();
     {
@@ -52439,6 +52798,11 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     const bodyBottom = bodyTop + [...rowH.values()].reduce((a, b) => a + b, 0);
     const lanesRight = layout.margin + lanes.length * layout.laneW;
     const descX = lanesRight + layout.descGap;
+    let columnRight = descX + layout.descW;
+    for (const column of extraColumns) {
+      column.x = columnRight;
+      columnRight += column.width;
+    }
     for (const step of steps) {
       step.cx = layout.margin + step.lane * layout.laneW + layout.laneW / 2;
       step.cy = rowTop.get(step.row) + rowH.get(step.row) / 2;
@@ -52597,7 +52961,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     const TYPE_ORDER = ["frontend", "backend", "security", "database", "cloud", "messagebus", "external"];
     const presentTypes = new Set(steps.map((step) => step.type));
     const legendEntries = resolveLegend(sl.meta.legend, TYPE_ORDER.map((kind) => ({ kind, label: translateMessage(locale, `legend.swimlane.${kind}`), tone: kind, interactive: false })), presentTypes);
-    const width = Math.ceil(descX + layout.descW + layout.margin);
+    const width = Math.ceil(columnRight + layout.margin);
     const footprint = legendFootprint(legendEntries, { width: width - layout.margin * 2, fontSize: 11 });
     const height = Math.ceil(bodyBottom + layout.margin + (legendEntries.length ? 34 + footprint.extraHeight : 0));
     const f = (n) => Math.round(n * 100) / 100;
@@ -52639,7 +53003,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
       const out = [];
       for (let row = 1; row < maxRow; row += 1) {
         const y = rowTop.get(row + 1);
-        out.push(`        <line x1="${layout.margin}" x2="${descX + layout.descW}" y1="${y}" y2="${y}" class="sl-row-rule"/>`);
+        out.push(`        <line x1="${layout.margin}" x2="${columnRight}" y1="${y}" y2="${y}" class="sl-row-rule"/>`);
       }
       return out.join("\n");
     }
@@ -52674,6 +53038,39 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
       }
       return out.join("\n");
     }
+    const cellReport = [];
+    function renderExtraColumns() {
+      const out = [];
+      for (const column of extraColumns) {
+        out.push(`        <line x1="${f(column.x)}" x2="${f(column.x)}" y1="${layout.top}" y2="${bodyBottom}" class="sl-rule"/>`);
+        out.push(`        <text x="${f(column.x + column.width / 2)}" y="${layout.top + 25}" class="t-primary" font-size="12.5" font-weight="700" text-anchor="middle" data-swimlane-column="${escapeHtml(column.id)}">${escapeHtml(column.title)}</text>`);
+        const draw = (x, y, width2, height2, lines, attrs) => {
+          const textTop = y + (height2 - lines.length * CELL_LINE) / 2 + CELL_FONT;
+          out.push(`        <g ${attrs}>`);
+          out.push(`          <rect x="${f(x)}" y="${f(y)}" width="${f(width2)}" height="${f(height2)}" rx="5" class="sl-cell"/>`);
+          lines.forEach((line, i) => out.push(`          <text x="${f(x + width2 / 2)}" y="${f(textTop + i * CELL_LINE - 2)}" class="t-primary" font-size="${CELL_FONT}" text-anchor="middle">${escapeHtml(line)}</text>`));
+          out.push("        </g>");
+        };
+        for (let row = 1; row <= maxRow; row += 1) {
+          const boxes = steps.filter((step) => step.row === row).flatMap((step) => step.cellBoxes.filter((box) => box.column === column).map((box) => ({ step, box })));
+          if (!boxes.length) continue;
+          const stackH = boxes.reduce((sum, { box }) => sum + box.height + 4, -4);
+          let y = rowTop.get(row) + (rowH.get(row) - stackH) / 2;
+          for (const { step, box } of boxes) {
+            draw(column.x + 6, y, column.width - 12, box.height, box.lines, `data-swimlane-cell="${escapeHtml(step.id)}" data-swimlane-column="${escapeHtml(column.id)}"`);
+            cellReport.push({ column: column.id, step: step.id, x: f(column.x + 6), y: f(y), width: column.width - 12, height: box.height });
+            y += box.height + 4;
+          }
+        }
+        for (const box of column.spanBoxes) {
+          const top = rowTop.get(box.from) + 8;
+          const bottom = rowTop.get(box.to) + rowH.get(box.to) - 8;
+          draw(column.x + 6, top, column.width - 12, bottom - top, box.lines, `data-swimlane-span="${escapeHtml(box.span.from)}:${escapeHtml(box.span.to)}" data-swimlane-column="${escapeHtml(column.id)}"`);
+          cellReport.push({ column: column.id, span: [box.span.from, box.span.to], x: f(column.x + 6), y: f(top), width: column.width - 12, height: f(bottom - top) });
+        }
+      }
+      return out.join("\n");
+    }
     function renderEdge(route, order) {
       const { edge } = route;
       const [cls, marker] = arrowClassMap[edge.variant || "default"] || arrowClassMap.default;
@@ -52692,8 +53089,11 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
       const fill = componentFill[step.type] || "c-external";
       const lanesLabel = lanes[step.lane].label;
       const passport = { kind: step.type, sublabel: step.system || void 0, tag: step.tag, context: lanesLabel };
-      const shape = step.shape === "decision" ? `<polygon points="${f(step.cx)},${f(step.y)} ${f(step.x + step.w)},${f(step.cy)} ${f(step.cx)},${f(step.y + step.h)} ${f(step.x)},${f(step.cy)}" class="${fill}"${animateAttr(sl.meta, "node", order)} stroke-width="1.5" stroke-linejoin="round"/>` : `<rect x="${f(step.x)}" y="${f(step.y)}" width="${step.w}" height="${step.h}" rx="9" class="${fill}"${animateAttr(sl.meta, "node", order)} stroke-width="1.5"/>`;
-      const mask = step.shape === "decision" ? `<polygon points="${f(step.cx)},${f(step.y)} ${f(step.x + step.w)},${f(step.cy)} ${f(step.cx)},${f(step.y + step.h)} ${f(step.x)},${f(step.cy)}" class="c-mask"/>` : `<rect x="${f(step.x)}" y="${f(step.y)}" width="${step.w}" height="${step.h}" rx="9" class="c-mask"/>`;
+      const round = step.shape === "terminator" ? step.h / 2 : 9;
+      const shape = step.shape === "decision" ? `<polygon points="${f(step.cx)},${f(step.y)} ${f(step.x + step.w)},${f(step.cy)} ${f(step.cx)},${f(step.y + step.h)} ${f(step.x)},${f(step.cy)}" class="${fill}"${animateAttr(sl.meta, "node", order)} stroke-width="1.5" stroke-linejoin="round"/>` : `<rect x="${f(step.x)}" y="${f(step.y)}" width="${step.w}" height="${step.h}" rx="${round}" class="${fill}"${animateAttr(sl.meta, "node", order)} stroke-width="1.5"/>`;
+      const mask = step.shape === "decision" ? `<polygon points="${f(step.cx)},${f(step.y)} ${f(step.x + step.w)},${f(step.cy)} ${f(step.cx)},${f(step.y + step.h)} ${f(step.x)},${f(step.cy)}" class="c-mask"/>` : `<rect x="${f(step.x)}" y="${f(step.y)}" width="${step.w}" height="${step.h}" rx="${round}" class="c-mask"/>`;
+      const bars = step.shape === "subprocess" ? `
+            <line x1="${f(step.x + 9)}" y1="${f(step.y + 2)}" x2="${f(step.x + 9)}" y2="${f(step.y + step.h - 2)}" class="sl-subprocess-bar"/><line x1="${f(step.x + step.w - 9)}" y1="${f(step.y + 2)}" x2="${f(step.x + step.w - 9)}" y2="${f(step.y + step.h - 2)}" class="sl-subprocess-bar"/>` : "";
       const rows = step.labelLines.length + step.tagLines.length;
       const textH = step.labelLines.length * layout.lineH + step.tagLines.length * 13;
       let y = step.cy - textH / 2 + layout.labelFont;
@@ -52705,7 +53105,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
       return `        <g ${focusNodeAttrs(step.id, step.label, passport, locale)} data-swimlane-lane="${escapeHtml(lanes[step.lane].id)}" data-swimlane-row="${step.row}" data-swimlane-shape="${step.shape}">
             ${focusNodeTitle(step.label, passport)}
             ${mask}
-            ${shape}
+            ${shape}${bars}
             ${label}${tag ? `
           ${tag}` : ""}
           </g>`;
@@ -52724,7 +53124,9 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
             svg[data-swimlane-ui] .sl-lane-exception { stroke: var(--security-stroke); stroke-dasharray: 5 4; }
             svg[data-swimlane-ui] .sl-rule { stroke: var(--lane-stroke); stroke-width: 1; }
             svg[data-swimlane-ui] .sl-row-rule { stroke: var(--lane-stroke); stroke-width: 1; stroke-dasharray: 2 5; opacity: .75; }
-            svg[data-swimlane-ui] [data-node-id] > rect, svg[data-swimlane-ui] [data-node-id] > polygon { filter: none; }
+            svg[data-swimlane-ui] [data-node-id] > rect, svg[data-swimlane-ui] [data-node-id] > polygon { filter: none; }${extraColumns.length ? `
+            svg[data-swimlane-ui] .sl-cell { fill: var(--mask); stroke: var(--lane-stroke); stroke-width: 1; }` : ""}${steps.some((step) => step.shape === "subprocess") ? `
+            svg[data-swimlane-ui] .sl-subprocess-bar { stroke: var(--lane-stroke); stroke-width: 1.4; }` : ""}
           </style>
 
           <!-- Background Grid -->
@@ -52742,7 +53144,10 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
   ${steps.map(renderStep).join("\n")}
 
           <!-- Step descriptions, aligned to their rows -->
-  ${renderDescriptions()}
+  ${renderDescriptions()}${extraColumns.length ? `
+
+          <!-- Extra columns: time, forms... -->
+${renderExtraColumns()}` : ""}
 
           <!-- Legend -->
   ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: { x: layout.margin, baselineY: height - 16, width: width - layout.margin * 2, fontSize: 11, minTitleY: bodyBottom + 8, diagramType: "swimlane" }, renderSwatch: legendSwatch }) : ""}
@@ -52759,6 +53164,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
         bodyBottom,
         lanesRight,
         descriptionX: descX,
+        ...extraColumns.length ? { columns: extraColumns.map((column) => ({ id: column.id, x: column.x, width: column.width })), cells: cellReport } : {},
         descriptions: descBoxes,
         steps: steps.map((s) => ({ id: s.id, lane: lanes[s.lane].id, row: s.row, shape: s.shape, x: s.x, y: s.y, width: s.w, height: s.h })),
         edges: routed.map((r) => ({ index: r.edge.index, from: r.from.id, to: r.to.id, route: r.name, points: r.points }))
@@ -56508,11 +56914,16 @@ function panel(){
       <label>Mô tả chi tiết</label><textarea data-f="description">${esc(s.description || '')}</textarea>
       <label>Hệ thống / chứng từ</label><input data-f="system" value="${esc(s.system || '')}">
       <label>Ghi chú nhỏ phía trên (tag)</label><input data-f="tag" value="${esc(s.tag || '')}">
-      <label>Hình dạng</label><select data-f="shape"><option value="step"${s.shape === 'step' ? ' selected' : ''}>Bước (chữ nhật)</option><option value="decision"${s.shape === 'decision' ? ' selected' : ''}>Quyết định (hình thoi)</option></select>
+      <label>Hình dạng</label><select data-f="shape"><option value="step"${s.shape === 'step' ? ' selected' : ''}>Bước (chữ nhật)</option><option value="decision"${s.shape === 'decision' ? ' selected' : ''}>Quyết định (hình thoi)</option><option value="terminator"${s.shape === 'terminator' ? ' selected' : ''}>Bắt đầu hoặc kết thúc (hình bầu dục)</option><option value="subprocess"${s.shape === 'subprocess' ? ' selected' : ''}>Quy trình con (hai vạch bên)</option></select>
       <label>Màu</label><select data-f="type">${Object.keys(TONE_LABEL).map((t) => `<option value="${t}"${s.type === t ? ' selected' : ''}>${TONE_LABEL[t]}</option>`).join('')}</select>
+      ${(S.layout?.columns || []).map((c) => `<label>${esc(c.title)} (cột phụ)</label><input data-cell="${esc(c.id)}" value="${esc(s.cells?.[c.id] || '')}">`).join('')}
       <label>Làn</label><select data-f="lane">${S.lanes.map((l) => `<option value="${esc(l.id)}"${s.lane === l.id ? ' selected' : ''}>${esc(l.label)}</option>`).join('')}</select>
       <div class="row"><button id="pDup">Nhân đôi</button><button id="pDel">Xóa bước</button></div>${hint}`;
     bindFields(p, () => S.steps.find((x) => x.id === sel.id), () => { drawOverlay(); });
+    p.querySelectorAll('[data-cell]').forEach((el) => el.addEventListener('change', () => {
+      const id = el.dataset.cell, v = el.value.trim();
+      mutate(() => { const t = S.steps.find((x) => x.id === sel.id); t.cells ||= {}; if (v) t.cells[id] = v; else delete t.cells[id]; if (!Object.keys(t.cells).length) delete t.cells; });
+    }));
     $('pDel').onclick = delSel;
     $('pDup').onclick = () => { const n = { ...s, id: nid(), row: s.row + 0.5, label: s.label + ' (bản sao)' }; if (mutate(() => { S.steps.push(n); })){ sel = { kind: 'step', id: n.id }; drawOverlay(); panel(); } };
   } else if (sel?.kind === 'edge'){
@@ -56538,7 +56949,18 @@ function panel(){
     p.innerHTML = `<h3>${esc(S.meta?.title || 'Quy trình')}</h3>
       <label>Tiêu đề quy trình</label><input id="mTitle" value="${esc(S.meta?.title || '')}">
       <label>Tiêu đề cột mô tả</label><input id="mDesc" value="${esc(S.layout?.descriptionTitle || '')}" placeholder="Mô tả chi tiết">
-      <div class="hint">Chọn một bước, mũi tên hoặc tên làn để sửa chi tiết ở đây.</div>${hint}`;
+      <label>Cột phụ 1 (ví dụ "Thời gian"; để trống nếu không dùng)</label><input id="mCol0" value="${esc(S.layout?.columns?.[0]?.title || '')}">
+      <label>Cột phụ 2 (ví dụ "Biểu mẫu")</label><input id="mCol1" value="${esc(S.layout?.columns?.[1]?.title || '')}">
+      <div class="hint">Chọn một bước, mũi tên hoặc tên làn để sửa chi tiết ở đây. Mỗi bước có ô nhập cho từng cột phụ. Ô gộp nhiều bước (<code>spans</code>) hiện chỉ khai báo được trong file JSON.</div>${hint}`;
+    for (const i of [0, 1]) $('mCol' + i).onchange = (ev) => mutate(() => {
+      S.layout ||= {};
+      const cols = [0, 1].map((k) => (S.layout.columns || [])[k]);
+      const title = ev.target.value.trim();
+      if (title) cols[i] = { ...(cols[i] || { id: 'c' + (i + 1), width: i ? 150 : 100 }), title };
+      else if (cols[i]) { for (const st of S.steps) if (st.cells) { delete st.cells[cols[i].id]; if (!Object.keys(st.cells).length) delete st.cells; } cols[i] = null; }
+      const keep = cols.filter(Boolean);
+      if (keep.length) S.layout.columns = keep; else delete S.layout.columns;
+    });
     $('mTitle').onchange = (ev) => mutate(() => { (S.meta ||= {}).title = ev.target.value || 'Quy trình'; });
     $('mDesc').onchange = (ev) => mutate(() => { (S.layout ||= {}); if (ev.target.value) S.layout.descriptionTitle = ev.target.value; else delete S.layout.descriptionTitle; });
   }

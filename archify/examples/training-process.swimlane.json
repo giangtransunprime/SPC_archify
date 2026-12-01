@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "diagram_type": "swimlane",
+  "meta": { "title": "Training process", "output": "training-process.html" },
+  "layout": {
+    "laneWidth": 150,
+    "descriptionWidth": 380,
+    "descriptionTitle": "Detailed description",
+    "columns": [
+      {
+        "id": "time", "title": "Time", "width": 96
+      },
+      {
+        "id": "form", "title": "Forms", "width": 150,
+        "spans": [{ "from": "s2", "to": "s5", "text": "Training request form" }]
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "director", "label": "Director" },
+    { "id": "training", "label": "Training dept." },
+    { "id": "requester", "label": "Requesting unit" }
+  ],
+  "steps": [
+    { "id": "s1", "lane": "training", "row": 1, "shape": "terminator", "label": "1.1 Collect training needs", "description": "Training needs come from the plan or from the company process. The department collects them to prepare the training plan." },
+    { "id": "s2", "lane": "requester", "row": 2, "shape": "terminator", "label": "1.2 Draft request", "description": "Units that need training send a request form to the department for review." },
+    { "id": "s3", "lane": "training", "row": 3, "shape": "decision", "label": "2. Classify", "description": "The department sorts requests into those within its authority (cost under the limit) and those beyond it.", "cells": { "time": "1h" } },
+    { "id": "s4", "lane": "training", "row": 4, "shape": "decision", "label": "3.1 Review", "description": "Requests within authority are reviewed and approved by the department.", "cells": { "time": "12h" } },
+    { "id": "s5", "lane": "director", "row": 4, "shape": "decision", "label": "3.2 Review", "description": "Requests beyond the department's authority go to the director.", "cells": { "time": "12h" } },
+    { "id": "s6", "lane": "training", "row": 5, "label": "4. Draft training plan", "description": "Set trainees and trainers, schedule, materials and budget, then send the plan to the director.", "cells": { "time": "48h", "form": "Training plan" } },
+    { "id": "s7", "lane": "director", "row": 6, "shape": "decision", "label": "5. Approve", "description": "The director reviews the plan and decides.", "cells": { "time": "12h" } },
+    { "id": "s8", "lane": "training", "row": 7, "shape": "subprocess", "label": "6. Run training", "description": "The department runs the training under the internal or external training process." },
+    { "id": "s9", "lane": "training", "row": 8, "shape": "terminator", "label": "7. Report", "description": "After training the department reports the results to the director.", "cells": { "time": "24h", "form": "Report" } }
+  ],
+  "edges": [
+    { "from": "s1", "to": "s2" },
+    { "from": "s2", "to": "s3" },
+    { "from": "s3", "to": "s4", "label": "Within authority" },
+    { "from": "s3", "to": "s5", "label": "Beyond authority" },
+    { "from": "s4", "to": "s6", "label": "Approved" },
+    { "from": "s4", "to": "s2", "label": "Rejected" },
+    { "from": "s5", "to": "s6", "label": "Approved" },
+    { "from": "s5", "to": "s2", "label": "Rejected", "fromSide": "left", "toSide": "left" },
+    { "from": "s6", "to": "s7" },
+    { "from": "s7", "to": "s8", "label": "Approved" },
+    { "from": "s7", "to": "s6", "label": "Rejected" },
+    { "from": "s8", "to": "s9" }
+  ]
+}

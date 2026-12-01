@@ -421,11 +421,16 @@ function panel(){
       <label>Mô tả chi tiết</label><textarea data-f="description">${esc(s.description || '')}</textarea>
       <label>Hệ thống / chứng từ</label><input data-f="system" value="${esc(s.system || '')}">
       <label>Ghi chú nhỏ phía trên (tag)</label><input data-f="tag" value="${esc(s.tag || '')}">
-      <label>Hình dạng</label><select data-f="shape"><option value="step"${s.shape === 'step' ? ' selected' : ''}>Bước (chữ nhật)</option><option value="decision"${s.shape === 'decision' ? ' selected' : ''}>Quyết định (hình thoi)</option></select>
+      <label>Hình dạng</label><select data-f="shape"><option value="step"${s.shape === 'step' ? ' selected' : ''}>Bước (chữ nhật)</option><option value="decision"${s.shape === 'decision' ? ' selected' : ''}>Quyết định (hình thoi)</option><option value="terminator"${s.shape === 'terminator' ? ' selected' : ''}>Bắt đầu hoặc kết thúc (hình bầu dục)</option><option value="subprocess"${s.shape === 'subprocess' ? ' selected' : ''}>Quy trình con (hai vạch bên)</option></select>
       <label>Màu</label><select data-f="type">${Object.keys(TONE_LABEL).map((t) => `<option value="${t}"${s.type === t ? ' selected' : ''}>${TONE_LABEL[t]}</option>`).join('')}</select>
+      ${(S.layout?.columns || []).map((c) => `<label>${esc(c.title)} (cột phụ)</label><input data-cell="${esc(c.id)}" value="${esc(s.cells?.[c.id] || '')}">`).join('')}
       <label>Làn</label><select data-f="lane">${S.lanes.map((l) => `<option value="${esc(l.id)}"${s.lane === l.id ? ' selected' : ''}>${esc(l.label)}</option>`).join('')}</select>
       <div class="row"><button id="pDup">Nhân đôi</button><button id="pDel">Xóa bước</button></div>${hint}`;
     bindFields(p, () => S.steps.find((x) => x.id === sel.id), () => { drawOverlay(); });
+    p.querySelectorAll('[data-cell]').forEach((el) => el.addEventListener('change', () => {
+      const id = el.dataset.cell, v = el.value.trim();
+      mutate(() => { const t = S.steps.find((x) => x.id === sel.id); t.cells ||= {}; if (v) t.cells[id] = v; else delete t.cells[id]; if (!Object.keys(t.cells).length) delete t.cells; });
+    }));
     $('pDel').onclick = delSel;
     $('pDup').onclick = () => { const n = { ...s, id: nid(), row: s.row + 0.5, label: s.label + ' (bản sao)' }; if (mutate(() => { S.steps.push(n); })){ sel = { kind: 'step', id: n.id }; drawOverlay(); panel(); } };
   } else if (sel?.kind === 'edge'){
@@ -451,7 +456,18 @@ function panel(){
     p.innerHTML = `<h3>${esc(S.meta?.title || 'Quy trình')}</h3>
       <label>Tiêu đề quy trình</label><input id="mTitle" value="${esc(S.meta?.title || '')}">
       <label>Tiêu đề cột mô tả</label><input id="mDesc" value="${esc(S.layout?.descriptionTitle || '')}" placeholder="Mô tả chi tiết">
-      <div class="hint">Chọn một bước, mũi tên hoặc tên làn để sửa chi tiết ở đây.</div>${hint}`;
+      <label>Cột phụ 1 (ví dụ "Thời gian"; để trống nếu không dùng)</label><input id="mCol0" value="${esc(S.layout?.columns?.[0]?.title || '')}">
+      <label>Cột phụ 2 (ví dụ "Biểu mẫu")</label><input id="mCol1" value="${esc(S.layout?.columns?.[1]?.title || '')}">
+      <div class="hint">Chọn một bước, mũi tên hoặc tên làn để sửa chi tiết ở đây. Mỗi bước có ô nhập cho từng cột phụ. Ô gộp nhiều bước (<code>spans</code>) hiện chỉ khai báo được trong file JSON.</div>${hint}`;
+    for (const i of [0, 1]) $('mCol' + i).onchange = (ev) => mutate(() => {
+      S.layout ||= {};
+      const cols = [0, 1].map((k) => (S.layout.columns || [])[k]);
+      const title = ev.target.value.trim();
+      if (title) cols[i] = { ...(cols[i] || { id: 'c' + (i + 1), width: i ? 150 : 100 }), title };
+      else if (cols[i]) { for (const st of S.steps) if (st.cells) { delete st.cells[cols[i].id]; if (!Object.keys(st.cells).length) delete st.cells; } cols[i] = null; }
+      const keep = cols.filter(Boolean);
+      if (keep.length) S.layout.columns = keep; else delete S.layout.columns;
+    });
     $('mTitle').onchange = (ev) => mutate(() => { (S.meta ||= {}).title = ev.target.value || 'Quy trình'; });
     $('mDesc').onchange = (ev) => mutate(() => { (S.layout ||= {}); if (ev.target.value) S.layout.descriptionTitle = ev.target.value; else delete S.layout.descriptionTitle; });
   }

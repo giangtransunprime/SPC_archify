@@ -36,6 +36,20 @@ drawn with a dashed border for returns and failure paths.
 `layout.laneWidth`, `layout.descriptionWidth` and `layout.descriptionTitle` tune
 the columns.
 
+`shape` takes `step` (rounded box), `decision` (diamond), `terminator` (oval, for a
+first or last step) and `subprocess` (a box with a bar on each side, for a step that
+is itself a process).
+
+`layout.columns` adds up to two columns after the description, each with an `id`, a
+`title` and a `width` (default 120). A step fills its cell with
+`cells: { "<column id>": "text" }`; cells of one column and row stack, and a row
+grows to hold them. A column's `spans` (`{ "from": "<step id>", "to": "<step id>",
+"text": "…" }`) draw one tall cell across every row from one step to another, for a
+fact that belongs to several steps. A span replaces the cells of the steps it covers,
+so a step cell inside a span, two overlapping spans, an unknown column or step, and
+a span that runs upward are reported instead of drawn. With no `layout.columns` the
+output is unchanged. See `examples/training-process.swimlane.json`.
+
 ## Routing
 
 Edges try orthogonal routes from simplest to most detoured: straight, side-first,

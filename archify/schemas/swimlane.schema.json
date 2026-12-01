@@ -155,6 +155,59 @@
           "type": "string",
           "minLength": 1,
           "description": "Heading of the description column."
+        },
+        "columns": {
+          "type": "array",
+          "maxItems": 2,
+          "description": "Up to two extra columns after the description, for a time, a form or any short fact per step. A step fills its cell with cells[columnId].",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "width": {
+                "type": "number",
+                "minimum": 70,
+                "maximum": 300,
+                "description": "Width of the column in px (default 120)."
+              },
+              "spans": {
+                "type": "array",
+                "description": "One tall cell that covers every row from the step `from` to the step `to`, for a fact that belongs to several steps.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from",
+                    "to",
+                    "text"
+                  ],
+                  "properties": {
+                    "from": {
+                      "$ref": "common.schema.json#/$defs/id"
+                    },
+                    "to": {
+                      "$ref": "common.schema.json#/$defs/id"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -187,8 +240,18 @@
           "shape": {
             "enum": [
               "step",
-              "decision"
-            ]
+              "decision",
+              "terminator",
+              "subprocess"
+            ],
+            "description": "step: rounded box. decision: diamond. terminator: oval, for a first or last step. subprocess: box with a bar on each side, for a step that is itself a process."
+          },
+          "cells": {
+            "type": "object",
+            "description": "Text for the step in each extra column, keyed by layout.columns[].id.",
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "label": {
             "type": "string",
