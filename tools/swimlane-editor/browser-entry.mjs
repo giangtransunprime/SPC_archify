@@ -2,7 +2,9 @@
 // Archify viewer template, so the editor previews exactly what `archify finalize` produces.
 import template from '../../archify/assets/template.html';
 import { softwareNoticesHtml } from '../../archify/renderers/shared/software-notices.mjs';
-import { applyTemplate, renderCards } from '../../archify/renderers/shared/utils.mjs';
+import { applyTemplate, renderCards, textUnits } from '../../archify/renderers/shared/utils.mjs';
+
+export { textUnits };
 import { renderSwimlane } from '../../archify/renderers/swimlane/swimlane-core.mjs';
 
 const page = template.replace('</head>', `${softwareNoticesHtml}\n</head>`);

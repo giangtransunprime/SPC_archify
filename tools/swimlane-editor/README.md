@@ -23,3 +23,5 @@ node tools/swimlane-editor/build.mjs
 editor works without a build. Rebuild after changing `archify/renderers/swimlane/swimlane-core.mjs`
 or `archify/assets/template.html`. The showcase quality gates (crossing edges, label clearance) still
 run only in `archify finalize`.
+
+Tab "Bảng CSDL" (ERD) và các việc tiếp theo: xem [HANDOFF.md](HANDOFF.md).

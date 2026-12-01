@@ -32,3 +32,17 @@ test('built swimlane editor bundles the shared renderer', () => {
   assert.equal(report.steps.length, diagram.steps.length);
   assert.equal(report.descriptions.length, diagram.steps.length);
 });
+
+test('erd pane keeps its slots, seed and archify-compatible export rules', () => {
+  assert.match(source, /<script id="seedErd" type="application\/json" data-tab="flow">__SEED_ERD__<\/script>/);
+  assert.match(source, /\/\*__ERD_PANE__\*\//);
+  assert.doesNotMatch(built, /__SEED_ERD__|__ERD_PANE__/);
+  // the pane lives inside the main script so "Lưu file làm việc" (which re-serialises the page) keeps it
+  assert.match(built, /function erdOut\(\)/);
+  const seed = JSON.parse(fs.readFileSync(new URL('erd-seed.json', dir), 'utf8'));
+  assert.equal(seed.diagram_type, 'erd');
+  const ids = new Set(seed.entities.map((t) => t.id));
+  for (const t of seed.entities) for (const a of t.attributes) {
+    if (a.references) assert.ok(ids.has(a.references.split('.')[0]), `${t.id}.${a.name} references a table in the seed`);
+  }
+});

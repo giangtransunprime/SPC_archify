@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Swimlane Editor</title>
+<title>Lưu đồ + CSDL Editor</title>
 <style>
 :root{--bg:#f6f7f9;--panel:#fff;--line:#d5d9e0;--text:#1d2430;--muted:#667085;--accent:#2563eb}
 @media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--line:#323b49;--text:#e6eaf0;--muted:#97a3b6;--accent:#6ea0ff}}
@@ -29,11 +29,18 @@ button:disabled{opacity:.4;cursor:default}
 .hint{color:var(--muted);font-size:12px;margin-top:12px}.hint b{color:var(--text)}
 .err{color:#d92d20}
 .descbox{position:absolute;z-index:5;font:13px/1.4 system-ui,sans-serif;padding:4px 6px;border:2px solid var(--accent);border-radius:6px;background:var(--panel);color:var(--text);resize:none}
+[hidden]{display:none!important}
+#erdStage{position:absolute;inset:0}
+#erdSvg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.tabs button{font-weight:600}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="bar">
+    <span class="tabs" style="display:flex;gap:4px"><button id="tFlow" class="on" title="Lưu đồ swimlane">Lưu đồ</button><button id="tErd" title="Bảng cơ sở dữ liệu (ERD)">Bảng CSDL</button></span>
+    <span class="sep"></span>
+    <span id="barFlow" style="display:contents">
     <button id="bMode" title="Chuyển giữa sửa và xem như bản archify (thu phóng, tìm, lọc...)">Đang: Chỉnh sửa</button>
     <span class="sep"></span>
     <button id="bAdd" title="Thêm bước mới ngay dưới bước đang chọn">＋ Bước</button>
@@ -47,6 +54,16 @@ button:disabled{opacity:.4;cursor:default}
     <button id="bUndo">↶</button><button id="bRedo">↷</button>
     <button id="bNum" title="Đánh số lại nhãn theo thứ tự hàng">1.2.3 Đánh số lại</button>
     <span class="sep"></span>
+    </span>
+    <span id="barErd" style="display:none">
+    <button id="bTbl" title="Thêm bảng mới">＋ Bảng</button>
+    <button id="bAddCol" title="Thêm cột vào bảng đang chọn">＋ Cột</button>
+    <button id="bDelE" title="Xóa bảng hoặc quan hệ đang chọn">🗑 Xóa</button>
+    <span class="sep"></span>
+    <button id="bFit" title="Thu phóng vừa khung">Vừa khung</button>
+    <button id="bArr" title="Xếp lại các bảng thành lưới, gom theo nhóm">Tự xếp</button>
+    <span class="sep"></span>
+    </span>
     <button id="bJson">Xuất JSON</button>
     <button id="bPage" title="Tải trang archify đang xem, dùng được độc lập">Xuất HTML archify</button>
     <button id="bHtml" title="Tải lại chính trình chỉnh sửa này kèm quy trình hiện tại">Lưu file làm việc</button>
@@ -54,11 +71,13 @@ button:disabled{opacity:.4;cursor:default}
     <span id="msg" class="hint" style="margin:0 0 0 auto"></span>
   </div>
   <div class="main">
-    <div class="stage" id="stage"><iframe id="pv" title="Xem trước archify"></iframe></div>
+    <div class="stage" id="stage"><iframe id="pv" title="Xem trước archify"></iframe>
+      <div id="erdStage" hidden><svg id="erdSvg" xmlns="http://www.w3.org/2000/svg"><g id="erdWorld"></g></svg></div></div>
     <div class="side" id="side"></div>
   </div>
 </div>
 <script id="seed" type="application/json">__SEED__</script>
+<script id="seedErd" type="application/json" data-tab="flow">__SEED_ERD__</script>
 <script>/*__ARCHIFY_BUNDLE__*/</script>
 <script>
 const SRC = '<!doctype html>\n' + document.documentElement.outerHTML;
@@ -69,7 +88,7 @@ const SIDES = ['top', 'bottom', 'left', 'right'];
 const ACCENT = '#2563eb';
 
 let S = JSON.parse($('seed').textContent);
-let sel = null, mode = 'edit', connectMode = false, connectFrom = null;
+let sel = null, mode = 'edit', connectMode = false, connectFrom = null, tab = 'flow';
 let hist = [], fut = [], seq = 1;
 let R = null, lastHtml = '', view = null;      // R: layout report of the page now shown; view: {doc, svg, rep}
 
@@ -305,7 +324,7 @@ function attach(doc, rep){
 }
 $('pv').addEventListener('load', () => { if (R) attach($('pv').contentDocument, R); });
 function onKey(ev){
-  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || mode !== 'edit') return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || mode !== 'edit' || tab !== 'flow') return;
   if (ev.key === 'Delete' || ev.key === 'Backspace'){ ev.preventDefault(); delSel(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z'){ ev.preventDefault(); ev.shiftKey ? redo() : undo(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'y'){ ev.preventDefault(); redo(); }
@@ -441,30 +460,36 @@ $('bAdd').onclick = () => addStep('step');
 $('bDec').onclick = () => addStep('decision');
 $('bLane').onclick = () => addLane();
 $('bConn').onclick = () => { connectMode = !connectMode; connectFrom = null; say(connectMode ? 'Bấm bước nguồn rồi bước đích (Esc để thoát)' : ''); buttons(); };
-$('bDel').onclick = delSel; $('bUndo').onclick = undo; $('bRedo').onclick = redo; $('bNum').onclick = renumber;
+$('bDel').onclick = delSel; $('bUndo').onclick = () => (tab === 'erd' ? erdUndo() : undo()); $('bRedo').onclick = () => (tab === 'erd' ? erdRedo() : redo()); $('bNum').onclick = renumber;
 function save(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 const fname = () => ((S.meta?.title || 'quy-trinh').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'quy-trinh');
-$('bJson').onclick = () => { save(fname() + '.swimlane.json', JSON.stringify(out(), null, 2), 'application/json'); say('Đã xuất JSON, dùng được với archify finalize swimlane'); };
-$('bPage').onclick = () => { save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
+$('bJson').onclick = () => { if (tab === 'erd') return erdExportJson(); save(fname() + '.swimlane.json', JSON.stringify(out(), null, 2), 'application/json'); say('Đã xuất JSON, dùng được với archify finalize swimlane'); };
+$('bPage').onclick = () => { if (tab === 'erd') return erdExportSvg(); save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
 $('bHtml').onclick = () => {
-  const json = JSON.stringify(out()).replace(/</g, '\\u003c');
-  save(fname() + '.editor.html', SRC.replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b), 'text/html');
-  say('Đã lưu file làm việc, mở lại để sửa tiếp');
+  const json = JSON.stringify(out()).replace(/</g, '\\u003c'), ej = JSON.stringify(erdOut()).replace(/</g, '\\u003c');
+  const html = SRC
+    .replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b)
+    .replace(/<script id="seedErd" type="application\/json"[^>]*>[\s\S]*?<\/script>/, () => '<script id="seedErd" type="application/json" data-tab="' + tab + '">' + ej + '<\/script>');
+  save((tab === 'erd' ? erdFile() : fname()) + '.editor.html', html, 'text/html');
+  say('Đã lưu file làm việc (lưu đồ và bảng CSDL), mở lại để sửa tiếp');
 };
 $('bLoad').onclick = () => $('fLoad').click();
 $('fLoad').onchange = async (ev) => {
   const f = ev.target.files[0]; if (!f) return;
   try {
-    const j = JSON.parse(await f.text()); if (j.diagram_type !== 'swimlane') throw new Error('Không phải file swimlane');
+    const j = JSON.parse(await f.text());
+    if (j.diagram_type === 'erd'){ erdLoad(j); say('Đã mở ' + f.name); return; }
+    if (j.diagram_type !== 'swimlane') throw new Error('Chỉ mở được file swimlane hoặc erd');
     const before = snap(); S = j; norm(); norm2(); const err = render();
     if (err){ S = JSON.parse(before); render(); throw new Error(err); }
-    hist.push(before); fut = []; sel = null; panel(); buttons(); say('Đã mở ' + f.name);
+    hist.push(before); fut = []; sel = null; if (tab !== 'flow') setTab('flow'); panel(); buttons(); say('Đã mở ' + f.name);
   } catch (e) { say('Không mở được: ' + e.message, true); }
 };
 
 window.__editor = { get S(){ return S; }, get R(){ return R; }, out, mutate, addStep, addEdge };
 const err0 = render(); if (err0) say(err0, true);
 panel(); buttons();
+/*__ERD_PANE__*/
 </script>
 </body>
 </html>

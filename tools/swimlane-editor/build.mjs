@@ -49,8 +49,12 @@ const result = await esbuild.build({
 const bundle = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const source = fs.readFileSync(path.join(editorDir, 'swimlane-editor.src.html'), 'utf8');
 const seed = fs.readFileSync(path.join(root, 'examples/order-fulfilment.swimlane.json'), 'utf8');
+const erdPane = fs.readFileSync(path.join(editorDir, 'erd-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+const erdSeed = fs.readFileSync(path.join(editorDir, 'erd-seed.json'), 'utf8');
 const out = source
   .replace('/*__ARCHIFY_BUNDLE__*/', () => bundle)
+  .replace('/*__ERD_PANE__*/', () => erdPane)
+  .replace('__SEED_ERD__', () => JSON.stringify(JSON.parse(erdSeed)).replace(/</g, '\\u003c'))
   .replace('__SEED__', () => JSON.stringify(JSON.parse(seed)).replace(/</g, '\\u003c'));
 fs.writeFileSync(path.join(editorDir, 'swimlane-editor.html'), out);
 console.log(`swimlane-editor.html ${(out.length / 1024).toFixed(0)} KB`);

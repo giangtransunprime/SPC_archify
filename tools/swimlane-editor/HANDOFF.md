@@ -1,0 +1,62 @@
+# Handoff: editor kiểu draw.io cho lưu đồ và bảng CSDL
+
+Mục tiêu của người dùng (SunPrime): một phần mềm có giao diện kiểu draw.io, vẽ được lưu đồ công việc
+(swimlane) và kéo thả bảng cơ sở dữ liệu như trong công cụ SQL, rồi gộp với archify để xuất trang chuẩn.
+
+## Đã có (giai đoạn 1, nhánh `feat/erd-editor`)
+
+`tools/swimlane-editor/swimlane-editor.html` là một file offline, có hai tab:
+
+- **Lưu đồ**: như trước (kéo bước, nối mũi tên, đổi làn, xem trước bằng chính `renderSwimlane`).
+- **Bảng CSDL** (mới, `erd-pane.js`): kéo bảng, thêm hoặc sửa cột, khóa PK/FK/UK, kéo chấm xanh ở mép một cột
+  sang bảng khác để tạo khóa ngoại và quan hệ 1-N, sửa số lượng quan hệ (1/N, không bắt buộc, nhãn, nét đứt),
+  thu phóng và kéo nền, hoàn tác, tự xếp, xuất JSON `erd`, xuất SVG, mở JSON `erd` hoặc `swimlane`,
+  lưu file làm việc chứa cả hai sơ đồ.
+
+Cách làm và ràng buộc đã kiểm bằng `archify finalize erd` (qua đủ 4 cổng):
+
+- Mô hình dữ liệu chính là schema `erd` của archify. Bảng đặt bằng `pos` (tọa độ tự do), không dùng `layout.grid`.
+  Spec dùng `row/col` được đổi sang `pos` khi mở.
+- Bảng tự giãn rộng theo đúng công thức của archify (`erd/attribute-text-capacity`: chữ tên cột 11px, kiểu 10.5px,
+  hệ số 0.6, lề 12px mỗi bên, cột khóa tối thiểu 30px).
+- Bảng đè nhau bị báo lỗi (archify từ chối), bảng mới tự tìm chỗ trống.
+- Khi xuất, tọa độ được dịch về dương và trường `tag` bị bỏ, vì archify chỉ vẽ nhóm (`erd/domain-not-drawn`)
+  với bảng đặt theo ô lưới `row/col`.
+- Bản xem trước ERD trong editor là bộ vẽ riêng của editor, chưa phải bộ vẽ của archify. Trang cuối cùng, đã qua
+  cổng kiểm tra, chỉ có khi chạy `archify finalize erd`.
+
+## Dựng và kiểm
+
+```bash
+npm ci && npm --prefix archify ci
+npm i --no-save esbuild
+node tools/swimlane-editor/build.mjs                      # tạo lại swimlane-editor.html
+node --test test/swimlane-editor.test.mjs
+ARCHIFY_CHROME=/đường/dẫn/chrome node archify/bin/archify.mjs finalize erd in.json out.html \
+  --quality showcase --out-dir <thư mục mới> --json
+```
+
+Nguồn chỉnh sửa: `swimlane-editor.src.html` (UI, lưu đồ), `erd-pane.js` (ERD, được chèn vào cùng thẻ `<script>`
+chính để "Lưu file làm việc" giữ nguyên), `erd-seed.json` (ví dụ Dim - Fact), `build.mjs`, `browser-entry.mjs`.
+Không sửa tay file `.html` đã dựng.
+
+## Việc nên làm tiếp (theo thứ tự)
+
+1. **Xem trước ERD bằng đúng bộ vẽ archify.** `archify/renderers/erd/render-erd.mjs` là script CLI (đọc argv,
+   `process.exit`). Tách phần vẽ thành `render-erd-core.mjs` có hàm `renderErd(er)` trả `{svg, report}` như
+   `swimlane-core.mjs`, rồi dùng trong editor thay bộ vẽ riêng. Giữ test golden hiện có của archify xanh.
+2. **Xuất theo lưới có nhóm.** Cho tùy chọn xuất `row/col` (gom cột theo x, hàng theo y) để giữ được nhóm
+   DIM/FACT/BRIDGE như trang mẫu của người dùng. Điều kiện của archify: các thành viên một nhóm phải lấp đầy một hình chữ nhật ô.
+3. **Ghi chú theo cột.** Trang mẫu có chữ "Nguồn" dài và ghi chú theo cột, nhưng schema chỉ có `name/type/key/references`.
+   Hiện ghi chú đặt trong `type`. Cân nhắc mở rộng schema (`description` cho cột, `sublabel` hiển thị trong header).
+4. **Nối lưu đồ với bảng CSDL.** Cho bước swimlane có trường `system` trỏ tới một bảng, bấm để nhảy sang tab CSDL
+   và ngược lại; xuất một trang HTML chung có hai sơ đồ (cách ghép hai iframe đã mô tả trong skill spc-flowchart).
+5. **Chức năng kiểu draw.io còn thiếu:** chọn nhiều đối tượng, sao chép dán, căn lề, lưới hút, kéo đầu quan hệ
+   sang cột khác, chỉnh đường nối, nhóm (container), in ra PDF, lưu thẳng vào thư mục người dùng.
+6. **Giao diện tiếng Việt cho trang archify** (hiện nút bấm của archify là tiếng Anh, `meta.locale: vi` chưa có bản dịch).
+
+## Quy tắc khi làm
+
+- Văn bản tiếng Việt trong sơ đồ và giao diện dùng văn phong hành chính chính xác, không giọng AI, không dấu gạch ngang dài.
+- Mỗi công ty hoặc dự án xử lý riêng, không trộn dữ liệu giữa các thư mục con.
+- Mỗi lần chạy `finalize` dùng `--out-dir` mới.
