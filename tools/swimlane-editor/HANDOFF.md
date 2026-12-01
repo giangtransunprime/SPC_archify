@@ -65,7 +65,7 @@ Không sửa tay file `.html` đã dựng.
 
 3. **Ghi chú theo cột.** Trang mẫu có chữ "Nguồn" dài và ghi chú theo cột, nhưng schema chỉ có `name/type/key/references`.
    Hiện ghi chú đặt trong `type`. Cân nhắc mở rộng schema (`description` cho cột, `sublabel` hiển thị trong header).
-5. **Chức năng kiểu draw.io còn thiếu:** chỉnh điểm uốn cho đường chỉ có hai điểm (đang chỉ dời được các đoạn bên trong), lớp (layer), lưu thẳng vào thư mục người dùng, căn lề và lưới hút cho tab Lưu đồ (bước nằm theo ô nên chưa cần).
+5. **Chức năng kiểu draw.io còn thiếu:** chỉnh điểm uốn cho đường chỉ có hai điểm (đang chỉ dời được các đoạn bên trong), lưu thẳng vào thư mục người dùng, căn lề và lưới hút cho tab Lưu đồ (bước nằm theo ô nên chưa cần).
 6. ~~Giao diện tiếng Việt cho trang archify~~ đã có: `archify/locales/vi.json` (`meta.locale: vi`), chưa có người bản ngữ rà.
 
 ## Quy tắc khi làm
@@ -76,3 +76,5 @@ Không sửa tay file `.html` đã dựng.
 
 
 - **Trang vẽ tự do, bổ sung:** nhóm lồng nhau (`grp` lưu dạng `ngoài/trong`, bấm chọn cả nhóm ngoài cùng, Cmd + Shift + G bóc một cấp); đường cong kéo được điểm giữa (`cp`, chấm xanh giữa đường); In PDF ra mỗi trang vẽ một tờ. Chưa thử bằng chuột thật trong ứng dụng vì màn hình khóa.
+- **Lớp (layer) trong trang vẽ tự do:** `F.layers` (id, name, hide, lock) và `F.curLayer` dùng chung cho mọi trang; mỗi hình hoặc đường nối ghi lớp ở `ly` (không có thì thuộc lớp dưới cùng). Ẩn lớp thì không vẽ, không xuất SVG, PNG, in; khóa lớp thì không chọn được bằng chuột. Bảng Lớp nằm cuối cột bên phải (`layersPanel`). Chưa ánh xạ sang lớp của `.drawio` (xuất .drawio vẫn đặt mọi thứ vào một lớp).
+- **In PDF trang archify:** CSS in đặt khung sơ đồ cao 185 mm và co svg theo khung, nên sơ đồ cao vẫn vừa một tờ ngang; chưa thử ra giấy thật trong ứng dụng.
