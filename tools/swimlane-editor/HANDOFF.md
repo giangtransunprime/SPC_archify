@@ -110,3 +110,7 @@ Không sửa tay file `.html` đã dựng.
 - Rê chuột (nhẹ): vào trường hoặc vào đường quan hệ → đường liên quan sáng, đường khác mờ, hai trường hai đầu được tô màu. Chỉ khi chỉnh sửa.
 - Nhấp đúp (ghim): vào trường hoặc tiêu đề bảng → `fPin`, giữ sáng cho tới khi nhấp đúp lại cùng chỗ, bấm vùng trống hoặc Esc; bảng không liên quan mờ còn 30%.
 - Sửa trường: bấm vào trường của bảng đang chọn, chờ 280ms mới mở ô sửa (nhấp đúp huỷ ô sửa để ghim). Nhấp đúp vào đường quan hệ vẫn mở hộp thoại quan hệ.
+
+## 2.8.0 (hết đè chữ + thẻ ghi chú trường)
+- Hàng trường bảng CSDL: tên và mô tả mỗi bên một nửa bề rộng, dài thì cắt "…" (không còn đè nhau). Chấm vàng ở góc phải hàng = trường có ghi chú (`attrs[i].note`).
+- `fieldNote()`: rê/bấm vào trường hiện thẻ nổi (tên, bảng, khoá, mô tả, ghi chú, danh sách "Nối với" kèm màu và kiểu quan hệ). Ghi chú nhập ở bảng thuộc tính bên phải, ô "ghi chú" của từng trường. Ẩn khi kéo thả hoặc rời canvas.

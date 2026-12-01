@@ -198,8 +198,10 @@ function shapeBody(s) {
         const ry = top + i * ERD_ROW, cy = ry + ERD_ROW / 2, kc = KC[a.key];
         if (i % 2) m += `<rect x="${x + 4}" y="${ry}" width="${w - 8}" height="${ERD_ROW}" rx="4" fill="#7c3aed" fill-opacity=".06"/>`;
         if (kc) m += `<rect x="${x + 10}" y="${cy - 8}" width="26" height="16" rx="4" fill="${kc[0]}"/><text x="${x + 23}" y="${cy + 3.5}" text-anchor="middle" font-family="${mono}" font-size="9" font-weight="700" fill="${kc[1]}">${a.key.toUpperCase()}</text>`;
-        m += `<text x="${x + (kc ? 44 : 14)}" y="${cy + 4}" font-family="${mono}" font-size="12"${a.key === 'pk' ? ' font-weight="700"' : ''} fill="${s.color || '#1d1d1f'}">${esc(a.name || '')}</text>`;
-        if (a.type) m += `<text x="${x + w - 10}" y="${cy + 4}" text-anchor="end" font-family="${mono}" font-size="11" fill="#6e6e73">${esc(a.type)}</text>`;
+        const x0 = kc ? 44 : 14, nameW = Math.max(30, w * 0.5 - x0 + 4), typeW = Math.max(30, w * 0.5 - 18), cut = (t, px, cw) => { t = String(t || ''); const n = Math.max(1, Math.floor(px / cw)); return t.length > n ? t.slice(0, n - 1) + '…' : t; };   // monospace: about 7.2px per char at 12px, 6.6 at 11px
+        m += `<text x="${x + x0}" y="${cy + 4}" font-family="${mono}" font-size="12"${a.key === 'pk' ? ' font-weight="700"' : ''} fill="${s.color || '#1d1d1f'}">${esc(cut(a.name, nameW, 7.3))}</text>`;
+        if (a.type) m += `<text x="${x + w - 10}" y="${cy + 4}" text-anchor="end" font-family="${mono}" font-size="11" fill="#6e6e73">${esc(cut(a.type, typeW, 6.7))}</text>`;
+        if (a.note) m += `<circle cx="${x + w - 6}" cy="${ry + 5}" r="2.5" fill="#f59e0b" pointer-events="none"/>`;   // amber dot: this field has a note
       });
       if (!at.length) m += `<text x="${x + w / 2}" y="${top + ERD_ROW / 2 + 4}" text-anchor="middle" font-family="${mono}" font-size="11" fill="#9a9aa0">chưa có trường</text>`;
       return m;
@@ -570,9 +572,10 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     fDrag = { kind: 'move', ids, orig: Object.fromEntries(ids.map((i) => [i, [fShape(i).x, fShape(i).y]])), x0: x, y0: y, before: fSnap(), moved: false, primary: h.id, edit: edit0 && (edit0.row >= 0 || y < sh0.y + ERD_HEAD) ? edit0 : null };
     freeDraw();
   });
-  svg.addEventListener('pointerleave', () => { if (fHoverRow || fHoverEdge) { fHoverRow = null; fHoverEdge = null; freeDraw(); } });
+  svg.addEventListener('pointerleave', () => { if (fHoverRow || fHoverEdge) { fHoverRow = null; fHoverEdge = null; freeDraw(); } fieldNote(null, null); });
   svg.addEventListener('pointermove', (ev) => {
     if (!fDrag) { hoverErd(ev); return; }
+    if (fDrag.moved !== false) fieldNote(null, null);
     if (fDrag.kind === 'pan') { fvp.x = fDrag.vx + ev.clientX - fDrag.sx; fvp.y = fDrag.vy + ev.clientY - fDrag.sy; freeDraw(); return; }
     const [x, y] = fworld(ev), d = fDrag;
     if (d.kind === 'band') { d.x = x; d.y = y; freeDraw(); return; }
@@ -671,12 +674,25 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     if (o.shape) addShape(o.shape, x, y); else if (o.line) addLine(o.line, x, y);
   });
 })();
+function fieldNote(ev, hit) {   // floating card for the field under the cursor: what it is, its note, and what it is linked to
+  let c = document.getElementById('fieldNote');
+  if (!hit) { if (c) c.style.display = 'none'; return; }
+  const q = fShape(hit.id), a = q && (q.attrs || [])[hit.row]; if (!a) { if (c) c.style.display = 'none'; return; }
+  if (!c) { c = document.createElement('div'); c.id = 'fieldNote'; c.style.cssText = 'position:fixed;z-index:60;width:300px;background:var(--panel,#fff);color:var(--ink,#1d1d1f);border:1px solid var(--line,#d2d2d7);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;font:12.5px/1.45 -apple-system,system-ui,sans-serif;pointer-events:none;display:none'; document.body.appendChild(c); }
+  const links = F.edges.filter((e) => erdEdge(e) && ['a', 'b'].some((k) => e[k].shape === q.id && e[k].row === hit.row)).map((e) => { const me = e.a.shape === q.id && e.a.row === hit.row ? 'a' : 'b', ot = e[me === 'a' ? 'b' : 'a'], os = fShape(ot.shape), oa = os && ot.row >= 0 ? (os.attrs || [])[ot.row] : null; return `<div><i style="display:inline-block;width:14px;height:3px;border-radius:2px;background:${relColor(e)};vertical-align:middle;margin-right:6px"></i>${esc(os ? os.text : '?')}${oa ? '.<b>' + esc(oa.name) + '</b>' : ''} <span style="opacity:.6">${cardOf(e) || ''}</span></div>`; });
+  const kd = { pk: 'Khóa chính', fk: 'Khóa ngoại', uk: 'Khóa duy nhất' }[a.key] || '';
+  const row = (l, v) => v ? `<div style="display:grid;grid-template-columns:62px 1fr;gap:6px;margin-top:4px"><span style="opacity:.55;font-size:11px">${l}</span><span style="overflow-wrap:anywhere">${v}</span></div>` : '';
+  c.innerHTML = `<div style="font:700 13px ui-monospace,Menlo,monospace">${esc(a.name || '(chưa đặt tên)')}</div><div style="opacity:.6;font-size:11px;margin-bottom:2px">${esc(q.text || '')}${kd ? ' · ' + kd : ''}</div>` + row('Mô tả', esc(a.type || '')) + row('Ghi chú', esc(a.note || '').replace(/\n/g, '<br>')) + row('Nối với', links.join('')) + (!a.note && !a.type && !links.length ? '<div style="opacity:.55;margin-top:4px">Chưa có ghi chú. Chọn bảng, ghi vào ô “ghi chú” của trường này.</div>' : '');
+  c.style.display = 'block';
+  const W = c.offsetWidth, H = c.offsetHeight; c.style.left = Math.min(ev.clientX + 18, innerWidth - W - 8) + 'px'; c.style.top = Math.max(8, Math.min(ev.clientY - 10, innerHeight - H - 8)) + 'px';
+}
 function hoverErd(ev) {   // a table row under the cursor lights up and offers connector dots without selecting the table first
   if (tab !== 'free') return; const [x, y] = fworld(ev); let hit = null;
   for (let i = F.shapes.length - 1; i >= 0; i--) { const q = F.shapes[i]; if (q.type !== 'erd' || !fFree(q)) continue; if (x >= q.x - 18 && x <= q.x + q.w + 18 && y >= q.y && y <= q.y + q.h) { const row = erdRowAt(q, y); if (row >= 0) hit = { id: q.id, row }; break; } }
   let he = null; if (!hit) { const h = fhit(x, y); if (h && h.t === 'edge' && fEdge(h.id) && erdEdge(fEdge(h.id))) he = h.id; }
   const same = ((!hit && !fHoverRow) || (hit && fHoverRow && hit.id === fHoverRow.id && hit.row === fHoverRow.row)) && he === fHoverEdge;
   if (!same) { fHoverRow = hit; fHoverEdge = he; freeDraw(); }
+  fieldNote(ev, hit && !fDrag ? hit : null);
 }
 function erdAddField(id) {
   const q = fShape(id); if (!q) return; fmut(() => { fShape(id).attrs.push({ name: '', type: '', key: '' }); }, true); erdEdit(id, fShape(id).attrs.length - 1, 'name');
@@ -844,7 +860,7 @@ function freePanel0() {
       <label>Tên bảng</label><input data-f="text" value="${esc(s.text || '')}">
       <label>Nguồn, ghi chú (không bắt buộc)</label><textarea data-f="sub" style="min-height:48px" placeholder="Nguồn: file, sheet. Một dòng là gì">${esc(s.sub || '')}</textarea>
       <label>Các trường</label>
-      <div id="erdFields">${(s.attrs || []).map((a, i) => `<div class="erow" data-i="${i}"><select data-rf="key" title="Loại khóa"><option value="">·</option>${['pk', 'fk', 'uk'].map((k) => `<option value="${k}"${a.key === k ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select><input data-rf="name" value="${esc(a.name || '')}" placeholder="ten_truong"><input data-rf="type" value="${esc(a.type || '')}" placeholder="kiểu"><button data-ra="up" title="Lên" ${i ? '' : 'disabled'}>↑</button><button data-ra="dn" title="Xuống" ${i < s.attrs.length - 1 ? '' : 'disabled'}>↓</button><button data-ra="rm" title="Xóa trường">✕</button></div>`).join('')}</div>
+      <div id="erdFields">${(s.attrs || []).map((a, i) => `<div class="erow" data-i="${i}"><select data-rf="key" title="Loại khóa"><option value="">·</option>${['pk', 'fk', 'uk'].map((k) => `<option value="${k}"${a.key === k ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select><input data-rf="name" value="${esc(a.name || '')}" placeholder="ten_truong"><input data-rf="type" value="${esc(a.type || '')}" placeholder="kiểu / mô tả ngắn"><input data-rf="note" value="${esc(a.note || '')}" placeholder="ghi chú: ý nghĩa, ai cấp, ví dụ… (hiện khi rê chuột)"><button data-ra="up" title="Lên" ${i ? '' : 'disabled'}>↑</button><button data-ra="dn" title="Xuống" ${i < s.attrs.length - 1 ? '' : 'disabled'}>↓</button><button data-ra="rm" title="Xóa trường">✕</button></div>`).join('')}</div>
       <div class="row"><button id="erdAdd">＋ Thêm trường</button></div>
       <div class="hint">Chọn bảng rồi kéo chấm xanh cạnh một trường sang trường của bảng khác để nối. Nhấp đúp vào một trường để sửa tên.</div>
       ${colorField('Màu nền', 'fill', s.fill, [...SWATCHES])}${colorField('Màu viền', 'stroke', s.stroke, [...FSTROKES])}
