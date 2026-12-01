@@ -57216,9 +57216,11 @@ $('bPdf').onclick = () => {
   if (tab === 'free'){ freePrint(); say('Trong hộp thoại in, chọn "Lưu dưới dạng PDF" để có tệp PDF'); return; }
   const frame = tab === 'erd' ? $('erdPv') : $('pv');
   if (tab === 'erd' && erdMode !== 'archify'){ say('Bản nháp chưa in được: sửa cho archify vẽ được sơ đồ rồi in', true); return; }
+  // Print the diagram alone: the viewer's "how to read" notes would add a second page.
+  const onlyDiagram = '@media print{.reader-rail,.cards{display:none!important}@page{size:landscape;margin:10mm}}';
   const native = window.webkit?.messageHandlers?.spcPrint;   // the desktop app prints the archify page itself
-  if (native){ native.postMessage(tab === 'erd' ? erdPage : lastHtml); return; }
-  try { frame.contentWindow.focus(); frame.contentWindow.print(); say('Trong hộp thoại in, chọn "Lưu dưới dạng PDF" để có tệp PDF'); }
+  if (native){ native.postMessage((tab === 'erd' ? erdPage : lastHtml).replace('</head>', '<style>' + onlyDiagram + '</style></head>')); return; }
+  try { const st = frame.contentDocument.createElement('style'); st.textContent = onlyDiagram; frame.contentDocument.head.appendChild(st); frame.contentWindow.focus(); frame.contentWindow.print(); say('Trong hộp thoại in, chọn "Lưu dưới dạng PDF" để có tệp PDF'); }
   catch (e){ say('Không mở được hộp thoại in: ' + e.message, true); }
 };
 $('bPage').onclick = () => { if (tab === 'free') return freeExportSvg(); if (tab === 'erd') return erdExportPage(); save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
