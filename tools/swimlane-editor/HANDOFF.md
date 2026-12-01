@@ -114,3 +114,10 @@ Không sửa tay file `.html` đã dựng.
 ## 2.8.0 (hết đè chữ + thẻ ghi chú trường)
 - Hàng trường bảng CSDL: tên và mô tả mỗi bên một nửa bề rộng, dài thì cắt "…" (không còn đè nhau). Chấm vàng ở góc phải hàng = trường có ghi chú (`attrs[i].note`).
 - `fieldNote()`: rê/bấm vào trường hiện thẻ nổi (tên, bảng, khoá, mô tả, ghi chú, danh sách "Nối với" kèm màu và kiểu quan hệ). Ghi chú nhập ở bảng thuộc tính bên phải, ô "ghi chú" của từng trường. Ẩn khi kéo thả hoặc rời canvas.
+
+## 2.9.x (đối chiếu trang tham khảo: chú giải, ghi chú có cấu trúc)
+- Chú giải quan hệ (`legendPanel`, bảng phải khi chưa chọn gì): mỗi quan hệ một dòng "bảng.trường → bảng.trường", màu, kiểu; bấm dòng = ghim sáng (`fPin={edge}`), bấm mắt = ẩn/hiện đường (`e.off`, ẩn cả trong bản xuất, `fFree` bỏ qua khi bấm chuột).
+- Ghi chú trường có cấu trúc: `attrs[i].note` (ý nghĩa), `who` (ai cấp), `ex` (ví dụ), `use` (ok|mid|no, dùng nối?). Nhập trong mục "ghi chú…" dưới từng trường ở bảng phải. Thẻ nổi `fieldNote()` hiện đủ mục + "Nối với"; bấm hay rê đều hiện. Rê vào đường quan hệ hiện `edgeNote()`.
+- Bảng thuộc tính bị vẽ lại sau mỗi lần lưu: `freePanel()` nay giữ ô đang gõ (chữ + con trỏ); Tab trong danh sách trường chuyển sang ô kế bằng code (không mất con trỏ).
+- Lưu ý khi thử từ xa (computer-use): cửa sổ ở nền nên ô sửa tại chỗ tự đóng sau ~0,3s do mất focus; người dùng thật không bị.
+- Test: `node --test test/*.test.mjs` → 3253 đạt, 5 lỗi sẵn có ở đóng gói Skill (clean-skill-staging, skill-installation: archify.zip lệch SKILL.md, update-notifier), không liên quan editor.

@@ -35,7 +35,7 @@ const fEdge = (id) => F.edges.find((e) => e.id === id);
 // Layers belong to the whole drawing: a shape or edge names its layer in `ly`; none means the bottom layer.
 const fLayer = (o) => F.layers.find((l) => l.id === o.ly) || F.layers[0];
 const fVisible = (o) => !fLayer(o).hide;
-const fFree = (o) => { const l = fLayer(o); return !l.hide && !l.lock; };   // can be picked with the mouse
+const fFree = (o) => { const l = fLayer(o); return !l.hide && !l.lock && !o.off; };   // can be picked with the mouse
 const fNewId = (p) => { let id; do id = p + (fSeq++); while (fShape(id) || fEdge(id)); return id; };
 const mctx = document.createElement('canvas').getContext('2d');
 const fmeasure = (str, fs, bold) => { mctx.font = (bold ? '700 ' : '') + fs + 'px ' + FONT; return mctx.measureText(str).width; };
@@ -201,7 +201,7 @@ function shapeBody(s) {
         const x0 = kc ? 44 : 14, nameW = Math.max(30, w * 0.5 - x0 + 4), typeW = Math.max(30, w * 0.5 - 18), cut = (t, px, cw) => { t = String(t || ''); const n = Math.max(1, Math.floor(px / cw)); return t.length > n ? t.slice(0, n - 1) + '…' : t; };   // monospace: about 7.2px per char at 12px, 6.6 at 11px
         m += `<text x="${x + x0}" y="${cy + 4}" font-family="${mono}" font-size="12"${a.key === 'pk' ? ' font-weight="700"' : ''} fill="${s.color || '#1d1d1f'}">${esc(cut(a.name, nameW, 7.3))}</text>`;
         if (a.type) m += `<text x="${x + w - 10}" y="${cy + 4}" text-anchor="end" font-family="${mono}" font-size="11" fill="#6e6e73">${esc(cut(a.type, typeW, 6.7))}</text>`;
-        if (a.note) m += `<circle cx="${x + w - 6}" cy="${ry + 5}" r="2.5" fill="#f59e0b" pointer-events="none"/>`;   // amber dot: this field has a note
+        if (fieldHasNote(a)) m += `<circle cx="${x + w - 6}" cy="${ry + 5}" r="2.5" fill="#f59e0b" pointer-events="none"/>`;   // amber dot: this field has a note
       });
       if (!at.length) m += `<text x="${x + w / 2}" y="${top + ERD_ROW / 2 + 4}" text-anchor="middle" font-family="${mono}" font-size="11" fill="#9a9aa0">chưa có trường</text>`;
       return m;
@@ -268,6 +268,7 @@ function edgeMarkup(e, selected, lit) {   // lit: true = related to the focus (g
 let fPin = null, fHoverEdge = null, fEditT = 0;   // fPin = {id,row}: a table (row -1) or a field kept lit by double-click
 function litEdges() {   // edges that belong to what the user points at: a pinned field/table, else a hovered line or field, else the selection
   const touching = (pred) => new Set(F.edges.filter((e) => ['a', 'b'].some((k) => pred(e[k]))).map((e) => e.id));
+  if (fPin?.edge) { if (fEdge(fPin.edge)) return new Set([fPin.edge]); fPin = null; }
   if (fPin) { if (fShape(fPin.id)) return touching((q) => q.shape === fPin.id && (fPin.row < 0 || q.row === fPin.row)); fPin = null; }
   if (fDrag) return null;
   if (fHoverEdge && fEdge(fHoverEdge)) return new Set([fHoverEdge]);
@@ -280,7 +281,7 @@ function litEdges() {   // edges that belong to what the user points at: a pinne
 }
 function relStripes() {   // coloured bar at the left of every field that takes part in a relationship, same colour as its line
   let o = ''; const used = {};
-  for (const e of F.edges.filter(fVisible)) {
+  for (const e of F.edges.filter((q) => fVisible(q) && !q.off)) {
     if (!erdEdge(e)) continue;
     for (const k of ['a', 'b']) {
       const q = fShape(e[k].shape), r = e[k].row; if (!q || !(r >= 0) || !(q.attrs || [])[r]) continue;
@@ -301,11 +302,11 @@ function freeContent(withUi) {
   let m = '';
   if (bdOn()) m += `<svg x="0" y="0" width="${F.backdrop.w}" height="${F.backdrop.h}" viewBox="0 0 ${F.backdrop.w} ${F.backdrop.h}" overflow="visible" pointer-events="none" data-bd="1">${F.backdrop.inner}</svg>`;
   const lit = withUi ? litEdges() : null; let inv = null;
-  if (lit && fPin) { inv = new Set([fPin.id]); for (const id of lit) { const e = fEdge(id); if (e) { inv.add(e.a.shape); inv.add(e.b.shape); } } }   // pinned: tables with no link to it fade away
+  if (lit && fPin) { inv = new Set(fPin.id ? [fPin.id] : []); for (const id of lit) { const e = fEdge(id); if (e) { inv.add(e.a.shape); inv.add(e.b.shape); } } }   // pinned: tables with no link to it fade away
   for (const s of F.shapes.filter(fVisible)) m += `<g data-s="${s.id}"${s.rot ? ` transform="rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})"` : ''}${inv && s.type === 'erd' && !inv.has(s.id) ? ' opacity=".3"' : ''}>${shapeBody(s)}${shapeText(s)}</g>`;
   m += relStripes();
   // edges are drawn under the shapes' text but over their fill, like draw.io connectors
-  const edges = F.edges.filter(fVisible).map((e) => edgeMarkup(e, withUi && fSel.has(e.id), lit ? lit.has(e.id) : undefined)).join('');
+  const edges = F.edges.filter((q) => fVisible(q) && !q.off).map((e) => edgeMarkup(e, withUi && fSel.has(e.id), lit ? lit.has(e.id) : undefined)).join('');
   return edges + m + (withUi ? freeOverlay() : '');
 }
 function freeOverlay() {
@@ -632,7 +633,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
       fSel = expandGroups([...d.base, ...hit, ...hitE]); freeDraw(); freePanel(); return;
     }
     const commit = () => { fHist.push(d.before); if (fHist.length > 150) fHist.shift(); fFut = []; autosave(); freeDraw(); freePanel(); };
-    if (['move', 'moveE', 'resize', 'rotate', 'ebend', 'ewp'].includes(d.kind)) { if (d.moved) commit(); else { freeDraw(); if (d.edit) { const ed = d.edit, pid = d.primary; clearTimeout(fEditT); fEditT = setTimeout(() => erdEdit(pid, ed.row, ed.part), 280); } } return; }
+    if (['move', 'moveE', 'resize', 'rotate', 'ebend', 'ewp'].includes(d.kind)) { if (d.moved) commit(); else { freeDraw(); hoverErd(ev); if (d.edit) { const ed = d.edit, pid = d.primary; clearTimeout(fEditT); fEditT = setTimeout(() => erdEdit(pid, ed.row, ed.part), 280); } } return; }
     if (d.kind === 'edge') {
       if (!d.moved) { freeDraw(); return; }
       const t = fhit(x, y), tgt = t && (t.t === 'shape' || t.t === 'port') ? fShape(t.id) : null, id = fNewId('e');
@@ -674,6 +675,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     if (o.shape) addShape(o.shape, x, y); else if (o.line) addLine(o.line, x, y);
   });
 })();
+const fieldHasNote = (a) => !!(a.note || a.who || a.ex || a.use);
 function fieldNote(ev, hit) {   // floating card for the field under the cursor: what it is, its note, and what it is linked to
   let c = document.getElementById('fieldNote');
   if (!hit) { if (c) c.style.display = 'none'; return; }
@@ -682,9 +684,18 @@ function fieldNote(ev, hit) {   // floating card for the field under the cursor:
   const links = F.edges.filter((e) => erdEdge(e) && ['a', 'b'].some((k) => e[k].shape === q.id && e[k].row === hit.row)).map((e) => { const me = e.a.shape === q.id && e.a.row === hit.row ? 'a' : 'b', ot = e[me === 'a' ? 'b' : 'a'], os = fShape(ot.shape), oa = os && ot.row >= 0 ? (os.attrs || [])[ot.row] : null; return `<div><i style="display:inline-block;width:14px;height:3px;border-radius:2px;background:${relColor(e)};vertical-align:middle;margin-right:6px"></i>${esc(os ? os.text : '?')}${oa ? '.<b>' + esc(oa.name) + '</b>' : ''} <span style="opacity:.6">${cardOf(e) || ''}</span></div>`; });
   const kd = { pk: 'Khóa chính', fk: 'Khóa ngoại', uk: 'Khóa duy nhất' }[a.key] || '';
   const row = (l, v) => v ? `<div style="display:grid;grid-template-columns:62px 1fr;gap:6px;margin-top:4px"><span style="opacity:.55;font-size:11px">${l}</span><span style="overflow-wrap:anywhere">${v}</span></div>` : '';
-  c.innerHTML = `<div style="font:700 13px ui-monospace,Menlo,monospace">${esc(a.name || '(chưa đặt tên)')}</div><div style="opacity:.6;font-size:11px;margin-bottom:2px">${esc(q.text || '')}${kd ? ' · ' + kd : ''}</div>` + row('Mô tả', esc(a.type || '')) + row('Ghi chú', esc(a.note || '').replace(/\n/g, '<br>')) + row('Nối với', links.join('')) + (!a.note && !a.type && !links.length ? '<div style="opacity:.55;margin-top:4px">Chưa có ghi chú. Chọn bảng, ghi vào ô “ghi chú” của trường này.</div>' : '');
+  c.innerHTML = `<div style="font:700 13px ui-monospace,Menlo,monospace">${esc(a.name || '(chưa đặt tên)')}</div><div style="opacity:.6;font-size:11px;margin-bottom:2px">${esc(q.text || '')}${kd ? ' · ' + kd : ''}</div>` + row('Mô tả', esc(a.type || '')) + row('Ý nghĩa', esc(a.note || '').replace(/\n/g, '<br>')) + row('Ai cấp', esc(a.who || '')) + row('Ví dụ', a.ex ? `<span style="font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(a.ex)}</span>` : '') + row('Dùng nối?', { ok: '<b style="color:#16a34a">Có, dùng để nối</b>', mid: '<b style="color:#d97706">Khóa phụ / để lọc</b>', no: '<b style="color:#dc2626">Không dùng nối</b>' }[a.use] || '') + row('Nối với', links.join('')) + (!fieldHasNote(a) && !a.type && !links.length ? '<div style="opacity:.55;margin-top:4px">Chưa có ghi chú. Chọn bảng, mở “ghi chú…” dưới trường này để ghi ý nghĩa, ai cấp, ví dụ.</div>' : '');
   c.style.display = 'block';
   const W = c.offsetWidth, H = c.offsetHeight; c.style.left = Math.min(ev.clientX + 18, innerWidth - W - 8) + 'px'; c.style.top = Math.max(8, Math.min(ev.clientY - 10, innerHeight - H - 8)) + 'px';
+}
+function edgeNote(ev, id) {   // card for a relationship line: which fields it joins, the kind, and its label
+  let c = document.getElementById('fieldNote');
+  const e = id && fEdge(id); if (!e) { if (c && c.dataset.edge) c.style.display = 'none'; return; }
+  if (!c) { fieldNote(ev, { id: F.shapes.find((q) => q.type === 'erd')?.id, row: 0 }); c = document.getElementById('fieldNote'); }
+  if (!c) return; c.dataset.edge = '1';
+  const nm = (k) => { const q = fShape(e[k].shape), a = q && e[k].row >= 0 ? (q.attrs || [])[e[k].row] : null; return `<b>${esc(q ? q.text : '?')}</b>${a ? '.' + esc(a.name) : ''}`; };
+  c.innerHTML = `<div style="display:flex;align-items:center;gap:6px"><i style="width:18px;height:3px;border-radius:2px;background:${relColor(e)}"></i><b>Quan hệ ${cardOf(e) || ''}</b></div><div style="margin-top:4px">${nm('a')} → ${nm('b')}</div>${e.label ? `<div style="opacity:.7;margin-top:3px">${esc(e.label)}</div>` : ''}<div style="opacity:.55;font-size:11px;margin-top:4px">Nhấp đúp vào một trường để ghim sáng · bấm đường rồi “Quản lý quan hệ…”</div>`;
+  c.style.display = 'block'; const W = c.offsetWidth, H = c.offsetHeight; c.style.left = Math.min(ev.clientX + 18, innerWidth - W - 8) + 'px'; c.style.top = Math.max(8, Math.min(ev.clientY + 12, innerHeight - H - 8)) + 'px';
 }
 function hoverErd(ev) {   // a table row under the cursor lights up and offers connector dots without selecting the table first
   if (tab !== 'free') return; const [x, y] = fworld(ev); let hit = null;
@@ -693,12 +704,14 @@ function hoverErd(ev) {   // a table row under the cursor lights up and offers c
   const same = ((!hit && !fHoverRow) || (hit && fHoverRow && hit.id === fHoverRow.id && hit.row === fHoverRow.row)) && he === fHoverEdge;
   if (!same) { fHoverRow = hit; fHoverEdge = he; freeDraw(); }
   fieldNote(ev, hit && !fDrag ? hit : null);
+  if (!hit) edgeNote(ev, he && !fDrag ? he : null);
 }
 function erdAddField(id) {
   const q = fShape(id); if (!q) return; fmut(() => { fShape(id).attrs.push({ name: '', type: '', key: '' }); }, true); erdEdit(id, fShape(id).attrs.length - 1, 'name');
 }
 function erdEdit(id, row, part) {   // edit a field name, a type or the table name right on the canvas; Enter goes down, Tab goes across
   const q = fShape(id); if (!q) return; document.getElementById('freeEdit')?.remove();
+  fieldNote(null, null);
   const svg = $('freeSvg').getBoundingClientRect(), host = $('freeCanvas').getBoundingClientRect(), k = fvp.k, ox = svg.left - host.left + fvp.x, oy = svg.top - host.top + fvp.y;
   let x, y, w, h, val; const a = row >= 0 ? q.attrs[row] : null;
   if (!a) { x = q.x + 8; y = q.y + 3; w = q.w - 16; h = 24; val = q.text || ''; part = 'title'; }
@@ -825,7 +838,23 @@ function openRelDialog(focusId) {
   draw();
 }
 window.openRelDialog = openRelDialog;
-function freePanel() { freePanel0(); if (tab === 'free') layersPanel($('side')); }
+function freePanel() {
+  const ae = document.activeElement, row = ae && ae.closest ? ae.closest('#erdFields .erow') : null;   // the panel is rebuilt on every change: keep the box being typed in, its text and its caret
+  const keep = row && ae.dataset.rf ? { i: +row.dataset.i, f: ae.dataset.rf, v: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;
+  freePanel0(); if (tab === 'free') { legendPanel($('side')); layersPanel($('side')); }
+  if (keep && !document.querySelector('#side :focus')) {
+    const el = document.querySelector(`#erdFields [data-i="${keep.i}"] [data-rf=${keep.f}]`);
+    if (el) { if (el.value !== keep.v && el.tagName !== 'SELECT') el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.a, keep.b); } catch (_) {} }
+  }
+}
+function legendPanel(p) {   // every relationship with its colour: click to keep one lit, eye to hide or show the line
+  const es = F.edges.filter(erdEdge); if (!es.length) return;
+  const nm = (e, k) => { const q = fShape(e[k].shape), a = q && e[k].row >= 0 ? (q.attrs || [])[e[k].row] : null; return esc(q ? q.text : '?') + (a ? '.' + esc(a.name) : ''); };
+  p.insertAdjacentHTML('beforeend', `<div class="lypanel"><h3>Chú giải quan hệ</h3><div class="hint">Bấm một dòng để giữ sáng đường đó, bấm lần nữa để thả. Bấm mắt để ẩn hoặc hiện đường.</div>${es.map((e) => `<div class="lgrow${fPin?.edge === e.id ? ' on' : ''}${e.off ? ' off' : ''}" data-le="${e.id}"><i style="background:${relColor(e)}"></i><span>${nm(e, 'a')} → ${nm(e, 'b')}</span><b>${cardOf(e) || ''}</b><button data-lo title="${e.off ? 'Hiện đường' : 'Ẩn đường'}">${e.off ? '🚫' : '👁'}</button></div>`).join('')}</div>`);
+  p.querySelectorAll('.lgrow').forEach((r) => {
+    r.onclick = (ev) => { const id = r.dataset.le; if (ev.target.closest('[data-lo]')) { fmut(() => { const e = fEdge(id); if (e.off) delete e.off; else e.off = true; if (fPin?.edge === id) fPin = null; }); return; } fPin = fPin?.edge === id ? null : { edge: id }; freeDraw(); freePanel(); };
+  });
+}
 function layersPanel(p) {
   const sel = [...fSel].filter((id) => fShape(id) || fEdge(id)), n = F.layers.length;
   const rows = [...F.layers].reverse().map((l) => `<div class="lyrow${l.id === F.curLayer ? ' on' : ''}" data-ly="${l.id}"><button class="lyb" data-act="hide" title="${l.hide ? 'Hiện lớp' : 'Ẩn lớp'}">${l.hide ? '🚫' : '👁'}</button><button class="lyb" data-act="lock" title="${l.lock ? 'Mở khóa lớp' : 'Khóa lớp (không chọn được)'}">${l.lock ? '🔒' : '🔓'}</button><span class="lyn" data-act="cur" title="Bấm để vẽ vào lớp này">${esc(l.name)}${l.id === F.curLayer ? ' ✓' : ''}</span></div>`).join('');
@@ -860,7 +889,7 @@ function freePanel0() {
       <label>Tên bảng</label><input data-f="text" value="${esc(s.text || '')}">
       <label>Nguồn, ghi chú (không bắt buộc)</label><textarea data-f="sub" style="min-height:48px" placeholder="Nguồn: file, sheet. Một dòng là gì">${esc(s.sub || '')}</textarea>
       <label>Các trường</label>
-      <div id="erdFields">${(s.attrs || []).map((a, i) => `<div class="erow" data-i="${i}"><select data-rf="key" title="Loại khóa"><option value="">·</option>${['pk', 'fk', 'uk'].map((k) => `<option value="${k}"${a.key === k ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select><input data-rf="name" value="${esc(a.name || '')}" placeholder="ten_truong"><input data-rf="type" value="${esc(a.type || '')}" placeholder="kiểu / mô tả ngắn"><input data-rf="note" value="${esc(a.note || '')}" placeholder="ghi chú: ý nghĩa, ai cấp, ví dụ… (hiện khi rê chuột)"><button data-ra="up" title="Lên" ${i ? '' : 'disabled'}>↑</button><button data-ra="dn" title="Xuống" ${i < s.attrs.length - 1 ? '' : 'disabled'}>↓</button><button data-ra="rm" title="Xóa trường">✕</button></div>`).join('')}</div>
+      <div id="erdFields">${(s.attrs || []).map((a, i) => `<div class="erow" data-i="${i}"><select data-rf="key" title="Loại khóa"><option value="">·</option>${['pk', 'fk', 'uk'].map((k) => `<option value="${k}"${a.key === k ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select><input data-rf="name" value="${esc(a.name || '')}" placeholder="ten_truong"><input data-rf="type" value="${esc(a.type || '')}" placeholder="kiểu / mô tả ngắn"><details class="eddet"${fieldHasNote(a) ? ' open' : ''}><summary>${fieldHasNote(a) ? 'ghi chú ●' : 'ghi chú…'}</summary><input data-rf="note" value="${esc(a.note || '')}" placeholder="Ý nghĩa của trường"><input data-rf="who" value="${esc(a.who || '')}" placeholder="Ai cấp / nguồn gốc"><input data-rf="ex" value="${esc(a.ex || '')}" placeholder="Ví dụ giá trị"><select data-rf="use" title="Dùng để nối bảng?"><option value="">Dùng nối? (chưa ghi)</option><option value="ok"${a.use === 'ok' ? ' selected' : ''}>Có, dùng để nối</option><option value="mid"${a.use === 'mid' ? ' selected' : ''}>Khóa phụ / để lọc</option><option value="no"${a.use === 'no' ? ' selected' : ''}>Không dùng nối</option></select></details><button data-ra="up" title="Lên" ${i ? '' : 'disabled'}>↑</button><button data-ra="dn" title="Xuống" ${i < s.attrs.length - 1 ? '' : 'disabled'}>↓</button><button data-ra="rm" title="Xóa trường">✕</button></div>`).join('')}</div>
       <div class="row"><button id="erdAdd">＋ Thêm trường</button></div>
       <div class="hint">Chọn bảng rồi kéo chấm xanh cạnh một trường sang trường của bảng khác để nối. Nhấp đúp vào một trường để sửa tên.</div>
       ${colorField('Màu nền', 'fill', s.fill, [...SWATCHES])}${colorField('Màu viền', 'stroke', s.stroke, [...FSTROKES])}
@@ -872,7 +901,14 @@ function freePanel0() {
       const i = +row.dataset.i;
       row.querySelectorAll('[data-rf]').forEach((el) => {
         el.addEventListener('change', () => mut((q) => { q.attrs[i][el.dataset.rf] = el.value.trim(); }));
-        el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); const last = i === s.attrs.length - 1; if (el.dataset.rf === 'name' && last) mut((q) => { q.attrs[i].name = el.value.trim(); q.attrs.push({ name: '', type: '', key: '' }); }, { i: i + 1, f: 'name' }); else { const nx = row.nextElementSibling?.querySelector(`[data-rf=${el.dataset.rf}]`); if (nx) nx.focus(); } } });
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Tab') {   // the panel is redrawn after every saved change, so carry the cursor to the next box ourselves
+            const all = [...p.querySelectorAll('#erdFields [data-rf]')].filter((x) => x.offsetParent), nx = all[all.indexOf(el) + (ev.shiftKey ? -1 : 1)];
+            if (nx) { ev.preventDefault(); const r = nx.closest('.erow'), req = { i: +r.dataset.i, f: nx.dataset.rf }, v = el.tagName === 'SELECT' ? el.value : el.value.trim();
+              if ((s.attrs[i][el.dataset.rf] || '') !== v) mut((q) => { q.attrs[i][el.dataset.rf] = v; }, req); else nx.focus(); }
+            return;
+          }
+          if (ev.key === 'Enter') { ev.preventDefault(); const last = i === s.attrs.length - 1; if (el.dataset.rf === 'name' && last) mut((q) => { q.attrs[i].name = el.value.trim(); q.attrs.push({ name: '', type: '', key: '' }); }, { i: i + 1, f: 'name' }); else { const nx = row.nextElementSibling?.querySelector(`[data-rf=${el.dataset.rf}]`); if (nx) nx.focus(); } } });
       });
       row.querySelectorAll('[data-ra]').forEach((b) => { b.onclick = () => mut((q) => { const a = b.dataset.ra, r = q.attrs; if (a === 'rm') { r.splice(i, 1); for (const e of F.edges) for (const k of ['a', 'b']) if (e[k].shape === q.id && e[k].row !== undefined) { if (e[k].row === i) delete e[k].row; else if (e[k].row > i) e[k].row--; } } else { const j = a === 'up' ? i - 1 : i + 1; [r[i], r[j]] = [r[j], r[i]]; for (const e of F.edges) for (const k of ['a', 'b']) if (e[k].shape === q.id && (e[k].row === i || e[k].row === j)) e[k].row = e[k].row === i ? j : i; } }); });
     });
