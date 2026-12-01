@@ -112,3 +112,18 @@ test('editor moves relationship ends and bends, draws group boxes, selects sever
   // a hand-set bend is shifted with the tables when the editor builds its archify file
   assert.match(built, /r\.via = r\.via\.map\(\(q\) => \[Math\.round\(q\[0\] \+ dx\)/);
 });
+
+test('desktop app shell, its build script and the spc_flowchart2 skill are in place', () => {
+  const app = (name) => fs.readFileSync(new URL(`mac-app/${name}`, dir), 'utf8');
+  assert.match(app('Info.plist'), /<key>CFBundleName<\/key><string>SPC Flowchart<\/string>/);
+  assert.match(app('Info.plist'), /local\.sunprime\.spcflowchart/);
+  assert.match(app('main.swift'), /spcPrint/);
+  assert.match(app('main.swift'), /spcOpenJson/);
+  assert.match(app('build.sh'), /arm64-apple-macos/);
+  // the editor exposes the hooks the shell calls
+  assert.match(built, /window\.spcOpenJson = openJsonText/);
+  assert.match(built, /messageHandlers\?\.spcPrint/);
+  const skill = fs.readFileSync(new URL('skill/spc_flowchart2/SKILL.md', dir), 'utf8');
+  assert.match(skill, /^---\nname: spc_flowchart2\ndescription: .+\n---/);
+  assert.doesNotMatch(skill, /—/, 'no long dash in Vietnamese text');
+});
