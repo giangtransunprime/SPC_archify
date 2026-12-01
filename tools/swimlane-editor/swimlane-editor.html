@@ -237,7 +237,7 @@ body.in-app .bar{padding-top:8px}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 2.4.1</p>
+    <p class="startver">Phiên bản 2.5.1</p>
   </div>
 </div>
 <div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
@@ -264,7 +264,7 @@ var ArchifyBrowser = (() => {
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // tools/swimlane-editor/browser-entry.mjs
+  // browser-entry.mjs
   var browser_entry_exports = {};
   __export(browser_entry_exports, {
     buildErdPage: () => buildErdPage,
@@ -273,7 +273,7 @@ var ArchifyBrowser = (() => {
     textUnits: () => textUnits
   });
 
-  // archify/assets/template.html
+  // ../../archify/assets/template.html
   var template_default = `<!DOCTYPE html>
 <html lang="en" data-theme="dark" data-preset="[VISUAL PRESET]">
 <head>
@@ -15255,7 +15255,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return LOCALES[name];
   };
 
-  // archify/renderers/shared/software-notices.mjs
+  // ../../archify/renderers/shared/software-notices.mjs
   var files = ["NOTICE", "LICENSE", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"];
   var softwareNotices = files.map((name) => `${name}
 ${node_fs_default.readFileSync(new URL(`../../${name}`, "file:///archify/renderers/shared/i18n.mjs"), "utf8").trimEnd()}`).join("\n\n");
@@ -15268,7 +15268,7 @@ ${node_fs_default.readFileSync(new URL(`../../${name}`, "file:///archify/rendere
   var node_url_default = new Proxy({}, { get: (_, key) => key === "constants" ? {} : no });
   var fileURLToPath = (url) => String(url?.href ?? url);
 
-  // archify/renderers/shared/i18n.mjs
+  // ../../archify/renderers/shared/i18n.mjs
   var DEFAULT_LOCALE = "en";
   var ESCAPE_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   function escapeHtml(value) {
@@ -15397,7 +15397,7 @@ ${node_fs_default.readFileSync(new URL(`../../${name}`, "file:///archify/rendere
     return template.replace(/\{\{i18n:([a-zA-Z0-9_.-]+)\}\}/g, (_match, key) => escapeHtml(translateMessage(locale, key)));
   }
 
-  // archify/renderers/shared/utils.mjs
+  // ../../archify/renderers/shared/utils.mjs
   function renderDefinitions(extra = "") {
     return `        <!-- Definitions -->
         <defs>
@@ -15587,7 +15587,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
   };
   var node_path_default = new Proxy({}, { get: (_, key) => key === "constants" ? {} : no3 });
 
-  // archify/renderers/shared/portable-path.mjs
+  // ../../archify/renderers/shared/portable-path.mjs
   var PORTABLE_PATH_PROFILES = /* @__PURE__ */ new Set(["output", "repo", "archive"]);
   var WINDOWS_SAFE_PROFILES = /* @__PURE__ */ new Set(["output", "archive"]);
   var WINDOWS_RESERVED_NAME = /^(?:con|prn|aux|nul|conin\$|conout\$|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/iu;
@@ -15793,7 +15793,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     return value;
   }
 
-  // archify/renderers/shared/generated-validators.mjs
+  // ../../archify/renderers/shared/generated-validators.mjs
   var workflowSchema = validate20;
   var schema31 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://github.com/tt-a1i/archify/schemas/workflow.schema.json", "title": "Archify Workflow Diagram", "type": "object", "additionalProperties": false, "required": ["schema_version", "diagram_type", "meta", "lanes", "nodes", "edges"], "properties": { "schema_version": { "enum": [1, 2] }, "diagram_type": { "const": "workflow" }, "meta": { "type": "object", "additionalProperties": false, "required": ["title", "output"], "properties": { "title": { "type": "string", "minLength": 1 }, "locale": { "$ref": "common.schema.json#/$defs/locale" }, "translations": { "$ref": "common.schema.json#/$defs/translations" }, "subtitle": { "type": "string" }, "output": { "$ref": "common.schema.json#/$defs/portableOutputPath" }, "animation": { "enum": ["trace", "none"] }, "visual_preset": { "enum": ["classic", "signal-flow", "blueprint", "editorial"] }, "quality_profile": { "enum": ["standard", "showcase"] }, "repository": { "$ref": "common.schema.json#/$defs/repository" }, "views": { "$ref": "common.schema.json#/$defs/guidedViews" }, "legend": { "type": "object", "additionalProperties": false, "properties": { "mode": { "$ref": "common.schema.json#/$defs/legendMode" }, "entries": { "type": "object", "additionalProperties": false, "properties": { "frontend": { "$ref": "common.schema.json#/$defs/legendEntry" }, "backend": { "$ref": "common.schema.json#/$defs/legendEntry" }, "database": { "$ref": "common.schema.json#/$defs/legendEntry" }, "cloud": { "$ref": "common.schema.json#/$defs/legendEntry" }, "security": { "$ref": "common.schema.json#/$defs/legendEntry" }, "messagebus": { "$ref": "common.schema.json#/$defs/legendEntry" }, "external": { "$ref": "common.schema.json#/$defs/legendEntry" } } } } }, "viewBox": { "type": "array", "prefixItems": [{ "type": "number", "minimum": 700 }, { "type": "number", "minimum": 240 }], "items": false, "minItems": 2, "maxItems": 2 } } }, "lanes": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string", "minLength": 1 }, "variant": { "enum": ["normal", "exception"] } } } }, "phases": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "fromCol", "toCol"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string", "minLength": 1 }, "fromCol": { "type": "integer", "minimum": 0, "maximum": 5 }, "toCol": { "type": "integer", "minimum": 0, "maximum": 5 }, "variant": { "enum": ["default", "emphasis", "security", "dashed"] } } } }, "groups": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "lane", "fromCol", "toCol"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string", "minLength": 1 }, "lane": { "$ref": "common.schema.json#/$defs/id" }, "fromCol": { "type": "integer", "minimum": 0, "maximum": 5 }, "toCol": { "type": "integer", "minimum": 0, "maximum": 5 }, "variant": { "enum": ["default", "emphasis", "security", "dashed"] } } } }, "mainPath": { "type": "array", "minItems": 2, "items": { "$ref": "common.schema.json#/$defs/id" } }, "semanticChecks": { "type": "object", "additionalProperties": false, "minProperties": 1, "properties": { "allowedRoots": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } }, "allowedTerminals": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } }, "requiredEdges": { "type": "array", "items": { "$ref": "#/$defs/semanticRelation" } }, "requiredPaths": { "type": "array", "items": { "$ref": "#/$defs/semanticRelation" } } } }, "nodes": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "lane", "col", "type", "label"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "lane": { "$ref": "common.schema.json#/$defs/id" }, "col": { "type": "integer", "minimum": 0, "maximum": 5 }, "type": { "$ref": "common.schema.json#/$defs/componentType" }, "label": { "type": "string", "minLength": 1 }, "sublabel": { "type": "string" }, "tag": { "type": "string" }, "icon": { "$ref": "common.schema.json#/$defs/nodeIcon" }, "brand": { "$ref": "common.schema.json#/$defs/brandMark" }, "sources": { "$ref": "common.schema.json#/$defs/sourceReferences" }, "width": { "type": "number", "minimum": 32 }, "height": { "type": "number", "minimum": 32 }, "yOffset": { "type": "number" } } } }, "edges": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "from": { "$ref": "common.schema.json#/$defs/id" }, "to": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string" }, "variant": { "$ref": "common.schema.json#/$defs/variant" }, "role": { "enum": ["main", "branch", "async", "return", "error"] }, "fromSide": { "$ref": "#/$defs/side" }, "toSide": { "$ref": "#/$defs/side" }, "route": { "enum": ["auto", "straight", "drop", "outside-right", "return-left", "bottom-channel", "up-channel"] }, "via": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/point" } }, "labelAt": { "$ref": "common.schema.json#/$defs/point" }, "labelDx": { "type": "number" }, "labelDy": { "type": "number" }, "labelSegment": { "type": "integer", "minimum": 0 }, "channelX": { "type": "number" }, "channelY": { "type": "number" }, "bias": { "type": "number", "minimum": 0, "maximum": 1 }, "width": { "type": "number", "minimum": 0.5 } } } }, "cards": { "$ref": "common.schema.json#/$defs/cards" } }, "$defs": { "semanticRelation": { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "from": { "$ref": "common.schema.json#/$defs/id" }, "to": { "$ref": "common.schema.json#/$defs/id" } } }, "side": { "enum": ["left", "right", "top", "bottom"] } } };
   var schema36 = { "type": "object", "additionalProperties": false, "required": ["url", "revision"], "properties": { "url": { "type": "string", "minLength": 1 }, "provider": { "enum": ["github", "gitee", "gitlab"] }, "link_mode": { "enum": ["web", "local-only"] }, "revision": { "type": "string", "pattern": "^[a-fA-F0-9]{40}$" } } };
@@ -49096,7 +49096,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
   }
   explainer.evaluated = explainerSchema.evaluated;
 
-  // archify/renderers/shared/diagnostics.mjs
+  // ../../archify/renderers/shared/diagnostics.mjs
   var DIAGNOSTIC_MODE = process.env.ARCHIFY_DIAGNOSTIC_FORMAT === "json";
   var recorded = [];
   var recordedKeys = /* @__PURE__ */ new Set();
@@ -49166,10 +49166,10 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
   };
   var node_child_process_default = new Proxy({}, { get: (_, key) => key === "constants" ? {} : no4 });
 
-  // archify/renderers/shared/repository-evidence.mjs
+  // ../../archify/renderers/shared/repository-evidence.mjs
   var MAX_SOURCE_BYTES = 16 * 1024 * 1024;
 
-  // archify/renderers/shared/atomic-output.mjs
+  // ../../archify/renderers/shared/atomic-output.mjs
   var digestChunkBytes = 64 * 1024;
   var removalCleanupSignal = new Int32Array(new SharedArrayBuffer(4));
   var publicationRecoveryRecordMaxBytes = 16 * 1024;
@@ -49198,7 +49198,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
   };
   var node_net_default = new Proxy({}, { get: (_, key) => key === "constants" ? {} : no8 });
 
-  // archify/renderers/shared/generated-brand-marks.mjs
+  // ../../archify/renderers/shared/generated-brand-marks.mjs
   var BRAND_MARKS = Object.freeze([
     {
       "id": "airtable",
@@ -51201,7 +51201,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     }
   ]);
 
-  // archify/renderers/shared/brand-marks.mjs
+  // ../../archify/renderers/shared/brand-marks.mjs
   var COLLECTIONS = Object.freeze({
     architecture: "components",
     workflow: "nodes",
@@ -51229,7 +51229,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     for (const domain of mark.domains) MARK_BY_DOMAIN.set(domain, mark);
   }
 
-  // archify/renderers/shared/cli.mjs
+  // ../../archify/renderers/shared/cli.mjs
   function svgRootAttrs(meta, explicitQualityProfile) {
     const animation = ' data-animation="trace"';
     const preset = ` data-preset="${escapeHtml(meta.visual_preset || "classic")}"`;
@@ -51274,7 +51274,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     return `data-edge-from="${escapeHtml(from)}" data-edge-to="${escapeHtml(to)}"${named}${keyed}${identified}`;
   }
 
-  // archify/renderers/shared/geometry.mjs
+  // ../../archify/renderers/shared/geometry.mjs
   function asArray(value) {
     return Array.isArray(value) ? value : [];
   }
@@ -52604,7 +52604,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     ].join("\n");
   }
 
-  // archify/renderers/shared/legend.mjs
+  // ../../archify/renderers/shared/legend.mjs
   var DEFAULT_FONT_SIZE = 8;
   var DEFAULT_ITEM_GAP = 22;
   var DEFAULT_LINE_GAP = 22;
@@ -52795,7 +52795,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     return parts.join("\n");
   }
 
-  // archify/renderers/shared/text-fit.mjs
+  // ../../archify/renderers/shared/text-fit.mjs
   var nodeTextFit = {
     widthFactor: 0.6,
     horizontalPadding: 8
@@ -52807,7 +52807,7 @@ ${card.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")}
     return Math.max(minimum, Math.floor(fitted * 10) / 10);
   }
 
-  // archify/renderers/swimlane/swimlane-core.mjs
+  // ../../archify/renderers/swimlane/swimlane-core.mjs
   function renderSwimlane(sl) {
     const locale = sl.meta.locale;
     const ADVANCE = nodeTextFit.widthFactor;
@@ -53375,7 +53375,7 @@ ${renderExtraColumns()}` : ""}
     return { svg: renderSvg(), report: buildLayoutReport(), width, height };
   }
 
-  // archify/renderers/erd/grid.mjs
+  // ../../archify/renderers/erd/grid.mjs
   var DEFAULT_ER_GRID = {
     mode: "grid",
     // The top origin leaves room for a domain caption above the first band, and
@@ -53494,7 +53494,7 @@ ${renderExtraColumns()}` : ""}
     }
   }
 
-  // archify/renderers/shared/route-quality.mjs
+  // ../../archify/renderers/shared/route-quality.mjs
   var DEFAULTS = Object.freeze({
     clearance: 2,
     minimumDetourRatio: 2.5,
@@ -53858,7 +53858,7 @@ ${renderExtraColumns()}` : ""}
     return 0;
   }
 
-  // archify/renderers/architecture/routing.mjs
+  // ../../archify/renderers/architecture/routing.mjs
   function createRouter(components, connections = [], {
     frames = [],
     interiorSegmentPx = 16,
@@ -54955,7 +54955,7 @@ ${renderExtraColumns()}` : ""}
     return { ports: automaticPorts, pathFor, connectionSides, inferredSides, connectionEndpointSide, routingMetrics };
   }
 
-  // archify/renderers/shared/spatial-grid.mjs
+  // ../../archify/renderers/shared/spatial-grid.mjs
   var DEFAULT_MAX_CELLS = 4096;
   function createSpatialGrid(cellSize, { maxCells = DEFAULT_MAX_CELLS } = {}) {
     const buckets = /* @__PURE__ */ new Map();
@@ -55015,7 +55015,7 @@ ${renderExtraColumns()}` : ""}
     };
   }
 
-  // archify/renderers/shared/automatic-labels.mjs
+  // ../../archify/renderers/shared/automatic-labels.mjs
   function placeAutomaticLabels({
     labels,
     routes,
@@ -55242,7 +55242,7 @@ ${renderExtraColumns()}` : ""}
     return placed;
   }
 
-  // archify/renderers/shared/layout-report.mjs
+  // ../../archify/renderers/shared/layout-report.mjs
   function entityBox(e) {
     return {
       id: e.id,
@@ -55271,7 +55271,7 @@ ${renderExtraColumns()}` : ""}
     };
   }
 
-  // archify/renderers/erd/render-erd-core.mjs
+  // ../../archify/renderers/erd/render-erd-core.mjs
   function renderErd(er, { layoutOnly = false } = {}) {
     const grid = erGridLayout(er);
     const layout = {
@@ -56738,7 +56738,7 @@ ${renderLegend2()}${renderDetailCards()}
     return { svg: layoutOnly ? "" : renderSvg(), report: buildLayoutReport() };
   }
 
-  // tools/swimlane-editor/browser-entry.mjs
+  // browser-entry.mjs
   var page = template_default.replace("</head>", `${softwareNoticesHtml}
 </head>`);
   function buildPage(diagram) {
@@ -58472,7 +58472,7 @@ function midArrows(pts, dir, color) {   // filter direction like Power BI: small
   if (dir === 'ab') return tri(mid, 1); if (dir === 'ba') return tri(mid, -1);
   return tri({ x: mid.x - t.x * 8, y: mid.y - t.y * 8 }, -1) + tri({ x: mid.x + t.x * 8, y: mid.y + t.y * 8 }, 1);
 }
-function edgeMarkup(e, selected) {
+function edgeMarkup(e, selected, lit) {   // lit: true = related to the focus (glows), false = dimmed, undefined = no focus
   const pts = edgePts(e), color = e.color || '#1d1d1f', sw = e.sw || 1.6, d = pts.map((p) => p.x + ',' + p.y).join(' ');
   let m = `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round"${dashOf(e) ? ` stroke-dasharray="${dashOf(e)}"` : ''}/>`;
   const n = pts.length; m += midArrows(pts, e.fdir, color);
@@ -58484,7 +58484,16 @@ function edgeMarkup(e, selected) {
   }
   for (const [t, a, b] of [[e.ca, pts[0], pts[1]], [e.cb, pts[n - 1], pts[n - 2]]]) if (t && a && b) { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; m += `<text x="${a.x + dx / L * 14 - dy / L * 9}" y="${a.y + dy / L * 14 + dx / L * 9 + 4}" font-family='${FONT}' font-size="12" font-weight="700" fill="${color}" text-anchor="middle">${esc(t)}</text>`; }
   if (selected) m += `<polyline points="${d}" fill="none" stroke="#007aff" stroke-width="${sw + 5}" stroke-opacity=".28" stroke-linejoin="round" pointer-events="none"/>`;
-  return `<g data-e="${e.id}">${m}</g>`;
+  if (lit) m = `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="${sw + 7}" stroke-opacity=".22" stroke-linejoin="round" pointer-events="none"/><polyline points="${d}" fill="none" stroke="#007aff" stroke-width="${sw + 2.5}" stroke-opacity=".55" stroke-linejoin="round" pointer-events="none"/>` + m;
+  return `<g data-e="${e.id}"${lit === false ? ' opacity=".18"' : ''}>${m}</g>`;
+}
+function litEdges() {   // edges that belong to what the user is pointing at: a hovered field, else the selected tables / relationship
+  if (fHoverRow && !fDrag) return new Set(F.edges.filter((e) => ['a', 'b'].some((k) => e[k].shape === fHoverRow.id && e[k].row === fHoverRow.row)).map((e) => e.id));
+  const shp = [...fSel].filter((id) => fShape(id)), ed = [...fSel].filter((id) => fEdge(id));
+  if (!shp.length && !ed.length) return null;
+  const set = new Set(ed);
+  for (const e of F.edges) if (['a', 'b'].some((k) => e[k].shape && shp.includes(e[k].shape))) set.add(e.id);
+  return set.size ? set : null;
 }
 const HANDLE = 7;
 const rotHandle = (s) => rotAbout(s, s.x + s.w / 2, s.y - 30, 1);
@@ -58498,7 +58507,7 @@ function freeContent(withUi) {
   if (bdOn()) m += `<svg x="0" y="0" width="${F.backdrop.w}" height="${F.backdrop.h}" viewBox="0 0 ${F.backdrop.w} ${F.backdrop.h}" overflow="visible" pointer-events="none" data-bd="1">${F.backdrop.inner}</svg>`;
   for (const s of F.shapes.filter(fVisible)) m += `<g data-s="${s.id}"${s.rot ? ` transform="rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})"` : ''}>${shapeBody(s)}${shapeText(s)}</g>`;
   // edges are drawn under the shapes' text but over their fill, like draw.io connectors
-  const edges = F.edges.filter(fVisible).map((e) => edgeMarkup(e, withUi && fSel.has(e.id))).join('');
+  const lit = withUi ? litEdges() : null, edges = F.edges.filter(fVisible).map((e) => edgeMarkup(e, withUi && fSel.has(e.id), lit ? lit.has(e.id) : undefined)).join('');
   return edges + m + (withUi ? freeOverlay() : '');
 }
 function freeOverlay() {
@@ -58755,9 +58764,11 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     if (h.t === 'edge') { fSel = ev.shiftKey ? new Set([...fSel, h.id]) : new Set([h.id]); freeDraw(); freePanel(); fDrag = { kind: 'moveE', id: h.id, before: fSnap(), x0: x, y0: y, moved: false, orig: JSON.parse(JSON.stringify(fEdge(h.id))) }; return; }
     // a shape: shift toggles, otherwise select (keeping a group) and start moving
     if (ev.shiftKey) { const on = fSel.has(h.id); for (const i of expandGroups([h.id])) on ? fSel.delete(i) : fSel.add(i); freeDraw(); freePanel(); return; }
+    const sh0 = fShape(h.id), sole = fSel.size === 1 && fSel.has(h.id) && sh0.type === 'erd';   // a click on a field of an already selected table edits it, like a cell in a sheet
+    const edit0 = sole ? { row: y < sh0.y + ERD_HEAD ? -1 : erdRowAt(sh0, y), part: x > sh0.x + sh0.w * 0.55 ? 'type' : 'name' } : null;
     if (!fSel.has(h.id)) { fSel = expandGroups([h.id]); freePanel(); }
     const ids = [...fSel].filter(fShape);
-    fDrag = { kind: 'move', ids, orig: Object.fromEntries(ids.map((i) => [i, [fShape(i).x, fShape(i).y]])), x0: x, y0: y, before: fSnap(), moved: false, primary: h.id };
+    fDrag = { kind: 'move', ids, orig: Object.fromEntries(ids.map((i) => [i, [fShape(i).x, fShape(i).y]])), x0: x, y0: y, before: fSnap(), moved: false, primary: h.id, edit: edit0 && (edit0.row >= 0 || y < sh0.y + ERD_HEAD) ? edit0 : null };
     freeDraw();
   });
   svg.addEventListener('pointerleave', () => { if (fHoverRow) { fHoverRow = null; freeDraw(); } });
@@ -58819,7 +58830,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
       fSel = expandGroups([...d.base, ...hit, ...hitE]); freeDraw(); freePanel(); return;
     }
     const commit = () => { fHist.push(d.before); if (fHist.length > 150) fHist.shift(); fFut = []; autosave(); freeDraw(); freePanel(); };
-    if (['move', 'moveE', 'resize', 'rotate', 'ebend', 'ewp'].includes(d.kind)) { if (d.moved) commit(); else freeDraw(); return; }
+    if (['move', 'moveE', 'resize', 'rotate', 'ebend', 'ewp'].includes(d.kind)) { if (d.moved) commit(); else { freeDraw(); if (d.edit) erdEdit(d.primary, d.edit.row, d.edit.part); } return; }
     if (d.kind === 'edge') {
       if (!d.moved) { freeDraw(); return; }
       const t = fhit(x, y), tgt = t && (t.t === 'shape' || t.t === 'port') ? fShape(t.id) : null, id = fNewId('e');
@@ -58888,7 +58899,8 @@ function erdEdit(id, row, part) {   // edit a field name, a type or the table na
     else if (next === 'across') erdEdit(id, row, part === 'name' ? 'type' : 'name');
     else if (next === 'up' && row > 0) erdEdit(id, row - 1, part);
   };
-  inp.addEventListener('blur', () => commit(true));
+  const born = Date.now(); setTimeout(() => { if (!done) { inp.focus(); inp.select(); } }, 40);
+  inp.addEventListener('blur', () => { if (!done && Date.now() - born < 300) { setTimeout(() => { if (!done) inp.focus(); }, 0); return; } commit(true); });   // the click that opened the editor may still be moving focus away
   inp.addEventListener('keydown', (ev) => { ev.stopPropagation(); if (ev.key === 'Escape') commit(false); else if (ev.key === 'Enter') { ev.preventDefault(); commit(true, 'down'); } else if (ev.key === 'Tab') { ev.preventDefault(); commit(true, a ? 'across' : null); } else if (ev.key === 'ArrowUp' && a) { ev.preventDefault(); commit(true, 'up'); } else if (ev.key === 'ArrowDown' && a) { ev.preventDefault(); commit(true, 'down'); } });
 }
 function freeEditText(id) {

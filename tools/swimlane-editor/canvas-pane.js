@@ -243,7 +243,7 @@ function midArrows(pts, dir, color) {   // filter direction like Power BI: small
   if (dir === 'ab') return tri(mid, 1); if (dir === 'ba') return tri(mid, -1);
   return tri({ x: mid.x - t.x * 8, y: mid.y - t.y * 8 }, -1) + tri({ x: mid.x + t.x * 8, y: mid.y + t.y * 8 }, 1);
 }
-function edgeMarkup(e, selected) {
+function edgeMarkup(e, selected, lit) {   // lit: true = related to the focus (glows), false = dimmed, undefined = no focus
   const pts = edgePts(e), color = e.color || '#1d1d1f', sw = e.sw || 1.6, d = pts.map((p) => p.x + ',' + p.y).join(' ');
   let m = `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round"${dashOf(e) ? ` stroke-dasharray="${dashOf(e)}"` : ''}/>`;
   const n = pts.length; m += midArrows(pts, e.fdir, color);
@@ -255,7 +255,16 @@ function edgeMarkup(e, selected) {
   }
   for (const [t, a, b] of [[e.ca, pts[0], pts[1]], [e.cb, pts[n - 1], pts[n - 2]]]) if (t && a && b) { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; m += `<text x="${a.x + dx / L * 14 - dy / L * 9}" y="${a.y + dy / L * 14 + dx / L * 9 + 4}" font-family='${FONT}' font-size="12" font-weight="700" fill="${color}" text-anchor="middle">${esc(t)}</text>`; }
   if (selected) m += `<polyline points="${d}" fill="none" stroke="#007aff" stroke-width="${sw + 5}" stroke-opacity=".28" stroke-linejoin="round" pointer-events="none"/>`;
-  return `<g data-e="${e.id}">${m}</g>`;
+  if (lit) m = `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="${sw + 7}" stroke-opacity=".22" stroke-linejoin="round" pointer-events="none"/><polyline points="${d}" fill="none" stroke="#007aff" stroke-width="${sw + 2.5}" stroke-opacity=".55" stroke-linejoin="round" pointer-events="none"/>` + m;
+  return `<g data-e="${e.id}"${lit === false ? ' opacity=".18"' : ''}>${m}</g>`;
+}
+function litEdges() {   // edges that belong to what the user is pointing at: a hovered field, else the selected tables / relationship
+  if (fHoverRow && !fDrag) return new Set(F.edges.filter((e) => ['a', 'b'].some((k) => e[k].shape === fHoverRow.id && e[k].row === fHoverRow.row)).map((e) => e.id));
+  const shp = [...fSel].filter((id) => fShape(id)), ed = [...fSel].filter((id) => fEdge(id));
+  if (!shp.length && !ed.length) return null;
+  const set = new Set(ed);
+  for (const e of F.edges) if (['a', 'b'].some((k) => e[k].shape && shp.includes(e[k].shape))) set.add(e.id);
+  return set.size ? set : null;
 }
 const HANDLE = 7;
 const rotHandle = (s) => rotAbout(s, s.x + s.w / 2, s.y - 30, 1);
@@ -269,7 +278,7 @@ function freeContent(withUi) {
   if (bdOn()) m += `<svg x="0" y="0" width="${F.backdrop.w}" height="${F.backdrop.h}" viewBox="0 0 ${F.backdrop.w} ${F.backdrop.h}" overflow="visible" pointer-events="none" data-bd="1">${F.backdrop.inner}</svg>`;
   for (const s of F.shapes.filter(fVisible)) m += `<g data-s="${s.id}"${s.rot ? ` transform="rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})"` : ''}>${shapeBody(s)}${shapeText(s)}</g>`;
   // edges are drawn under the shapes' text but over their fill, like draw.io connectors
-  const edges = F.edges.filter(fVisible).map((e) => edgeMarkup(e, withUi && fSel.has(e.id))).join('');
+  const lit = withUi ? litEdges() : null, edges = F.edges.filter(fVisible).map((e) => edgeMarkup(e, withUi && fSel.has(e.id), lit ? lit.has(e.id) : undefined)).join('');
   return edges + m + (withUi ? freeOverlay() : '');
 }
 function freeOverlay() {
@@ -526,9 +535,11 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     if (h.t === 'edge') { fSel = ev.shiftKey ? new Set([...fSel, h.id]) : new Set([h.id]); freeDraw(); freePanel(); fDrag = { kind: 'moveE', id: h.id, before: fSnap(), x0: x, y0: y, moved: false, orig: JSON.parse(JSON.stringify(fEdge(h.id))) }; return; }
     // a shape: shift toggles, otherwise select (keeping a group) and start moving
     if (ev.shiftKey) { const on = fSel.has(h.id); for (const i of expandGroups([h.id])) on ? fSel.delete(i) : fSel.add(i); freeDraw(); freePanel(); return; }
+    const sh0 = fShape(h.id), sole = fSel.size === 1 && fSel.has(h.id) && sh0.type === 'erd';   // a click on a field of an already selected table edits it, like a cell in a sheet
+    const edit0 = sole ? { row: y < sh0.y + ERD_HEAD ? -1 : erdRowAt(sh0, y), part: x > sh0.x + sh0.w * 0.55 ? 'type' : 'name' } : null;
     if (!fSel.has(h.id)) { fSel = expandGroups([h.id]); freePanel(); }
     const ids = [...fSel].filter(fShape);
-    fDrag = { kind: 'move', ids, orig: Object.fromEntries(ids.map((i) => [i, [fShape(i).x, fShape(i).y]])), x0: x, y0: y, before: fSnap(), moved: false, primary: h.id };
+    fDrag = { kind: 'move', ids, orig: Object.fromEntries(ids.map((i) => [i, [fShape(i).x, fShape(i).y]])), x0: x, y0: y, before: fSnap(), moved: false, primary: h.id, edit: edit0 && (edit0.row >= 0 || y < sh0.y + ERD_HEAD) ? edit0 : null };
     freeDraw();
   });
   svg.addEventListener('pointerleave', () => { if (fHoverRow) { fHoverRow = null; freeDraw(); } });
@@ -590,7 +601,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
       fSel = expandGroups([...d.base, ...hit, ...hitE]); freeDraw(); freePanel(); return;
     }
     const commit = () => { fHist.push(d.before); if (fHist.length > 150) fHist.shift(); fFut = []; autosave(); freeDraw(); freePanel(); };
-    if (['move', 'moveE', 'resize', 'rotate', 'ebend', 'ewp'].includes(d.kind)) { if (d.moved) commit(); else freeDraw(); return; }
+    if (['move', 'moveE', 'resize', 'rotate', 'ebend', 'ewp'].includes(d.kind)) { if (d.moved) commit(); else { freeDraw(); if (d.edit) erdEdit(d.primary, d.edit.row, d.edit.part); } return; }
     if (d.kind === 'edge') {
       if (!d.moved) { freeDraw(); return; }
       const t = fhit(x, y), tgt = t && (t.t === 'shape' || t.t === 'port') ? fShape(t.id) : null, id = fNewId('e');
@@ -659,7 +670,8 @@ function erdEdit(id, row, part) {   // edit a field name, a type or the table na
     else if (next === 'across') erdEdit(id, row, part === 'name' ? 'type' : 'name');
     else if (next === 'up' && row > 0) erdEdit(id, row - 1, part);
   };
-  inp.addEventListener('blur', () => commit(true));
+  const born = Date.now(); setTimeout(() => { if (!done) { inp.focus(); inp.select(); } }, 40);
+  inp.addEventListener('blur', () => { if (!done && Date.now() - born < 300) { setTimeout(() => { if (!done) inp.focus(); }, 0); return; } commit(true); });   // the click that opened the editor may still be moving focus away
   inp.addEventListener('keydown', (ev) => { ev.stopPropagation(); if (ev.key === 'Escape') commit(false); else if (ev.key === 'Enter') { ev.preventDefault(); commit(true, 'down'); } else if (ev.key === 'Tab') { ev.preventDefault(); commit(true, a ? 'across' : null); } else if (ev.key === 'ArrowUp' && a) { ev.preventDefault(); commit(true, 'up'); } else if (ev.key === 'ArrowDown' && a) { ev.preventDefault(); commit(true, 'down'); } });
 }
 function freeEditText(id) {
