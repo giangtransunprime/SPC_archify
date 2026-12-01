@@ -824,6 +824,18 @@ function freeExportPng() {
   img.onerror = () => say('Không tạo được PNG', true);
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
+function freePageSvgs() {   // every drawing page (blank ones skipped) as {name, w, h, vb, font, inner}, for the export dialog
+  syncPage(); const keep = F.cur, out = [];
+  try {
+    const used = F.pages.map((pg, i) => i).filter((i) => (F.pages[i].shapes || []).some(fVisible) || (F.pages[i].edges || []).some(fVisible));
+    for (const i of used.length ? used : [keep]) {
+      F.shapes = F.pages[i].shapes || []; F.edges = F.pages[i].edges || [];
+      const [x0, y0, x1, y1] = F.shapes.length || F.edges.length ? fBounds() : [0, 0, 400, 260], pad = 24, w = Math.round(x1 - x0 + pad * 2), h = Math.round(y1 - y0 + pad * 2);
+      out.push({ name: F.pages[i].name, w, h, vb: `${x0 - pad} ${y0 - pad} ${w} ${h}`, font: FONT, inner: `<rect x="${x0 - pad}" y="${y0 - pad}" width="${w}" height="${h}" fill="#ffffff"/>${freeContent(false)}` });
+    }
+  } finally { F.shapes = F.pages[keep].shapes; F.edges = F.pages[keep].edges; }
+  return out;
+}
 function freePrintHtml() {   // one printed sheet per page of the drawing
   syncPage(); const keep = F.cur, parts = [];
   try {
@@ -859,26 +871,12 @@ buildPalette('');
 $('cFGrid').checked = F.grid !== false;
 
 // ---------- autosave and start screen ----------
-let lastAuto = '';
-function autosave() {
-  try {
-    syncPage();
-    const snap = JSON.stringify({ S, E, F, tab });
-    if (snap === lastAuto) return; lastAuto = snap;
-    localStorage.setItem(FKEY, JSON.stringify({ at: Date.now(), S, E, F, tab }));
-  } catch (e) { /* storage may be unavailable; the editor still works */ }
-}
+function autosave() { if (typeof projectSave === 'function') projectSave(); }
 setInterval(autosave, 4000);
 function resetFlow(data) {
   S = data; seq = 1; norm(); norm2(); hist = []; fut = []; sel = null; const err = render(); if (err) say(err, true);
 }
-function startNew(kind) {
-  hideStart();
-  if (kind === 'free') { F = { meta: { title: 'Trang vẽ tự do' }, grid: true, shapes: [], edges: [] }; syncPage(); freePages(); fHist = []; fFut = []; fSel = new Set(); $('cFGrid').checked = true; fvp = { x: 40, y: 40, k: 1 }; setTab('free'); freeDraw(); freePanel(); }
-  else if (kind === 'flow') { resetFlow({ meta: { title: 'Quy trình mới' }, lanes: [{ id: 'l1', label: 'Vai trò 1' }, { id: 'l2', label: 'Vai trò 2' }], steps: [{ id: 's1', lane: 'l1', row: 1, shape: 'terminator', label: '1. Bắt đầu', description: '' }], edges: [] }); setTab('flow'); panel(); buttons(); }
-  else if (kind === 'erd') { E = { meta: { title: 'Sơ đồ CSDL mới' }, entities: [{ id: 'Bang_1', label: 'Bang_1', pos: [60, 60], attributes: [{ name: 'id', type: 'bigint', key: 'pk' }] }], relationships: [] }; eNorm(); eHist = []; eFut = []; eSel = null; erdFitted = false; setTab('erd'); }
-  window.__mark = JSON.stringify([S, E, F]);
-}
+function startNew(kind) { hideStart(); newProject(kind); }
 function hideStart() { $('start').hidden = true; }
 function showStart() { buildStart(); $('start').hidden = false; }
 function buildStart() {
@@ -892,25 +890,20 @@ function buildStart() {
       <button class="scard" data-new="flow"><span class="sicon" style="background:linear-gradient(145deg,#5ac8fa,#007aff)">≣</span><b>Lưu đồ làn dọc</b><small>Quy trình theo vai trò, có cột thời gian, biểu mẫu</small></button>
       <button class="scard" data-new="erd"><span class="sicon" style="background:linear-gradient(145deg,#bf5af2,#5856d6)">▦</span><b>Sơ đồ bảng CSDL</b><small>Bảng, khóa, quan hệ 1-N, nguồn dữ liệu</small></button>
     </div>
+    <div id="sRecent"></div>
     <div class="sgroup">Mở</div>
     <div class="scards">
       <button class="scard" id="sOpen"><span class="sicon" style="background:linear-gradient(145deg,#8e8e93,#636366)">↥</span><b>Mở tệp…</b><small>Tệp JSON của lưu đồ, bảng CSDL hoặc trang vẽ</small></button>
-      <button class="scard" id="sResume"${saved ? '' : ' disabled'}><span class="sicon" style="background:linear-gradient(145deg,#30d158,#248a3d)">↺</span><b>Tiếp tục bản đang làm</b><small>${saved ? 'Lần lưu tự động: ' + esc(when) + ' (' + (names[saved.tab] || 'sơ đồ') + ')' : 'Chưa có bản nào'}</small></button>
+      <button class="scard" id="sResume"${saved ? '' : ' disabled'}><span class="sicon" style="background:linear-gradient(145deg,#30d158,#248a3d)">↺</span><b>Tiếp tục dự án gần nhất</b><small>${saved ? 'Lần lưu tự động: ' + esc(when) + ' (' + (names[saved.tab] || 'sơ đồ') + ')' : 'Chưa có bản nào'}</small></button>
       <button class="scard" id="sDemo"><span class="sicon" style="background:linear-gradient(145deg,#ff6482,#ff375f)">✦</span><b>Xem ví dụ</b><small>Quy trình giao hàng và mô hình Dim - Fact</small></button>
     </div>`;
   $('startBody').querySelectorAll('[data-new]').forEach((b) => { b.onclick = () => startNew(b.dataset.new); });
-  $('sOpen').onclick = () => { hideStart(); $('fLoad').click(); };
-  $('sDemo').onclick = () => { hideStart(); setTab('flow'); };
-  $('sResume').onclick = () => {
-    if (!saved) return;
-    hideStart();
-    resetFlow(saved.S); E = saved.E; eNorm(); eHist = []; eFut = []; eSel = null; erdFitted = false;
-    F = saved.F || { meta: { title: 'Trang vẽ tự do' }, grid: true, shapes: [], edges: [] }; fHist = []; fFut = []; fSel = new Set(); fNorm(); $('cFGrid').checked = F.grid !== false; syncPage(); freePages();
-    setTab(saved.tab || 'flow'); if (saved.tab === 'free') { freeFit(); freePanel(); }
-    window.__mark = JSON.stringify([S, E, F]);
-  };
+  $('sOpen').onclick = () => { hideStart(); window.__openAsProject = true; $('fLoad').click(); };
+  $('sDemo').onclick = () => { hideStart(); openDemo(); };
+  $('sResume').onclick = async () => { const r = (await recentProjects())[0]; if (r) { hideStart(); await openProject(r.id); } };
+  fillRecent(); recentProjects().then((l) => { const b = $('sResume'); if (b && l[0]) { b.disabled = false; b.querySelector('small').textContent = 'Dự án "' + l[0].name + '", lưu ' + new Date(l[0].updated).toLocaleString('vi-VN'); } else if (b) { b.disabled = true; b.querySelector('small').textContent = 'Chưa có dự án nào được lưu'; } });
 }
 $('startClose').onclick = hideStart;
 $('bStart').onclick = showStart;
-if (!window.__noStart) showStart();
+// the start screen opens from projectBoot (project-pane.js), once the store exists
 window.__mark = JSON.stringify([S, E, F]);   // state the desktop app compares against before it closes

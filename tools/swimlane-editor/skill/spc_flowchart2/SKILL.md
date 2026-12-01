@@ -38,6 +38,10 @@ Bản mở rộng của `spc-flowchart`, dùng nhánh `feat/erd-editor` của re
 - Ghi chú nguồn bảng: `entities[].sublabel`, dùng `**đậm**` để nhấn. Cột: `description` (tooltip), `details` (tối đa 6 cặp nhãn, giá trị, hiện thẻ khi rê chuột), `style` (`muted` cột mờ, `manual` cột tự gõ không nối).
 - `relationships[].via`: điểm uốn đặt tay (tọa độ tuyệt đối, vuông góc).
 
+## Làm nhanh bằng MCP (ưu tiên khi có)
+
+Nếu công cụ `spc_*` có sẵn (máy chủ MCP `spc-flowchart`, xem `tools/swimlane-editor/mcp/README.md`), dùng chúng thay vì đọc schema: `spc_guide` (hướng dẫn ngắn) -> `spc_project_create` -> `spc_flow_add_steps` / `spc_flow_connect` / `spc_erd_add_tables` -> `spc_validate` -> `spc_export` -> `spc_open`. Làm việc trên tệp `.spcproj.json` mà ứng dụng mở được. Mọi thao tác ghi đều được archify kiểm trước khi lưu. Cổng finalize đầy đủ vẫn chạy bằng `spc_finalize` hoặc lệnh dưới đây.
+
 ## Kiểm bắt buộc
 
 Mỗi lần chạy `finalize` dùng `--out-dir` mới:
@@ -51,7 +55,7 @@ Phải qua đủ 4 cổng: validate, deliver, check, browser-check. Không báo 
 
 ## Ứng dụng SPC Flowchart (kéo thả)
 
-- Mở `/Applications/SPC Flowchart.app`. Tab Lưu đồ và Bảng CSDL; xuất JSON, JSON lưới, HTML archify, trang chung, in PDF.
+- Mở `/Applications/SPC Flowchart.app`. Một dự án gồm nhiều tab (lưu đồ, bảng CSDL, vẽ tự do), đặt tên từng tab, mọi thay đổi tự lưu, có lịch sử phiên bản để khôi phục; xuất PDF hoặc HTML chọn tab, khổ giấy, lề. Xuất cũ: xuất JSON, JSON lưới, HTML archify, trang chung, in PDF.
 - Màn hình khởi động: tạo trang vẽ tự do, lưu đồ làn dọc, sơ đồ bảng CSDL, mở tệp, tiếp tục bản đang làm (tự lưu). Tab Vẽ tự do có 45 hình và các loại đường nối như draw.io, xoay, nhóm, nhiều trang, chèn ảnh, chữ đậm nghiêng, mở và xuất `.drawio`, xuất JSON, SVG, PNG, PDF (không phải sơ đồ archify, không qua `finalize`).
 - Dựng lại sau khi sửa editor: `node tools/swimlane-editor/build.mjs`, rồi `tools/swimlane-editor/mac-app/build.sh --install`. Không sửa tay file `swimlane-editor.html`.
 - Kiểm editor: `node --test test/swimlane-editor.test.mjs`.

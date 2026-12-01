@@ -156,14 +156,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     // MARK: Printing the archify page
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.name == "spcPrint", let html = message.body as? String, !html.isEmpty else { return }
+        guard message.name == "spcPrint" else { return }
+        // The page sends either the HTML alone (landscape, default paper) or {html, paperW, paperH, landscape} with the paper in millimetres.
+        var html = ""
+        var paper: NSSize? = nil
+        var landscape = true
+        if let s = message.body as? String { html = s }
+        else if let d = message.body as? [String: Any] {
+            html = (d["html"] as? String) ?? ""
+            if let w = (d["paperW"] as? NSNumber)?.doubleValue, let h = (d["paperH"] as? NSNumber)?.doubleValue, w > 0, h > 0 {
+                paper = NSSize(width: w * 72.0 / 25.4, height: h * 72.0 / 25.4)
+            }
+            if let l = d["landscape"] as? Bool { landscape = l }
+        }
+        if html.isEmpty { return }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("spc-flowchart-print-\(UUID().uuidString).html")
         do { try html.write(to: file, atomically: true, encoding: .utf8) } catch { return }
         let printer = WKWebView(frame: NSRect(x: 0, y: 0, width: 1100, height: 780))
         let loader = PrintLoader(file: file) { [weak self] view in
             guard let self = self else { return }
             let info = (NSPrintInfo.shared.copy() as? NSPrintInfo) ?? NSPrintInfo.shared
-            info.orientation = .landscape
+            if let paper = paper { info.paperSize = paper }
+            info.orientation = landscape ? .landscape : .portrait
+            if paper != nil { info.topMargin = 0; info.bottomMargin = 0; info.leftMargin = 0; info.rightMargin = 0 }   // the page's own @page margin applies
             info.isHorizontallyCentered = true
             info.horizontalPagination = .fit
             info.verticalPagination = .automatic

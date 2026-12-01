@@ -10,7 +10,21 @@
 @media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--panel:#2c2c2e;--glass:rgba(44,44,46,.72);--line:rgba(235,235,245,.16);--fill:rgba(118,118,128,.26);--text:#f5f5f7;--muted:#a1a1a6;--accent:#0a84ff;--accent-soft:rgba(10,132,255,.22);--danger:#ff6961;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+.bar .tabs{display:none!important}
+.projbar{display:flex;align-items:center;gap:8px;padding:5px 14px;background:var(--glass);border-bottom:1px solid var(--line);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);min-width:0}
+.projbar input#pName{width:170px;font-weight:650;border:1px solid transparent;background:transparent;border-radius:7px;padding:4px 8px;color:var(--text)}.projbar input#pName:hover,.projbar input#pName:focus{border-color:var(--line);background:var(--panel)}
+#docTabs{display:flex;gap:2px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}#docTabs::-webkit-scrollbar{display:none}
+.dtab{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:9px 9px 0 0;color:var(--muted);cursor:pointer;white-space:nowrap;border:1px solid transparent;border-bottom:0;max-width:220px}.dtab:hover{background:var(--fill)}
+.dtab.on{background:var(--panel);color:var(--text);border-color:var(--line);font-weight:600}.dtab.over{outline:2px dashed var(--accent)}.dtab i{font-style:normal;font-size:13px}.dtab .dt{overflow:hidden;text-overflow:ellipsis}
+.dtab .dx{border:0;background:transparent;box-shadow:none;padding:0 5px;border-radius:5px;color:var(--muted);font-size:15px;line-height:1}.dtab .dx:hover{background:var(--fill);color:var(--danger)}
+.addmenu{position:fixed;z-index:120;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:4px;display:grid;min-width:170px}.addmenu button{text-align:left;border:0;background:transparent;box-shadow:none;padding:7px 10px;border-radius:7px}.addmenu button:hover{background:var(--accent-soft)}
+.dtitle{margin:0 0 12px;font-size:17px}.vbar{display:flex;gap:8px;margin-bottom:10px}.vbar input{flex:1}.vlist{display:grid;gap:6px;max-height:48vh;overflow:auto}
+.vrow,.rrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}.vrow small,.rrow small{display:block;color:var(--muted);font-size:11.5px}.vtag{font-size:10.5px;background:var(--fill);padding:1px 6px;border-radius:99px;color:var(--muted)}.rrow{cursor:pointer}.rrow:hover{border-color:var(--accent)}.recent{display:grid;gap:6px}
+.dangerb:hover,.rdel:hover{color:var(--danger)}.xgrid{display:grid;gap:12px}.xgrid label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.xgrid select,.xgrid input[type=number]{font:inherit}.xcol{display:grid;gap:4px}.xl{font-size:12px;color:var(--muted)}.xsel{display:flex;gap:6px}.mini{padding:3px 9px;font-size:11.5px}
+.xrow{display:flex!important;flex-direction:row!important;align-items:center;gap:7px!important;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)!important;font-size:13px!important}.xrow small{margin-left:auto;color:var(--muted)}.xrow.off{opacity:.4}
+.xopts{display:grid;gap:8px}.xopts input[type=number]{width:80px}.xfoot{display:flex;justify-content:flex-end;margin-top:12px}.primary{background:var(--accent)!important;color:#fff!important;border-color:transparent!important}
+
 .bar{display:flex;flex-wrap:wrap;gap:6px 6px;align-items:center;padding:9px 14px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--line);position:relative;z-index:20}
 .bar .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px;letter-spacing:-.01em;margin-right:6px}
@@ -145,6 +159,7 @@ body.in-app .bar{padding-top:8px}
     <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,.drawio,.xml,application/json,text/xml" hidden>
     </span>
   </div>
+  <div class="projbar" id="projBar"><input id="pName" title="Tên dự án" spellcheck="false"><div id="docTabs"></div><button id="pAdd" title="Thêm tab mới vào dự án">＋ Tab</button><span class="sep"></span><button id="pVer" title="Lịch sử, lưu mốc và khôi phục phiên bản">Phiên bản</button><button id="pSave" title="Tải về tệp dự án (.spcproj.json) chứa mọi tab">Lưu tệp dự án</button></div>
   <div class="main">
     <div class="stage" id="stage"><iframe id="pv" title="Xem trước archify"></iframe>
       <div id="msg" class="hint"></div>
@@ -731,6 +746,7 @@ const err0 = render(); if (err0) say(err0, true);
 panel(); buttons();
 /*__ERD_PANE__*/
 /*__CANVAS_PANE__*/
+/*__PROJECT_PANE__*/
 </script>
 </body>
 </html>
