@@ -238,7 +238,7 @@ function ends(p, dir, card, optional, col) { // cardinality glyph at the end p; 
 function erdMarkup(light, withUi) {
   const P = palette(light), sel = withUi ? eSel : null;
   const vars = `--e-bg:${P.bg};`;
-  let s = '';
+  let s = withUi ? tagBoxMarkup() : '';
   E.relationships.forEach((r, i) => {
     const pts = relPath(r), e = relEnds(r); if (!pts) return;
     const on = sel?.kind === 'rel' && sel.index === i, col = on ? P.accent : P.muted;
@@ -413,7 +413,7 @@ function erdOverlay() {
   const svg = $('erdPv').contentDocument?.querySelector('svg[data-erd-ui]'); if (!svg || !ERep) return;
   svg.querySelector('#ed-ov')?.remove();
   const g = svg.ownerDocument.createElementNS(ESVG, 'g'); g.id = 'ed-ov'; svg.appendChild(g);
-  let m = '';
+  let m = tagBoxMarkup(eShift[0], eShift[1]);
   if (eSel?.kind === 'table') {
     const e = rent(eSel.id);
     if (e) {
@@ -424,11 +424,27 @@ function erdOverlay() {
     for (const id of eSel.ids) { const e = rent(id); if (e) m += `<rect x="${e.x - 4}" y="${e.y - 4}" width="${e.width + 8}" height="${e.height + 8}" rx="11" fill="none" stroke="${eAcc}" stroke-width="2.2" stroke-dasharray="6 3"/>`; }
   } else if (eSel?.kind === 'rel') {
     const r = ERep.relationships[eSel.index];
-    if (r) m += `<polyline points="${r.points.map((q) => q.join(',')).join(' ')}" fill="none" stroke="${eAcc}" stroke-width="6" stroke-opacity=".4" stroke-linejoin="round"/>`;
+    if (r) {
+      m += `<polyline points="${r.points.map((q) => q.join(',')).join(' ')}" fill="none" stroke="${eAcc}" stroke-width="6" stroke-opacity=".4" stroke-linejoin="round"/>`;
+      for (const q of [r.points[0], r.points[r.points.length - 1]]) m += `<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="#fff" stroke="${eAcc}" stroke-width="2.2"/>`;
+      for (let i = 1; i + 2 < r.points.length; i++) { const a = r.points[i], b = r.points[i + 1]; m += `<rect x="${(a[0] + b[0]) / 2 - 5}" y="${(a[1] + b[1]) / 2 - 5}" width="10" height="10" rx="2" fill="${eAcc}" stroke="#fff" stroke-width="1.5"/>`; }
+    }
   }
   g.innerHTML = m;
 }
 function rhit(x, y, k, noDots) { // x,y in the report's coordinates
+  if (!noDots && eSel?.kind === 'rel') {
+    const r = ERep.relationships[eSel.index];
+    if (r) {
+      const n = r.points.length;
+      if (Math.hypot(x - r.points[0][0], y - r.points[0][1]) < 9 * k) return { t: 'rend', index: eSel.index, end: 'from' };
+      if (Math.hypot(x - r.points[n - 1][0], y - r.points[n - 1][1]) < 9 * k) return { t: 'rend', index: eSel.index, end: 'to' };
+      for (let i = 1; i + 2 < n; i++) {
+        const a = r.points[i], b = r.points[i + 1];
+        if (Math.hypot(x - (a[0] + b[0]) / 2, y - (a[1] + b[1]) / 2) < 9 * k) return { t: 'rseg', index: eSel.index, i, vertical: Math.abs(a[0] - b[0]) < 0.01 };
+      }
+    }
+  }
   if (!noDots && eSel?.kind === 'table') {
     const e = rent(eSel.id);
     if (e) for (let i = 0; i < e.rows.length; i++) for (const sx of [e.x, e.x + e.width]) if (Math.hypot(x - sx, y - (e.rows[i].y + e.rows[i].height / 2)) < 8 * k) return { t: 'dot', id: e.id, idx: i };
@@ -465,6 +481,8 @@ function erdAttach(doc) {
     if (['head', 'row', 'rel'].includes(h.t) && aLast.key === key && now - aLast.t < 450) { aLast = { key: '', t: 0 }; return erdDouble(h); }
     aLast = { key, t: now };
     if (h.t === 'dot') { aDrag = { kind: 'link', id: h.id, idx: h.idx }; return; }
+    if (h.t === 'rend') { aDrag = { kind: 'rend', index: h.index, end: h.end }; return; }
+    if (h.t === 'rseg') { aDrag = { kind: 'rseg', index: h.index, i: h.i, vertical: h.vertical, x0: x, y0: y }; return; }
     if (h.t === 'rel') { eSel = { kind: 'rel', index: h.index }; erdDraw(); erdPanel(); erdButtons(); return; }
     if (ev.shiftKey) { const ids = selIds(); selectIds(ids.includes(h.id) ? ids.filter((i) => i !== h.id) : [...ids, h.id]); refreshSel(); return; }
     const keep = eSel?.kind === 'multi' && selIds().includes(h.id), changed = !keep && (eSel?.kind !== 'table' || eSel.id !== h.id);
@@ -481,6 +499,13 @@ function erdAttach(doc) {
       aDrag.moved = true;
       const o = aDrag.orig[aDrag.id], np = [snapV(o[0] + x - aDrag.x0), snapV(o[1] + y - aDrag.y0)], dx = np[0] - o[0], dy = np[1] - o[1];
       ghost(aDrag.ids.map((i) => { const e = rent(i), q = aDrag.orig[i]; return `<rect x="${q[0] + dx + eShift[0]}" y="${q[1] + dy + eShift[1]}" width="${e.width}" height="${e.height}" rx="8" fill="${eAcc}" fill-opacity=".12" stroke="${eAcc}" stroke-width="2" stroke-dasharray="6 4"/>`; }).join(''));
+    } else if (aDrag.kind === 'rend') {
+      const r = ERep.relationships[aDrag.index], fixed = aDrag.end === 'from' ? r.points[r.points.length - 1] : r.points[0], tgt = rhit(x, y, k(), true), te = tgt && tgt.id !== undefined ? rent(tgt.id) : null;
+      ghost((te ? `<rect x="${te.x - 3}" y="${te.y - 3}" width="${te.width + 6}" height="${te.height + 6}" rx="10" fill="${eAcc}" fill-opacity=".1" stroke="${eAcc}" stroke-width="2"/>` + (tgt.t === 'row' ? `<rect x="${te.x}" y="${te.rows[tgt.idx].y}" width="${te.width}" height="${te.rows[tgt.idx].height}" fill="${eAcc}" fill-opacity=".25"/>` : '') : '')
+        + `<line x1="${fixed[0]}" y1="${fixed[1]}" x2="${x}" y2="${y}" stroke="${eAcc}" stroke-width="2.5" stroke-dasharray="6 4"/>`);
+    } else if (aDrag.kind === 'rseg') {
+      const pts = bentPoints(aDrag, x, y);
+      ghost(`<polyline points="${pts.map((q) => q.join(',')).join(' ')}" fill="none" stroke="${eAcc}" stroke-width="3" stroke-dasharray="6 4"/>`);
     } else if (aDrag.kind === 'band') {
       ghost(`<rect x="${Math.min(aDrag.x0, x)}" y="${Math.min(aDrag.y0, y)}" width="${Math.abs(x - aDrag.x0)}" height="${Math.abs(y - aDrag.y0)}" fill="${eAcc}" fill-opacity=".1" stroke="${eAcc}" stroke-dasharray="5 3"/>`);
     } else {
@@ -493,12 +518,16 @@ function erdAttach(doc) {
   doc.addEventListener('pointerup', (ev) => {
     const d = aDrag; if (!d) return; aDrag = null; stop(ev); ghost('');
     const [x, y] = pt(ev);
-    if (d.kind === 'band') {
+    if (d.kind === 'rend') applyRelEnd(d.index, d.end, rhit(x, y, k(), true));
+    else if (d.kind === 'rseg') {
+      const pts = bentPoints(d, x, y);
+      if (pts.some((q, i) => q[0] !== ERep.relationships[d.index].points[i][0] || q[1] !== ERep.relationships[d.index].points[i][1])) emut(() => { E.relationships[d.index].via = pts.slice(1, -1).map((q) => [q[0] - eShift[0], q[1] - eShift[1]]); }, true);
+    } else if (d.kind === 'band') {
       const box = [Math.min(d.x0, x), Math.min(d.y0, y), Math.max(d.x0, x), Math.max(d.y0, y)];
       selectIds([...d.base, ...ERep.entities.filter((e) => overlap([e.x, e.y, e.x + e.width, e.y + e.height], box)).map((e) => e.id)]); refreshSel();
     } else if (d.kind === 'move' && d.moved) {
       const o = d.orig[d.id], np = [snapV(o[0] + x - d.x0), snapV(o[1] + y - d.y0)], dx = np[0] - o[0], dy = np[1] - o[1];
-      emut(() => { for (const i of d.ids) { const q = d.orig[i]; tbl(i).pos = [q[0] + dx, q[1] + dy]; } }, true);
+      emut(() => { for (const i of d.ids) { const q = d.orig[i]; tbl(i).pos = [q[0] + dx, q[1] + dy]; } unvia(d.ids); }, true);
     } else if (d.kind === 'link') {
       const tgt = rhit(x, y, k(), true);
       if (tgt && (tgt.t === 'row' || tgt.t === 'head' || tgt.t === 'body')) linkFK(d.id, d.idx, tgt.id, tgt.t === 'row' ? tgt.idx : null);
@@ -506,12 +535,51 @@ function erdAttach(doc) {
     }
   }, true);
 }
+function bentPoints(d, x, y) { // the selected relationship's path with one inner segment slid sideways (vertical) or up and down (horizontal)
+  const pts = ERep.relationships[d.index].points.map((q) => [...q]), st = snapStep(), a = pts[d.i], b = pts[d.i + 1];
+  if (d.vertical) { const v = Math.round((a[0] + x - d.x0) / st) * st; a[0] = v; b[0] = v; } else { const v = Math.round((a[1] + y - d.y0) / st) * st; a[1] = v; b[1] = v; }
+  return pts;
+}
 function erdDouble(h) {
   if (h.t === 'head') { const t = tbl(h.id), v = prompt('Tên bảng:', t.label); if (v) emut(() => { tbl(h.id).label = v; }, true); }
   else if (h.t === 'row') { eSel = { kind: 'table', id: h.id }; erdDraw(); erdPanel(); const f = $('side').querySelector('[data-ci="' + h.idx + '"][data-f="name"]'); f?.focus(); f?.select(); }
   else if (h.t === 'rel') { const r = E.relationships[h.index], v = prompt('Nhãn quan hệ (để trống = không nhãn):', r.label || ''); if (v != null) emut(() => { const q = E.relationships[h.index]; if (v) q.label = v; else delete q.label; }, true); }
 }
 $('erdPv').addEventListener('load', () => { if (erdMode === 'archify') erdAttach($('erdPv').contentDocument); });
+// ---------- relationship ends, bends and groups ----------
+const unvia = (ids) => { for (const r of E.relationships) if (r.via && (ids.includes(r.from) || ids.includes(r.to))) delete r.via; };   // a hand-set bend is stale once a table moves
+function applyRelEnd(index, end, tgt) { // drag an end of the selected relationship onto another column
+  const r = E.relationships[index];
+  if (!r || !tgt || !(tgt.t === 'row' || tgt.t === 'head' || tgt.t === 'body')) { say('Thả lên một dòng cột của bảng', true); return; }
+  if (end === 'to') {
+    const T = tbl(tgt.id), col = tgt.t === 'row' ? T.attributes[tgt.idx] : T.attributes.find((a) => keysOf(a).includes('pk'));
+    if (!col) { say('Bảng đích chưa có khóa chính để nối', true); return; }
+    emut(() => {
+      const q = E.relationships[index], fk = tbl(q.from).attributes.find((a) => typeof a.references === 'string' && a.references.startsWith(q.to + '.'));
+      q.to = T.id; delete q.via; if (fk) fk.references = T.id + '.' + col.name;
+    }, true);
+    say('Đã nối tới ' + T.label + '.' + col.name);
+  } else {
+    if (tgt.id !== r.from || tgt.t !== 'row') { say('Đầu này chỉ dời được sang một cột khác của cùng bảng', true); return; }
+    emut(() => {
+      const q = E.relationships[index], src = tbl(q.from), old = src.attributes.find((a) => typeof a.references === 'string' && a.references.startsWith(q.to + '.')), nu = src.attributes[tgt.idx];
+      if (!old || old === nu) return;
+      nu.references = old.references; setKeys(nu, [...keysOf(nu), 'fk']); setKeys(old, keysOf(old).filter((k) => k !== 'fk')); delete q.via;
+    }, true);
+    say('Đã chuyển khóa ngoại sang cột ' + tbl(r.from).attributes[tgt.idx].name);
+  }
+}
+function tagBoxes() { // one box per group of two or more tables that share a tag
+  const by = {};
+  for (const t of E.entities) if (t.tag) (by[t.tag] ||= []).push(t);
+  return Object.entries(by).filter(([, m]) => m.length > 1).map(([tag, m]) => ({
+    tag, hue: hueOf(m[0]),
+    x0: Math.min(...m.map((t) => t.pos[0])) - 14, y0: Math.min(...m.map((t) => t.pos[1])) - 26,
+    x1: Math.max(...m.map((t) => t.pos[0] + tw(t))) + 14, y1: Math.max(...m.map((t) => t.pos[1] + th(t))) + 12,
+  }));
+}
+const tagBoxMarkup = (dx = 0, dy = 0) => tagBoxes().map((b) => `<g pointer-events="none"><rect x="${b.x0 + dx}" y="${b.y0 + dy}" width="${b.x1 - b.x0}" height="${b.y1 - b.y0}" rx="12" fill="${b.hue}" fill-opacity=".05" stroke="${b.hue}" stroke-opacity=".55" stroke-dasharray="6 4"/><text x="${b.x0 + dx + 10}" y="${b.y0 + dy + 15}" font-size="11" font-weight="700" fill="${b.hue}" letter-spacing=".06em">${esc(b.tag)}</text></g>`).join('');
+
 // ---------- copy, paste, align ----------
 function erdCopy() {
   const ids = selIds();
@@ -543,6 +611,7 @@ function erdAlign(kind) {
   const L = Math.min(...ts.map((t) => t.pos[0])), R = Math.max(...ts.map((t) => t.pos[0] + tw(t)));
   const T = Math.min(...ts.map((t) => t.pos[1])), B = Math.max(...ts.map((t) => t.pos[1] + th(t)));
   emut(() => {
+    unvia(ids);
     const list = ids.map(tbl);
     if (kind === 'distH' || kind === 'distV') {
       const h = kind === 'distH', size = (t) => (h ? tw(t) : th(t)), at = h ? 0 : 1;
@@ -568,7 +637,7 @@ function erdKeyHandler(ev) {
   else if (mod && key === 'd') { ev.preventDefault(); erdCopy(); erdPaste(); }
   else if (key.startsWith('arrow') && selIds().length) {
     ev.preventDefault(); const st = ev.shiftKey ? 50 : snapStep(), dx = key === 'arrowleft' ? -st : key === 'arrowright' ? st : 0, dy = key === 'arrowup' ? -st : key === 'arrowdown' ? st : 0;
-    emut(() => { for (const id of selIds()) { const t = tbl(id); t.pos = [t.pos[0] + dx, t.pos[1] + dy]; } }, true);
+    emut(() => { for (const id of selIds()) { const t = tbl(id); t.pos = [t.pos[0] + dx, t.pos[1] + dy]; } unvia(selIds()); }, true);
   }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z') { ev.preventDefault(); ev.shiftKey ? erdRedo() : erdUndo(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'y') { ev.preventDefault(); erdRedo(); }
@@ -617,6 +686,9 @@ function erdOut() {
     t.pos = [Math.round(t.pos[0] + dx), Math.round(t.pos[1] + dy)];
     t.attributes = t.attributes.map((a) => { const c = { ...a }; for (const k of Object.keys(c)) if (c[k] === '' || c[k] == null) delete c[k]; return c; });
     if (!t.attributes.length) delete t.attributes;
+  }
+  for (const r of o.relationships) {   // hand-set bends (via) are stored in the editor's frame and move with the same offset
+    if (Array.isArray(r.via) && r.via.length) r.via = r.via.map((q) => [Math.round(q[0] + dx), Math.round(q[1] + dy)]); else delete r.via;
   }
   return o;
 }
@@ -704,8 +776,10 @@ function erdPanel() {
     const ts = eSel.ids.map(tbl).filter(Boolean);
     p.innerHTML = `<h3>Đã chọn ${ts.length} bảng</h3>
       <div class="hint">${ts.map((t) => esc(t.label)).join(', ')}</div>
+      <label>Nhóm (khung chứa các bảng cùng nhóm)</label><div style="display:flex;gap:6px"><input id="mTag" placeholder="ví dụ DIM, FACT, BRIDGE" style="flex:1"><button id="mTagBtn">Gán</button></div>
       <div class="row"><button id="mCopy">Sao chép</button><button id="mDup">Nhân đôi</button><button id="mDel">Xóa các bảng</button></div>
       <div class="hint"><b>Shift + bấm</b> để thêm hoặc bớt một bảng, <b>Shift + kéo</b> trên nền để quét khung chọn, <b>Ctrl/Cmd + A</b> chọn tất cả. Kéo một bảng trong nhóm để dời cả nhóm; phím mũi tên dời một bước lưới (Shift: 50). <b>Ctrl/Cmd + C, V, D</b> sao chép, dán, nhân đôi. Các nút căn lề nằm trên thanh công cụ.</div>`;
+    $('mTagBtn').onclick = () => { const v = $('mTag').value.trim(); emut(() => { for (const id of eSel.ids) { const q = tbl(id); if (v) q.tag = v; else delete q.tag; } }, true); say(v ? 'Đã gán nhóm ' + v + '. Khung nhóm hiện trong editor; muốn archify vẽ khung thì dùng "Xuất JSON lưới".' : 'Đã bỏ nhóm'); };
     $('mCopy').onclick = erdCopy; $('mDup').onclick = () => { erdCopy(); erdPaste(); }; $('mDel').onclick = delSelErd;
   } else if (eSel?.kind === 'table') {
     const t = tbl(eSel.id); if (!t) { eSel = null; return erdPanel(); }
@@ -723,6 +797,7 @@ function erdPanel() {
         <div style="display:flex;gap:4px;margin-top:4px"><select data-ci="${i}" data-f="key" style="flex:1">${KEY_OPTS.map(([v, l]) => `<option value="${v}"${ks === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <button data-act="up" data-ci="${i}" title="Lên">↑</button><button data-act="down" data-ci="${i}" title="Xuống">↓</button><button data-act="del" data-ci="${i}" title="Xóa cột">✕</button></div>
         ${ks.includes('fk') ? `<select data-ci="${i}" data-f="references" style="margin-top:4px">${refOptions(a.references)}</select>` : ''}</div>`; }).join('')}
+      ${t.tag ? `<div class="row"><button id="pSelTag">Chọn cả nhóm ${esc(t.tag)}</button></div>` : ''}
       ${usedBy(t.id)}
       <div class="row"><button id="pAddCol">＋ Thêm cột</button><button id="pDelT">Xóa bảng</button></div>${hint}`;
     p.querySelectorAll('[data-step]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); gotoStep(a.dataset.step); }));
@@ -755,6 +830,7 @@ function erdPanel() {
         else { const j = act === 'up' ? i - 1 : i + 1; if (j >= 0 && j < arr.length) [arr[i], arr[j]] = [arr[j], arr[i]]; }
       }, true);
     }));
+    if (t.tag) $('pSelTag').onclick = () => { selectIds(E.entities.filter((q) => q.tag === t.tag).map((q) => q.id)); refreshSel(); };
     $('pAddCol').onclick = () => addCol(t.id); $('pDelT').onclick = () => delTable(t.id);
   } else if (eSel?.kind === 'rel') {
     const r = E.relationships[eSel.index]; if (!r) { eSel = null; return erdPanel(); }
@@ -768,7 +844,9 @@ function erdPanel() {
       <label>Nhãn</label><input data-r="label" value="${esc(r.label || '')}">
       <label>Màu đường nối (cùng màu với vạch ở dòng cột)</label><select data-r="hue">${[['', 'Theo kiểu nét'], ['database', 'Tím'], ['frontend', 'Xanh nhạt'], ['backend', 'Xanh dương'], ['cloud', 'Xanh lá'], ['messagebus', 'Cam'], ['security', 'Vàng']].map(([v, l]) => `<option value="${v}"${(r.hue || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <label>Kiểu nét</label><select data-r="variant">${[['', 'Liền'], ['dashed', 'Đứt nét'], ['emphasis', 'Nhấn mạnh'], ['security', 'Cảnh báo']].map(([v, l]) => `<option value="${v}"${(r.variant || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <div class="row"><button id="rRev">Đảo chiều</button><button id="rDel">Xóa quan hệ</button></div>${hint}`;
+      <div class="row"><button id="rRev">Đảo chiều</button>${r.via ? '<button id="rVia">Tự chọn đường nối</button>' : ''}<button id="rDel">Xóa quan hệ</button></div>
+      <div class="hint">Khi chọn quan hệ: kéo <b>vòng tròn</b> ở hai đầu sang một dòng cột khác để đổi cột nối (đầu khóa ngoại chỉ đổi trong cùng bảng); kéo <b>ô vuông</b> giữa một đoạn đường để dời đoạn đó sang bên.</div>${hint}`;
+    if (r.via) $('rVia').onclick = () => emut(() => { delete E.relationships[eSel.index].via; }, true);
     p.querySelectorAll('[data-r]').forEach((el) => el.addEventListener('change', () => {
       const f = el.dataset.r, v = el.type === 'checkbox' ? el.checked : el.value;
       emut(() => { const q = E.relationships[eSel.index]; if (v === '' || v === false) delete q[f]; else q[f] = v; }, true);

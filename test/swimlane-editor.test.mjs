@@ -104,3 +104,11 @@ test('table editor offers multi-select, copy and paste, align and a snap grid', 
   for (const id of ['id="barAlign"', 'id="cSnap"', 'id="sSnap"']) assert.ok(source.includes(id), id);
   for (const kind of ['left', 'cx', 'right', 'top', 'cy', 'bottom', 'distH', 'distV']) assert.ok(source.includes(`data-al="${kind}"`), kind);
 });
+
+test('editor moves relationship ends and bends, draws group boxes, selects several steps and prints', () => {
+  for (const name of ['function applyRelEnd(', 'function bentPoints(', 'function tagBoxes(', 'function copySteps(', 'function pasteSteps(', 'function moveGroup(', 'function selectSteps(']) assert.ok(built.includes(name), name);
+  assert.match(source, /id="bPdf"/);
+  assert.match(built, /\.print\(\)/);
+  // a hand-set bend is shifted with the tables when the editor builds its archify file
+  assert.match(built, /r\.via = r\.via\.map\(\(q\) => \[Math\.round\(q\[0\] \+ dx\)/);
+});

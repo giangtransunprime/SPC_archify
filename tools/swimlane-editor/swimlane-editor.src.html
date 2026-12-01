@@ -71,6 +71,7 @@ button:disabled{opacity:.4;cursor:default}
     </span>
     <button id="bJson">Xuất JSON</button>
     <button id="bPage" title="Tải trang archify đang xem, dùng được độc lập">Xuất HTML archify</button>
+    <button id="bPdf" title="In trang đang xem ra giấy hoặc lưu thành PDF (chọn Lưu dưới dạng PDF trong hộp thoại in)">In PDF</button>
     <button id="bCombo" title="Một trang có cả lưu đồ và sơ đồ bảng, kèm bảng đối chiếu; bấm bước hoặc bảng để thấy phần liên quan ở bên kia">Xuất trang chung</button>
     <button id="bHtml" title="Tải lại chính trình chỉnh sửa này kèm quy trình hiện tại">Lưu file làm việc</button>
     <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,application/json" hidden>
@@ -222,6 +223,7 @@ function drawOverlay(){
     const d = R.descriptions.find((q) => q.id === sel.id);
     if (d) g.appendChild(mk('rect', { x: d.x - 4, y: d.y - 2, width: d.width + 8, height: d.height + 4, rx: 4, fill: ACCENT, 'fill-opacity': .08, stroke: ACCENT, 'stroke-width': 1.5 }));
   }
+  if (sel?.kind === 'steps') for (const id of sel.ids){ const s = stepRep(id); if (s) g.appendChild(mk('rect', { x: s.x - 4, y: s.y - 4, width: s.width + 8, height: s.height + 8, rx: 10, fill: 'none', stroke: ACCENT, 'stroke-width': 2.5, 'stroke-dasharray': '6 3' })); }
   if (sel?.kind === 'edge'){
     const e = R.edges.find((q) => q.index === sel.index);
     if (e){ g.appendChild(mk('polyline', { points: e.points.map((p) => p.join(',')).join(' '), fill: 'none', stroke: ACCENT, 'stroke-width': 5, 'stroke-opacity': .45, 'stroke-linejoin': 'round' }));
@@ -266,6 +268,8 @@ function attach(doc, rep){
         else { const a = connectFrom; connectFrom = null; addEdge(a, h.id); }
         return;
       }
+      if (ev.shiftKey){ const ids = selSteps(); selectSteps(ids.includes(h.id) ? ids.filter((i) => i !== h.id) : [...ids, h.id]); return; }
+      if (sel?.kind === 'steps' && sel.ids.includes(h.id)){ drag = { kind: 'move', id: h.id, x0: x, y0: y, moved: false }; return; }
       sel = { kind: 'step', id: h.id }; drag = { kind: 'move', id: h.id, x0: x, y0: y, moved: false }; drawOverlay(); panel();
     }
   }, true);
@@ -300,7 +304,8 @@ function attach(doc, rep){
     ov()?.querySelector('#ed-ghost')?.remove();
     const [x, y] = pt(ev), h = hit(x, y, scale());
     const target = h && (h.t === 'step' || h.t === 'handle') ? stepRep(h.id) : R.steps.find((s) => inRect(x, y, s));
-    if (d.kind === 'connect'){
+    if (d.kind === 'move' && d.moved && sel?.kind === 'steps' && sel.ids.includes(d.id)) moveGroup(d, x, y);
+    else if (d.kind === 'connect'){
       if (target && target.id !== d.from) addEdge(d.from, target.id, d.side, sideAt(target, x, y)); else say('Thả lên một bước khác để nối');
     } else if (d.kind === 'reend'){
       const e = S.edges[d.index], other = d.end === 'from' ? e.to : e.from;
@@ -331,7 +336,12 @@ function attach(doc, rep){
 $('pv').addEventListener('load', () => { if (R) attach($('pv').contentDocument, R); });
 function onKey(ev){
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || mode !== 'edit' || tab !== 'flow') return;
+  const mod = ev.ctrlKey || ev.metaKey, key = ev.key.toLowerCase();
   if (ev.key === 'Delete' || ev.key === 'Backspace'){ ev.preventDefault(); delSel(); }
+  else if (mod && key === 'a'){ ev.preventDefault(); selectSteps(S.steps.map((s) => s.id)); }
+  else if (mod && key === 'c'){ ev.preventDefault(); copySteps(); }
+  else if (mod && key === 'v'){ ev.preventDefault(); pasteSteps(); }
+  else if (mod && key === 'd'){ ev.preventDefault(); copySteps(); pasteSteps(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z'){ ev.preventDefault(); ev.shiftKey ? redo() : undo(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'y'){ ev.preventDefault(); redo(); }
   else if (ev.key === 'Escape'){ connectMode = false; connectFrom = null; sel = null; drawOverlay(); panel(); buttons(); }
@@ -384,7 +394,8 @@ function delLane(id){
 function delSel(){
   if (!sel) return;
   const k = sel; sel = null;
-  if (k.kind === 'step') mutate(() => { S.steps = S.steps.filter((s) => s.id !== k.id); S.edges = S.edges.filter((e) => e.from !== k.id && e.to !== k.id); });
+  if (k.kind === 'steps') mutate(() => { const set = new Set(k.ids); S.steps = S.steps.filter((s) => !set.has(s.id)); S.edges = S.edges.filter((e) => !set.has(e.from) && !set.has(e.to)); });
+  else if (k.kind === 'step') mutate(() => { S.steps = S.steps.filter((s) => s.id !== k.id); S.edges = S.edges.filter((e) => e.from !== k.id && e.to !== k.id); });
   else if (k.kind === 'edge') mutate(() => { S.edges.splice(k.index, 1); });
   else if (k.kind === 'lane'){ sel = k; delLane(k.id); return; }
   drawOverlay(); panel();
@@ -424,6 +435,44 @@ function bindTables(p, stepId){
 function gotoTable(id){ setTab('erd'); eSel = { kind: 'table', id }; erdDraw(); erdPanel(); erdButtons(); }
 function gotoStep(id){ setTab('flow'); sel = { kind: 'step', id }; drawOverlay(); panel(); buttons(); }
 
+// ---------- several steps at once ----------
+const selSteps = () => (sel?.kind === 'step' ? [sel.id] : sel?.kind === 'steps' ? sel.ids : []);
+function selectSteps(ids){
+  ids = [...new Set(ids)].filter((id) => S.steps.some((s) => s.id === id));
+  sel = !ids.length ? null : ids.length === 1 ? { kind: 'step', id: ids[0] } : { kind: 'steps', ids };
+  drawOverlay(); panel();
+}
+let sClip = null;
+function copySteps(){
+  const ids = selSteps(), set = new Set(ids);
+  if (!ids.length){ say('Chưa chọn bước nào để sao chép', true); return; }
+  sClip = { steps: S.steps.filter((s) => set.has(s.id)).map((s) => JSON.parse(JSON.stringify(s))), edges: S.edges.filter((e) => set.has(e.from) && set.has(e.to)).map((e) => JSON.parse(JSON.stringify(e))) };
+  say('Đã sao chép ' + ids.length + ' bước');
+}
+function pasteSteps(){
+  if (!sClip){ say('Chưa sao chép bước nào', true); return; }
+  const map = {}; for (const s of sClip.steps) map[s.id] = nid();
+  const first = Math.min(...sClip.steps.map((s) => s.row)), last = Math.max(0, ...S.steps.map((s) => s.row));
+  const made = sClip.steps.map((s) => ({ ...JSON.parse(JSON.stringify(s)), id: map[s.id], row: last + 1 + (s.row - first), label: s.label + ' (bản sao)' }));
+  if (mutate(() => { S.steps.push(...made); for (const e of sClip.edges) S.edges.push({ ...JSON.parse(JSON.stringify(e)), from: map[e.from], to: map[e.to] }); })){
+    selectSteps(made.map((s) => s.id)); say('Đã dán ' + made.length + ' bước ở cuối quy trình, kéo về chỗ cần');
+  }
+}
+function moveGroup(d, x, y){ // the whole selection moves by the same lanes and rows as the step that was dragged
+  const ids = sel.ids, c = cellAt(x, y), prim = S.steps.find((s) => s.id === d.id), rows = R.rows;
+  const targetRow = c.ri < rows.length ? rows[c.ri].row : Math.max(0, ...rows.map((r) => r.row)) + 1;
+  const dl = c.lane - laneIdx(prim.lane), dr = targetRow - prim.row;
+  if (!dl && !dr) return;
+  const set = new Set(ids), occupied = new Set(S.steps.filter((s) => !set.has(s.id)).map((s) => s.lane + ':' + s.row)), moves = [];
+  for (const id of ids){
+    const s = S.steps.find((q) => q.id === id), li = laneIdx(s.lane) + dl, row = s.row + dr;
+    if (li < 0 || li >= S.lanes.length || row < 1){ say('Nhóm bước ra ngoài khuôn làn hoặc hàng, không dời được', true); return; }
+    if (occupied.has(S.lanes[li].id + ':' + row)){ say('Ô đích đã có bước khác, không dời được', true); return; }
+    moves.push([id, S.lanes[li].id, row]);
+  }
+  mutate(() => { for (const [id, lane, row] of moves){ const s = S.steps.find((q) => q.id === id); s.lane = lane; s.row = row; } });
+}
+
 function bindFields(p, target, after){
   p.querySelectorAll('[data-f]').forEach((el) => {
     el.addEventListener('change', () => {
@@ -437,7 +486,13 @@ function bindFields(p, target, after){
 function panel(){
   const p = $('side');
   const hint = `<div class="hint"><b>Kéo</b> bước sang ô khác (giữ <b>Shift</b> để chèn hàng mới). <b>Kéo chấm xanh</b> quanh bước để nối mũi tên; chọn mũi tên rồi kéo hai đầu để đổi chỗ nối. <b>Kéo tên làn</b> để đổi vị trí. <b>Nhấp đúp</b> vào bước, mô tả, làn hay mũi tên để sửa nhanh. <b>Delete</b> xóa phần đang chọn. Nút "Đang: Chỉnh sửa" chuyển sang chế độ xem của archify.</div>`;
-  if (sel?.kind === 'step'){
+  if (sel?.kind === 'steps'){
+    const names = sel.ids.map((id) => S.steps.find((s) => s.id === id)?.label).filter(Boolean);
+    p.innerHTML = `<h3>Đã chọn ${sel.ids.length} bước</h3><div class="hint">${names.map(esc).join('; ')}</div>
+      <div class="row"><button id="sCopy">Sao chép</button><button id="sDup">Nhân đôi</button><button id="sDel">Xóa các bước</button></div>
+      <div class="hint"><b>Shift + bấm</b> để thêm hoặc bớt một bước, <b>Ctrl/Cmd + A</b> chọn tất cả. Kéo một bước trong nhóm để dời cả nhóm sang làn hoặc hàng khác (các ô đích phải trống). <b>Ctrl/Cmd + C, V, D</b> sao chép, dán, nhân đôi: bản sao nằm ở cuối quy trình, kèm các mũi tên giữa các bước được chọn.</div>`;
+    $('sCopy').onclick = copySteps; $('sDup').onclick = () => { copySteps(); pasteSteps(); }; $('sDel').onclick = delSel;
+  } else if (sel?.kind === 'step'){
     const s = S.steps.find((x) => x.id === sel.id); if (!s){ sel = null; return panel(); }
     p.innerHTML = `<h3>Bước ${esc(s.id)}</h3>
       <label>Nhãn (ví dụ "3. Kiểm tra tồn")</label><input data-f="label" value="${esc(s.label)}">
@@ -547,6 +602,12 @@ function exportCombined(){
   say('Đã tải trang chung' + (lost ? ' (có ' + lost + ' liên kết tới bảng không còn, đã đánh dấu ⚠ trong bảng đối chiếu)' : ''), !!lost);
 }
 $('bCombo').onclick = exportCombined;
+$('bPdf').onclick = () => {
+  const frame = tab === 'erd' ? $('erdPv') : $('pv');
+  if (tab === 'erd' && erdMode !== 'archify'){ say('Bản nháp chưa in được: sửa cho archify vẽ được sơ đồ rồi in', true); return; }
+  try { frame.contentWindow.focus(); frame.contentWindow.print(); say('Trong hộp thoại in, chọn "Lưu dưới dạng PDF" để có tệp PDF'); }
+  catch (e){ say('Không mở được hộp thoại in: ' + e.message, true); }
+};
 $('bPage').onclick = () => { if (tab === 'erd') return erdExportPage(); save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
 $('bHtml').onclick = () => {
   const json = JSON.stringify(out()).replace(/</g, '\\u003c'), ej = JSON.stringify(erdOut()).replace(/</g, '\\u003c');
