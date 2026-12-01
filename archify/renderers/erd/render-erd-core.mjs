@@ -129,14 +129,56 @@ const metrics = grid ?? DEFAULT_ER_GRID;
 // disagree about an entity that omits `width`.
 const entityWidth = (entity) => resolvedEntityWidth(entity, grid);
 
+// A table's source note (`sublabel`) is drawn as a few small lines under the
+// header, wrapped to the table width. The lines make the table taller by a
+// measured amount, so nothing overlaps; a note longer than SUBLABEL_MAX_LINES
+// ends in an ellipsis and stays complete in the tooltip. A table without a
+// note keeps its height and its markup exactly.
+const SUBLABEL_FONT = 9.5;
+const SUBLABEL_LINE = 12;
+const SUBLABEL_PAD = 6;
+const SUBLABEL_MAX_LINES = 3;
+function wrapSublabel(text, width) {
+  const note = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!note) return [];
+  const fits = (value) => textUnits(value) * SUBLABEL_FONT * nodeTextFit.widthFactor <= width;
+  const lines = [];
+  let line = '';
+  const push = (value) => { lines.push(value); line = ''; };
+  for (const word of note.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (fits(next)) { line = next; continue; }
+    if (line) push(line);
+    let rest = word;
+    while (!fits(rest)) {
+      let cut = rest.length - 1;
+      while (cut > 1 && !fits(rest.slice(0, cut))) cut -= 1;
+      push(rest.slice(0, cut));
+      rest = rest.slice(cut);
+    }
+    line = rest;
+  }
+  if (line) push(line);
+  if (lines.length <= SUBLABEL_MAX_LINES) return lines;
+  const kept = lines.slice(0, SUBLABEL_MAX_LINES);
+  let last = kept[SUBLABEL_MAX_LINES - 1];
+  while (last.length > 1 && !fits(`${last}…`)) last = last.slice(0, -1);
+  kept[SUBLABEL_MAX_LINES - 1] = `${last}…`;
+  return kept;
+}
+
 const measuredEntities = asArray(er.entities).map((entity) => {
   const attributes = asArray(entity.attributes);
   const width = entityWidth(entity);
+  const sublabelLines = wrapSublabel(entity.sublabel, width - layout.padX * 2);
+  const sublabelHeight = sublabelLines.length ? sublabelLines.length * SUBLABEL_LINE + SUBLABEL_PAD : 0;
   return {
     ...entity,
     attributes,
     width,
-    height: entityHeight({ ...entity, attributes }, grid ?? DEFAULT_ER_GRID),
+    sublabelLines,
+    sublabelHeight,
+    height: entityHeight({ ...entity, attributes }, grid ?? DEFAULT_ER_GRID) + sublabelHeight,
   };
 });
 
@@ -1360,9 +1402,10 @@ function buildLayoutReport() {
       rows: (Array.isArray(entity.attributes) ? entity.attributes : []).map((attribute, index) => ({
         name: attribute.name,
         x: Math.round(entity.x),
-        y: Math.round(entity.y + metrics.headerH + index * metrics.rowH),
+        y: Math.round(entity.y + metrics.headerH + entity.sublabelHeight + index * metrics.rowH),
         width: Math.round(entity.width),
         height: metrics.rowH,
+        ...(attribute.description ? { description: attribute.description } : {}),
       })),
     })),
     relationships: relationships
@@ -1379,7 +1422,7 @@ function buildLayoutReport() {
 function renderEntityColumnRows(entity) {
   const keyColumn = keyColumnWidth(entity);
   return entity.attributes.map((attribute, index) => {
-    const rowTop = entity.y + metrics.headerH + index * metrics.rowH;
+    const rowTop = entity.y + metrics.headerH + entity.sublabelHeight + index * metrics.rowH;
     const baseline = rowTop + metrics.rowH - 5;
     // The row carries `data-detail="context"` as a group, and each text repeats
     // it: the Viewer's reader sizes the diagram from the texts that declare the
@@ -1401,7 +1444,9 @@ function renderEntityColumnRows(entity) {
       ? `<rect x="${entity.x + 4}" y="${rowTop + 1}" width="${entity.width - 8}" height="${metrics.rowH - 2}" rx="4" class="er-zebra"/>`
       : '';
     const primary = keyRoles(attribute).includes('pk');
-    return `          <g data-detail="context" data-er-row="${index}">
+    const note = attribute.description ? String(attribute.description) : '';
+    return `          <g data-detail="context" data-er-row="${index}"${note ? ` data-er-description="${esc(note)}"` : ''}>${note ? `
+            <title>${esc(`${attribute.name}: ${note}`)}</title>` : ''}
             <line x1="${entity.x}" y1="${rowTop}" x2="${entity.x + entity.width}" y2="${rowTop}" class="c-grid er-row-rule" stroke-width="0.5"/>
             ${zebra}
             ${keyGlyph}
@@ -1421,6 +1466,8 @@ function renderEntity(entity) {
     context: i18nText(er.meta.locale, 'node.context.erd'),
   };
   const rows = renderEntityColumnRows(entity);
+  const sublabel = entity.sublabelLines.map((line, index) => `
+          <text data-detail="context" x="${entity.x + layout.padX}" y="${header + (index + 1) * SUBLABEL_LINE - 2}" class="er-sublabel" font-size="${SUBLABEL_FONT}">${esc(line)}</text>`).join('');
   const r = 8;
   return `        <g ${focusNodeAttrs(entity.id, entity.label, passport, er.meta.locale)} class="${hueClassOf(entity.tag)}">
           ${focusNodeTitle(entity.label, passport)}
@@ -1430,7 +1477,7 @@ function renderEntity(entity) {
           <path class="er-table-cap" d="M ${entity.x + 12} ${entity.y + 1.4} H ${entity.x + entity.width - 12}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           ${renderSemanticSigil('database', { x: entity.x + 8, y: entity.y + 7, size: 14 })}
           <text data-node-label="" x="${labelX}" y="${entity.y + labelY}" class="t-primary er-title" font-size="${labelFont}" font-weight="700" text-anchor="middle">${esc(entity.label)}</text>
-          <line x1="${entity.x}" y1="${header}" x2="${entity.x + entity.width}" y2="${header}" class="c-grid er-header-rule" stroke-width="1"/>
+          <line x1="${entity.x}" y1="${header}" x2="${entity.x + entity.width}" y2="${header}" class="c-grid er-header-rule" stroke-width="1"/>${sublabel}
 ${rows}
         </g>`;
 }
@@ -1529,7 +1576,8 @@ ${DOMAIN_HUES.map((hue) => `          svg[data-erd-ui="cards"] .er-hue-${hue} { 
           svg[data-erd-ui="cards"] .er-row-rule { stroke-opacity: 0; }
           svg[data-erd-ui="cards"] .er-zebra { fill: color-mix(in srgb, var(--er-hue) 6%, transparent); }
           svg[data-erd-ui="cards"] .er-name-pk { font-weight: 700; }
-          svg[data-erd-ui="cards"] .er-type { fill: var(--text-muted); opacity: .86; }
+          svg[data-erd-ui="cards"] .er-type { fill: var(--text-muted); opacity: .86; }${[...entities.values()].some((entity) => entity.sublabelLines.length) ? `
+          svg[data-erd-ui="cards"] .er-sublabel { fill: var(--text-muted); }` : ''}
           svg[data-erd-ui="cards"] .er-key-badge { fill: var(--database-fill); stroke: none; }
           svg[data-erd-ui="cards"] .er-key-badge[data-er-badge="fk"] { fill: var(--messagebus-fill); }
           svg[data-erd-ui="cards"] .er-key-badge[data-er-badge="uk"] { fill: none; stroke: var(--lane-stroke); }

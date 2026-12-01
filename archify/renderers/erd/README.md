@@ -46,6 +46,15 @@ role — alone or inside a list — must also name its target as `"entity.attrib
 in `references`, and that target is checked against the declared entities and
 attributes.
 
+Two optional notes carry the business context a table needs without widening it.
+An entity's `sublabel` is its source note: it is drawn as up to three small lines
+under the header, wrapped to the table width, and the table grows by exactly those
+lines, so nothing overlaps; a longer note ends in an ellipsis and stays complete in
+the tooltip. An attribute's `description` is shown as the row's tooltip and
+exposed as `data-er-description`; it is not drawn on the row, so it never changes
+the table width or the text-capacity check. A schema without either keeps its
+output byte for byte.
+
 A relationship reads `from` -> `to` and is drawn with crow's foot notation at
 both ends. The foot opens toward the entity whose cardinality it describes: its
 toes stand on that table's edge and its apex sits one foot back along the line,
@@ -145,8 +154,9 @@ on the left, the padding on the right — so it does not run past either while t
 shared text model's advance estimate holds. A title that cannot fit the header at
 a readable size raises `erd/header-text-capacity`; widen the table or shorten the
 title. Existing header and entity dimensions are preserved unless the author
-changes them. An authored `sublabel` is not drawn: it stays on the node as
-`data-node-sublabel` and in the accessible name.
+changes them. An authored `sublabel` is never drawn inside the header: it is
+drawn as small lines under the header rule (see the source note above), and it
+also stays on the node as `data-node-sublabel` and in the accessible name.
 
 ## Cardinality ink
 

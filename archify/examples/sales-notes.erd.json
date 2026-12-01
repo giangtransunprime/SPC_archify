@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": { "title": "Sales mart with source notes", "output": "sales-notes.html" },
+  "layout": { "mode": "grid" },
+  "entities": [
+    {
+      "id": "dim_product", "label": "dim_product", "row": 0, "col": 0, "width": 280,
+      "sublabel": "Source: product export, sheet Full SP. One row is one product.",
+      "attributes": [
+        { "name": "product_id", "type": "bigint", "key": "pk", "description": "Product ID in the source system" },
+        { "name": "barcode", "type": "text", "key": "uk", "description": "Barcode, equal to the warehouse SKU" },
+        { "name": "cost", "type": "numeric(12,2)" }
+      ]
+    },
+    {
+      "id": "fact_order_line", "label": "fact_order_line", "row": 0, "col": 1, "width": 280,
+      "sublabel": "Source: marketplace order files. One row is one order line.",
+      "attributes": [
+        { "name": "product_id", "type": "bigint", "key": "fk", "references": "dim_product.product_id", "description": "Looked up through the order map" },
+        { "name": "quantity", "type": "int" }
+      ]
+    }
+  ],
+  "relationships": [
+    { "from": "fact_order_line", "to": "dim_product", "fromCardinality": "many", "toCardinality": "one" }
+  ]
+}

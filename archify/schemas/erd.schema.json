@@ -226,6 +226,10 @@
                   "type": "string",
                   "minLength": 3,
                   "pattern": "^[^.]+\\.[^.]+$"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "if": {

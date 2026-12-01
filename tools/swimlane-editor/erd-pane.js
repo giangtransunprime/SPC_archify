@@ -31,7 +31,13 @@ function reqWidth(t) {
   return Math.ceil(Math.max(0, ...t.attributes.map((a) => units(a.name) * 0.6 * 11 + (a.type ? units(a.type) * 0.6 * 10.5 + 8 : 0))) + 24 + keyCol);
 }
 const tw = (t) => Math.max(t.width || DEF_W, reqWidth(t));
-const th = (t) => HEAD_H + Math.max(1, t.attributes.length) * ROW_H + PAD_B;
+function subLines(t) { // same greedy wrap as archify's source note: 9.5px text inside the table minus its padding
+  const words = String(t.sublabel || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean); if (!words.length) return 0;
+  const room = tw(t) - 24, fit = (x) => units(x) * 0.6 * 9.5 <= room; let n = 0, line = '';
+  for (const w of words) { const nx = line ? line + ' ' + w : w; if (fit(nx)) line = nx; else { if (line) n++; line = w; } }
+  return Math.min(3, n + (line ? 1 : 0));
+}
+const th = (t) => HEAD_H + Math.max(1, t.attributes.length) * ROW_H + PAD_B + (subLines(t) ? subLines(t) * 12 + 6 : 0);
 const hueOf = (t) => { const s = t.tag || ''; let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return s ? TAG_HUES[h % TAG_HUES.length] : '#475467'; };
 const slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 const darkMode = () => matchMedia('(prefers-color-scheme:dark)').matches;
@@ -582,12 +588,13 @@ function erdPanel() {
     const t = tbl(eSel.id); if (!t) { eSel = null; return erdPanel(); }
     p.innerHTML = `<h3>Bảng ${esc(t.label)}</h3>
       <label>Tên bảng</label><input data-t="label" value="${esc(t.label)}">
-      <label>Nguồn / ghi chú (hiện khi rê chuột)</label><textarea data-t="sublabel" style="min-height:54px">${esc(t.sublabel || '')}</textarea>
+      <label>Nguồn của bảng (hiện dưới tiêu đề bảng, tối đa 3 dòng)</label><textarea data-t="sublabel" style="min-height:54px">${esc(t.sublabel || '')}</textarea>
       <label>Nhóm (ví dụ DIM, FACT, BRIDGE; cùng nhóm cùng màu)</label><input data-t="tag" value="${esc(t.tag || '')}">
       <label>Chiều rộng</label><input data-t="width" type="number" min="120" step="10" value="${tw(t)}">
       <h3 style="margin-top:14px">Cột (${t.attributes.length})</h3>
       ${t.attributes.map((a, i) => { const ks = keysOf(a).join(','); return `<div style="border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px">
-        <div style="display:flex;gap:4px"><input data-ci="${i}" data-f="name" value="${esc(a.name)}" placeholder="tên cột" style="flex:1.1"><input data-ci="${i}" data-f="type" value="${esc(a.type || '')}" placeholder="kiểu / ghi chú" style="flex:1"></div>
+        <div style="display:flex;gap:4px"><input data-ci="${i}" data-f="name" value="${esc(a.name)}" placeholder="tên cột" style="flex:1.1"><input data-ci="${i}" data-f="type" value="${esc(a.type || '')}" placeholder="kiểu dữ liệu" style="flex:1"></div>
+        <input data-ci="${i}" data-f="description" value="${esc(a.description || '')}" placeholder="ghi chú cột (hiện khi rê chuột)" style="margin-top:4px">
         <div style="display:flex;gap:4px;margin-top:4px"><select data-ci="${i}" data-f="key" style="flex:1">${KEY_OPTS.map(([v, l]) => `<option value="${v}"${ks === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <button data-act="up" data-ci="${i}" title="Lên">↑</button><button data-act="down" data-ci="${i}" title="Xuống">↓</button><button data-act="del" data-ci="${i}" title="Xóa cột">✕</button></div>
         ${ks.includes('fk') ? `<select data-ci="${i}" data-f="references" style="margin-top:4px">${refOptions(a.references)}</select>` : ''}</div>`; }).join('')}
