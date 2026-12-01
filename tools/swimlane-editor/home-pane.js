@@ -374,3 +374,39 @@ $('pSideT').onclick = () => toggleUi('side'); $('pPal').onclick = () => toggleUi
 window.spcToggleSide = () => toggleUi('side'); window.spcTogglePal = () => toggleUi('pal'); window.spcToggleHome = () => toggleUi('hs');
 const _setTab3 = setTab; setTab = function (t) { _setTab3(t); applyUi(); };
 applyUi();
+
+// ----- draw more on top of a diagram: a drawing tab that uses the diagram as its (locked) background -----
+const BD_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'color', 'visibility'];
+function captureDiagram() {
+  const frame = tab === 'flow' ? $('pv') : tab === 'erd' ? $('erdPv') : null, doc = frame && frame.contentDocument; if (!doc) return null;
+  const svg = doc.querySelector('.diagram-container svg') || doc.querySelector('svg'); if (!svg) return null;
+  const vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number); let w = vb[2], h = vb[3];
+  if (!(w > 0 && h > 0)) { const b = svg.getBBox(); w = Math.ceil(b.x + b.width); h = Math.ceil(b.y + b.height); }
+  const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')], view = doc.defaultView;
+  for (let i = 0; i < src.length; i++) {
+    const cs = view.getComputedStyle(src[i]); let st = '';
+    for (const pr of BD_PROPS) { const v = cs.getPropertyValue(pr); if (v) st += pr + ':' + v + ';'; }
+    if (cs.getPropertyValue('display') === 'none') st += 'display:none;';
+    dst[i].setAttribute('style', st); dst[i].removeAttribute('class');
+    for (const a of [...dst[i].attributes]) if (/^(on|data-)/.test(a.name)) dst[i].removeAttribute(a.name);
+  }
+  clone.querySelectorAll('style,script,title,desc,foreignObject,[display=none]').forEach((n) => n.remove());
+  clone.querySelectorAll('[style*="display:none"]').forEach((n) => n.remove());
+  const inner = clone.innerHTML; if (inner.length > 1400000) return { w: 900, h: 560, inner: '', big: true };
+  return { w: Math.round(w), h: Math.round(h), inner };
+}
+function drawOver() {
+  if (tab !== 'flow' && tab !== 'erd') return; const src = P.sheets[P.active], cap = captureDiagram();
+  if (!cap || !cap.inner) { say(cap && cap.big ? 'Sơ đồ quá lớn để làm nền' : 'Chưa có sơ đồ để làm nền (bản nháp chưa vẽ được bằng archify)', true); return; }
+  const d = blankData('free'); d.meta.title = src.title + ' · vẽ thêm'; d.backdrop = { w: cap.w, h: cap.h, inner: cap.inner, from: src.title, srcId: src.id, at: Date.now() };
+  addSheet('free', d, src.title + ' · vẽ thêm'); say('Đã mở tab vẽ thêm trên nền sơ đồ "' + src.title + '". Dùng bảng hình bên trái; bấm ⚙ để chọn bộ hình.');
+}
+function refreshBackdrop() {
+  const bd = F.backdrop; if (!bd) return; const si = P.sheets.findIndex((s) => s.id === bd.srcId);
+  if (si < 0) { say('Không còn tab gốc của nền này', true); return; }
+  storeSheet(); const keep = P.active; P.active = si; loadSheet(P.sheets[si]); const cap = captureDiagram(); P.active = keep; loadSheet(P.sheets[keep]); drawDocTabs();
+  if (!cap || !cap.inner) { say('Không lấy lại được sơ đồ gốc', true); return; }
+  fmut(() => { F.backdrop = { ...bd, w: cap.w, h: cap.h, inner: cap.inner, at: Date.now() }; }); freeFit(); say('Đã cập nhật nền từ tab "' + P.sheets[si].title + '"');
+}
+window.refreshBackdrop = refreshBackdrop;
+for (const id of ['barFlow', 'barErd']) { const b = document.createElement('button'); b.className = 'bover'; b.textContent = 'Vẽ thêm lên sơ đồ'; b.title = 'Mở tab Vẽ tự do dùng sơ đồ này làm nền, để thêm hình quy trình, bảng, ghi chú bằng bộ hình đầy đủ'; b.onclick = drawOver; $(id).appendChild(b); }
