@@ -32,7 +32,7 @@ function itemsOf(sh) {   // [[group, id, text]] so two states can be compared by
     for (const r of d.relationships || []) out.push([2, r.from + '>' + r.to, '']);
   } else {
     const pages = d.pages && d.pages.length ? d.pages : [{ shapes: d.shapes || [], edges: d.edges || [] }];
-    for (const pg of pages) { for (const s of pg.shapes || []) out.push([0, s.id, (s.text || '') + '|' + s.type + '|' + Math.round(s.x) + ',' + Math.round(s.y) + '|' + Math.round(s.w) + ',' + Math.round(s.h)]); for (const e of pg.edges || []) out.push([1, e.id, JSON.stringify([e.a, e.b, e.kind])]); }
+    for (const pg of pages) { for (const s of pg.shapes || []) out.push([0, s.id, (s.text || '') + '|' + s.type + '|' + Math.round(s.x) + ',' + Math.round(s.y) + '|' + Math.round(s.w) + ',' + Math.round(s.h) + (s.attrs ? '|' + JSON.stringify(s.attrs) : '')]); for (const e of pg.edges || []) out.push([1, e.id, JSON.stringify([e.a, e.b, e.kind])]); }
   }
   return out;
 }
@@ -425,3 +425,43 @@ activateSheet = function (i) {   // coming back to a drawing tab: refresh its ba
     if (src && F.backdrop.srcHash && hashText(JSON.stringify(src.data)) !== F.backdrop.srcHash) setTimeout(() => { if (P.sheets[P.active] === sh) refreshBackdrop(true); }, 30);
   }
 };
+
+// ----- turn a flow or table diagram into editable shapes (full control: fields, connectors, free shapes mixed in) -----
+function erdToShapes() {
+  const ents = E.entities || [], shapes = [], edges = [], map = {}; let n = 1;
+  for (const t of ents) {
+    const id = 'n' + n++; map[t.id] = id;
+    shapes.push({ id, type: 'erd', x: Math.round((t.pos ? t.pos[0] : (t.col || 0) * 340 + 40) / 10) * 10, y: Math.round((t.pos ? t.pos[1] : (t.row || 0) * 300 + 40) / 10) * 10, w: Math.max(200, Math.min(420, t.width || 250)), h: 100, text: t.label || t.id, sub: (t.sublabel || '').replace(/\*\*/g, ''), attrs: (t.attributes || []).map((a) => ({ name: a.name, type: a.type || '', key: a.key || '' })), fill: '#ffffff', stroke: '#6d5bd0', sw: 1.4, fs: 13, color: '#1d1d1f' });
+  }
+  const sh = (id) => shapes.find((q) => q.id === id), done = new Set(); let e = 1;
+  const card = (c) => (c === 'many' ? 'N' : c === 'one' ? '1' : '');
+  const link = (fromT, toT, row1, row2, rel) => {
+    const A = sh(map[fromT]), B = sh(map[toT]); if (!A || !B) return; const left = A.x + A.w / 2 < B.x + B.w / 2;
+    const ea = { shape: A.id, port: left ? 'r' : 'l' }, eb = { shape: B.id, port: left ? 'l' : 'r' }; if (row1 >= 0) ea.row = row1; if (row2 >= 0) eb.row = row2;
+    edges.push({ id: 'e' + e++, a: ea, b: eb, kind: 'elbow', arrow: 'none', dash: false, color: '#4b5563', sw: 1.6, ca: rel ? card(rel.fromCardinality) : 'N', cb: rel ? card(rel.toCardinality) : '1' });
+  };
+  for (const t of ents) (t.attributes || []).forEach((a, i) => {
+    if (!a.references) return; const [tt, col] = String(a.references).split('.'), tgt = ents.find((x) => x.id === tt); if (!tgt) return;
+    const j = (tgt.attributes || []).findIndex((x) => x.name === col), rel = (E.relationships || []).find((r) => r.from === t.id && r.to === tt); done.add(t.id + '>' + tt); link(t.id, tt, i, j, rel);
+  });
+  for (const r of E.relationships || []) if (!done.has(r.from + '>' + r.to)) link(r.from, r.to, -1, -1, r);
+  return { shapes, edges };
+}
+function flowToShapes() {
+  const lanes = S.lanes || [], steps = S.steps || [], LW = 210, rows = Math.max(1, ...steps.map((s) => s.row || 1)), shapes = [], edges = [], map = {}; let n = 1;
+  lanes.forEach((l, i) => shapes.push({ id: 'n' + n++, type: 'lanev', x: i * LW, y: 0, w: LW, h: 60 + rows * 100, text: l.label, fill: '#ffffff', stroke: '#9ca3af', sw: 1.2, fs: 13, color: '#1d1d1f', align: '' }));
+  const dims = { decision: ['diamond', 150, 80], terminator: ['terminator', 150, 50], subprocess: ['subproc', 150, 60] };
+  for (const s of steps) {
+    const [type, w, hh] = dims[s.shape] || ['rounded', 160, 60], li = Math.max(0, lanes.findIndex((l) => l.id === s.lane)), id = 'n' + n++; map[s.id] = id;
+    shapes.push({ id, type, x: li * LW + (LW - w) / 2, y: 50 + ((s.row || 1) - 1) * 100 + (60 - hh) / 2, w, h: hh, text: s.label || '', fill: '#ffffff', stroke: '#1d1d1f', sw: 1.5, fs: 13, color: '#1d1d1f' });
+  }
+  let e = 1; for (const ed of S.edges || []) { const a = shapes.find((q) => q.id === map[ed.from]), b = shapes.find((q) => q.id === map[ed.to]); if (!a || !b) continue; const down = b.y > a.y + a.h / 2; edges.push({ id: 'e' + e++, a: { shape: a.id, port: down ? 'b' : a.x < b.x ? 'r' : 'l' }, b: { shape: b.id, port: down ? 't' : a.x < b.x ? 'l' : 'r' }, kind: 'elbow', arrow: 'end', dash: false, color: '#1d1d1f', sw: 1.6, ...(ed.label ? { label: ed.label } : {}) }); }
+  return { shapes, edges };
+}
+function toEditable() {
+  if (tab !== 'flow' && tab !== 'erd') return; const src = P.sheets[P.active], g = tab === 'erd' ? erdToShapes() : flowToShapes();
+  if (!g.shapes.length) { say('Sơ đồ còn trống, chưa có gì để chuyển', true); return; }
+  const d = blankData('free'); d.meta.title = src.title + ' · sửa tự do'; d.shapes = g.shapes; d.edges = g.edges; d.pages[0].shapes = g.shapes; d.pages[0].edges = g.edges;
+  addSheet('free', d, src.title + ' · sửa tự do'); freeFit(); say('Đã chuyển thành hình sửa được: thêm, sửa trường, nối trường, trộn thêm hình quy trình. Tab gốc vẫn còn nguyên.');
+}
+for (const id of ['barFlow', 'barErd']) { const b = document.createElement('button'); b.className = 'bover primary'; b.textContent = 'Sửa tự do trên canvas'; b.title = 'Chuyển sơ đồ này thành hình sửa được trong một tab Vẽ tự do mới: thêm trường, nối từng trường, trộn thêm hình quy trình. Tab gốc giữ nguyên'; b.onclick = toEditable; $(id).appendChild(b); }

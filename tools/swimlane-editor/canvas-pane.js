@@ -14,7 +14,7 @@ const SHAPE_KINDS = [   // [type, label, width, height, category]
   ['class', 'Lớp', 140, 100, 'u'], ['package', 'Gói', 140, 90, 'u'], ['component', 'Thành phần', 140, 70, 'u'], ['interface', 'Giao diện', 40, 40, 'u'], ['lifeline', 'Đường sống', 100, 180, 'u'],
   ['trapezoid', 'Hình thang', 120, 70, 'b'], ['pentagon', 'Ngũ giác', 90, 85, 'b'], ['octagon', 'Bát giác', 90, 90, 'b'], ['star', 'Ngôi sao', 90, 85, 'b'], ['cross', 'Dấu cộng', 80, 80, 'b'],
   ['lanev', 'Làn dọc', 170, 320, 'q'], ['laneh', 'Làn ngang', 420, 120, 'q'], ['pool', 'Nhóm (khung nét đứt)', 300, 200, 'q'], ['milestone', 'Cột mốc', 120, 40, 'q'], ['subproc', 'Quy trình con', 130, 60, 'q'],
-  ['dbtable', 'Bảng CSDL', 170, 112, 'd'], ['dbtable-s', 'Bảng nhỏ', 150, 76, 'd'], ['dbkey', 'Khóa chính', 150, 28, 'd'], ['dbnote', 'Ghi chú nguồn', 190, 50, 'd'],
+  ['erd', 'Bảng CSDL (sửa được trường)', 210, 120, 'd'], ['dbkey', 'Khóa chính', 150, 28, 'd'], ['dbnote', 'Ghi chú nguồn', 190, 50, 'd'],
   ['ring', 'Vòng khuyên', 90, 90, 'b'], ['cube', 'Khối hộp', 100, 90, 'b'], ['callout', 'Bong bóng thoại', 130, 90, 'b'],
 ];
 const LINE_KINDS = [
@@ -54,6 +54,7 @@ function fwrap(text, maxW, fs, bold) {
 function fNorm() {
   if (!Array.isArray(F.layers) || !F.layers.length) F.layers = [{ id: 'L1', name: 'Lớp 1' }];
   if (!F.layers.some((l) => l.id === F.curLayer)) F.curLayer = F.layers[0].id;
+  for (const q of F.shapes || []) if (q.type === 'erd') { q.attrs ||= []; q.h = erdH(q); }
   F.shapes ||= []; F.edges ||= []; F.meta ||= { title: 'Trang vẽ tự do' };
   for (const s of [...F.shapes, ...F.edges]) { const m = /^[ne](\d+)$/.exec(s.id); if (m) fSeq = Math.max(fSeq, +m[1] + 1); }
   F.edges = F.edges.filter((e) => ['a', 'b'].every((k) => !e[k]?.shape || fShape(e[k].shape)));   // an edge never points at a deleted shape
@@ -68,13 +69,28 @@ const rotAbout = (s, x, y, sign) => {   // a point turned about the centre of s 
   const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = sign * s.rot * Math.PI / 180, dx = x - cx, dy = y - cy;
   return { x: cx + dx * Math.cos(a) - dy * Math.sin(a), y: cy + dx * Math.sin(a) + dy * Math.cos(a) };
 };
+const ERD_HEAD = 30, ERD_ROW = 24;   // a database table: header, optional source note, then one row per field
+const erdSubLines = (s) => (s.sub ? fwrap(String(s.sub).replace(/\*\*/g, ''), Math.max(40, s.w - 20), 10) : []);
+const erdTop = (s) => s.y + ERD_HEAD + (erdSubLines(s).length ? erdSubLines(s).length * 13 + 10 : 0);
+const erdH = (s) => erdTop(s) - s.y + Math.max(1, (s.attrs || []).length) * ERD_ROW + 8;
+const erdRowY = (s, i) => erdTop(s) + i * ERD_ROW + ERD_ROW / 2;
+const erdRowAt = (s, y) => { const i = Math.floor((y - erdTop(s)) / ERD_ROW); return i >= 0 && i < (s.attrs || []).length ? i : -1; };
 const portBase = (s, p) => ({ t: { x: s.x + s.w / 2, y: s.y }, r: { x: s.x + s.w, y: s.y + s.h / 2 }, b: { x: s.x + s.w / 2, y: s.y + s.h }, l: { x: s.x, y: s.y + s.h / 2 } }[p]);
 const portPt = (s, p) => { const q = portBase(s, p); return rotAbout(s, q.x, q.y, 1); };
 const portOut = (s, p) => { const q = portBase(s, p); return rotAbout(s, q.x + (p === 'r' ? 15 : p === 'l' ? -15 : 0), q.y + (p === 'b' ? 15 : p === 't' ? -15 : 0), 1); };   // blue dots sit just outside the shape, so they never cover a resize handle
+const endAt = (end) => endPt({ a: end }, 'a');
+function endFor(tgt, x, y, src) {   // where a connector dropped on tgt attaches: a field row of a database table, else the nearest port
+  if (tgt.type === 'erd') { const row = erdRowAt(tgt, y), port = src && src.x < tgt.x + tgt.w / 2 ? 'l' : 'r'; return row >= 0 ? { shape: tgt.id, port, row } : { shape: tgt.id, port }; }
+  return { shape: tgt.id, port: nearestPort(tgt, x, y, src) };
+}
 const OPP = { t: 'b', b: 't', l: 'r', r: 'l' };
 function endPt(e, k) {
   const end = e[k];
-  if (end.shape) { const s = fShape(end.shape); const p = portPt(s, end.port); return { x: p.x, y: p.y, side: end.port }; }
+  if (end.shape) {
+    const s = fShape(end.shape);
+    if (s.type === 'erd' && end.row >= 0 && (end.port === 'l' || end.port === 'r') && (s.attrs || [])[end.row]) return { x: end.port === 'r' ? s.x + s.w : s.x, y: erdRowY(s, end.row), side: end.port };   // glued to one field
+    const p = portPt(s, end.port); return { x: p.x, y: p.y, side: end.port };
+  }
   return { x: end.x, y: end.y, side: null };
 }
 const NORMAL = { t: [0, -1], r: [1, 0], b: [0, 1], l: [-1, 0] };
@@ -103,7 +119,7 @@ function edgePts(e) {
   const dom = (P, Q) => (Math.abs(Q.x - P.x) >= Math.abs(Q.y - P.y) ? (Q.x >= P.x ? 'r' : 'l') : (Q.y >= P.y ? 'b' : 't'));
   const sa = A.side || dom(A, B), sb = B.side || dom(B, A);
   const ha = sa === 'l' || sa === 'r', hb = sb === 'l' || sb === 'r';
-  if (ha && hb) { const mx = Number.isFinite(e.bend) ? e.bend : (A.x + B.x) / 2; return [A, { x: mx, y: A.y }, { x: mx, y: B.y }, B]; }
+  if (ha && hb) { const mx = Number.isFinite(e.bend) ? e.bend : sa === sb ? (sa === 'r' ? Math.max(A.x, B.x) + 34 : Math.min(A.x, B.x) - 34) : (A.x + B.x) / 2; return [A, { x: mx, y: A.y }, { x: mx, y: B.y }, B]; }   // both ends on the same side: go out and around
   if (!ha && !hb) { const my = Number.isFinite(e.bend) ? e.bend : (A.y + B.y) / 2; return [A, { x: A.x, y: my }, { x: B.x, y: my }, B]; }
   return ha ? [A, { x: B.x, y: A.y }, B] : [A, { x: A.x, y: B.y }, B];
 }
@@ -172,6 +188,22 @@ function shapeBody(s) {
     case 'arrow-u': return poly([[x + 0.3 * w, y + h], [x + 0.3 * w, y + 0.38 * h], [x, y + 0.38 * h], [x + w / 2, y], [x + w, y + 0.38 * h], [x + 0.7 * w, y + 0.38 * h], [x + 0.7 * w, y + h]], st);
     case 'arrow-d': return poly([[x + 0.3 * w, y], [x + 0.3 * w, y + 0.62 * h], [x, y + 0.62 * h], [x + w / 2, y + h], [x + w, y + 0.62 * h], [x + 0.7 * w, y + 0.62 * h], [x + 0.7 * w, y]], st);
     case 'arrow-lr': return poly([[x, y + h / 2], [x + 0.22 * w, y], [x + 0.22 * w, y + 0.3 * h], [x + 0.78 * w, y + 0.3 * h], [x + 0.78 * w, y], [x + w, y + h / 2], [x + 0.78 * w, y + h], [x + 0.78 * w, y + 0.7 * h], [x + 0.22 * w, y + 0.7 * h], [x + 0.22 * w, y + h]], st);
+    case 'erd': {
+      const subs = erdSubLines(s), top = erdTop(s), at = s.attrs || [], mono = "ui-monospace,SFMono-Regular,Menlo,monospace";
+      const KC = { pk: ['#ede9fe', '#6d28d9'], fk: ['#ffedd5', '#c2410c'], uk: ['#e2e8f0', '#475569'] };
+      let m = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${s.fill}" stroke="${s.stroke}" stroke-width="${s.sw}"/><path d="M${x} ${y + ERD_HEAD} V${y + 8} a8 8 0 0 1 8 -8 H${x + w - 8} a8 8 0 0 1 8 8 V${y + ERD_HEAD} Z" fill="#ede9fe"/><line x1="${x}" y1="${y + ERD_HEAD}" x2="${x + w}" y2="${y + ERD_HEAD}" stroke="${s.stroke}" stroke-opacity=".35"/><line x1="${x + 10}" y1="${y + 1}" x2="${x + w - 10}" y2="${y + 1}" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>`;
+      m += `<text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-family="${mono}" font-size="${s.fs || 13}" font-weight="700" fill="${s.color || '#1d1d1f'}">${esc(s.text || 'Ten_Bang')}</text>`;
+      subs.forEach((l, i) => { m += `<text x="${x + 10}" y="${y + ERD_HEAD + 15 + i * 13}" font-family="${mono}" font-size="10" fill="#6e6e73">${esc(l)}</text>`; });
+      at.forEach((a, i) => {
+        const ry = top + i * ERD_ROW, cy = ry + ERD_ROW / 2, kc = KC[a.key];
+        if (i % 2) m += `<rect x="${x + 4}" y="${ry}" width="${w - 8}" height="${ERD_ROW}" rx="4" fill="#7c3aed" fill-opacity=".06"/>`;
+        if (kc) m += `<rect x="${x + 10}" y="${cy - 8}" width="26" height="16" rx="4" fill="${kc[0]}"/><text x="${x + 23}" y="${cy + 3.5}" text-anchor="middle" font-family="${mono}" font-size="9" font-weight="700" fill="${kc[1]}">${a.key.toUpperCase()}</text>`;
+        m += `<text x="${x + (kc ? 44 : 14)}" y="${cy + 4}" font-family="${mono}" font-size="12"${a.key === 'pk' ? ' font-weight="700"' : ''} fill="${s.color || '#1d1d1f'}">${esc(a.name || '')}</text>`;
+        if (a.type) m += `<text x="${x + w - 10}" y="${cy + 4}" text-anchor="end" font-family="${mono}" font-size="11" fill="#6e6e73">${esc(a.type)}</text>`;
+      });
+      if (!at.length) m += `<text x="${x + w / 2}" y="${top + ERD_ROW / 2 + 4}" text-anchor="middle" font-family="${mono}" font-size="11" fill="#9a9aa0">chưa có trường</text>`;
+      return m;
+    }
     case 'lanev': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/><rect x="${x}" y="${y}" width="${w}" height="30" ${st} fill-opacity=".55"/>`;
     case 'laneh': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/><rect x="${x}" y="${y}" width="30" height="${h}" ${st} fill-opacity=".55"/>`;
     case 'pool': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${s.fill === '#ffffff' ? 'none' : s.fill}" stroke="${s.stroke}" stroke-width="${s.sw}" stroke-dasharray="8 5"/>`;
@@ -190,7 +222,7 @@ function shapeBody(s) {
   return '';
 }
 function shapeText(s) {
-  if (!s.text) return '';
+  if (!s.text || s.type === 'erd') return '';
   const fs = s.fs || 13, pad = 8, lines = fwrap(s.text, Math.max(20, s.w - pad * 2), fs, s.bold), lh = fs * 1.25;
   const cy = s.type === 'actor' ? s.y + s.h + lh : s.y + s.h / 2, top = cy - (lines.length * lh) / 2 + fs;
   const align = s.align || (s.type === 'text' ? 'l' : 'c'), tx = align === 'l' ? s.x + pad : align === 'r' ? s.x + s.w - pad : s.x + s.w / 2;
@@ -211,6 +243,7 @@ function edgeMarkup(e, selected) {
     const mid = n === 2 ? { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 } : n > 8 ? pts[n >> 1] : { x: (pts[1].x + pts[n - 2].x) / 2, y: (pts[1].y + pts[n - 2].y) / 2 }, w = fmeasure(e.label, 12) + 10;
     m += `<rect x="${mid.x - w / 2}" y="${mid.y - 10}" width="${w}" height="20" rx="4" fill="#fff"/><text x="${mid.x}" y="${mid.y + 4}" font-family='${FONT}' font-size="12" fill="${color}" text-anchor="middle">${esc(e.label)}</text>`;
   }
+  for (const [t, a, b] of [[e.ca, pts[0], pts[1]], [e.cb, pts[n - 1], pts[n - 2]]]) if (t && a && b) { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; m += `<text x="${a.x + dx / L * 14 - dy / L * 9}" y="${a.y + dy / L * 14 + dx / L * 9 + 4}" font-family='${FONT}' font-size="12" font-weight="700" fill="${color}" text-anchor="middle">${esc(t)}</text>`; }
   if (selected) m += `<polyline points="${d}" fill="none" stroke="#007aff" stroke-width="${sw + 5}" stroke-opacity=".28" stroke-linejoin="round" pointer-events="none"/>`;
   return `<g data-e="${e.id}">${m}</g>`;
 }
@@ -219,7 +252,7 @@ const rotHandle = (s) => rotAbout(s, s.x + s.w / 2, s.y - 30, 1);
 const bendHandle = (e) => { if (e.kind === 'curved') { if (e.wp?.length || !e.cp) return null;   // old files keep their single drag point
     const p = edgePts(e), m = p[12]; return { x: m.x, y: m.y, curve: true }; } if (e.kind !== 'elbow') return null; const p = edgePts(e); return p.length === 4 ? { x: (p[1].x + p[2].x) / 2, y: (p[1].y + p[2].y) / 2, horizontal: Math.abs(p[1].y - p[2].y) < 0.01 } : null; };
 function handlesOf(s) { const [x0, y0, x1, y1] = rectOfS(s), xm = (x0 + x1) / 2, ym = (y0 + y1) / 2; return { nw: [x0, y0], n: [xm, y0], ne: [x1, y0], e: [x1, ym], se: [x1, y1], s: [xm, y1], sw: [x0, y1], w: [x0, ym] }; }
-let fRenderPage = null;
+let fRenderPage = null, erdFocusReq = null;
 const bdOn = () => F.backdrop && (fRenderPage === null ? (F.cur || 0) : fRenderPage) === 0;
 function freeContent(withUi) {
   let m = '';
@@ -237,7 +270,10 @@ function freeOverlay() {
     const s = sel[0];
     if (!s.rot) for (const [k, [hx, hy]] of Object.entries(handlesOf(s))) o += `<rect x="${hx - HANDLE / 2}" y="${hy - HANDLE / 2}" width="${HANDLE}" height="${HANDLE}" fill="#fff" stroke="#007aff" stroke-width="1.5" data-h="${k}"/>`;
     const rh = rotHandle(s); o += `<line x1="${portPt(s, 't').x}" y1="${portPt(s, 't').y}" x2="${rh.x}" y2="${rh.y}" stroke="#007aff" stroke-width="1" pointer-events="none"/><circle cx="${rh.x}" cy="${rh.y}" r="6" fill="#fff" stroke="#007aff" stroke-width="1.8"/><path d="M${rh.x - 2.5} ${rh.y} a2.5 2.5 0 1 1 2.5 2.5" fill="none" stroke="#007aff" stroke-width="1.2" pointer-events="none"/>`;
-    for (const p of ['t', 'r', 'b', 'l']) { const q = portOut(s, p); o += `<circle cx="${q.x}" cy="${q.y}" r="6" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; }
+    if (s.type === 'erd') {   // one connector dot on each side of every field, plus top and bottom for the whole table
+      (s.attrs || []).forEach((a, i) => { const cy = erdRowY(s, i); for (const [px, pp] of [[s.x - 13, 'l'], [s.x + s.w + 13, 'r']]) o += `<circle cx="${px}" cy="${cy}" r="5" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; });
+      for (const p of ['t', 'b']) { const q = portOut(s, p); o += `<circle cx="${q.x}" cy="${q.y}" r="6" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; }
+    } else for (const p of ['t', 'r', 'b', 'l']) { const q = portOut(s, p); o += `<circle cx="${q.x}" cy="${q.y}" r="6" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; }
   }
   if (fHover && fDrag?.kind === 'edge') { const s = fShape(fHover); if (s) o += `<rect x="${s.x - 4}" y="${s.y - 4}" width="${s.w + 8}" height="${s.h + 8}" rx="6" fill="#007aff" fill-opacity=".1" stroke="#007aff" stroke-width="2" pointer-events="none"/>`; }
   for (const id of fSel) {
@@ -277,8 +313,9 @@ function freeUndo() { if (!fHist.length) return; fFut.push(fSnap()); F = JSON.pa
 function freeRedo() { if (!fFut.length) return; fHist.push(fSnap()); F = JSON.parse(fFut.pop()); fNorm(); freeDraw(); freePanel(); autosave(); }
 function addShape(type, cx, cy) {
   const k = SHAPE_KINDS.find((q) => q[0] === type); if (!k) return;
-  const [w, h] = [k[2], k[3]], id = fNewId('n');
-  const s = { id, ly: F.curLayer, type, x: fsnap(cx - w / 2), y: fsnap(cy - h / 2), w, h, text: type === 'text' ? 'Chữ' : ({ lanev: 'Vai trò', laneh: 'Vai trò', dbtable: 'Ten_Bang\nid (khóa chính)\ncot_1\ncot_2', 'dbtable-s': 'Ten_Bang\nid', dbkey: 'PK  id', dbnote: 'Nguồn: tên file, sheet', milestone: 'Cột mốc' })[type] || '', fill: type === 'text' || type === 'actor' ? 'transparent' : '#ffffff', stroke: type === 'text' ? 'transparent' : '#1d1d1f', sw: 1.5, fs: 13, color: '#1d1d1f' };
+  const [w, h] = [k[2], k[3]], id = fNewId('n');   // a database table starts with three fields
+  const s = { id, ly: F.curLayer, type, x: fsnap(cx - w / 2), y: fsnap(cy - h / 2), w, h, text: type === 'erd' ? 'Ten_Bang' : type === 'text' ? 'Chữ' : ({ lanev: 'Vai trò', laneh: 'Vai trò', dbtable: 'Ten_Bang\nid (khóa chính)\ncot_1\ncot_2', 'dbtable-s': 'Ten_Bang\nid', dbkey: 'PK  id', dbnote: 'Nguồn: tên file, sheet', milestone: 'Cột mốc' })[type] || '', fill: type === 'text' || type === 'actor' ? 'transparent' : '#ffffff', stroke: type === 'text' ? 'transparent' : '#1d1d1f', sw: 1.5, fs: 13, color: '#1d1d1f' };
+  if (type === 'erd') { s.stroke = '#6d5bd0'; s.sw = 1.4; s.sub = ''; s.attrs = [{ name: 'id', type: 'bigint', key: 'pk' }, { name: 'cot_1', type: 'text', key: '' }, { name: 'cot_2', type: 'text', key: '' }]; s.h = erdH(s); }
   fmut(() => { F.shapes.push(s); });
   fSel = new Set([id]); freeDraw(); freePanel();
 }
@@ -440,7 +477,10 @@ function fhit(x, y) {
     const s = sel[0];
     const rh = rotHandle(s); if (Math.hypot(x - rh.x, y - rh.y) < 9 * k) return { t: 'rotate', id: s.id };
     if (!s.rot) for (const [hk, [hx, hy]] of Object.entries(handlesOf(s))) if (Math.abs(x - hx) < 7 * k && Math.abs(y - hy) < 7 * k) return { t: 'resize', id: s.id, h: hk };
-    for (const p of ['t', 'r', 'b', 'l']) { const q = portOut(s, p); if (Math.hypot(x - q.x, y - q.y) < 9 * k) return { t: 'port', id: s.id, p }; }
+    if (s.type === 'erd') {
+      for (let i = 0; i < (s.attrs || []).length; i++) { const cy = erdRowY(s, i); if (Math.hypot(x - (s.x - 13), y - cy) < 8 * k) return { t: 'port', id: s.id, p: 'l', row: i }; if (Math.hypot(x - (s.x + s.w + 13), y - cy) < 8 * k) return { t: 'port', id: s.id, p: 'r', row: i }; }
+      for (const p of ['t', 'b']) { const q = portOut(s, p); if (Math.hypot(x - q.x, y - q.y) < 9 * k) return { t: 'port', id: s.id, p }; }
+    } else for (const p of ['t', 'r', 'b', 'l']) { const q = portOut(s, p); if (Math.hypot(x - q.x, y - q.y) < 9 * k) return { t: 'port', id: s.id, p }; }
   }
   for (let i = F.shapes.length - 1; i >= 0; i--) { const s = F.shapes[i]; if (!fFree(s)) continue; const u = rotAbout(s, x, y, -1); if (inR(u.x, u.y, [s.x, s.y, s.x + s.w, s.y + s.h + (s.type === 'actor' ? 20 : 0)])) return { t: 'shape', id: s.id }; }
   for (let i = F.edges.length - 1; i >= 0; i--) { const e = F.edges[i]; if (!fFree(e)) continue; const pts = edgePts(e); for (let j = 0; j < pts.length - 1; j++) if (dseg(x, y, pts[j], pts[j + 1]) < 7 * k) return { t: 'edge', id: e.id }; }
@@ -466,7 +506,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     }
     if (h.t === 'ebend') { fDrag = { kind: 'ebend', id: h.id, horizontal: h.horizontal, curve: h.curve, before: fSnap(), moved: false }; return; }
     if (h.t === 'resize') { const s = fShape(h.id); fDrag = { kind: 'resize', id: h.id, h: h.h, o: { x: s.x, y: s.y, w: s.w, h: s.h }, before: fSnap(), moved: false }; return; }
-    if (h.t === 'port') { fDrag = { kind: 'edge', from: { shape: h.id, port: h.p }, x0: x, y0: y, moved: false }; return; }
+    if (h.t === 'port') { fDrag = { kind: 'edge', from: { shape: h.id, port: h.p, ...(h.row !== undefined ? { row: h.row } : {}) }, x0: x, y0: y, moved: false }; return; }
     if (h.t === 'edge') { fSel = ev.shiftKey ? new Set([...fSel, h.id]) : new Set([h.id]); freeDraw(); freePanel(); fDrag = { kind: 'moveE', id: h.id, before: fSnap(), x0: x, y0: y, moved: false, orig: JSON.parse(JSON.stringify(fEdge(h.id))) }; return; }
     // a shape: shift toggles, otherwise select (keeping a group) and start moving
     if (ev.shiftKey) { const on = fSel.has(h.id); for (const i of expandGroups([h.id])) on ? fSel.delete(i) : fSel.add(i); freeDraw(); freePanel(); return; }
@@ -537,19 +577,21 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     if (d.kind === 'edge') {
       if (!d.moved) { freeDraw(); return; }
       const t = fhit(x, y), tgt = t && (t.t === 'shape' || t.t === 'port') ? fShape(t.id) : null, id = fNewId('e');
-      const src = portPt(fShape(d.from.shape), d.from.port), b = tgt && tgt.id !== d.from.shape ? { shape: tgt.id, port: nearestPort(tgt, x, y, src) } : { x: fsnap(x), y: fsnap(y) };
-      fmut(() => { F.edges.push({ id, ly: F.curLayer, a: d.from, b, kind: 'straight', arrow: 'end', dash: false, color: '#1d1d1f', sw: 1.6 }); });
+      const src = endAt(d.from), b = tgt && (tgt.id !== d.from.shape || tgt.type === 'erd') ? endFor(tgt, x, y, src) : { x: fsnap(x), y: fsnap(y) };
+      const rel = d.from.row !== undefined || (b.row !== undefined);   // field to field: a relationship, drawn as an elbow line with 1 and N
+      fmut(() => { F.edges.push({ id, ly: F.curLayer, a: d.from, b, kind: rel ? 'elbow' : 'straight', arrow: rel ? 'none' : 'end', dash: false, color: rel ? '#4b5563' : '#1d1d1f', sw: 1.6, ...(rel ? { ca: 'N', cb: '1' } : {}) }); });
       fSel = new Set([id]); freeDraw(); freePanel(); return;
     }
     if (d.kind === 'eend') {
       const e = fEdge(d.id), t = fhit(x, y), tgt = t && (t.t === 'shape' || t.t === 'port') ? fShape(t.id) : null;
-      if (tgt) e[d.k] = { shape: tgt.id, port: nearestPort(tgt, x, y, endPt(e, d.k === 'a' ? 'b' : 'a')) };
+      if (tgt) e[d.k] = endFor(tgt, x, y, endPt(e, d.k === 'a' ? 'b' : 'a'));
       commit();
     }
   });
   svg.addEventListener('dblclick', (ev) => {
     const [x, y] = fworld(ev), h = fhit(x, y);
-    if (h && (h.t === 'shape' || h.t === 'edge')) freeEditText(h.id);
+    if (h && h.t === 'shape' && fShape(h.id)?.type === 'erd') { fSel = new Set([h.id]); freeDraw(); freePanel(); const i = erdRowAt(fShape(h.id), y); const el = document.querySelector(i >= 0 ? `#erdFields [data-i="${i}"] [data-rf=name]` : '[data-f=text]'); if (el) { el.focus(); el.select(); } }
+    else if (h && (h.t === 'shape' || h.t === 'edge')) freeEditText(h.id);
     else if (!h && bdOn() && !ev.altKey && x >= 0 && y >= 0 && x <= F.backdrop.w && y <= F.backdrop.h && window.editBackdropSource) editBackdropSource();   // double-click the diagram itself: edit its source tab (Alt + double-click still adds text)
     else if (!h) { addShape('text', x, y); freeEditText(F.shapes[F.shapes.length - 1].id); }
   });
@@ -644,6 +686,33 @@ function freePanel0() {
   if (tab !== 'free') return;
   const p = $('side'), sel = [...fSel], shapes = sel.map(fShape).filter(Boolean), edges = sel.map(fEdge).filter(Boolean);
   const hint = '<div class="hint">Bấm một hình ở bảng bên trái, hoặc <b>kéo</b> nó vào trang. Chọn hình rồi <b>kéo chấm xanh</b> ở cạnh để nối đường. <b>Nhấp đúp</b> để gõ chữ. <b>Shift + bấm</b> chọn nhiều, kéo nền để quét khung, <b>Cmd + cuộn</b> thu phóng, giữ <b>Space</b> kéo để di chuyển trang. <b>Cmd + C, V, D, Z</b>, Delete.</div>';
+  if (shapes.length === 1 && !edges.length && shapes[0].type === 'erd') {
+    const s = shapes[0];
+    p.innerHTML = `<h3>Bảng CSDL</h3>
+      <label>Tên bảng</label><input data-f="text" value="${esc(s.text || '')}">
+      <label>Nguồn, ghi chú (không bắt buộc)</label><textarea data-f="sub" style="min-height:48px" placeholder="Nguồn: file, sheet. Một dòng là gì">${esc(s.sub || '')}</textarea>
+      <label>Các trường</label>
+      <div id="erdFields">${(s.attrs || []).map((a, i) => `<div class="erow" data-i="${i}"><select data-rf="key" title="Loại khóa"><option value="">·</option>${['pk', 'fk', 'uk'].map((k) => `<option value="${k}"${a.key === k ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select><input data-rf="name" value="${esc(a.name || '')}" placeholder="ten_truong"><input data-rf="type" value="${esc(a.type || '')}" placeholder="kiểu"><button data-ra="up" title="Lên" ${i ? '' : 'disabled'}>↑</button><button data-ra="dn" title="Xuống" ${i < s.attrs.length - 1 ? '' : 'disabled'}>↓</button><button data-ra="rm" title="Xóa trường">✕</button></div>`).join('')}</div>
+      <div class="row"><button id="erdAdd">＋ Thêm trường</button></div>
+      <div class="hint">Chọn bảng rồi kéo chấm xanh cạnh một trường sang trường của bảng khác để nối. Nhấp đúp vào một trường để sửa tên.</div>
+      ${colorField('Màu nền', 'fill', s.fill, [...SWATCHES])}${colorField('Màu viền', 'stroke', s.stroke, [...FSTROKES])}
+      <div class="row2"><div><label>Rộng</label><input type="number" data-f="w" min="120" max="600" value="${Math.round(s.w)}"></div><div></div></div>
+      <div class="row"><button id="erdDup">Nhân đôi</button><button id="erdDel">Xóa bảng</button></div>`;
+    bindFree(p, s.id);
+    const mut = (fn, focus) => { erdFocusReq = focus || null; fmut(() => { fn(F.shapes.find((q) => q.id === s.id)); }); };
+    p.querySelectorAll('#erdFields .erow').forEach((row) => {
+      const i = +row.dataset.i;
+      row.querySelectorAll('[data-rf]').forEach((el) => {
+        el.addEventListener('change', () => mut((q) => { q.attrs[i][el.dataset.rf] = el.value.trim(); }));
+        el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); const last = i === s.attrs.length - 1; if (el.dataset.rf === 'name' && last) mut((q) => { q.attrs[i].name = el.value.trim(); q.attrs.push({ name: '', type: '', key: '' }); }, { i: i + 1, f: 'name' }); else { const nx = row.nextElementSibling?.querySelector(`[data-rf=${el.dataset.rf}]`); if (nx) nx.focus(); } } });
+      });
+      row.querySelectorAll('[data-ra]').forEach((b) => { b.onclick = () => mut((q) => { const a = b.dataset.ra, r = q.attrs; if (a === 'rm') { r.splice(i, 1); for (const e of F.edges) for (const k of ['a', 'b']) if (e[k].shape === q.id && e[k].row !== undefined) { if (e[k].row === i) delete e[k].row; else if (e[k].row > i) e[k].row--; } } else { const j = a === 'up' ? i - 1 : i + 1; [r[i], r[j]] = [r[j], r[i]]; for (const e of F.edges) for (const k of ['a', 'b']) if (e[k].shape === q.id && (e[k].row === i || e[k].row === j)) e[k].row = e[k].row === i ? j : i; } }); });
+    });
+    $('erdAdd').onclick = () => mut((q) => { q.attrs.push({ name: '', type: '', key: '' }); }, { i: s.attrs.length, f: 'name' });
+    $('erdDel').onclick = () => delFree(); $('erdDup').onclick = () => { freeCopy(); freePaste(); };
+    if (erdFocusReq) { const el = document.querySelector(`#erdFields [data-i="${erdFocusReq.i}"] [data-rf=${erdFocusReq.f}]`); erdFocusReq = null; if (el) el.focus(); }
+    return;
+  }
   if (shapes.length === 1 && !edges.length) {
     const s = shapes[0];
     p.innerHTML = `<h3>Hình</h3>
@@ -665,6 +734,7 @@ function freePanel0() {
     p.innerHTML = `<h3>Đường nối</h3>
       <label>Nhãn</label><input data-f="label" value="${esc(e.label || '')}">
       <label>Kiểu</label><select data-f="kind"><option value="straight"${e.kind !== 'elbow' ? ' selected' : ''}>Thẳng</option><option value="elbow"${e.kind === 'elbow' ? ' selected' : ''}>Gấp khúc</option><option value="curved"${e.kind === 'curved' ? ' selected' : ''}>Cong</option></select>
+      <div class="row2"><div><label>Đầu A</label><select data-f="ca">${[['', 'Không'], ['1', '1'], ['N', 'N'], ['0..1', '0..1'], ['1..N', '1..N']].map(([v, t]) => `<option value="${v}"${(e.ca || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div><label>Đầu B</label><select data-f="cb">${[['', 'Không'], ['1', '1'], ['N', 'N'], ['0..1', '0..1'], ['1..N', '1..N']].map(([v, t]) => `<option value="${v}"${(e.cb || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div>
       <label>Mũi tên</label><select data-f="arrow">${[['none', 'Không'], ['end', 'Một đầu (cuối)'], ['both', 'Hai đầu']].map(([v, t]) => `<option value="${v}"${(e.arrow || 'end') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       ${colorField('Màu', 'color', e.color || '#1d1d1f', FSTROKES)}
       <div class="row2"><div><label>Độ dày</label><input type="number" data-f="sw" min="0.5" max="8" step="0.5" value="${e.sw || 1.6}"></div><div></div></div>
@@ -688,7 +758,7 @@ function freePanel0() {
   }
 }
 function bindFree(p, id) {
-  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; if (v === 'elbow') delete o.wp; } });
+  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label' || f === 'ca' || f === 'cb')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; if (v === 'elbow') delete o.wp; } });
   p.querySelectorAll('[data-f]').forEach((el) => {
     const f = el.dataset.f;
     if (el.classList.contains('sw')) { el.onclick = () => set(f, el.dataset.v); return; }
