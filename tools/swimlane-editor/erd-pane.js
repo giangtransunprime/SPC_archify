@@ -873,7 +873,7 @@ function setTab(t) {
   $('bPage').textContent = t === 'erd' ? 'Xuất SVG' : t === 'free' ? 'Xuất SVG' : 'Xuất HTML archify';
   $('bCombo').disabled = t === 'free';
   if (t === 'erd') { erdDraw(); erdShowMode(erdMode === 'archify'); erdPanel(); erdButtons(); if (!erdFitted) { erdFitted = true; erdFit(); } }
-  else if (t === 'free') { freeDraw(); freePanel(); if (!fFitted) { fFitted = true; if (F.shapes.length) freeFit(); } }
+  else if (t === 'free') { freePages(); freeDraw(); freePanel(); if (!fFitted) { fFitted = true; if (F.shapes.length) freeFit(); } }
   else { panel(); buttons(); }
 }
 let fFitted = false;

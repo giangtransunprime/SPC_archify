@@ -65,6 +65,9 @@ body.in-app .bar{padding-top:8px}
 .pali:hover{border-color:var(--accent);background:var(--accent-soft)}
 #freeCanvas{position:relative;overflow:hidden;background:#fff}
 #freeSvg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#freeCanvas .freepages{position:absolute;left:10px;bottom:10px;z-index:6;display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.pgtab{border:0;background:transparent;box-shadow:none;border-radius:8px;padding:3px 10px;color:var(--muted);font-weight:600}
+.pgtab.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .swrow{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .sw{width:20px;height:20px;padding:0;border-radius:6px;border:1px solid var(--line);box-shadow:none}
 .swrow input[type=color]{width:26px!important;height:22px;padding:0;border:0;background:none}
@@ -112,7 +115,7 @@ body.in-app .bar{padding-top:8px}
     <button id="bFZoomOut" title="Thu nhỏ">−</button><button id="bFZoomIn" title="Phóng to">＋</button><button id="bFFit" title="Vừa khung">Vừa khung</button>
     <label title="Hút theo lưới 10 và hiện lưới"><input type="checkbox" id="cFGrid" checked> lưới</label>
     <span class="sep"></span>
-    <button id="bFPng" title="Tải ảnh PNG của cả trang vẽ">Xuất PNG</button>
+    <button id="bFPng" title="Tải ảnh PNG của trang đang xem">Xuất PNG</button><button id="bFDrawio" title="Tải tệp .drawio để mở trong draw.io (diagrams.net)">Xuất .drawio</button>
     <span class="sep"></span>
     </span>
     <span id="barErd" style="display:none">
@@ -136,7 +139,7 @@ body.in-app .bar{padding-top:8px}
     <button id="bCombo" title="Một trang có cả lưu đồ và sơ đồ bảng, kèm bảng đối chiếu; bấm bước hoặc bảng để thấy phần liên quan ở bên kia">Xuất trang chung</button>
     <button id="bStart" title="Về màn hình khởi động: tạo mới, mở tệp, tiếp tục">Trang chủ</button>
     <button id="bHtml" title="Tải lại chính trình chỉnh sửa này kèm quy trình hiện tại">Lưu file làm việc</button>
-    <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,application/json" hidden>
+    <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,.drawio,.xml,application/json,text/xml" hidden>
     </span>
   </div>
   <div class="main">
@@ -144,7 +147,7 @@ body.in-app .bar{padding-top:8px}
       <div id="msg" class="hint"></div>
       <div id="freeStage" hidden>
         <div class="freepal"><input id="freeSearch" placeholder="Nhập / để tìm hình" autocomplete="off"><div id="freePal"></div></div>
-        <div id="freeCanvas"><svg id="freeSvg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="freeGrid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="0.8" cy="0.8" r="0.8" fill="#c7c9d1"/></pattern></defs><rect id="freeGridRect" width="100%" height="100%" fill="url(#freeGrid)"/><g id="freeWorld"></g></svg></div>
+        <div id="freeCanvas"><div id="freePages" class="freepages"></div><svg id="freeSvg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="freeGrid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="0.8" cy="0.8" r="0.8" fill="#c7c9d1"/></pattern></defs><rect id="freeGridRect" width="100%" height="100%" fill="url(#freeGrid)"/><g id="freeWorld"></g></svg></div>
       </div>
       <div id="erdStage" hidden><iframe id="erdPv" title="Xem trước archify (bảng CSDL)"></iframe><svg id="erdSvg" hidden xmlns="http://www.w3.org/2000/svg"><g id="erdWorld"></g></svg></div></div>
     <div class="side" id="side"></div>
@@ -701,6 +704,7 @@ $('fLoad').onchange = async (ev) => { const f = ev.target.files[0]; if (f) await
 async function openJsonText(name, text){   // also called by the desktop app when a file is opened from Finder or the File menu
   const f = { name };
   try {
+    if (/^\s*</.test(text)){ await freeImportDrawio(text, name); say('Đã mở ' + name + ' (draw.io)'); return; }
     const j = JSON.parse(text);
     if (j.diagram_type === 'spc-freeform'){ freeLoad(j); say('Đã mở ' + f.name); return; }
     if (j.diagram_type === 'erd'){ erdLoad(j); say('Đã mở ' + f.name); return; }

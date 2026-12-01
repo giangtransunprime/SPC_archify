@@ -139,3 +139,15 @@ test('editor has a start screen and a free drawing page with a shape palette', (
   for (const kind of ['line', 'arrow', 'dashed', 'both', 'elbow']) assert.ok(pane.includes(`['${kind}',`), kind);
   assert.match(pane, /diagram_type: 'spc-freeform'/);
 });
+
+test('free canvas has the extended palette, rotation, groups, pages and draw.io files', () => {
+  const pane = fs.readFileSync(new URL('canvas-pane.js', dir), 'utf8');
+  for (const name of ['function groupSel(', 'function ungroupSel(', 'function switchPage(', 'function addPage(', 'function freeExportDrawio(', 'function freeImportDrawio(', 'function drawioInflate(', 'const bendHandle', 'const rotHandle']) assert.ok(built.includes(name), name);
+  const kinds = [...pane.matchAll(/^\s*\['([a-z-]+)', '[^']+', \d+, \d+, '[gfaub]'\]/gm)].length + [...pane.matchAll(/\['([a-z-]+)', '[^']+', \d+, \d+, '[gfaub]'\]/g)].length;
+  assert.ok(kinds >= 45, 'at least 45 shapes in the palette');
+  assert.match(pane, /\['curve', 'Đường cong'/);
+  assert.match(pane, /new DecompressionStream\('deflate-raw'\)/);
+  assert.match(source, /accept="\.json,\.drawio,\.xml/);
+  const swift = fs.readFileSync(new URL('mac-app/main.swift', dir), 'utf8');
+  assert.match(swift, /filenameExtension: "drawio"/);
+});

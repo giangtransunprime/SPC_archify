@@ -65,6 +65,9 @@ body.in-app .bar{padding-top:8px}
 .pali:hover{border-color:var(--accent);background:var(--accent-soft)}
 #freeCanvas{position:relative;overflow:hidden;background:#fff}
 #freeSvg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#freeCanvas .freepages{position:absolute;left:10px;bottom:10px;z-index:6;display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.pgtab{border:0;background:transparent;box-shadow:none;border-radius:8px;padding:3px 10px;color:var(--muted);font-weight:600}
+.pgtab.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .swrow{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .sw{width:20px;height:20px;padding:0;border-radius:6px;border:1px solid var(--line);box-shadow:none}
 .swrow input[type=color]{width:26px!important;height:22px;padding:0;border:0;background:none}
@@ -112,7 +115,7 @@ body.in-app .bar{padding-top:8px}
     <button id="bFZoomOut" title="Thu nhỏ">−</button><button id="bFZoomIn" title="Phóng to">＋</button><button id="bFFit" title="Vừa khung">Vừa khung</button>
     <label title="Hút theo lưới 10 và hiện lưới"><input type="checkbox" id="cFGrid" checked> lưới</label>
     <span class="sep"></span>
-    <button id="bFPng" title="Tải ảnh PNG của cả trang vẽ">Xuất PNG</button>
+    <button id="bFPng" title="Tải ảnh PNG của trang đang xem">Xuất PNG</button><button id="bFDrawio" title="Tải tệp .drawio để mở trong draw.io (diagrams.net)">Xuất .drawio</button>
     <span class="sep"></span>
     </span>
     <span id="barErd" style="display:none">
@@ -136,7 +139,7 @@ body.in-app .bar{padding-top:8px}
     <button id="bCombo" title="Một trang có cả lưu đồ và sơ đồ bảng, kèm bảng đối chiếu; bấm bước hoặc bảng để thấy phần liên quan ở bên kia">Xuất trang chung</button>
     <button id="bStart" title="Về màn hình khởi động: tạo mới, mở tệp, tiếp tục">Trang chủ</button>
     <button id="bHtml" title="Tải lại chính trình chỉnh sửa này kèm quy trình hiện tại">Lưu file làm việc</button>
-    <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,application/json" hidden>
+    <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,.drawio,.xml,application/json,text/xml" hidden>
     </span>
   </div>
   <div class="main">
@@ -144,7 +147,7 @@ body.in-app .bar{padding-top:8px}
       <div id="msg" class="hint"></div>
       <div id="freeStage" hidden>
         <div class="freepal"><input id="freeSearch" placeholder="Nhập / để tìm hình" autocomplete="off"><div id="freePal"></div></div>
-        <div id="freeCanvas"><svg id="freeSvg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="freeGrid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="0.8" cy="0.8" r="0.8" fill="#c7c9d1"/></pattern></defs><rect id="freeGridRect" width="100%" height="100%" fill="url(#freeGrid)"/><g id="freeWorld"></g></svg></div>
+        <div id="freeCanvas"><div id="freePages" class="freepages"></div><svg id="freeSvg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="freeGrid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="0.8" cy="0.8" r="0.8" fill="#c7c9d1"/></pattern></defs><rect id="freeGridRect" width="100%" height="100%" fill="url(#freeGrid)"/><g id="freeWorld"></g></svg></div>
       </div>
       <div id="erdStage" hidden><iframe id="erdPv" title="Xem trước archify (bảng CSDL)"></iframe><svg id="erdSvg" hidden xmlns="http://www.w3.org/2000/svg"><g id="erdWorld"></g></svg></div></div>
     <div class="side" id="side"></div>
@@ -57233,6 +57236,7 @@ $('fLoad').onchange = async (ev) => { const f = ev.target.files[0]; if (f) await
 async function openJsonText(name, text){   // also called by the desktop app when a file is opened from Finder or the File menu
   const f = { name };
   try {
+    if (/^\s*</.test(text)){ await freeImportDrawio(text, name); say('Đã mở ' + name + ' (draw.io)'); return; }
     const j = JSON.parse(text);
     if (j.diagram_type === 'spc-freeform'){ freeLoad(j); say('Đã mở ' + f.name); return; }
     if (j.diagram_type === 'erd'){ erdLoad(j); say('Đã mở ' + f.name); return; }
@@ -58124,7 +58128,7 @@ function setTab(t) {
   $('bPage').textContent = t === 'erd' ? 'Xuất SVG' : t === 'free' ? 'Xuất SVG' : 'Xuất HTML archify';
   $('bCombo').disabled = t === 'free';
   if (t === 'erd') { erdDraw(); erdShowMode(erdMode === 'archify'); erdPanel(); erdButtons(); if (!erdFitted) { erdFitted = true; erdFit(); } }
-  else if (t === 'free') { freeDraw(); freePanel(); if (!fFitted) { fFitted = true; if (F.shapes.length) freeFit(); } }
+  else if (t === 'free') { freePages(); freeDraw(); freePanel(); if (!fFitted) { fFitted = true; if (F.shapes.length) freeFit(); } }
   else { panel(); buttons(); }
 }
 let fFitted = false;
@@ -58142,15 +58146,23 @@ if ($('seedErd').dataset.tab === 'erd') setTab('erd');
    globals ($, esc, say, save, tab, setTab, S, E...). The model F is the editor's own (not an archify diagram):
    shapes {id,type,x,y,w,h,text,fill,stroke,sw,fs,color,dash} and edges {id,a,b,kind,arrow,dash,color,sw,label}
    where an end is {shape,port:'t'|'r'|'b'|'l'} (glued to a shape) or {x,y} (free). Exports: JSON, SVG, PNG, PDF. */
-const SHAPE_KINDS = [
-  ['rect', 'Chữ nhật', 120, 60], ['rounded', 'Chữ nhật bo góc', 120, 60], ['text', 'Chữ', 110, 30], ['ellipse', 'Hình bầu dục', 120, 70],
-  ['square', 'Hình vuông', 70, 70], ['circle', 'Hình tròn', 70, 70], ['process', 'Quy trình', 120, 60], ['diamond', 'Quyết định', 110, 80],
-  ['parallelogram', 'Dữ liệu vào ra', 130, 60], ['hexagon', 'Chuẩn bị', 120, 70], ['triangle', 'Tam giác', 80, 70], ['cylinder', 'Cơ sở dữ liệu', 80, 90],
-  ['cloud', 'Đám mây', 130, 80], ['document', 'Tài liệu', 110, 70], ['terminator', 'Bắt đầu hoặc kết thúc', 130, 50], ['note', 'Ghi chú', 120, 80], ['actor', 'Người dùng', 50, 90],
+const SHAPE_CATS = { g: 'Chung', f: 'Lưu đồ', a: 'Mũi tên khối', u: 'UML', b: 'Hình cơ bản' };
+const SHAPE_KINDS = [   // [type, label, width, height, category]
+  ['rect', 'Chữ nhật', 120, 60, 'g'], ['rounded', 'Chữ nhật bo góc', 120, 60, 'g'], ['text', 'Chữ', 110, 30, 'g'], ['ellipse', 'Hình bầu dục', 120, 70, 'g'],
+  ['square', 'Hình vuông', 70, 70, 'g'], ['circle', 'Hình tròn', 70, 70, 'g'], ['process', 'Quy trình', 120, 60, 'g'], ['diamond', 'Quyết định', 110, 80, 'g'],
+  ['parallelogram', 'Dữ liệu vào ra', 130, 60, 'g'], ['hexagon', 'Chuẩn bị', 120, 70, 'g'], ['triangle', 'Tam giác', 80, 70, 'g'], ['cylinder', 'Cơ sở dữ liệu', 80, 90, 'g'],
+  ['cloud', 'Đám mây', 130, 80, 'g'], ['document', 'Tài liệu', 110, 70, 'g'], ['terminator', 'Bắt đầu hoặc kết thúc', 130, 50, 'g'], ['note', 'Ghi chú', 120, 80, 'g'], ['actor', 'Người dùng', 50, 90, 'g'],
+  ['manual', 'Nhập tay', 120, 60, 'f'], ['display', 'Hiển thị', 120, 60, 'f'], ['delay', 'Chờ', 110, 60, 'f'], ['storage', 'Dữ liệu lưu trữ', 120, 60, 'f'], ['internal', 'Lưu trữ trong', 100, 70, 'f'],
+  ['card', 'Thẻ', 110, 70, 'f'], ['or', 'Hoặc', 50, 50, 'f'], ['sum', 'Tổng', 50, 50, 'f'], ['merge', 'Hợp nhất', 80, 70, 'f'], ['collate', 'Đối chiếu', 70, 80, 'f'],
+  ['arrow-r', 'Mũi tên phải', 130, 70, 'a'], ['arrow-l', 'Mũi tên trái', 130, 70, 'a'], ['arrow-u', 'Mũi tên lên', 70, 130, 'a'], ['arrow-d', 'Mũi tên xuống', 70, 130, 'a'], ['arrow-lr', 'Mũi tên hai chiều', 150, 70, 'a'],
+  ['class', 'Lớp', 140, 100, 'u'], ['package', 'Gói', 140, 90, 'u'], ['component', 'Thành phần', 140, 70, 'u'], ['interface', 'Giao diện', 40, 40, 'u'], ['lifeline', 'Đường sống', 100, 180, 'u'],
+  ['trapezoid', 'Hình thang', 120, 70, 'b'], ['pentagon', 'Ngũ giác', 90, 85, 'b'], ['octagon', 'Bát giác', 90, 90, 'b'], ['star', 'Ngôi sao', 90, 85, 'b'], ['cross', 'Dấu cộng', 80, 80, 'b'],
+  ['ring', 'Vòng khuyên', 90, 90, 'b'], ['cube', 'Khối hộp', 100, 90, 'b'], ['callout', 'Bong bóng thoại', 130, 90, 'b'],
 ];
 const LINE_KINDS = [
   ['line', 'Đường thẳng', { arrow: 'none' }], ['arrow', 'Mũi tên', { arrow: 'end' }], ['dashed', 'Mũi tên nét đứt', { arrow: 'end', dash: true }],
   ['both', 'Mũi tên hai đầu', { arrow: 'both' }], ['elbow', 'Mũi tên gấp khúc', { arrow: 'end', kind: 'elbow' }], ['elbowd', 'Gấp khúc nét đứt', { arrow: 'end', kind: 'elbow', dash: true }],
+  ['curve', 'Đường cong', { arrow: 'end', kind: 'curved' }], ['curved', 'Đường cong nét đứt', { arrow: 'end', kind: 'curved', dash: true }],
 ];
 const SWATCHES = ['#ffffff', '#f5f5f7', '#dbeafe', '#dcfce7', '#fef9c3', '#fee2e2', '#ede9fe', '#fce7f3', '#ffedd5', '#e2e8f0'];
 const FSTROKES = ['#1d1d1f', '#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#64748b'];
@@ -58187,22 +58199,36 @@ fNorm();
 
 // ---------- geometry ----------
 const fsnap = (v) => ($('cFGrid')?.checked === false ? Math.round(v) : Math.round(v / 10) * 10);
-const portPt = (s, p) => ({ t: { x: s.x + s.w / 2, y: s.y }, r: { x: s.x + s.w, y: s.y + s.h / 2 }, b: { x: s.x + s.w / 2, y: s.y + s.h }, l: { x: s.x, y: s.y + s.h / 2 } }[p]);
-const portOut = (s, p) => { const q = portPt(s, p); return { x: q.x + (p === 'r' ? 15 : p === 'l' ? -15 : 0), y: q.y + (p === 'b' ? 15 : p === 't' ? -15 : 0) }; };   // blue dots sit just outside the shape, so they never cover a resize handle
+const rotAbout = (s, x, y, sign) => {   // a point turned about the centre of s by its angle (sign -1 turns it back)
+  if (!s.rot) return { x, y };
+  const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = sign * s.rot * Math.PI / 180, dx = x - cx, dy = y - cy;
+  return { x: cx + dx * Math.cos(a) - dy * Math.sin(a), y: cy + dx * Math.sin(a) + dy * Math.cos(a) };
+};
+const portBase = (s, p) => ({ t: { x: s.x + s.w / 2, y: s.y }, r: { x: s.x + s.w, y: s.y + s.h / 2 }, b: { x: s.x + s.w / 2, y: s.y + s.h }, l: { x: s.x, y: s.y + s.h / 2 } }[p]);
+const portPt = (s, p) => { const q = portBase(s, p); return rotAbout(s, q.x, q.y, 1); };
+const portOut = (s, p) => { const q = portBase(s, p); return rotAbout(s, q.x + (p === 'r' ? 15 : p === 'l' ? -15 : 0), q.y + (p === 'b' ? 15 : p === 't' ? -15 : 0), 1); };   // blue dots sit just outside the shape, so they never cover a resize handle
 const OPP = { t: 'b', b: 't', l: 'r', r: 'l' };
 function endPt(e, k) {
   const end = e[k];
   if (end.shape) { const s = fShape(end.shape); const p = portPt(s, end.port); return { x: p.x, y: p.y, side: end.port }; }
   return { x: end.x, y: end.y, side: null };
 }
+const NORMAL = { t: [0, -1], r: [1, 0], b: [0, 1], l: [-1, 0] };
 function edgePts(e) {
   const A = endPt(e, 'a'), B = endPt(e, 'b');
+  if (e.kind === 'curved') {   // a cubic curve leaving each glued end along its side, sampled into a polyline
+    const dist = Math.hypot(B.x - A.x, B.y - A.y), d = Math.min(120, 30 + dist * 0.35);
+    const dir = (P, Q) => (P.side ? NORMAL[P.side] : [(Q.x - P.x) / (dist || 1), (Q.y - P.y) / (dist || 1)]);
+    const na = dir(A, B), nb = dir(B, A), c1 = { x: A.x + na[0] * d, y: A.y + na[1] * d }, c2 = { x: B.x + nb[0] * d, y: B.y + nb[1] * d }, out = [];
+    for (let i = 0; i <= 24; i++) { const t = i / 24, u = 1 - t; out.push({ x: u * u * u * A.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * B.x, y: u * u * u * A.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * B.y }); }
+    return out;
+  }
   if (e.kind !== 'elbow') return [A, B];
   const dom = (P, Q) => (Math.abs(Q.x - P.x) >= Math.abs(Q.y - P.y) ? (Q.x >= P.x ? 'r' : 'l') : (Q.y >= P.y ? 'b' : 't'));
   const sa = A.side || dom(A, B), sb = B.side || dom(B, A);
   const ha = sa === 'l' || sa === 'r', hb = sb === 'l' || sb === 'r';
-  if (ha && hb) { const mx = (A.x + B.x) / 2; return [A, { x: mx, y: A.y }, { x: mx, y: B.y }, B]; }
-  if (!ha && !hb) { const my = (A.y + B.y) / 2; return [A, { x: A.x, y: my }, { x: B.x, y: my }, B]; }
+  if (ha && hb) { const mx = Number.isFinite(e.bend) ? e.bend : (A.x + B.x) / 2; return [A, { x: mx, y: A.y }, { x: mx, y: B.y }, B]; }
+  if (!ha && !hb) { const my = Number.isFinite(e.bend) ? e.bend : (A.y + B.y) / 2; return [A, { x: A.x, y: my }, { x: B.x, y: my }, B]; }
   return ha ? [A, { x: B.x, y: A.y }, B] : [A, { x: A.x, y: B.y }, B];
 }
 const rectOfS = (s) => [s.x, s.y, s.x + s.w, s.y + s.h];
@@ -58222,12 +58248,13 @@ function fBounds(list) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
   for (const o of ids) {
-    if (o.type) { add(o.x, o.y); add(o.x + o.w, o.y + o.h + (o.type === 'actor' ? 20 : 0)); } else for (const p of edgePts(o)) add(p.x, p.y);
+    if (o.type) { for (const [cx, cy] of [[o.x, o.y], [o.x + o.w, o.y], [o.x, o.y + o.h + (o.type === 'actor' ? 20 : 0)], [o.x + o.w, o.y + o.h + (o.type === 'actor' ? 20 : 0)]]) { const q = rotAbout(o, cx, cy, 1); add(q.x, q.y); } } else for (const p of edgePts(o)) add(p.x, p.y);
   }
   return x0 === Infinity ? [0, 0, 400, 300] : [x0, y0, x1, y1];
 }
 
 // ---------- drawing ----------
+const poly = (pts, st) => `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" ${st}/>`;
 function shapeBody(s) {
   const { x, y, w, h } = s, st = `fill="${s.fill}" stroke="${s.stroke}" stroke-width="${s.sw}"${s.dash ? ' stroke-dasharray="6 4"' : ''} stroke-linejoin="round"`;
   switch (s.type) {
@@ -58245,6 +58272,33 @@ function shapeBody(s) {
     case 'cloud': return `<path d="M${x + 0.25 * w} ${y + 0.8 * h} C${x - 0.05 * w} ${y + 0.8 * h} ${x - 0.05 * w} ${y + 0.4 * h} ${x + 0.22 * w} ${y + 0.42 * h} C${x + 0.2 * w} ${y + 0.1 * h} ${x + 0.55 * w} ${y + 0.05 * h} ${x + 0.6 * w} ${y + 0.3 * h} C${x + 0.75 * w} ${y + 0.1 * h} ${x + w} ${y + 0.3 * h} ${x + 0.88 * w} ${y + 0.5 * h} C${x + 1.08 * w} ${y + 0.65 * h} ${x + 0.95 * w} ${y + 0.9 * h} ${x + 0.75 * w} ${y + 0.8 * h} Z" ${st}/>`;
     case 'document': return `<path d="M${x} ${y} H${x + w} V${y + h * 0.85} C${x + w * 0.75} ${y + h * 0.7} ${x + w * 0.5} ${y + h} ${x} ${y + h * 0.86} Z" ${st}/>`;
     case 'note': return `<polygon points="${x},${y} ${x + w - 16},${y} ${x + w},${y + 16} ${x + w},${y + h} ${x},${y + h}" ${st}/><polyline points="${x + w - 16},${y} ${x + w - 16},${y + 16} ${x + w},${y + 16}" fill="none" stroke="${s.stroke}" stroke-width="${s.sw}"/>`;
+    case 'trapezoid': return poly([[x + 0.15 * w, y], [x + 0.85 * w, y], [x + w, y + h], [x, y + h]], st);
+    case 'pentagon': return poly(Array.from({ length: 5 }, (_, i) => [x + w / 2 + (w / 2) * Math.cos(-Math.PI / 2 + i * 2 * Math.PI / 5), y + h / 2 + (h / 2) * Math.sin(-Math.PI / 2 + i * 2 * Math.PI / 5)]), st);
+    case 'star': return poly(Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 0.4 : 1, a = -Math.PI / 2 + i * Math.PI / 5; return [x + w / 2 + (w / 2) * r * Math.cos(a), y + h / 2 + (h / 2) * r * Math.sin(a)]; }), st);
+    case 'octagon': return poly([[x + 0.29 * w, y], [x + 0.71 * w, y], [x + w, y + 0.29 * h], [x + w, y + 0.71 * h], [x + 0.71 * w, y + h], [x + 0.29 * w, y + h], [x, y + 0.71 * h], [x, y + 0.29 * h]], st);
+    case 'cross': { const a = 0.33 * w, b = 0.33 * h; return poly([[x + a, y], [x + w - a, y], [x + w - a, y + b], [x + w, y + b], [x + w, y + h - b], [x + w - a, y + h - b], [x + w - a, y + h], [x + a, y + h], [x + a, y + h - b], [x, y + h - b], [x, y + b], [x + a, y + b]], st); }
+    case 'ring': { const rx = w / 2, ry = h / 2, cx = x + rx, cy = y + ry, ix = rx * 0.55, iy = ry * 0.55; return `<path fill-rule="evenodd" d="M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0 z M${cx - ix} ${cy} a${ix} ${iy} 0 1 0 ${2 * ix} 0 a${ix} ${iy} 0 1 0 ${-2 * ix} 0 z" ${st}/>`; }
+    case 'cube': { const d = Math.min(w, h) * 0.22; return `${poly([[x, y + d], [x + w - d, y + d], [x + w - d, y + h], [x, y + h]], st)}${poly([[x, y + d], [x + d, y], [x + w, y], [x + w - d, y + d]], st)}${poly([[x + w - d, y + d], [x + w, y], [x + w, y + h - d], [x + w - d, y + h]], st)}`; }
+    case 'callout': return `<rect x="${x}" y="${y}" width="${w}" height="${h * 0.78}" rx="12" ${st}/>${poly([[x + 0.18 * w, y + h * 0.78 - 1], [x + 0.14 * w, y + h], [x + 0.4 * w, y + h * 0.78 - 1]], st)}`;
+    case 'manual': return poly([[x, y + 0.22 * h], [x + w, y], [x + w, y + h], [x, y + h]], st);
+    case 'display': return `<path d="M${x + 0.15 * w} ${y} H${x + 0.8 * w} Q${x + w} ${y} ${x + w} ${y + h / 2} Q${x + w} ${y + h} ${x + 0.8 * w} ${y + h} H${x + 0.15 * w} L${x} ${y + h / 2} Z" ${st}/>`;
+    case 'delay': return `<path d="M${x} ${y} H${x + w / 2} A${w / 2} ${h / 2} 0 0 1 ${x + w / 2} ${y + h} H${x} Z" ${st}/>`;
+    case 'storage': return `<path d="M${x + 0.12 * w} ${y} H${x + w} Q${x + 0.88 * w} ${y + h / 2} ${x + w} ${y + h} H${x + 0.12 * w} Q${x} ${y + h / 2} ${x + 0.12 * w} ${y} Z" ${st}/>`;
+    case 'internal': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/><path d="M${x + 0.15 * w} ${y} V${y + h} M${x} ${y + 0.2 * h} H${x + w}" fill="none" stroke="${s.stroke}" stroke-width="${s.sw}"/>`;
+    case 'card': return poly([[x + 0.2 * w, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y + 0.25 * h]], st);
+    case 'or': case 'sum': { const cx = x + w / 2, cy = y + h / 2, rx = w / 2, ry = h / 2, k = s.type === 'sum' ? 0.7071 : 0; return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" ${st}/><path d="${s.type === 'or' ? `M${cx} ${y} V${y + h} M${x} ${cy} H${x + w}` : `M${cx - rx * k} ${cy - ry * k} L${cx + rx * k} ${cy + ry * k} M${cx + rx * k} ${cy - ry * k} L${cx - rx * k} ${cy + ry * k}`}" fill="none" stroke="${s.stroke}" stroke-width="${s.sw}"/>`; }
+    case 'merge': return poly([[x, y], [x + w, y], [x + w / 2, y + h]], st);
+    case 'collate': return poly([[x, y], [x + w, y], [x, y + h], [x + w, y + h]], st);
+    case 'arrow-r': return poly([[x, y + 0.3 * h], [x + 0.62 * w, y + 0.3 * h], [x + 0.62 * w, y], [x + w, y + h / 2], [x + 0.62 * w, y + h], [x + 0.62 * w, y + 0.7 * h], [x, y + 0.7 * h]], st);
+    case 'arrow-l': return poly([[x + w, y + 0.3 * h], [x + 0.38 * w, y + 0.3 * h], [x + 0.38 * w, y], [x, y + h / 2], [x + 0.38 * w, y + h], [x + 0.38 * w, y + 0.7 * h], [x + w, y + 0.7 * h]], st);
+    case 'arrow-u': return poly([[x + 0.3 * w, y + h], [x + 0.3 * w, y + 0.38 * h], [x, y + 0.38 * h], [x + w / 2, y], [x + w, y + 0.38 * h], [x + 0.7 * w, y + 0.38 * h], [x + 0.7 * w, y + h]], st);
+    case 'arrow-d': return poly([[x + 0.3 * w, y], [x + 0.3 * w, y + 0.62 * h], [x, y + 0.62 * h], [x + w / 2, y + h], [x + w, y + 0.62 * h], [x + 0.7 * w, y + 0.62 * h], [x + 0.7 * w, y]], st);
+    case 'arrow-lr': return poly([[x, y + h / 2], [x + 0.22 * w, y], [x + 0.22 * w, y + 0.3 * h], [x + 0.78 * w, y + 0.3 * h], [x + 0.78 * w, y], [x + w, y + h / 2], [x + 0.78 * w, y + h], [x + 0.78 * w, y + 0.7 * h], [x + 0.22 * w, y + 0.7 * h], [x + 0.22 * w, y + h]], st);
+    case 'class': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/><path d="M${x} ${y + 0.24 * h} H${x + w} M${x} ${y + 0.62 * h} H${x + w}" fill="none" stroke="${s.stroke}" stroke-width="${s.sw}"/>`;
+    case 'package': return `<rect x="${x}" y="${y}" width="${w * 0.4}" height="${h * 0.14}" ${st}/><rect x="${x}" y="${y + h * 0.14}" width="${w}" height="${h * 0.86}" ${st}/>`;
+    case 'component': return `<rect x="${x + 10}" y="${y}" width="${w - 10}" height="${h}" ${st}/><rect x="${x}" y="${y + h * 0.22}" width="20" height="12" ${st}/><rect x="${x}" y="${y + h * 0.58}" width="20" height="12" ${st}/>`;
+    case 'interface': return `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" ${st}/>`;
+    case 'lifeline': return `<rect x="${x}" y="${y}" width="${w}" height="${h * 0.18}" ${st}/><line x1="${x + w / 2}" y1="${y + h * 0.18}" x2="${x + w / 2}" y2="${y + h}" stroke="${s.stroke}" stroke-width="${s.sw}" stroke-dasharray="6 4"/>`;
     case 'actor': { const cx = x + w / 2, r = Math.min(w, h) * 0.2; return `<g fill="${s.fill}" stroke="${s.stroke}" stroke-width="${s.sw}" stroke-linecap="round"><circle cx="${cx}" cy="${y + r + 1}" r="${r}"/><path d="M${cx} ${y + 2 * r + 1} V${y + h * 0.65} M${x + 2} ${y + h * 0.42} H${x + w - 2} M${cx} ${y + h * 0.65} L${x + 4} ${y + h} M${cx} ${y + h * 0.65} L${x + w - 4} ${y + h}" fill="none"/></g>`; }
   }
   return '';
@@ -58268,17 +58322,19 @@ function edgeMarkup(e, selected) {
   if (e.arrow === 'end' || e.arrow === 'both') m += arrowMarkup(pts[n - 1], pts[n - 2], color, sw);
   if (e.arrow === 'both') m += arrowMarkup(pts[0], pts[1], color, sw);
   if (e.label) {
-    const mid = n === 2 ? { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 } : { x: (pts[1].x + pts[n - 2].x) / 2, y: (pts[1].y + pts[n - 2].y) / 2 }, w = fmeasure(e.label, 12) + 10;
+    const mid = n === 2 ? { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 } : n > 8 ? pts[n >> 1] : { x: (pts[1].x + pts[n - 2].x) / 2, y: (pts[1].y + pts[n - 2].y) / 2 }, w = fmeasure(e.label, 12) + 10;
     m += `<rect x="${mid.x - w / 2}" y="${mid.y - 10}" width="${w}" height="20" rx="4" fill="#fff"/><text x="${mid.x}" y="${mid.y + 4}" font-family='${FONT}' font-size="12" fill="${color}" text-anchor="middle">${esc(e.label)}</text>`;
   }
   if (selected) m += `<polyline points="${d}" fill="none" stroke="#007aff" stroke-width="${sw + 5}" stroke-opacity=".28" stroke-linejoin="round" pointer-events="none"/>`;
   return `<g data-e="${e.id}">${m}</g>`;
 }
 const HANDLE = 7;
+const rotHandle = (s) => rotAbout(s, s.x + s.w / 2, s.y - 30, 1);
+const bendHandle = (e) => { if (e.kind !== 'elbow') return null; const p = edgePts(e); return p.length === 4 ? { x: (p[1].x + p[2].x) / 2, y: (p[1].y + p[2].y) / 2, horizontal: Math.abs(p[1].y - p[2].y) < 0.01 } : null; };
 function handlesOf(s) { const [x0, y0, x1, y1] = rectOfS(s), xm = (x0 + x1) / 2, ym = (y0 + y1) / 2; return { nw: [x0, y0], n: [xm, y0], ne: [x1, y0], e: [x1, ym], se: [x1, y1], s: [xm, y1], sw: [x0, y1], w: [x0, ym] }; }
 function freeContent(withUi) {
   let m = '';
-  for (const s of F.shapes) m += `<g data-s="${s.id}">${shapeBody(s)}${shapeText(s)}</g>`;
+  for (const s of F.shapes) m += `<g data-s="${s.id}"${s.rot ? ` transform="rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})"` : ''}>${shapeBody(s)}${shapeText(s)}</g>`;
   // edges are drawn under the shapes' text but over their fill, like draw.io connectors
   const edges = F.edges.map((e) => edgeMarkup(e, withUi && fSel.has(e.id))).join('');
   return edges + m + (withUi ? freeOverlay() : '');
@@ -58286,16 +58342,18 @@ function freeContent(withUi) {
 function freeOverlay() {
   let o = '';
   const sel = [...fSel].map(fShape).filter(Boolean);
-  for (const s of sel) o += `<rect x="${s.x - 3}" y="${s.y - 3}" width="${s.w + 6}" height="${s.h + 6 + (s.type === 'actor' ? 20 : 0)}" rx="4" fill="none" stroke="#007aff" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"/>`;
+  for (const s of sel) o += `<rect x="${s.x - 3}" y="${s.y - 3}" width="${s.w + 6}" height="${s.h + 6 + (s.type === 'actor' ? 20 : 0)}" rx="4" fill="none" stroke="#007aff" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"${s.rot ? ` transform="rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})"` : ''}/>`;
   if (sel.length === 1 && !fDrag?.kind?.startsWith('e')) {
     const s = sel[0];
-    for (const [k, [hx, hy]] of Object.entries(handlesOf(s))) o += `<rect x="${hx - HANDLE / 2}" y="${hy - HANDLE / 2}" width="${HANDLE}" height="${HANDLE}" fill="#fff" stroke="#007aff" stroke-width="1.5" data-h="${k}"/>`;
+    if (!s.rot) for (const [k, [hx, hy]] of Object.entries(handlesOf(s))) o += `<rect x="${hx - HANDLE / 2}" y="${hy - HANDLE / 2}" width="${HANDLE}" height="${HANDLE}" fill="#fff" stroke="#007aff" stroke-width="1.5" data-h="${k}"/>`;
+    const rh = rotHandle(s); o += `<line x1="${portPt(s, 't').x}" y1="${portPt(s, 't').y}" x2="${rh.x}" y2="${rh.y}" stroke="#007aff" stroke-width="1" pointer-events="none"/><circle cx="${rh.x}" cy="${rh.y}" r="6" fill="#fff" stroke="#007aff" stroke-width="1.8"/><path d="M${rh.x - 2.5} ${rh.y} a2.5 2.5 0 1 1 2.5 2.5" fill="none" stroke="#007aff" stroke-width="1.2" pointer-events="none"/>`;
     for (const p of ['t', 'r', 'b', 'l']) { const q = portOut(s, p); o += `<circle cx="${q.x}" cy="${q.y}" r="6" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; }
   }
   if (fHover && fDrag?.kind === 'edge') { const s = fShape(fHover); if (s) o += `<rect x="${s.x - 4}" y="${s.y - 4}" width="${s.w + 8}" height="${s.h + 8}" rx="6" fill="#007aff" fill-opacity=".1" stroke="#007aff" stroke-width="2" pointer-events="none"/>`; }
   for (const id of fSel) {
     const e = fEdge(id); if (!e) continue;
     for (const k of ['a', 'b']) { const p = endPt(e, k); o += `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#fff" stroke="#007aff" stroke-width="2" data-eend="${e.id}:${k}"/>`; }
+    const bh = bendHandle(e); if (bh) o += `<rect x="${bh.x - 5}" y="${bh.y - 5}" width="10" height="10" rx="2" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`;
   }
   if (fDrag?.kind === 'band') o += `<rect x="${Math.min(fDrag.x0, fDrag.x)}" y="${Math.min(fDrag.y0, fDrag.y)}" width="${Math.abs(fDrag.x - fDrag.x0)}" height="${Math.abs(fDrag.y - fDrag.y0)}" fill="#007aff" fill-opacity=".1" stroke="#007aff" stroke-dasharray="5 3" pointer-events="none"/>`;
   if (fDrag?.kind === 'edge' && fDrag.preview) { const p = fDrag.preview; o += `<polyline points="${p.map((q) => q.x + ',' + q.y).join(' ')}" fill="none" stroke="#007aff" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`; }
@@ -58356,7 +58414,8 @@ function freeCopy() {
 function freePaste() {
   if (!fClip) { say('Chưa sao chép gì', true); return; }
   const map = {}, dx = 30, dy = 30, ids = [];
-  const shapes = fClip.shapes.map((s) => { const id = fNewId('n'); map[s.id] = id; ids.push(id); return { ...s, id, x: s.x + dx, y: s.y + dy }; });
+  const gmap = {};
+  const shapes = fClip.shapes.map((s) => { const id = fNewId('n'); map[s.id] = id; ids.push(id); const n = { ...s, id, x: s.x + dx, y: s.y + dy }; if (s.grp) n.grp = gmap[s.grp] ||= fNewId('g'); return n; });
   const edges = fClip.edges.map((e) => {
     const id = fNewId('e'); ids.push(id); const n = { ...JSON.parse(JSON.stringify(e)), id };
     for (const k of ['a', 'b']) if (n[k].shape) n[k].shape = map[n[k].shape]; else { n[k].x += dx; n[k].y += dy; }
@@ -58391,6 +58450,19 @@ function freeAlign(kind) {
     }
   });
 }
+const expandGroups = (ids) => {   // a shape in a group brings the whole group along
+  const out = new Set(ids);
+  for (const id of ids) { const s = fShape(id); if (s?.grp) for (const q of F.shapes) if (q.grp === s.grp) out.add(q.id); }
+  return out;
+};
+function groupSel() {
+  const ids = [...fSel].filter(fShape);
+  if (ids.length < 2) { say('Cần chọn từ hai hình để nhóm', true); return; }
+  const g = fNewId('g');
+  fmut(() => { for (const id of ids) fShape(id).grp = g; });
+  say('Đã nhóm ' + ids.length + ' hình (Cmd + Shift + G để bỏ nhóm)');
+}
+function ungroupSel() { fmut(() => { for (const id of fSel) { const s = fShape(id); if (s) delete s.grp; } }); }
 function freeFit() {
   const r = $('freeSvg').getBoundingClientRect(), b = fBounds(), bw = Math.max(1, b[2] - b[0]), bh = Math.max(1, b[3] - b[1]);
   fvp.k = Math.min(1.5, Math.max(0.15, Math.min((r.width - 80) / bw, (r.height - 80) / bh)));
@@ -58402,7 +58474,7 @@ function freeZoom(f) { const r = $('freeSvg').getBoundingClientRect(), px = r.wi
 // ---------- palette ----------
 function iconShape(type) {
   const k = SHAPE_KINDS.find((q) => q[0] === type), sq = type === 'square' || type === 'circle' || type === 'actor' || type === 'cylinder';
-  const w = sq ? 24 : 38, h = type === 'actor' ? 30 : sq ? 24 : 24;
+  const tall = type === 'lifeline' || type === 'arrow-u' || type === 'arrow-d', w = sq || type === 'or' || type === 'sum' || type === 'interface' || tall || type === 'cross' || type === 'star' || type === 'pentagon' || type === 'octagon' || type === 'ring' ? 24 : 38, h = type === 'actor' || tall ? 30 : w === 24 ? 24 : 24;
   const s = { type, x: (48 - w) / 2, y: (36 - h) / 2, w, h, fill: '#ffffff', stroke: '#444', sw: 1.2, dash: false };
   return `<svg viewBox="0 0 48 36" width="44" height="34">${type === 'text' ? '<text x="24" y="23" font-size="11" text-anchor="middle" fill="#444">Text</text>' : shapeBody(s)}</svg>`;
 }
@@ -58415,7 +58487,8 @@ function buildPalette(filter) {
   const q = (filter || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const ok = (t) => !q || t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q);
   const sh = SHAPE_KINDS.filter((k) => ok(k[1])), ln = LINE_KINDS.filter((k) => ok(k[1]));
-  $('freePal').innerHTML = `${sh.length ? `<div class="palh">Chung</div><div class="palg">${sh.map((k) => `<button class="pali" draggable="true" data-shape="${k[0]}" title="${esc(k[1])}">${iconShape(k[0])}</button>`).join('')}</div>` : ''}
+  const sections = Object.entries(SHAPE_CATS).map(([c, name]) => [name, sh.filter((k) => k[4] === c)]).filter(([, list]) => list.length);
+  $('freePal').innerHTML = `${sections.map(([name, list]) => `<div class="palh">${name}</div><div class="palg">${list.map((k) => `<button class="pali" draggable="true" data-shape="${k[0]}" title="${esc(k[1])}">${iconShape(k[0])}</button>`).join('')}</div>`).join('')}
     ${ln.length ? `<div class="palh">Đường nối và mũi tên</div><div class="palg">${ln.map((k) => `<button class="pali" draggable="true" data-line="${k[0]}" title="${esc(k[1])}">${iconLine(k)}</button>`).join('')}</div>` : ''}
     ${!sh.length && !ln.length ? '<div class="hint">Không có hình phù hợp</div>' : ''}`;
   $('freePal').querySelectorAll('.pali').forEach((b) => {
@@ -58431,14 +58504,16 @@ function fhit(x, y) {
   for (const id of fSel) {
     const e = fEdge(id); if (!e) continue;
     for (const kk of ['a', 'b']) { const p = endPt(e, kk); if (Math.hypot(x - p.x, y - p.y) < 9 * k) return { t: 'eend', id, k: kk }; }
+    const bh = bendHandle(e); if (bh && Math.hypot(x - bh.x, y - bh.y) < 9 * k) return { t: 'ebend', id, horizontal: bh.horizontal };
   }
   const sel = [...fSel].map(fShape).filter(Boolean);
   if (sel.length === 1) {
     const s = sel[0];
-    for (const [hk, [hx, hy]] of Object.entries(handlesOf(s))) if (Math.abs(x - hx) < 7 * k && Math.abs(y - hy) < 7 * k) return { t: 'resize', id: s.id, h: hk };
+    const rh = rotHandle(s); if (Math.hypot(x - rh.x, y - rh.y) < 9 * k) return { t: 'rotate', id: s.id };
+    if (!s.rot) for (const [hk, [hx, hy]] of Object.entries(handlesOf(s))) if (Math.abs(x - hx) < 7 * k && Math.abs(y - hy) < 7 * k) return { t: 'resize', id: s.id, h: hk };
     for (const p of ['t', 'r', 'b', 'l']) { const q = portOut(s, p); if (Math.hypot(x - q.x, y - q.y) < 9 * k) return { t: 'port', id: s.id, p }; }
   }
-  for (let i = F.shapes.length - 1; i >= 0; i--) { const s = F.shapes[i]; if (inR(x, y, [s.x, s.y, s.x + s.w, s.y + s.h + (s.type === 'actor' ? 20 : 0)])) return { t: 'shape', id: s.id }; }
+  for (let i = F.shapes.length - 1; i >= 0; i--) { const s = F.shapes[i], u = rotAbout(s, x, y, -1); if (inR(u.x, u.y, [s.x, s.y, s.x + s.w, s.y + s.h + (s.type === 'actor' ? 20 : 0)])) return { t: 'shape', id: s.id }; }
   for (let i = F.edges.length - 1; i >= 0; i--) { const e = F.edges[i], pts = edgePts(e); for (let j = 0; j < pts.length - 1; j++) if (dseg(x, y, pts[j], pts[j + 1]) < 7 * k) return { t: 'edge', id: e.id }; }
   return null;
 }
@@ -58453,12 +58528,14 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     if (ev.button === 1 || fSpace) { fDrag = { kind: 'pan', sx: ev.clientX, sy: ev.clientY, vx: fvp.x, vy: fvp.y }; return; }
     if (!h) { if (!ev.shiftKey && fSel.size) { fSel = new Set(); freePanel(); } fDrag = { kind: 'band', x0: x, y0: y, x, y, base: ev.shiftKey ? [...fSel] : [] }; freeDraw(); return; }
     if (h.t === 'eend') { fDrag = { kind: 'eend', id: h.id, k: h.k, before: fSnap(), moved: false }; return; }
+    if (h.t === 'rotate') { fDrag = { kind: 'rotate', id: h.id, before: fSnap(), moved: false }; return; }
+    if (h.t === 'ebend') { fDrag = { kind: 'ebend', id: h.id, horizontal: h.horizontal, before: fSnap(), moved: false }; return; }
     if (h.t === 'resize') { const s = fShape(h.id); fDrag = { kind: 'resize', id: h.id, h: h.h, o: { x: s.x, y: s.y, w: s.w, h: s.h }, before: fSnap(), moved: false }; return; }
     if (h.t === 'port') { fDrag = { kind: 'edge', from: { shape: h.id, port: h.p }, x0: x, y0: y, moved: false }; return; }
     if (h.t === 'edge') { fSel = ev.shiftKey ? new Set([...fSel, h.id]) : new Set([h.id]); freeDraw(); freePanel(); fDrag = { kind: 'moveE', id: h.id, before: fSnap(), x0: x, y0: y, moved: false, orig: JSON.parse(JSON.stringify(fEdge(h.id))) }; return; }
     // a shape: shift toggles, otherwise select (keeping a group) and start moving
-    if (ev.shiftKey) { fSel.has(h.id) ? fSel.delete(h.id) : fSel.add(h.id); freeDraw(); freePanel(); return; }
-    if (!fSel.has(h.id)) { fSel = new Set([h.id]); freePanel(); }
+    if (ev.shiftKey) { const on = fSel.has(h.id); for (const i of expandGroups([h.id])) on ? fSel.delete(i) : fSel.add(i); freeDraw(); freePanel(); return; }
+    if (!fSel.has(h.id)) { fSel = expandGroups([h.id]); freePanel(); }
     const ids = [...fSel].filter(fShape);
     fDrag = { kind: 'move', ids, orig: Object.fromEntries(ids.map((i) => [i, [fShape(i).x, fShape(i).y]])), x0: x, y0: y, before: fSnap(), moved: false, primary: h.id };
     freeDraw();
@@ -58481,6 +58558,13 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
       for (const k of ['a', 'b']) if (!d.orig[k].shape) { e[k].x = fsnap(d.orig[k].x + dx); e[k].y = fsnap(d.orig[k].y + dy); }
       freeDraw(); return;
     }
+    if (d.kind === 'rotate') {
+      d.moved = true; const s0 = fShape(d.id); let a = Math.atan2(y - (s0.y + s0.h / 2), x - (s0.x + s0.w / 2)) * 180 / Math.PI + 90;
+      a = ((a % 360) + 360) % 360; if (!ev.altKey) a = Math.round(a / 15) * 15;
+      if (a % 360) s0.rot = a % 360; else delete s0.rot;
+      freeDraw(); return;
+    }
+    if (d.kind === 'ebend') { d.moved = true; fEdge(d.id).bend = fsnap(d.horizontal ? y : x); freeDraw(); return; }
     if (d.kind === 'resize') {
       d.moved = true; const s = fShape(d.id), o = d.o; let { x: nx, y: ny, w: nw, h: nh } = o;
       const px = fsnap(x), py = fsnap(y);
@@ -58510,10 +58594,10 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
       const box = [Math.min(d.x0, x), Math.min(d.y0, y), Math.max(d.x0, x), Math.max(d.y0, y)];
       const hit = F.shapes.filter((s) => s.x < box[2] && s.x + s.w > box[0] && s.y < box[3] && s.y + s.h > box[1]).map((s) => s.id);
       const hitE = F.edges.filter((e) => edgePts(e).every((p) => inR(p.x, p.y, box))).map((e) => e.id);
-      fSel = new Set([...d.base, ...hit, ...hitE]); freeDraw(); freePanel(); return;
+      fSel = expandGroups([...d.base, ...hit, ...hitE]); freeDraw(); freePanel(); return;
     }
     const commit = () => { fHist.push(d.before); if (fHist.length > 150) fHist.shift(); fFut = []; autosave(); freeDraw(); freePanel(); };
-    if (d.kind === 'move' || d.kind === 'moveE' || d.kind === 'resize') { if (d.moved) commit(); else freeDraw(); return; }
+    if (['move', 'moveE', 'resize', 'rotate', 'ebend'].includes(d.kind)) { if (d.moved) commit(); else freeDraw(); return; }
     if (d.kind === 'edge') {
       if (!d.moved) { freeDraw(); return; }
       const t = fhit(x, y), tgt = t && (t.t === 'shape' || t.t === 'port') ? fShape(t.id) : null, id = fNewId('e');
@@ -58572,6 +58656,7 @@ document.addEventListener('keydown', (ev) => {
   else if (mod && key === 'c') { ev.preventDefault(); freeCopy(); }
   else if (mod && key === 'v') { ev.preventDefault(); freePaste(); }
   else if (mod && key === 'd') { ev.preventDefault(); freeCopy(); freePaste(); }
+  else if (mod && key === 'g') { ev.preventDefault(); ev.shiftKey ? ungroupSel() : groupSel(); }
   else if (mod && key === 'z') { ev.preventDefault(); ev.shiftKey ? freeRedo() : freeUndo(); }
   else if (mod && key === 'y') { ev.preventDefault(); freeRedo(); }
   else if (ev.key === 'Escape') { fSel = new Set(); freeDraw(); freePanel(); }
@@ -58601,6 +58686,7 @@ function freePanel() {
       <div class="row2"><div><label>Cỡ chữ</label><input type="number" data-f="fs" min="8" max="72" value="${s.fs || 13}"></div><div><label>Độ dày viền</label><input type="number" data-f="sw" min="0" max="8" step="0.5" value="${s.sw}"></div></div>
       <label>Căn chữ</label><select data-f="align">${[['', 'Giữa (mặc định)'], ['l', 'Trái'], ['c', 'Giữa'], ['r', 'Phải']].map(([v, t]) => `<option value="${v}"${(s.align || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       <label><input type="checkbox" data-f="dash"${s.dash ? ' checked' : ''} style="width:auto"> viền nét đứt</label>
+      <div class="row2"><div><label>Góc xoay (độ)</label><input type="number" data-f="rot" min="0" max="359" step="15" value="${s.rot || 0}"></div><div><label>&nbsp;</label><button id="fRot90">Xoay 90°</button></div></div>
       <div class="row2"><div><label>Rộng</label><input type="number" data-f="w" min="20" value="${Math.round(s.w)}"></div><div><label>Cao</label><input type="number" data-f="h" min="20" value="${Math.round(s.h)}"></div></div>
       <div class="row"><button id="fFront">Đưa lên trước</button><button id="fBack">Đưa ra sau</button><button id="fDup">Nhân đôi</button><button id="fDel">Xóa</button></div>${hint}`;
     bindFree(p, s.id);
@@ -58608,7 +58694,7 @@ function freePanel() {
     const e = edges[0];
     p.innerHTML = `<h3>Đường nối</h3>
       <label>Nhãn</label><input data-f="label" value="${esc(e.label || '')}">
-      <label>Kiểu</label><select data-f="kind"><option value="straight"${e.kind !== 'elbow' ? ' selected' : ''}>Thẳng</option><option value="elbow"${e.kind === 'elbow' ? ' selected' : ''}>Gấp khúc</option></select>
+      <label>Kiểu</label><select data-f="kind"><option value="straight"${e.kind !== 'elbow' ? ' selected' : ''}>Thẳng</option><option value="elbow"${e.kind === 'elbow' ? ' selected' : ''}>Gấp khúc</option><option value="curved"${e.kind === 'curved' ? ' selected' : ''}>Cong</option></select>
       <label>Mũi tên</label><select data-f="arrow">${[['none', 'Không'], ['end', 'Một đầu (cuối)'], ['both', 'Hai đầu']].map(([v, t]) => `<option value="${v}"${(e.arrow || 'end') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       ${colorField('Màu', 'color', e.color || '#1d1d1f', FSTROKES)}
       <div class="row2"><div><label>Độ dày</label><input type="number" data-f="sw" min="0.5" max="8" step="0.5" value="${e.sw || 1.6}"></div><div></div></div>
@@ -58619,8 +58705,10 @@ function freePanel() {
     p.innerHTML = `<h3>Đã chọn ${sel.length} đối tượng</h3>
       <div class="row"><button class="fal" data-al="left" title="Căn trái">⇤</button><button class="fal" data-al="cx" title="Căn giữa ngang">⇔</button><button class="fal" data-al="right" title="Căn phải">⇥</button><button class="fal" data-al="top" title="Căn trên">⤒</button><button class="fal" data-al="cy" title="Căn giữa dọc">⇕</button><button class="fal" data-al="bottom" title="Căn dưới">⤓</button></div>
       <div class="row"><button class="fal" data-al="distH">Chia đều ngang</button><button class="fal" data-al="distV">Chia đều dọc</button></div>
+      <div class="row"><button id="fGroup">Nhóm hình</button><button id="fUngroup">Bỏ nhóm</button></div>
       <div class="row"><button id="fCopy">Sao chép</button><button id="fDup">Nhân đôi</button><button id="fFront">Lên trước</button><button id="fBack">Ra sau</button><button id="fDel">Xóa</button></div>${hint}`;
     p.querySelectorAll('.fal').forEach((b) => { b.onclick = () => freeAlign(b.dataset.al); });
+    $('fGroup').onclick = groupSel; $('fUngroup').onclick = ungroupSel;
     $('fCopy').onclick = freeCopy; $('fDup').onclick = () => { freeCopy(); freePaste(); }; $('fFront').onclick = () => freeOrder('front'); $('fBack').onclick = () => freeOrder('back'); $('fDel').onclick = delFree;
   } else {
     p.innerHTML = `<h3>${esc(F.meta?.title || 'Trang vẽ tự do')}</h3>
@@ -58630,7 +58718,7 @@ function freePanel() {
   }
 }
 function bindFree(p, id) {
-  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if (v === '' && (f === 'align' || f === 'label')) delete o[f]; else o[f] = v; });
+  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label')) || (f === 'rot' && !(v % 360))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') delete o.bend; });
   p.querySelectorAll('[data-f]').forEach((el) => {
     const f = el.dataset.f;
     if (el.classList.contains('sw')) { el.onclick = () => set(f, el.dataset.v); return; }
@@ -58644,7 +58732,125 @@ function bindFree(p, id) {
   $('fDup') && ($('fDup').onclick = () => { freeCopy(); freePaste(); });
   $('fFront') && ($('fFront').onclick = () => freeOrder('front'));
   $('fBack') && ($('fBack').onclick = () => freeOrder('back'));
+  $('fRot90') && ($('fRot90').onclick = () => set('rot', ((fShape(id).rot || 0) + 90) % 360));
   $('fSwap') && ($('fSwap').onclick = () => fmut(() => { const e = fEdge(id); [e.a, e.b] = [e.b, e.a]; }));
+}
+
+// ---------- pages ----------
+// F.shapes and F.edges always hold the page on screen; the other pages wait in F.pages until one is opened.
+function syncPage() {
+  F.pages ||= [{ id: 'p1', name: 'Trang 1' }]; F.cur ||= 0;
+  F.pages[F.cur] = { ...F.pages[F.cur], shapes: F.shapes, edges: F.edges };
+}
+function freePages() {
+  syncPage();
+  $('freePages').innerHTML = F.pages.map((pg, i) => `<button class="pgtab${i === F.cur ? ' on' : ''}" data-pg="${i}" title="Nhấp đúp để đổi tên">${esc(pg.name)}</button>`).join('') + '<button class="pgtab" id="pgAdd" title="Thêm trang">＋</button>' + (F.pages.length > 1 ? '<button class="pgtab" id="pgDel" title="Xóa trang đang xem">Xóa trang</button>' : '');
+  $('freePages').querySelectorAll('[data-pg]').forEach((b) => { b.onclick = () => switchPage(+b.dataset.pg); b.ondblclick = () => renamePage(+b.dataset.pg); });
+  $('pgAdd').onclick = addPage; if ($('pgDel')) $('pgDel').onclick = delPage;
+}
+function openPage(i) {
+  F.cur = i; F.shapes = F.pages[i].shapes || []; F.edges = F.pages[i].edges || [];
+  fSel = new Set(); fHist = []; fFut = []; fNorm(); freeDraw(); freePanel(); freePages(); if (F.shapes.length) freeFit();
+}
+function switchPage(i) { syncPage(); if (i !== F.cur && F.pages[i]) openPage(i); }
+function addPage() { syncPage(); F.pages.push({ id: 'p' + Date.now(), name: 'Trang ' + (F.pages.length + 1), shapes: [], edges: [] }); openPage(F.pages.length - 1); autosave(); }
+function delPage() {
+  if (F.pages.length < 2 || !confirm('Xóa trang "' + F.pages[F.cur].name + '" và mọi hình trên trang?')) return;
+  syncPage(); F.pages.splice(F.cur, 1); openPage(Math.min(F.cur, F.pages.length - 1)); autosave();
+}
+function renamePage(i) { const v = prompt('Tên trang:', F.pages[i].name); if (v && v.trim()) { F.pages[i].name = v.trim(); freePages(); autosave(); } }
+
+// ---------- draw.io files ----------
+const DRAWIO = { rect: 'rounded=0', square: 'rounded=0', rounded: 'rounded=1', terminator: 'rounded=1;arcSize=50', ellipse: 'ellipse', circle: 'ellipse', diamond: 'rhombus', parallelogram: 'shape=parallelogram;perimeter=parallelogramPerimeter', hexagon: 'shape=hexagon;perimeter=hexagonPerimeter2', triangle: 'triangle', cylinder: 'shape=cylinder3;boundedLbl=1', cloud: 'ellipse;shape=cloud', document: 'shape=document', process: 'shape=process', note: 'shape=note', actor: 'shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top', text: 'text', trapezoid: 'shape=trapezoid;perimeter=trapezoidPerimeter', octagon: 'shape=octagon', star: 'shape=mxgraph.basic.star', cube: 'shape=cube', 'arrow-r': 'shape=singleArrow', 'arrow-l': 'shape=singleArrow;direction=west', 'arrow-lr': 'shape=doubleArrow', class: 'swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26', display: 'shape=display', delay: 'shape=delay', storage: 'shape=dataStorage', card: 'shape=card', merge: 'triangle;direction=south', or: 'shape=orEllipse', sum: 'shape=sumEllipse', internal: 'shape=internalStorage', manual: 'shape=manualInput', collate: 'shape=collate' };
+const PORTXY = { t: [0.5, 0], r: [1, 0.5], b: [0.5, 1], l: [0, 0.5] };
+const xmlAttr = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\n/g, '&#xa;');
+function drawioPage(pg) {
+  let cells = '<mxCell id="0"/><mxCell id="1" parent="0"/>';
+  const none = (c) => (!c || c === 'transparent' ? 'none' : c);
+  for (const sh of pg.shapes) {
+    const st = `${DRAWIO[sh.type] || 'rounded=0'};whiteSpace=wrap;html=1;fillColor=${none(sh.fill)};strokeColor=${none(sh.stroke)};strokeWidth=${sh.sw ?? 1.5};fontSize=${sh.fs || 13};fontColor=${sh.color || '#1d1d1f'};${sh.dash ? 'dashed=1;' : ''}${sh.rot ? 'rotation=' + sh.rot + ';' : ''}${sh.align === 'l' ? 'align=left;' : sh.align === 'r' ? 'align=right;' : ''}`;
+    cells += `<mxCell id="${sh.id}" value="${xmlAttr(sh.text || '')}" style="${xmlAttr(st)}" vertex="1" parent="1"><mxGeometry x="${Math.round(sh.x)}" y="${Math.round(sh.y)}" width="${Math.round(sh.w)}" height="${Math.round(sh.h)}" as="geometry"/></mxCell>`;
+  }
+  const byId = Object.fromEntries(pg.shapes.map((x) => [x.id, x]));
+  for (const e of pg.edges) {
+    let st = `${e.kind === 'elbow' ? 'edgeStyle=orthogonalEdgeStyle;' : ''}${e.kind === 'curved' ? 'curved=1;' : ''}endArrow=${e.arrow === 'none' ? 'none' : 'classic'};startArrow=${e.arrow === 'both' ? 'classic' : 'none'};strokeColor=${e.color || '#1d1d1f'};strokeWidth=${e.sw || 1.6};${e.dash ? 'dashed=1;' : ''}html=1;`;
+    let pts = '';
+    for (const [k, a, exit] of [['a', 'source', 'exit'], ['b', 'target', 'entry']]) {
+      const end = e[k];
+      if (end.shape && byId[end.shape]) { const [px, py] = PORTXY[end.port]; st += `${exit}X=${px};${exit}Y=${py};`; }
+      else pts += `<mxPoint x="${Math.round(end.x)}" y="${Math.round(end.y)}" as="${a}Point"/>`;
+    }
+    cells += `<mxCell id="${e.id}" value="${xmlAttr(e.label || '')}" style="${xmlAttr(st)}" edge="1" parent="1"${e.a.shape && byId[e.a.shape] ? ` source="${e.a.shape}"` : ''}${e.b.shape && byId[e.b.shape] ? ` target="${e.b.shape}"` : ''}><mxGeometry relative="1" as="geometry">${pts}</mxGeometry></mxCell>`;
+  }
+  return `<diagram id="${xmlAttr(pg.id || 'p1')}" name="${xmlAttr(pg.name || 'Trang')}"><mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" page="0" math="0" shadow="0"><root>${cells}</root></mxGraphModel></diagram>`;
+}
+function freeExportDrawio() { syncPage(); save(freeFile() + '.drawio', `<mxfile host="SPC Flowchart" version="1">${F.pages.map(drawioPage).join('')}</mxfile>`, 'application/xml'); say('Đã xuất .drawio, mở được trong draw.io (diagrams.net)'); }
+async function drawioInflate(b64) {
+  const bytes = Uint8Array.from(atob(b64.replace(/\s+/g, '')), (c) => c.charCodeAt(0));
+  const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  return decodeURIComponent(text);
+}
+const htmlText = (v) => { const d = new DOMParser().parseFromString(String(v || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p|li)>/gi, '\n'), 'text/html'); return (d.body.textContent || '').replace(/\n+$/, ''); };
+function styleOf(str) { const o = {}, bare = new Set(); for (const kv of String(str || '').split(';')) { if (!kv) continue; const i = kv.indexOf('='); if (i < 0) bare.add(kv); else o[kv.slice(0, i)] = kv.slice(i + 1); } return { o, bare }; }
+function drawioShapeType(st, w, h) {
+  const { o, bare } = st, sh = o.shape || '';
+  if (sh === 'cloud' || o.shape === 'cloud') return 'cloud';
+  if (bare.has('rhombus') || sh === 'rhombus') return 'diamond';
+  if (bare.has('triangle') || sh === 'triangle') return o.direction === 'south' ? 'merge' : 'triangle';
+  if (bare.has('text')) return 'text';
+  if (bare.has('ellipse') || sh === 'ellipse') return Math.abs(w - h) < 2 ? 'circle' : 'ellipse';
+  const m = { cylinder3: 'cylinder', cylinder: 'cylinder', parallelogram: 'parallelogram', hexagon: 'hexagon', document: 'document', process: 'process', note: 'note', umlActor: 'actor', trapezoid: 'trapezoid', octagon: 'octagon', cube: 'cube', 'mxgraph.basic.star': 'star', display: 'display', delay: 'delay', dataStorage: 'storage', card: 'card', orEllipse: 'or', sumEllipse: 'sum', internalStorage: 'internal', manualInput: 'manual', collate: 'collate', doubleArrow: 'arrow-lr' };
+  if (m[sh]) return m[sh];
+  if (sh === 'singleArrow') return o.direction === 'west' ? 'arrow-l' : 'arrow-r';
+  if (o.rounded === '1') return Number(o.arcSize) >= 40 ? 'terminator' : 'rounded';
+  return 'rect';
+}
+function drawioModelToPage(model, name) {
+  const cells = [...model.querySelectorAll('mxCell')], geo = {}, origin = {}, shapes = [], edges = [], idMap = {};
+  for (const c of cells) { const g = c.querySelector(':scope > mxGeometry'); if (g) geo[c.getAttribute('id')] = g; }
+  const abs = (id) => { if (origin[id]) return origin[id]; const c = cells.find((q) => q.getAttribute('id') === id), g = geo[id], par = c?.getAttribute('parent'); const base = par && par !== '0' && par !== '1' && geo[par] ? abs(par) : { x: 0, y: 0 }; return (origin[id] = { x: base.x + (+g?.getAttribute('x') || 0), y: base.y + (+g?.getAttribute('y') || 0) }); };
+  const color = (v, d) => (v === undefined ? d : v === 'none' ? 'transparent' : v);
+  let seqN = 1;
+  for (const c of cells) {
+    if (c.getAttribute('vertex') !== '1') continue;
+    const id = c.getAttribute('id'), g = geo[id]; if (!g) continue;
+    const w = +g.getAttribute('width') || 100, h = +g.getAttribute('height') || 60, st = styleOf(c.getAttribute('style')), o = st.o, pos = abs(id), type = drawioShapeType(st, w, h), nid = 'n' + seqN++;
+    idMap[id] = nid;
+    const sh = { id: nid, type, x: Math.round(pos.x), y: Math.round(pos.y), w: Math.round(w), h: Math.round(h), text: htmlText(c.getAttribute('value')), fill: color(o.fillColor, type === 'text' ? 'transparent' : '#ffffff'), stroke: color(o.strokeColor, type === 'text' ? 'transparent' : '#1d1d1f'), sw: +o.strokeWidth || 1.5, fs: +o.fontSize || 13, color: o.fontColor || '#1d1d1f' };
+    if (o.dashed === '1') sh.dash = true; if (+o.rotation) sh.rot = ((+o.rotation % 360) + 360) % 360; if (o.align === 'left') sh.align = 'l'; if (o.align === 'right') sh.align = 'r';
+    shapes.push(sh);
+  }
+  const byNew = Object.fromEntries(shapes.map((x) => [x.id, x]));
+  let en = 1;
+  for (const c of cells) {
+    if (c.getAttribute('edge') !== '1') continue;
+    const st = styleOf(c.getAttribute('style')), o = st.o, g = c.querySelector(':scope > mxGeometry'), pt = (as) => { const p = g?.querySelector(`mxPoint[as="${as}"]`); return p ? { x: +p.getAttribute('x') || 0, y: +p.getAttribute('y') || 0 } : { x: 0, y: 0 }; };
+    const ends = {};
+    for (const [k, attr, ptName, ex, ey] of [['a', 'source', 'sourcePoint', 'exitX', 'exitY'], ['b', 'target', 'targetPoint', 'entryX', 'entryY']]) {
+      const ref = idMap[c.getAttribute(attr)];
+      if (ref) { const target = byNew[ref]; let port; if (o[ex] !== undefined && o[ey] !== undefined) port = Object.entries(PORTXY).sort((p, q) => Math.hypot(p[1][0] - o[ex], p[1][1] - o[ey]) - Math.hypot(q[1][0] - o[ex], q[1][1] - o[ey]))[0][0]; ends[k] = { shape: ref, port, target }; }
+      else ends[k] = pt(ptName);
+    }
+    for (const [k, other] of [['a', 'b'], ['b', 'a']]) {
+      const end = ends[k]; if (!end.shape) continue;
+      if (!end.port) { const oth = ends[other].shape ? { x: ends[other].target.x + ends[other].target.w / 2, y: ends[other].target.y + ends[other].target.h / 2 } : ends[other], t = end.target, dx = oth.x - (t.x + t.w / 2), dy = oth.y - (t.y + t.h / 2); end.port = Math.abs(dx) * t.h > Math.abs(dy) * t.w ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'b' : 't'); }
+    }
+    for (const k of ['a', 'b']) delete ends[k].target;
+    edges.push({ id: 'e' + en++, a: ends.a, b: ends.b, kind: o.curved === '1' ? 'curved' : /orthogonal|elbow/i.test(o.edgeStyle || '') ? 'elbow' : 'straight', arrow: o.endArrow === 'none' ? (o.startArrow && o.startArrow !== 'none' ? 'none' : 'none') : (o.startArrow && o.startArrow !== 'none' ? 'both' : 'end'), dash: o.dashed === '1', color: o.strokeColor || '#1d1d1f', sw: +o.strokeWidth || 1.6, ...(htmlText(c.getAttribute('value')) ? { label: htmlText(c.getAttribute('value')) } : {}) });
+  }
+  return { id: 'p' + Math.random().toString(36).slice(2, 7), name: name || 'Trang', shapes, edges };
+}
+async function freeImportDrawio(text, fileName) {
+  const doc = new DOMParser().parseFromString(text, 'text/xml');
+  if (doc.querySelector('parsererror')) throw new Error('Tệp XML không hợp lệ');
+  const roots = [...doc.querySelectorAll('diagram')], pages = [];
+  for (const dg of roots.length ? roots : [doc.documentElement]) {
+    let model = dg.tagName === 'mxGraphModel' ? dg : dg.querySelector('mxGraphModel');
+    if (!model) { const raw = (dg.textContent || '').trim(); if (!raw) continue; model = new DOMParser().parseFromString(await drawioInflate(raw), 'text/xml').documentElement; }
+    pages.push(drawioModelToPage(model, dg.getAttribute?.('name')));
+  }
+  if (!pages.length) throw new Error('Không thấy sơ đồ nào trong tệp .drawio');
+  freeLoad({ meta: { title: (fileName || 'Sơ đồ draw.io').replace(/\.(drawio|xml)$/i, '') }, grid: true, pages, cur: 0 });
 }
 
 // ---------- export, load ----------
@@ -58653,7 +58859,7 @@ function freeSvgString() {
   return { w, h, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0 - pad} ${y0 - pad} ${w} ${h}" width="${w}" height="${h}" font-family='${FONT}'><rect x="${x0 - pad}" y="${y0 - pad}" width="${w}" height="${h}" fill="#ffffff"/>${freeContent(false)}</svg>` };
 }
 const freeFile = () => slug(F.meta?.title).toLowerCase().replace(/_/g, '-') || 'trang-ve';
-function freeExportJson() { save(freeFile() + '.spcflow.json', JSON.stringify({ diagram_type: 'spc-freeform', version: 1, meta: F.meta, grid: F.grid !== false, shapes: F.shapes, edges: F.edges }, null, 2), 'application/json'); say('Đã xuất JSON của trang vẽ (mở lại bằng "Mở JSON")'); }
+function freeExportJson() { syncPage(); save(freeFile() + '.spcflow.json', JSON.stringify({ diagram_type: 'spc-freeform', version: 1, meta: F.meta, grid: F.grid !== false, cur: F.cur, pages: F.pages }, null, 2), 'application/json'); say('Đã xuất JSON của trang vẽ (mở lại bằng "Mở JSON")'); }
 function freeExportSvg() { save(freeFile() + '.svg', freeSvgString().svg, 'image/svg+xml'); say('Đã tải SVG'); }
 function freeExportPng() {
   const { w, h, svg } = freeSvgString(), img = new Image(), scale = 2;
@@ -58674,14 +58880,16 @@ function freePrint() {
 }
 function freeLoad(j) {
   const before = fSnap();
-  F = { meta: j.meta || { title: 'Trang vẽ tự do' }, grid: j.grid !== false, shapes: j.shapes || [], edges: j.edges || [] };
-  fHist.push(before); fFut = []; fSel = new Set(); fNorm(); setTab('free'); freeFit(); freePanel(); autosave();
+  const pages = (j.pages && j.pages.length ? j.pages : [{ id: 'p1', name: 'Trang 1', shapes: j.shapes || [], edges: j.edges || [] }]).map((p, i) => ({ id: p.id || 'p' + (i + 1), name: p.name || 'Trang ' + (i + 1), shapes: p.shapes || [], edges: p.edges || [] }));
+  const cur = Math.min(Math.max(0, j.cur || 0), pages.length - 1);
+  F = { meta: j.meta || { title: 'Trang vẽ tự do' }, grid: j.grid !== false, pages, cur, shapes: pages[cur].shapes, edges: pages[cur].edges };
+  fHist = []; fFut = []; fSel = new Set(); fNorm(); $('cFGrid').checked = F.grid !== false; setTab('free'); freePages(); freeFit(); freePanel(); autosave();
 }
 
 // ---------- toolbar wiring ----------
 $('bFUndo').onclick = freeUndo; $('bFRedo').onclick = freeRedo; $('bFDel').onclick = delFree;
 $('bFFit').onclick = freeFit; $('bFZoomIn').onclick = () => freeZoom(1.2); $('bFZoomOut').onclick = () => freeZoom(1 / 1.2);
-$('bFPng').onclick = freeExportPng;
+$('bFPng').onclick = freeExportPng; $('bFDrawio').onclick = freeExportDrawio;
 $('cFGrid').onchange = () => { F.grid = $('cFGrid').checked; freeDraw(); };
 $('freeSearch').oninput = (ev) => buildPalette(ev.target.value);
 window.addEventListener('resize', () => { if (tab === 'free') freeDraw(); });
@@ -58692,6 +58900,7 @@ $('cFGrid').checked = F.grid !== false;
 let lastAuto = '';
 function autosave() {
   try {
+    syncPage();
     const snap = JSON.stringify({ S, E, F, tab });
     if (snap === lastAuto) return; lastAuto = snap;
     localStorage.setItem(FKEY, JSON.stringify({ at: Date.now(), S, E, F, tab }));
@@ -58703,7 +58912,7 @@ function resetFlow(data) {
 }
 function startNew(kind) {
   hideStart();
-  if (kind === 'free') { F = { meta: { title: 'Trang vẽ tự do' }, grid: true, shapes: [], edges: [] }; fHist = []; fFut = []; fSel = new Set(); $('cFGrid').checked = true; fvp = { x: 40, y: 40, k: 1 }; setTab('free'); freeDraw(); freePanel(); }
+  if (kind === 'free') { F = { meta: { title: 'Trang vẽ tự do' }, grid: true, shapes: [], edges: [] }; syncPage(); freePages(); fHist = []; fFut = []; fSel = new Set(); $('cFGrid').checked = true; fvp = { x: 40, y: 40, k: 1 }; setTab('free'); freeDraw(); freePanel(); }
   else if (kind === 'flow') { resetFlow({ meta: { title: 'Quy trình mới' }, lanes: [{ id: 'l1', label: 'Vai trò 1' }, { id: 'l2', label: 'Vai trò 2' }], steps: [{ id: 's1', lane: 'l1', row: 1, shape: 'terminator', label: '1. Bắt đầu', description: '' }], edges: [] }); setTab('flow'); panel(); buttons(); }
   else if (kind === 'erd') { E = { meta: { title: 'Sơ đồ CSDL mới' }, entities: [{ id: 'Bang_1', label: 'Bang_1', pos: [60, 60], attributes: [{ name: 'id', type: 'bigint', key: 'pk' }] }], relationships: [] }; eNorm(); eHist = []; eFut = []; eSel = null; erdFitted = false; setTab('erd'); }
   window.__mark = JSON.stringify([S, E, F]);
@@ -58734,7 +58943,7 @@ function buildStart() {
     if (!saved) return;
     hideStart();
     resetFlow(saved.S); E = saved.E; eNorm(); eHist = []; eFut = []; eSel = null; erdFitted = false;
-    F = saved.F || { meta: { title: 'Trang vẽ tự do' }, grid: true, shapes: [], edges: [] }; fHist = []; fFut = []; fSel = new Set(); fNorm(); $('cFGrid').checked = F.grid !== false;
+    F = saved.F || { meta: { title: 'Trang vẽ tự do' }, grid: true, shapes: [], edges: [] }; fHist = []; fFut = []; fSel = new Set(); fNorm(); $('cFGrid').checked = F.grid !== false; syncPage(); freePages();
     setTab(saved.tab || 'flow'); if (saved.tab === 'free') { freeFit(); freePanel(); }
     window.__mark = JSON.stringify([S, E, F]);
   };
