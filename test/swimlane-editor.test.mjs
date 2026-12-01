@@ -87,5 +87,5 @@ test('grid export keeps domain tags: archify draws one band per tag for row/col 
     relationships: [{ from: 'F1', to: 'D1', fromCardinality: 'many', toCardinality: 'one' }],
   };
   const { html } = sandbox.ArchifyBrowser.buildErdPage(erd);
-  assert.equal((html.match(/class="er-band"/g) || []).length, 2);
+  assert.equal((html.match(/class="er-band-pill"/g) || []).length, 2);
 });
