@@ -127,3 +127,15 @@ test('desktop app shell, its build script and the spc_flowchart2 skill are in pl
   assert.match(skill, /^---\nname: spc_flowchart2\ndescription: .+\n---/);
   assert.doesNotMatch(skill, /—/, 'no long dash in Vietnamese text');
 });
+
+test('editor has a start screen and a free drawing page with a shape palette', () => {
+  const pane = fs.readFileSync(new URL('canvas-pane.js', dir), 'utf8');
+  for (const name of ['function addShape(', 'function addLine(', 'function freePaste(', 'function freeExportPng(', 'function freeLoad(', 'function startNew(', 'function buildStart(']) assert.ok(built.includes(name), name);
+  for (const id of ['id="tFree"', 'id="freeStage"', 'id="freePal"', 'id="start"', 'id="seedFree"']) assert.ok(source.includes(id), id);
+  assert.match(source, /\/\*__CANVAS_PANE__\*\//);
+  assert.doesNotMatch(built, /__CANVAS_PANE__/);
+  // the shape palette covers the basic draw.io set
+  for (const kind of ['rect', 'rounded', 'ellipse', 'diamond', 'parallelogram', 'hexagon', 'cylinder', 'cloud', 'document', 'actor', 'terminator']) assert.ok(pane.includes(`['${kind}',`), kind);
+  for (const kind of ['line', 'arrow', 'dashed', 'both', 'elbow']) assert.ok(pane.includes(`['${kind}',`), kind);
+  assert.match(pane, /diagram_type: 'spc-freeform'/);
+});

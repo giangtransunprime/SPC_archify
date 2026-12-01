@@ -35,6 +35,11 @@ Cách làm và ràng buộc đã kiểm bằng `archify finalize erd` (qua đủ
   ghi `row/col` kèm `tag` và `layout.mode: grid`. Nhóm không lấp đầy hình chữ nhật ô, hoặc hai bảng cùng ô, thì báo
   rõ ô nào lệch và không xuất file. Trước khi lưu, editor chạy thử `renderErd` trên file sắp xuất.
 
+## Màn hình khởi động và trang vẽ tự do
+
+- Khi mở, editor hiện màn hình khởi động (`#start`, mã trong `canvas-pane.js`): tạo mới (trang vẽ tự do, lưu đồ làn dọc, sơ đồ bảng CSDL), mở tệp, tiếp tục bản đang làm (tự lưu vào `localStorage` khóa `spcflowchart.autosave` mỗi 4 giây khi có thay đổi), xem ví dụ. Nút "Trang chủ" trên thanh công cụ gọi lại màn hình này. Đặt `window.__noStart = true` trước khi nạp để bỏ qua (dùng khi kiểm tự động).
+- Tab "Vẽ tự do" (`canvas-pane.js`, mô hình `F`): bộ hình bên trái như draw.io (chữ nhật, bo góc, bầu dục, thoi, bình hành, lục giác, tam giác, hình trụ, đám mây, tài liệu, ghi chú, người dùng, bắt đầu hoặc kết thúc, chữ) và đường nối (thẳng, mũi tên, nét đứt, hai đầu, gấp khúc). Bấm hoặc kéo hình vào trang; chọn hình rồi kéo chấm xanh ngoài cạnh để nối; nhấp đúp để gõ chữ; kéo tay nắm đổi cỡ; Shift cộng bấm hoặc kéo khung để chọn nhiều; căn lề, chia đều, lên trước, ra sau; Cmd cộng C, V, D, Z, A; Cmd cộng cuộn thu phóng, Space cộng kéo để di chuyển trang. Xuất JSON (`diagram_type: "spc-freeform"`), SVG, PNG, in PDF. Đây là sơ đồ riêng của editor, không phải sơ đồ archify, nên không qua `finalize`.
+
 ## Ứng dụng macOS (SPC Flowchart) và skill
 
 - `tools/swimlane-editor/mac-app/`: vỏ Swift (WKWebView) bọc `swimlane-editor.html`. Dựng và cài: `node tools/swimlane-editor/build.mjs` rồi `tools/swimlane-editor/mac-app/build.sh --install` (vào `/Applications/SPC Flowchart.app`, bundle `local.sunprime.spcflowchart`, ký ad-hoc, arm64). Vỏ gọi các hàm của editor: `window.spcOpenJson(tên, nội dung)` (mở JSON từ Finder hoặc menu), `window.spcDirty()` (hỏi trước khi thoát), và nhận `spcPrint` (in trang archify bằng hộp in hệ thống).

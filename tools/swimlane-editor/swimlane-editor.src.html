@@ -55,13 +55,40 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #msg:empty{display:none}
 #msg.err{color:var(--danger)}
 body.in-app .bar{padding-top:8px}
+#freeStage{position:absolute;inset:0;display:grid;grid-template-columns:206px 1fr;background:#fff}
+.freepal{border-right:1px solid var(--line);background:var(--bg);overflow:auto;padding:10px 8px 14px}
+.freepal input{width:100%;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:var(--fill);margin-bottom:6px}
+.palh{font-weight:650;font-size:12px;margin:10px 4px 6px;color:var(--text)}
+.palg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pali svg{width:100%;height:34px}
+.pali{padding:3px;border-radius:8px;background:#fff;border:1px solid transparent;box-shadow:none;display:grid;place-items:center;cursor:grab}
+.pali:hover{border-color:var(--accent);background:var(--accent-soft)}
+#freeCanvas{position:relative;overflow:hidden;background:#fff}
+#freeSvg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.swrow{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.sw{width:20px;height:20px;padding:0;border-radius:6px;border:1px solid var(--line);box-shadow:none}
+.swrow input[type=color]{width:26px!important;height:22px;padding:0;border:0;background:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.start{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.startbox{position:relative;width:min(860px,94vw);max-height:92vh;overflow:auto;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.28);padding:28px 30px 30px}
+.startx{position:absolute;right:16px;top:14px;border-radius:50%;width:28px;height:28px;padding:0;color:var(--muted)}
+.startbrand{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.startbrand i{width:52px;height:52px;border-radius:14px;background:linear-gradient(145deg,#5ac8fa,#007aff 55%,#5856d6);box-shadow:0 4px 12px rgba(0,122,255,.4)}
+.startbrand h1{margin:0;font-size:24px;letter-spacing:-.02em}.startbrand p{margin:2px 0 0;color:var(--muted)}
+.sgroup{font-weight:650;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:20px 2px 10px}
+.scards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.scard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
+.scard:hover{transform:translateY(-2px);background:var(--panel);border-color:var(--accent)}
+.scard:disabled{opacity:.45;transform:none;cursor:default;border-color:var(--line)}
+.scard b{font-size:14px}.scard small{color:var(--muted);font-size:12px;line-height:1.35}
+.sicon{width:38px;height:38px;border-radius:11px;color:#fff;display:grid;place-items:center;font-size:20px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="bar">
     <span class="brand"><i></i>SPC Flowchart</span>
-    <span class="tabs"><button id="tFlow" class="on" title="Lưu đồ swimlane">Lưu đồ</button><button id="tErd" title="Bảng cơ sở dữ liệu (ERD)">Bảng CSDL</button></span>
+    <span class="tabs"><button id="tFlow" class="on" title="Lưu đồ swimlane">Lưu đồ</button><button id="tErd" title="Bảng cơ sở dữ liệu (ERD)">Bảng CSDL</button><button id="tFree" title="Trang vẽ tự do với bộ hình như draw.io">Vẽ tự do</button></span>
     <span class="sep"></span>
     <span id="barFlow" style="display:contents">
     <button id="bMode" title="Chuyển giữa sửa và xem như bản archify (thu phóng, tìm, lọc...)">Đang: Chỉnh sửa</button>
@@ -76,6 +103,16 @@ body.in-app .bar{padding-top:8px}
     <span class="sep"></span>
     <button id="bUndo">↶</button><button id="bRedo">↷</button>
     <button id="bNum" title="Đánh số lại nhãn theo thứ tự hàng">1.2.3 Đánh số lại</button>
+    <span class="sep"></span>
+    </span>
+    <span id="barFree" style="display:none">
+    <button id="bFUndo" title="Hoàn tác">↶</button><button id="bFRedo" title="Làm lại">↷</button>
+    <button id="bFDel" title="Xóa đối tượng đang chọn">🗑 Xóa</button>
+    <span class="sep"></span>
+    <button id="bFZoomOut" title="Thu nhỏ">−</button><button id="bFZoomIn" title="Phóng to">＋</button><button id="bFFit" title="Vừa khung">Vừa khung</button>
+    <label title="Hút theo lưới 10 và hiện lưới"><input type="checkbox" id="cFGrid" checked> lưới</label>
+    <span class="sep"></span>
+    <button id="bFPng" title="Tải ảnh PNG của cả trang vẽ">Xuất PNG</button>
     <span class="sep"></span>
     </span>
     <span id="barErd" style="display:none">
@@ -97,6 +134,7 @@ body.in-app .bar{padding-top:8px}
     <button id="bPage" title="Tải trang archify đang xem, dùng được độc lập">Xuất HTML archify</button>
     <button id="bPdf" title="In trang đang xem ra giấy hoặc lưu thành PDF (chọn Lưu dưới dạng PDF trong hộp thoại in)">In PDF</button>
     <button id="bCombo" title="Một trang có cả lưu đồ và sơ đồ bảng, kèm bảng đối chiếu; bấm bước hoặc bảng để thấy phần liên quan ở bên kia">Xuất trang chung</button>
+    <button id="bStart" title="Về màn hình khởi động: tạo mới, mở tệp, tiếp tục">Trang chủ</button>
     <button id="bHtml" title="Tải lại chính trình chỉnh sửa này kèm quy trình hiện tại">Lưu file làm việc</button>
     <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,application/json" hidden>
     </span>
@@ -104,12 +142,24 @@ body.in-app .bar{padding-top:8px}
   <div class="main">
     <div class="stage" id="stage"><iframe id="pv" title="Xem trước archify"></iframe>
       <div id="msg" class="hint"></div>
+      <div id="freeStage" hidden>
+        <div class="freepal"><input id="freeSearch" placeholder="Nhập / để tìm hình" autocomplete="off"><div id="freePal"></div></div>
+        <div id="freeCanvas"><svg id="freeSvg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="freeGrid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="0.8" cy="0.8" r="0.8" fill="#c7c9d1"/></pattern></defs><rect id="freeGridRect" width="100%" height="100%" fill="url(#freeGrid)"/><g id="freeWorld"></g></svg></div>
+      </div>
       <div id="erdStage" hidden><iframe id="erdPv" title="Xem trước archify (bảng CSDL)"></iframe><svg id="erdSvg" hidden xmlns="http://www.w3.org/2000/svg"><g id="erdWorld"></g></svg></div></div>
     <div class="side" id="side"></div>
   </div>
 </div>
+<div id="start" class="start" hidden>
+  <div class="startbox">
+    <button id="startClose" class="startx" title="Đóng">✕</button>
+    <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
+    <div id="startBody"></div>
+  </div>
+</div>
 <script id="seed" type="application/json">__SEED__</script>
 <script id="seedErd" type="application/json" data-tab="flow">__SEED_ERD__</script>
+<script id="seedFree" type="application/json">null</script>
 <script>/*__ARCHIFY_BUNDLE__*/</script>
 <script>
 const SRC = '<!doctype html>\n' + document.documentElement.outerHTML;
@@ -584,10 +634,10 @@ $('bAdd').onclick = () => addStep('step');
 $('bDec').onclick = () => addStep('decision');
 $('bLane').onclick = () => addLane();
 $('bConn').onclick = () => { connectMode = !connectMode; connectFrom = null; say(connectMode ? 'Bấm bước nguồn rồi bước đích (Esc để thoát)' : ''); buttons(); };
-$('bDel').onclick = delSel; $('bUndo').onclick = () => (tab === 'erd' ? erdUndo() : undo()); $('bRedo').onclick = () => (tab === 'erd' ? erdRedo() : redo()); $('bNum').onclick = renumber;
-function save(name, text, type){ try { window.__mark = JSON.stringify([S, E]); } catch (e) {} const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+$('bDel').onclick = delSel; $('bUndo').onclick = () => (tab === 'erd' ? erdUndo() : tab === 'free' ? freeUndo() : undo()); $('bRedo').onclick = () => (tab === 'erd' ? erdRedo() : tab === 'free' ? freeRedo() : redo()); $('bNum').onclick = renumber;
+function save(name, text, type){ try { window.__mark = JSON.stringify([S, E, F]); } catch (e) {} const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 const fname = () => ((S.meta?.title || 'quy-trinh').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'quy-trinh');
-$('bJson').onclick = () => { if (tab === 'erd') return erdExportJson(); save(fname() + '.swimlane.json', JSON.stringify(out(), null, 2), 'application/json'); say('Đã xuất JSON, dùng được với archify finalize swimlane'); };
+$('bJson').onclick = () => { if (tab === 'free') return freeExportJson(); if (tab === 'erd') return erdExportJson(); save(fname() + '.swimlane.json', JSON.stringify(out(), null, 2), 'application/json'); say('Đã xuất JSON, dùng được với archify finalize swimlane'); };
 // ---------- one page with both diagrams ----------
 function combinedPage({ title, flow, erdHtml, links, labels }){
   const byStep = {}, byTable = {};
@@ -628,6 +678,7 @@ function exportCombined(){
 }
 $('bCombo').onclick = exportCombined;
 $('bPdf').onclick = () => {
+  if (tab === 'free'){ freePrint(); say('Trong hộp thoại in, chọn "Lưu dưới dạng PDF" để có tệp PDF'); return; }
   const frame = tab === 'erd' ? $('erdPv') : $('pv');
   if (tab === 'erd' && erdMode !== 'archify'){ say('Bản nháp chưa in được: sửa cho archify vẽ được sơ đồ rồi in', true); return; }
   const native = window.webkit?.messageHandlers?.spcPrint;   // the desktop app prints the archify page itself
@@ -635,12 +686,13 @@ $('bPdf').onclick = () => {
   try { frame.contentWindow.focus(); frame.contentWindow.print(); say('Trong hộp thoại in, chọn "Lưu dưới dạng PDF" để có tệp PDF'); }
   catch (e){ say('Không mở được hộp thoại in: ' + e.message, true); }
 };
-$('bPage').onclick = () => { if (tab === 'erd') return erdExportPage(); save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
+$('bPage').onclick = () => { if (tab === 'free') return freeExportSvg(); if (tab === 'erd') return erdExportPage(); save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
 $('bHtml').onclick = () => {
   const json = JSON.stringify(out()).replace(/</g, '\\u003c'), ej = JSON.stringify(erdOut()).replace(/</g, '\\u003c');
   const html = SRC
     .replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b)
-    .replace(/<script id="seedErd" type="application\/json"[^>]*>[\s\S]*?<\/script>/, () => '<script id="seedErd" type="application/json" data-tab="' + tab + '">' + ej + '<\/script>');
+    .replace(/<script id="seedErd" type="application\/json"[^>]*>[\s\S]*?<\/script>/, () => '<script id="seedErd" type="application/json" data-tab="' + tab + '">' + ej + '<\/script>')
+    .replace(/<script id="seedFree" type="application\/json">[\s\S]*?<\/script>/, () => '<script id="seedFree" type="application/json">' + JSON.stringify(F).replace(/</g, '\\u003c') + '<\/script>');
   save((tab === 'erd' ? erdFile() : fname()) + '.editor.html', html, 'text/html');
   say('Đã lưu file làm việc (lưu đồ và bảng CSDL), mở lại để sửa tiếp');
 };
@@ -650,6 +702,7 @@ async function openJsonText(name, text){   // also called by the desktop app whe
   const f = { name };
   try {
     const j = JSON.parse(text);
+    if (j.diagram_type === 'spc-freeform'){ freeLoad(j); say('Đã mở ' + f.name); return; }
     if (j.diagram_type === 'erd'){ erdLoad(j); say('Đã mở ' + f.name); return; }
     if (j.diagram_type !== 'swimlane') throw new Error('Chỉ mở được file swimlane hoặc erd');
     const before = snap(); S = j; norm(); norm2(); const err = render();
@@ -659,12 +712,13 @@ async function openJsonText(name, text){   // also called by the desktop app whe
 }
 window.spcOpenJson = openJsonText;
 // true when either diagram changed since it was last exported or saved; the desktop app asks before closing
-window.spcDirty = () => { try { return JSON.stringify([S, E]) !== window.__mark; } catch (e) { return false; } };
+window.spcDirty = () => { try { return JSON.stringify([S, E, F]) !== window.__mark; } catch (e) { return false; } };
 
 window.__editor = { get S(){ return S; }, get R(){ return R; }, out, mutate, addStep, addEdge };
 const err0 = render(); if (err0) say(err0, true);
 panel(); buttons();
 /*__ERD_PANE__*/
+/*__CANVAS_PANE__*/
 </script>
 </body>
 </html>

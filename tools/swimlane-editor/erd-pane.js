@@ -866,14 +866,19 @@ function erdPanel() {
 // ---------- tabs / toolbar ----------
 function setTab(t) {
   tab = t;
-  $('tFlow').classList.toggle('on', t === 'flow'); $('tErd').classList.toggle('on', t === 'erd');
-  $('barFlow').style.display = t === 'flow' ? 'contents' : 'none'; $('barErd').style.display = t === 'erd' ? 'contents' : 'none';
-  $('pv').hidden = t !== 'flow'; $('erdStage').hidden = t !== 'erd';
-  document.querySelector('.descbox')?.remove(); $('msg').textContent = ''; $('bPage').textContent = t === 'erd' ? 'Xuất SVG' : 'Xuất HTML archify';
-  if (t === 'erd') { erdDraw(); erdShowMode(erdMode === 'archify'); erdPanel(); erdButtons(); if (!erdFitted) { erdFitted = true; erdFit(); } } else { panel(); buttons(); }
+  for (const [id, name] of [['tFlow', 'flow'], ['tErd', 'erd'], ['tFree', 'free']]) $(id).classList.toggle('on', t === name);
+  $('barFlow').style.display = t === 'flow' ? 'contents' : 'none'; $('barErd').style.display = t === 'erd' ? 'contents' : 'none'; $('barFree').style.display = t === 'free' ? 'contents' : 'none';
+  $('pv').hidden = t !== 'flow'; $('erdStage').hidden = t !== 'erd'; $('freeStage').hidden = t !== 'free';
+  document.querySelector('.descbox')?.remove(); $('msg').textContent = '';
+  $('bPage').textContent = t === 'erd' ? 'Xuất SVG' : t === 'free' ? 'Xuất SVG' : 'Xuất HTML archify';
+  $('bCombo').disabled = t === 'free';
+  if (t === 'erd') { erdDraw(); erdShowMode(erdMode === 'archify'); erdPanel(); erdButtons(); if (!erdFitted) { erdFitted = true; erdFit(); } }
+  else if (t === 'free') { freeDraw(); freePanel(); if (!fFitted) { fFitted = true; if (F.shapes.length) freeFit(); } }
+  else { panel(); buttons(); }
 }
+let fFitted = false;
 let erdFitted = false;
-$('tFlow').onclick = () => setTab('flow'); $('tErd').onclick = () => setTab('erd');
+$('tFlow').onclick = () => setTab('flow'); $('tErd').onclick = () => setTab('erd'); $('tFree').onclick = () => setTab('free');
 $('bTbl').onclick = addTable; $('bAddCol').onclick = () => addCol(); $('bDelE').onclick = delSelErd;
 $('bJsonGrid').onclick = erdExportGrid; $('cAnchor').onchange = $('cText').onchange = () => erdDraw(true);
 $('cSnap').onchange = $('sSnap').onchange = () => { if (erdMode === 'fallback') legacyDraw(); };
@@ -881,4 +886,3 @@ document.querySelectorAll('.al').forEach((b) => { b.onclick = () => erdAlign(b.d
 window.addEventListener('resize', () => { if (tab === 'erd') erdDraw(); });
 window.__erd = { get E() { return E; }, out: erdOut, outGrid: erdOutGrid, issues: erdIssues, linkFK, emut, setTab, load: erdLoad };
 if ($('seedErd').dataset.tab === 'erd') setTab('erd');
-window.__mark = JSON.stringify([S, E]);   // state the desktop app compares against before it closes
