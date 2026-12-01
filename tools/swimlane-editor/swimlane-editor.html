@@ -161,7 +161,7 @@ body.in-app .bar{padding-top:8px}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 1.1.1</p>
+    <p class="startver">Phiên bản 1.2.0</p>
   </div>
 </div>
 <script id="seed" type="application/json">{"schema_version":1,"diagram_type":"swimlane","meta":{"title":"Order Fulfilment Swimlane","output":"examples/swimlane-order-fulfilment-rendered.html","quality_profile":"showcase"},"lanes":[{"id":"customer","label":"Customer"},{"id":"sales","label":"Sales team"},{"id":"warehouse","label":"Warehouse"},{"id":"finance","label":"Finance"},{"id":"issues","label":"Returns","variant":"exception"}],"steps":[{"id":"order","lane":"customer","type":"external","label":"1. Place order","description":"The customer places an order on the web shop or by message.","system":"Web shop, chat"},{"id":"check","lane":"sales","shape":"decision","label":"2. In stock?","description":"Sales checks the available stock for every line of the order.","system":"Stock sheet"},{"id":"confirm","lane":"sales","type":"frontend","label":"3. Confirm order","tag":"customer notified","description":"Sales confirms the order and sends the pick instruction to the warehouse.","system":"Order form"},{"id":"pick","lane":"warehouse","type":"backend","label":"4. Pick and ship","description":"The warehouse picks, packs and ships the goods, then records the stock movement.","system":"Delivery note"},{"id":"invoice","lane":"finance","type":"database","label":"5. Issue invoice","description":"Finance issues the invoice once delivery is confirmed and posts it to the ledger.","system":"Invoice, ledger"},{"id":"return","lane":"issues","type":"security","label":"6. Handle return","description":"A returned or damaged item is booked back into stock and the invoice is adjusted.","system":"Return slip"}],"edges":[{"from":"order","to":"check","label":"order","variant":"emphasis"},{"from":"check","to":"confirm","label":"yes","variant":"default"},{"from":"confirm","to":"pick","label":"pick list","variant":"emphasis"},{"from":"pick","to":"invoice","label":"delivered","variant":"default"},{"from":"pick","to":"return","label":"returned","variant":"security"}],"cards":[{"dot":"emerald","title":"How to read it","items":["Each column is one role and time runs top to bottom","The description beside a row explains the step in that row"]}]}</script>
@@ -58240,7 +58240,7 @@ function edgePts(e) {
     for (let i = 0; i <= 24; i++) { const t = i / 24, u = 1 - t; out.push({ x: u * u * u * A.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * B.x, y: u * u * u * A.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * B.y }); }
     return out;
   }
-  if (e.kind !== 'elbow') return [A, B];
+  if (e.kind !== 'elbow') return e.kind !== 'curved' && e.wp?.length ? [A, ...e.wp, B] : [A, B];   // a straight line may bend at waypoints
   const dom = (P, Q) => (Math.abs(Q.x - P.x) >= Math.abs(Q.y - P.y) ? (Q.x >= P.x ? 'r' : 'l') : (Q.y >= P.y ? 'b' : 't'));
   const sa = A.side || dom(A, B), sb = B.side || dom(B, A);
   const ha = sa === 'l' || sa === 'r', hb = sb === 'l' || sb === 'r';
@@ -58371,6 +58371,11 @@ function freeOverlay() {
   for (const id of fSel) {
     const e = fEdge(id); if (!e) continue;
     for (const k of ['a', 'b']) { const p = endPt(e, k); o += `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#fff" stroke="#007aff" stroke-width="2" data-eend="${e.id}:${k}"/>`; }
+    if (e.kind === 'straight' || !e.kind) {   // waypoint handles: round = existing point, small diamond = drag to add one
+      const pts = edgePts(e);
+      for (let i = 0; i < pts.length - 1; i++) { const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2; o += `<rect x="${mx - 4}" y="${my - 4}" width="8" height="8" transform="rotate(45 ${mx} ${my})" fill="#fff" stroke="#007aff" stroke-width="1.5" opacity=".8"/>`; }
+      for (const q of e.wp || []) o += `<circle cx="${q.x}" cy="${q.y}" r="5" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`;
+    }
     const bh = bendHandle(e); if (bh) o += `<rect x="${bh.x - 5}" y="${bh.y - 5}" width="10" height="10" rx="2" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`;
   }
   if (fDrag?.kind === 'band') o += `<rect x="${Math.min(fDrag.x0, fDrag.x)}" y="${Math.min(fDrag.y0, fDrag.y)}" width="${Math.abs(fDrag.x - fDrag.x0)}" height="${Math.abs(fDrag.y - fDrag.y0)}" fill="#007aff" fill-opacity=".1" stroke="#007aff" stroke-dasharray="5 3" pointer-events="none"/>`;
@@ -58537,8 +58542,14 @@ function fworld(ev) { const r = $('freeSvg').getBoundingClientRect(); return [(e
 function fhit(x, y) {
   const k = 1 / fvp.k;
   for (const id of fSel) {
-    const e = fEdge(id); if (!e) continue;
+    const e = fEdge(id); if (!e) continue; let hitW = null;
     for (const kk of ['a', 'b']) { const p = endPt(e, kk); if (Math.hypot(x - p.x, y - p.y) < 9 * k) return { t: 'eend', id, k: kk }; }
+    if (e.kind === 'straight' || !e.kind) {
+      (e.wp || []).forEach((q, i) => { if (!hitW && Math.hypot(x - q.x, y - q.y) < 9 * k) hitW = { t: 'ewp', id, i }; });
+      if (hitW) return hitW;
+      const pts = edgePts(e);
+      for (let i = 0; i < pts.length - 1; i++) { const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2; if (Math.hypot(x - mx, y - my) < 8 * k) return { t: 'emid', id, i }; }
+    }
     const bh = bendHandle(e); if (bh && Math.hypot(x - bh.x, y - bh.y) < 9 * k) return { t: 'ebend', id, horizontal: bh.horizontal, curve: bh.curve };
   }
   const sel = [...fSel].map(fShape).filter(Boolean);
@@ -58564,6 +58575,12 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     if (!h) { if (!ev.shiftKey && fSel.size) { fSel = new Set(); freePanel(); } fDrag = { kind: 'band', x0: x, y0: y, x, y, base: ev.shiftKey ? [...fSel] : [] }; freeDraw(); return; }
     if (h.t === 'eend') { fDrag = { kind: 'eend', id: h.id, k: h.k, before: fSnap(), moved: false }; return; }
     if (h.t === 'rotate') { fDrag = { kind: 'rotate', id: h.id, before: fSnap(), moved: false }; return; }
+    if (h.t === 'ewp' && ev.altKey) { fmut(() => { const e = fEdge(h.id); e.wp.splice(h.i, 1); if (!e.wp.length) delete e.wp; }, true); return; }   // Alt + click removes a waypoint
+    if (h.t === 'ewp' || h.t === 'emid') {
+      const before = fSnap(), e = fEdge(h.id);
+      if (h.t === 'emid') { e.wp = e.wp || []; e.wp.splice(h.i, 0, { x: fsnap(x), y: fsnap(y) }); }
+      fDrag = { kind: 'ewp', id: h.id, i: h.t === 'emid' ? h.i : h.i, before, moved: h.t === 'emid' }; freeDraw(); return;
+    }
     if (h.t === 'ebend') { fDrag = { kind: 'ebend', id: h.id, horizontal: h.horizontal, curve: h.curve, before: fSnap(), moved: false }; return; }
     if (h.t === 'resize') { const s = fShape(h.id); fDrag = { kind: 'resize', id: h.id, h: h.h, o: { x: s.x, y: s.y, w: s.w, h: s.h }, before: fSnap(), moved: false }; return; }
     if (h.t === 'port') { fDrag = { kind: 'edge', from: { shape: h.id, port: h.p }, x0: x, y0: y, moved: false }; return; }
@@ -58599,6 +58616,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
       if (a % 360) s0.rot = a % 360; else delete s0.rot;
       freeDraw(); return;
     }
+    if (d.kind === 'ewp') { d.moved = true; fEdge(d.id).wp[d.i] = { x: fsnap(x), y: fsnap(y) }; freeDraw(); return; }
     if (d.kind === 'ebend') { d.moved = true; if (d.curve) fEdge(d.id).cp = { x: fsnap(x), y: fsnap(y) }; else fEdge(d.id).bend = fsnap(d.horizontal ? y : x); freeDraw(); return; }
     if (d.kind === 'resize') {
       d.moved = true; const s = fShape(d.id), o = d.o; let { x: nx, y: ny, w: nw, h: nh } = o;
@@ -58632,7 +58650,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
       fSel = expandGroups([...d.base, ...hit, ...hitE]); freeDraw(); freePanel(); return;
     }
     const commit = () => { fHist.push(d.before); if (fHist.length > 150) fHist.shift(); fFut = []; autosave(); freeDraw(); freePanel(); };
-    if (['move', 'moveE', 'resize', 'rotate', 'ebend'].includes(d.kind)) { if (d.moved) commit(); else freeDraw(); return; }
+    if (['move', 'moveE', 'resize', 'rotate', 'ebend', 'ewp'].includes(d.kind)) { if (d.moved) commit(); else freeDraw(); return; }
     if (d.kind === 'edge') {
       if (!d.moved) { freeDraw(); return; }
       const t = fhit(x, y), tgt = t && (t.t === 'shape' || t.t === 'port') ? fShape(t.id) : null, id = fNewId('e');
@@ -58784,7 +58802,7 @@ function freePanel0() {
   }
 }
 function bindFree(p, id) {
-  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; } });
+  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; delete o.wp; } });
   p.querySelectorAll('[data-f]').forEach((el) => {
     const f = el.dataset.f;
     if (el.classList.contains('sw')) { el.onclick = () => set(f, el.dataset.v); return; }
@@ -58848,6 +58866,7 @@ function drawioPage(pg) {
       if (end.shape && byId[end.shape]) { const [px, py] = PORTXY[end.port]; st += `${exit}X=${px};${exit}Y=${py};`; }
       else pts += `<mxPoint x="${Math.round(end.x)}" y="${Math.round(end.y)}" as="${a}Point"/>`;
     }
+    if (e.wp?.length) pts += '<Array as="points">' + e.wp.map((q) => `<mxPoint x="${Math.round(q.x)}" y="${Math.round(q.y)}"/>`).join('') + '</Array>';
     cells += `<mxCell id="${e.id}" value="${xmlAttr(e.label || '')}" style="${xmlAttr(st)}" edge="1" parent="${lid(e)}"${e.a.shape && byId[e.a.shape] ? ` source="${e.a.shape}"` : ''}${e.b.shape && byId[e.b.shape] ? ` target="${e.b.shape}"` : ''}><mxGeometry relative="1" as="geometry">${pts}</mxGeometry></mxCell>`;
   }
   return `<diagram id="${xmlAttr(pg.id || 'p1')}" name="${xmlAttr(pg.name || 'Trang')}"><mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" page="0" math="0" shadow="0"><root>${cells}</root></mxGraphModel></diagram>`;
@@ -58909,6 +58928,7 @@ function drawioModelToPage(model, name) {
     }
     for (const k of ['a', 'b']) delete ends[k].target;
     edges.push({ lyName: lname(layerOf(c)), id: 'e' + en++, a: ends.a, b: ends.b, kind: o.curved === '1' ? 'curved' : /orthogonal|elbow/i.test(o.edgeStyle || '') ? 'elbow' : 'straight', arrow: o.endArrow === 'none' ? (o.startArrow && o.startArrow !== 'none' ? 'none' : 'none') : (o.startArrow && o.startArrow !== 'none' ? 'both' : 'end'), dash: o.dashed === '1', color: o.strokeColor || '#1d1d1f', sw: +o.strokeWidth || 1.6, ...(htmlText(c.getAttribute('value')) ? { label: htmlText(c.getAttribute('value')) } : {}) });
+    { const ne = edges[edges.length - 1], wps = [...(g?.querySelectorAll('Array[as="points"] > mxPoint') || [])].map((q) => ({ x: Math.round(+q.getAttribute('x') || 0), y: Math.round(+q.getAttribute('y') || 0) })); if (wps.length && ne.kind === 'straight') ne.wp = wps; }
   }
   const layers = layerCells.map((c, i) => ({ name: c.getAttribute('value') || 'Lớp ' + (i + 1), hide: c.getAttribute('visible') === '0', lock: /locked=1/.test(c.getAttribute('style') || '') }));
   return { id: 'p' + Math.random().toString(36).slice(2, 7), name: name || 'Trang', shapes, edges, layers };
