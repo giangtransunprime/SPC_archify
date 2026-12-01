@@ -121,6 +121,12 @@
         "origin": {
           "$ref": "common.schema.json#/$defs/point"
         },
+        "anchor": {
+          "enum": [
+            "column"
+          ],
+          "description": "column: a relationship ends on the row of the column it joins (the foreign key and the column it references) instead of the middle of the table edge."
+        },
         "gapX": {
           "type": "number",
           "minimum": 0

@@ -583,7 +583,55 @@ const bandKey = (entity) => (
     : `p${Math.round(entity.x || 0)},${Math.round(entity.y || 0)}`
 );
 
+// `layout.anchor: "column"` lands a line on the row of the column it joins
+// instead of the middle of the table edge. The columns come from the foreign
+// key: the referencing table's `fk` column and the column it `references`. A
+// relationship with no such key keeps the edge anchor, and so does one that
+// leaves a top or bottom side (two tables stacked in one column). Ends that
+// meet the same row are spread a few units so their glyphs do not overlap.
+const columnAnchored = er.layout?.anchor === 'column';
+const columnPins = new Map();
+if (columnAnchored) {
+  const rowOf = (entity, name) => entity.attributes.findIndex((attribute) => attribute.name === name);
+  const joined = (relationship) => {
+    const referencing = (entity, other) => {
+      const index = entity.attributes.findIndex((attribute) => typeof attribute.references === 'string' && attribute.references.startsWith(`${other.id}.`));
+      return index < 0 ? null : { column: index, target: entity.attributes[index].references.slice(other.id.length + 1) };
+    };
+    const from = entities.get(relationship.from);
+    const to = entities.get(relationship.to);
+    if (!from || !to) return null;
+    const direct = referencing(from, to);
+    if (direct) return { from: direct.column, to: rowOf(to, direct.target) };
+    const reverse = referencing(to, from);
+    return reverse ? { from: rowOf(from, reverse.target), to: reverse.column } : null;
+  };
+  for (const relationship of relationships) {
+    const rows = joined(relationship);
+    if (rows && rows.from >= 0 && rows.to >= 0) columnPins.set(relationship, rows);
+  }
+}
+const columnRowCenter = (entity, row) => entity.y + metrics.headerH + entity.sublabelHeight + row * metrics.rowH + metrics.rowH / 2;
+const COLUMN_PORT_STEP = 7;
+function columnPort(relationship, endpoint, side) {
+  const pin = columnPins.get(relationship);
+  if (!pin || (side !== 'left' && side !== 'right')) return null;
+  const entityId = endpoint === 'from' ? relationship.from : relationship.to;
+  const row = endpoint === 'from' ? pin.from : pin.to;
+  const crowd = [];
+  for (const [other, rows] of columnPins) {
+    for (const end of ['from', 'to']) {
+      const id = end === 'from' ? other.from : other.to;
+      if (id === entityId && (end === 'from' ? rows.from : rows.to) === row) crowd.push({ other, end });
+    }
+  }
+  const slot = crowd.findIndex((entry) => entry.other === relationship && entry.end === endpoint);
+  const shift = crowd.length > 1 ? (slot - (crowd.length - 1) / 2) * COLUMN_PORT_STEP : 0;
+  return columnRowCenter(entities.get(entityId), row) + shift;
+}
+
 const { ports, pathFor, inferredSides, connectionEndpointSide } = createRouter(entities, relationships, {
+  portFor: columnAnchored ? (relationship, endpoint, side) => columnPort(relationship, endpoint, side) : null,
   // Horizontal-first, like every other non-architecture type: a relationship
   // leaves and enters on the left/right when the tables sit side by side and
   // only falls back to a top/bottom port when they share a column. The shared
@@ -684,6 +732,7 @@ const isHorizontalSide = (side) => (side === 'left' || side === 'right');
 
 function relationshipAutoRouted(relationship) {
   return renderableRelationship(relationship)
+    && !columnPins.has(relationship)
     && !relationship.via
     && (!relationship.route || relationship.route === 'auto')
     && relationship.channelX === undefined

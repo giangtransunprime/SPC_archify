@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "erd",
   "meta": { "title": "Sales mart with source notes", "output": "sales-notes.html" },
-  "layout": { "mode": "grid" },
+  "layout": { "mode": "grid", "anchor": "column" },
   "entities": [
     {
       "id": "dim_product", "label": "dim_product", "row": 0, "col": 0, "width": 280,

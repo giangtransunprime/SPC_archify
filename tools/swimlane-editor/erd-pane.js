@@ -497,6 +497,7 @@ function erdOut() {
   o.meta ||= {}; if (!o.meta.title) o.meta.title = 'Sơ đồ CSDL';
   o.meta.output = (slug(o.meta.title).toLowerCase() || 'erd') + '.html';
   delete o.meta.locale;
+  if ($('cAnchor')?.checked) o.layout = { mode: 'grid', anchor: 'column' };   // every table has a pos, so the grid only switches on the anchor option
   const mx = Math.min(...o.entities.map((t) => t.pos[0])), my = Math.min(...o.entities.map((t) => t.pos[1])); // archify wants a positive canvas
   const dx = mx < 32 ? 40 - mx : 0, dy = my < 32 ? 40 - my : 0;
   for (const t of o.entities) {
@@ -546,7 +547,7 @@ function erdOutGrid() {
   const plan = erdGridPlan(); if (plan.errors.length) return { errors: plan.errors };
   const o = erdOut();
   for (const t of o.entities) { const m = tbl(t.id); delete t.pos; t.row = plan.row.get(t.id); t.col = plan.col.get(t.id); if (m.tag) t.tag = m.tag; }
-  o.layout = { mode: 'grid' };
+  o.layout = { mode: 'grid', ...($('cAnchor')?.checked ? { anchor: 'column' } : {}) };
   try { ArchifyBrowser.buildErdPage(o); } catch (e) { return { errors: ['archify không vẽ được bố cục lưới này: ' + ArchifyBrowser.diagnosticsOf(e).join(' | ')] }; }
   return { out: o };
 }
@@ -665,7 +666,7 @@ function setTab(t) {
 let erdFitted = false;
 $('tFlow').onclick = () => setTab('flow'); $('tErd').onclick = () => setTab('erd');
 $('bTbl').onclick = addTable; $('bAddCol').onclick = () => addCol(); $('bDelE').onclick = delSelErd;
-$('bJsonGrid').onclick = erdExportGrid; $('bFit').onclick = erdFit; $('bArr').onclick = autoArrange;
+$('bJsonGrid').onclick = erdExportGrid; $('cAnchor').onchange = () => erdDraw(true); $('bFit').onclick = erdFit; $('bArr').onclick = autoArrange;
 window.addEventListener('resize', () => { if (tab === 'erd') erdDraw(); });
 window.__erd = { get E() { return E; }, out: erdOut, outGrid: erdOutGrid, issues: erdIssues, linkFK, emut, setTab, load: erdLoad };
 if ($('seedErd').dataset.tab === 'erd') setTab('erd');

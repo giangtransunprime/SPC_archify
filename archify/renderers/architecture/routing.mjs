@@ -41,6 +41,11 @@ import { shortestOrthogonalGridRoute } from '../shared/route-quality.mjs';
  *   endpoint side of a relationship whose author did not pin one, for a type
  *   that reads its layout on a different axis than architecture's row fan-out;
  *   an endpoint this hook leaves undefined keeps the shared inference
+ * @param {(conn: object, endpoint: 'from'|'to', side: string) => number|null|undefined} [options.portFor]
+ *   a caller may pin where a relationship meets a left/right/top/bottom side:
+ *   the returned value is the coordinate along that side (y for left/right, x
+ *   for top/bottom). Anything else keeps the automatic port. The ERD renderer
+ *   uses it to land a line on the row of the column it joins.
  * @param {number} [options.maxPortSpacing] widest spacing the automatic port
  *   spread may use on a shared side; a type whose endpoint glyphs are taller
  *   than the default raises this so two symbols never draw over each other
@@ -80,6 +85,7 @@ export function createRouter(components, connections = [], {
   distinctAutomaticPorts = false,
   preferReadableRoutes = false,
   sideFor = null,
+  portFor = null,
   maxPortSpacing = null,
   preferredCandidates = null,
   compositionFloors = true,
@@ -796,6 +802,13 @@ export function createRouter(components, connections = [], {
     );
   }
 
+  // A caller-pinned port is owned geometry: the straightening and slot-probing
+  // passes below would move it back to a corner or a lane.
+  function hasPinnedPort(conn) {
+    return Boolean(portFor) && ['from', 'to'].some((endpoint) => ['left', 'right', 'top', 'bottom']
+      .some((side) => Number.isFinite(portFor(conn, endpoint, side))));
+  }
+
   function hasAuthoredLabelPlacement(conn) {
     return ['labelAt', 'labelDx', 'labelDy', 'labelSegment']
       .some((field) => conn?.[field] !== undefined);
@@ -846,12 +859,19 @@ export function createRouter(components, connections = [], {
     const inferred = inferredConnectionSides(conn);
     const { fromSide, toSide } = sides;
     const legacyPorts = fromSide === inferred.fromSide && toSide === inferred.toSide ? automaticPorts.get(conn) : null;
-    const source = distinctAutomaticPorts
+    const pinned = (entry, endpoint, side) => {
+      const value = portFor?.(conn, endpoint, side);
+      if (!Number.isFinite(value)) return entry;
+      const point = [...entry.point];
+      point[side === 'left' || side === 'right' ? 1 : 0] = value;
+      return { ...entry, point, spread: true };
+    };
+    const source = pinned(distinctAutomaticPorts
       ? automaticEndpoint(conn, 'from', from, fromSide, inferred.fromSide)
-      : { point: legacyPorts?.from || anchor(from, fromSide), spread: Boolean(legacyPorts?.from) };
-    const target = distinctAutomaticPorts
+      : { point: legacyPorts?.from || anchor(from, fromSide), spread: Boolean(legacyPorts?.from) }, 'from', fromSide);
+    const target = pinned(distinctAutomaticPorts
       ? automaticEndpoint(conn, 'to', to, toSide, inferred.toSide)
-      : { point: legacyPorts?.to || anchor(to, toSide), spread: Boolean(legacyPorts?.to) };
+      : { point: legacyPorts?.to || anchor(to, toSide), spread: Boolean(legacyPorts?.to) }, 'to', toSide);
     const ports = { from: source.spread, to: target.spread };
     const { start, end } = alignFacingPorts(
       conn,
@@ -1235,7 +1255,7 @@ export function createRouter(components, connections = [], {
       function improveComplexRoutes(onlyCrossings = false) {
         for (const entry of resolvedRoutes) {
           const { conn } = entry;
-          if (jointlyImproved.has(conn) || typeOwned.has(conn) || hasAuthoredRouteGeometry(conn) || hasAuthoredLabelPlacement(conn)) continue;
+          if (jointlyImproved.has(conn) || typeOwned.has(conn) || hasAuthoredRouteGeometry(conn) || hasAuthoredLabelPlacement(conn) || hasPinnedPort(conn)) continue;
           const others = resolvedRoutes.filter((other) => other !== entry);
           // Preserve uncomplicated routes and their established inferred sides.
           // Spend the comparison budget where the complete scene has a reading
@@ -1290,7 +1310,7 @@ export function createRouter(components, connections = [], {
         for (const entry of resolvedRoutes) {
           const { conn } = entry;
           if (entry.points.length < 4 || jointlyImproved.has(conn) || typeOwned.has(conn)
-              || hasAuthoredRouteGeometry(conn) || hasAuthoredLabelPlacement(conn)) continue;
+              || hasAuthoredRouteGeometry(conn) || hasAuthoredLabelPlacement(conn) || hasPinnedPort(conn)) continue;
           const from = components.get(conn.from);
           const to = components.get(conn.to);
           const facing = from.x + from.width <= to.x ? { fromSide: 'right', toSide: 'left' }
@@ -1340,7 +1360,7 @@ export function createRouter(components, connections = [], {
         // corridor, even though the local candidate was cheaper.
         for (const entry of resolvedRoutes) {
           const { conn } = entry;
-          if (jointlyImproved.has(conn) || typeOwned.has(conn) || hasAuthoredRouteGeometry(conn) || hasAuthoredLabelPlacement(conn)) continue;
+          if (jointlyImproved.has(conn) || typeOwned.has(conn) || hasAuthoredRouteGeometry(conn) || hasAuthoredLabelPlacement(conn) || hasPinnedPort(conn)) continue;
           const others = resolvedRoutes.filter((other) => other !== entry);
           if (entry.points.length <= 4 && crossingCount(conn, entry.points, others) === 0) continue;
           let best = null;
@@ -1386,7 +1406,7 @@ export function createRouter(components, connections = [], {
         for (const entry of resolvedRoutes) {
           const { conn } = entry;
           if (entry.points.length < 4 || jointlyImproved.has(conn) || typeOwned.has(conn)
-              || hasAuthoredRouteGeometry(conn) || hasAuthoredLabelPlacement(conn)) continue;
+              || hasAuthoredRouteGeometry(conn) || hasAuthoredLabelPlacement(conn) || hasPinnedPort(conn)) continue;
           const others = resolvedRoutes.filter((other) => other !== entry);
           const labels = reservedLabels.filter((label) => label.conn !== conn);
           const crossingsBefore = crossingCount(conn, entry.points, others);

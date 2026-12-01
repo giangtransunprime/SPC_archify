@@ -76,6 +76,13 @@ its tallest, so boxes in one band line up without hand measurement and an empty
 index leaves a routing channel. `pos` overrides the cell for a bounded
 exception.
 
+`layout.anchor: "column"` lands each line on the row of the column it joins: the
+referencing table's `fk` column and the column named in `references`. Without it
+a line meets the middle of the table edge. A relationship with no foreign key
+keeps the edge anchor, as does one that leaves the top or bottom of a table, and
+a relationship anchored to a column is not bundled into a trunk. Ends that meet
+the same row are spread by a few units so their cardinality glyphs stay apart.
+
 Relationships route through the orthogonal router the other typed renderers use
 (`../architecture/routing.mjs`), so the same contracts apply: automatic port
 spreading on a shared entity, the endpoint-side contract, the route-rhythm
