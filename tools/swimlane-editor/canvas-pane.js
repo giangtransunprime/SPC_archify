@@ -895,11 +895,13 @@ function buildStart() {
     <div class="scards">
       <button class="scard" id="sOpen"><span class="sicon" style="background:linear-gradient(145deg,#8e8e93,#636366)">↥</span><b>Mở tệp…</b><small>Tệp JSON của lưu đồ, bảng CSDL hoặc trang vẽ</small></button>
       <button class="scard" id="sResume"${saved ? '' : ' disabled'}><span class="sicon" style="background:linear-gradient(145deg,#30d158,#248a3d)">↺</span><b>Tiếp tục dự án gần nhất</b><small>${saved ? 'Lần lưu tự động: ' + esc(when) + ' (' + (names[saved.tab] || 'sơ đồ') + ')' : 'Chưa có bản nào'}</small></button>
+      <button class="scard" id="sLib"><span class="sicon" style="background:linear-gradient(145deg,#64d2ff,#0a84ff)">▤</span><b>Kho mẫu</b><small>Mẫu theo nhóm cấp 1, 2, 3 để dùng lại cho nhanh</small></button>
       <button class="scard" id="sDemo"><span class="sicon" style="background:linear-gradient(145deg,#ff6482,#ff375f)">✦</span><b>Xem ví dụ</b><small>Quy trình giao hàng và mô hình Dim - Fact</small></button>
     </div>`;
   $('startBody').querySelectorAll('[data-new]').forEach((b) => { b.onclick = () => startNew(b.dataset.new); });
   $('sOpen').onclick = () => { hideStart(); window.__openAsProject = true; $('fLoad').click(); };
   $('sDemo').onclick = () => { hideStart(); openDemo(); };
+  $('sLib').onclick = () => openLibrary();
   $('sResume').onclick = async () => { const r = (await recentProjects())[0]; if (r) { hideStart(); await openProject(r.id); } };
   fillRecent(); recentProjects().then((l) => { const b = $('sResume'); if (b && l[0]) { b.disabled = false; b.querySelector('small').textContent = 'Dự án "' + l[0].name + '", lưu ' + new Date(l[0].updated).toLocaleString('vi-VN'); } else if (b) { b.disabled = true; b.querySelector('small').textContent = 'Chưa có dự án nào được lưu'; } });
 }

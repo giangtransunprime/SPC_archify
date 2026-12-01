@@ -70,10 +70,36 @@ async function saveSheet(f, j, s, note) {
 }
 const sanitize = (s) => String(s).replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'x';
 
+// ---------- template library: the same file the app uses ----------
+const NO_CAT = 'Chưa phân loại';
+function libPath() {
+  if (process.env.SPC_FLOWCHART_LIBRARY) return abs(process.env.SPC_FLOWCHART_LIBRARY);
+  return process.platform === 'darwin' ? path.join(os.homedir(), 'Library/Application Support/SPC Flowchart/library.json') : path.join(os.homedir(), '.config/spc-flowchart/library.json');
+}
+function readLib() {
+  let lib = { version: 1, cats: [], templates: [] };
+  try { const j = JSON.parse(fs.readFileSync(libPath(), 'utf8')); if (Array.isArray(j.templates)) lib = j; } catch { /* no library yet */ }
+  lib.cats = Array.isArray(lib.cats) ? lib.cats : [];
+  for (const t of lib.templates) for (let i = 1; i <= t.path.length; i++) addCat(lib, t.path.slice(0, i));
+  return lib;
+}
+function writeLib(lib) { const f = libPath(); fs.mkdirSync(path.dirname(f), { recursive: true }); const tmp = f + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(lib, null, 1)); fs.renameSync(tmp, f); }
+const sameP = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const startsP = (p, pre) => pre.length <= p.length && pre.every((x, i) => x === p[i]);
+function addCat(lib, p) { for (let i = 1; i <= p.length; i++) if (!lib.cats.some((c) => sameP(c, p.slice(0, i)))) lib.cats.push(p.slice(0, i)); }
+const normCat = (c) => { const p = (Array.isArray(c) ? c : String(c || '').split('>')).map((x) => String(x).trim()).filter(Boolean).slice(0, 3); return p.length ? p : [NO_CAT]; };
+function findTemplate(lib, key) {
+  const k = String(key).toLowerCase(), byId = lib.templates.find((t) => t.id === key); if (byId) return byId;
+  const exact = lib.templates.filter((t) => t.name.toLowerCase() === k); if (exact.length === 1) return exact[0];
+  const part = lib.templates.filter((t) => t.name.toLowerCase().includes(k)); if (part.length === 1) return part[0];
+  throw new Error(part.length > 1 || exact.length > 1 ? 'Nhiều mẫu khớp "' + key + '": ' + (exact.length ? exact : part).map((t) => t.id + ' ' + t.name).join('; ') + '. Dùng id.' : 'Không thấy mẫu "' + key + '". Dùng spc_library_list để tìm.');
+}
+const tplKinds = (t) => [...new Set(t.sheets.map((s) => s.kind))].join('+');
+
 // ---------- the guide (kept short on purpose) ----------
 const GUIDE = {
   all: `SPC Flowchart: dự án = tệp .spcproj.json gồm nhiều tab. Mỗi tab có kind: flow (lưu đồ làn dọc), erd (bảng CSDL), free (vẽ tự do, chỉ chỉnh được trong app).
-Quy trình làm việc nhanh: spc_project_create -> spc_flow_add_steps / spc_flow_connect hoặc spc_erd_add_tables -> spc_validate -> spc_export -> spc_open.
+Kho mẫu (nhóm cấp 1-2-3, dùng chung với app): spc_library_list để tìm, spc_library_use để dùng, spc_library_save để lưu thành mẫu.\nQuy trình làm việc nhanh: spc_project_create -> spc_flow_add_steps / spc_flow_connect hoặc spc_erd_add_tables -> spc_validate -> spc_export -> spc_open.
 Tab chọn bằng số thứ tự (0, 1...) hoặc tên; bỏ trống là tab đang xem. Hỏi spc_guide topic=flow|erd|free|export để xem chi tiết từng loại.`,
   flow: `flow (swimlane): lanes[{id,label}], steps[{id,lane,row,label,shape?,description?,cells?,tables?}], edges[{from,to,label?}].
 shape: step (mặc định) | decision | terminator (bước đầu và cuối) | subprocess. row là số hàng, tăng dần từ 1. Mỗi bước nằm đúng 1 làn.
@@ -210,6 +236,36 @@ const TOOLS = [
       const txt = (r.stdout || '') + (r.stderr || ''); let ok = r.status === 0; return { text: (ok ? 'Qua đủ 4 cổng. ' : 'Chưa qua. ') + `Kết quả ở ${dir}. ` + txt.slice(-600), isError: !ok };
     } },
   { name: 'spc_export', description: 'Xuất dự án ra HTML (một tệp, nhiều tab có thanh chọn) hoặc PDF (chọn tab, khổ giấy, lề, hướng). Tab vẽ tự do bị bỏ qua (xuất trong app).', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, format: { type: 'string', enum: ['html', 'pdf'] }, tabs: { type: 'array', items: {}, description: 'Danh sách tab cần xuất; bỏ trống là tất cả.' }, out_dir: { type: 'string' }, paper: { type: 'string', enum: ['A5', 'A4', 'A3', 'A2', 'Letter', 'Legal', 'Tabloid'] }, width_mm: { type: 'number' }, height_mm: { type: 'number' }, orientation: { type: 'string', enum: ['landscape', 'portrait'] }, margin_mm: { type: 'number' } } }, run: doExport },
+  { name: 'spc_library_list', description: 'Xem kho mẫu: cây nhóm cấp 1-2-3 (kèm số mẫu) và danh sách mẫu khớp. Lọc theo query (tên, ghi chú, nhóm), category (ví dụ ["Nhân sự","Chấm công"]) hoặc kind (flow|erd|free).', inputSchema: { type: 'object', properties: { query: { type: 'string' }, category: { type: 'array', items: { type: 'string' } }, kind: { type: 'string', enum: ['flow', 'erd', 'free'] } } },
+    run: async (a) => {
+      const lib = readLib(), cat = a.category || [], q = (a.query || '').toLowerCase();
+      const hit = lib.templates.filter((t) => startsP(t.path, cat) && (!a.kind || t.sheets.some((s) => s.kind === a.kind)) && (!q || (t.name + ' ' + (t.note || '') + ' ' + t.path.join(' ')).toLowerCase().includes(q)));
+      const tree = lib.cats.slice().sort((x, y) => x.join('>').localeCompare(y.join('>'), 'vi')).map((c) => '  '.repeat(c.length - 1) + c[c.length - 1] + ' (' + lib.templates.filter((t) => startsP(t.path, c)).length + ')').join('\n');
+      return { text: `Kho mẫu ${libPath()}\n${tree || '(chưa có nhóm)'}\n\nMẫu khớp (${hit.length}):\n` + (hit.slice(0, 50).map((t) => `${t.id} | ${t.name} | ${t.path.join(' > ')} | ${tplKinds(t)} ${t.sheets.length} tab${t.note ? ' | ' + t.note.slice(0, 80) : ''}`).join('\n') || '(không có)') };
+    } },
+  { name: 'spc_library_save', description: 'Lưu một tab (hoặc cả dự án) thành mẫu trong kho, kèm nhóm cấp 1-2-3 (tự tạo nhóm mới nếu chưa có). category: ["Nhân sự","Chấm công","Tăng ca"], có thể chỉ 1 hoặc 2 cấp.', inputSchema: { type: 'object', required: ['path', 'name'], properties: { path: pathProp, tab: tabProp, scope: { type: 'string', enum: ['tab', 'project'] }, name: { type: 'string' }, category: { type: 'array', items: { type: 'string' } }, note: { type: 'string' } } },
+    run: async (a) => {
+      const { j } = readProject(a.path), list = a.scope === 'project' ? j.sheets : [pickSheet(j, a.tab)], lib = readLib(), p = normCat(a.category);
+      const t = { id: uid('t'), name: a.name, path: p, note: a.note || '', created: Date.now(), sheets: list.map((s) => ({ title: s.title, kind: s.kind, data: JSON.parse(JSON.stringify(s.data)) })) };
+      lib.templates.push(t); addCat(lib, p); writeLib(lib); return { text: `Đã lưu mẫu "${a.name}" (${t.id}) vào ${p.join(' > ')}: ${list.length} tab.` };
+    } },
+  { name: 'spc_library_use', description: 'Dùng mẫu trong kho: mode=new tạo tệp dự án mới từ mẫu (path là tệp mới), mode=add thêm các tab của mẫu vào dự án có sẵn. template là id hoặc tên mẫu.', inputSchema: { type: 'object', required: ['template', 'path'], properties: { template: { type: 'string' }, path: pathProp, mode: { type: 'string', enum: ['new', 'add'] }, name: { type: 'string' } } },
+    run: async (a) => {
+      const lib = readLib(), t = findTemplate(lib, a.template), sheets = t.sheets.map((s) => ({ title: s.title, kind: s.kind, data: JSON.parse(JSON.stringify(s.data)) }));
+      if ((a.mode || 'new') === 'add') { const { f, j } = readProject(a.path); j.sheets.push(...sheets); j.active = j.sheets.length - sheets.length; writeProject(f, j); return { text: `Đã thêm ${sheets.length} tab từ mẫu "${t.name}" vào ${f}.` }; }
+      let f = abs(a.path); if (!/\.spcproj\.json$/.test(f)) f = f.replace(/\.json$/, '') + '.spcproj.json';
+      if (fs.existsSync(f)) return { text: 'Tệp đã có: ' + f + '. Dùng mode=add hoặc đổi tên.', isError: true };
+      fs.mkdirSync(path.dirname(f), { recursive: true }); writeProject(f, { diagram_type: 'spc-project', version: 1, name: a.name || t.name, active: 0, sheets });
+      return { text: `Đã tạo ${f} từ mẫu "${t.name}" (${sheets.length} tab).` };
+    } },
+  { name: 'spc_library_organize', description: 'Sắp xếp kho mẫu: add_category (tạo nhóm rỗng), move_template (đổi nhóm của mẫu), delete_template.', inputSchema: { type: 'object', required: ['op'], properties: { op: { type: 'string', enum: ['add_category', 'move_template', 'delete_template'] }, category: { type: 'array', items: { type: 'string' } }, template: { type: 'string' } } },
+    run: async (a) => {
+      const lib = readLib();
+      if (a.op === 'add_category') { const p = normCat(a.category); addCat(lib, p); writeLib(lib); return { text: 'Đã có nhóm ' + p.join(' > ') }; }
+      const t = findTemplate(lib, a.template);
+      if (a.op === 'delete_template') { lib.templates = lib.templates.filter((x) => x !== t); writeLib(lib); return { text: 'Đã xóa mẫu "' + t.name + '".' }; }
+      t.path = normCat(a.category); addCat(lib, t.path); writeLib(lib); return { text: `Đã chuyển "${t.name}" sang ${t.path.join(' > ')}.` };
+    } },
   { name: 'spc_open', description: 'Mở dự án trong ứng dụng SPC Flowchart (macOS) để xem và chỉnh bằng chuột.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp } },
     run: async (a) => { const { f } = readProject(a.path); if (process.platform !== 'darwin') return { text: 'Chỉ mở app được trên macOS. Tệp: ' + f }; try { execFileSync('open', ['-a', 'SPC Flowchart', f]); return { text: 'Đã mở ' + f + ' trong SPC Flowchart.' }; } catch (e) { return { text: 'Không mở được app (đã cài chưa?). Tệp: ' + f, isError: true }; } } },
 ];

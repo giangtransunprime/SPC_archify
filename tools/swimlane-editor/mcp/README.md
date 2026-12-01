@@ -24,6 +24,7 @@ claude mcp add --scope user spc-flowchart -e ARCHIFY_CHROME="/Applications/Googl
 | `spc_validate` | Kiểm bằng bộ vẽ archify thật, không cần Chrome |
 | `spc_finalize` | Chạy đủ 4 cổng archify (cần Chrome) |
 | `spc_export` | HTML (một tệp, nhiều tab) hoặc PDF (chọn tab, khổ giấy, lề, hướng) |
+| `spc_library_list`, `spc_library_save`, `spc_library_use`, `spc_library_organize` | Kho mẫu nhóm cấp 1-2-3 dùng chung với app: tìm, lưu tab hoặc dự án thành mẫu, tạo dự án mới hoặc thêm tab từ mẫu, đổi nhóm, xóa mẫu |
 | `spc_open` | Mở dự án trong ứng dụng SPC Flowchart (macOS) |
 
 Mọi công cụ ghi đều kiểm bằng archify trước khi lưu; dữ liệu lỗi bị từ chối và tệp giữ nguyên.
@@ -40,3 +41,13 @@ spc_open path=...
 ```
 
 Tab vẽ tự do chỉ vẽ và xem trong ứng dụng; MCP thêm hình được nhưng không xuất PDF cho tab đó.
+
+## Kho mẫu
+
+Kho mẫu là một tệp JSON dùng chung giữa app và MCP: `~/Library/Application Support/SPC Flowchart/library.json` (đổi chỗ bằng biến `SPC_FLOWCHART_LIBRARY`). Lưu mẫu trong app thì MCP thấy ngay, và ngược lại (app đọc lại tệp mỗi lần mở Kho mẫu).
+
+```text
+spc_library_save path=... tab=0 name="Chấm công tăng ca" category=["Nhân sự","Chấm công","Tăng ca"]
+spc_library_list category=["Nhân sự"]
+spc_library_use template="tăng ca" path=~/du-an/moi.spcproj.json
+```

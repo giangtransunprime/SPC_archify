@@ -6,6 +6,31 @@ import Cocoa
 import WebKit
 import UniformTypeIdentifiers
 
+// The template library is one JSON file shared with the MCP server:
+// ~/Library/Application Support/SPC Flowchart/library.json (or the path in SPC_FLOWCHART_LIBRARY).
+final class LibraryHandler: NSObject, WKScriptMessageHandlerWithReply {
+    static var fileURL: URL {
+        if let p = ProcessInfo.processInfo.environment["SPC_FLOWCHART_LIBRARY"], !p.isEmpty { return URL(fileURLWithPath: p) }
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
+        return base.appendingPathComponent("SPC Flowchart/library.json")
+    }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let d = message.body as? [String: Any], let op = d["op"] as? String else { replyHandler(nil, "bad message"); return }
+        let url = LibraryHandler.fileURL
+        if op == "read" {
+            replyHandler((try? String(contentsOf: url, encoding: .utf8)) ?? "", nil)
+        } else if op == "write", let text = d["text"] as? String {
+            do {
+                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try text.write(to: url, atomically: true, encoding: .utf8)
+                replyHandler("ok", nil)
+            } catch { replyHandler(nil, error.localizedDescription) }
+        } else if op == "path" {
+            replyHandler(url.path, nil)
+        } else { replyHandler(nil, "unknown op") }
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
     var window: NSWindow!
     var web: WKWebView!
@@ -20,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         buildMenu()
         let config = WKWebViewConfiguration()
         config.userContentController.add(self, name: "spcPrint")
+        config.userContentController.addScriptMessageHandler(libraryHandler, contentWorld: .page, name: "spcLib")
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -153,6 +179,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         panel.allowedContentTypes = [.json, .xml] + (UTType(filenameExtension: "drawio").map { [$0] } ?? [])
         panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
     }
+
+    let libraryHandler = LibraryHandler()
 
     // MARK: Printing the archify page
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
