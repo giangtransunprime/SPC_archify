@@ -72,6 +72,9 @@ body.side-off #pSideT,body.pal-off #pPal{background:var(--accent-soft);color:var
 .vbrail{border-left:1.5px solid var(--line);padding:2px 0 0 20px;overflow:auto;max-height:440px;margin-left:4px}
 .rv{position:relative;padding:0 0 15px 0;cursor:pointer;color:var(--muted);font-size:13px;line-height:1.35}.rv:before{content:"";position:absolute;left:-26px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--panel);border:1.5px solid var(--border-strong,var(--line))}.rv.on{color:var(--text);font-weight:600}.rv.on:before{background:var(--accent);border-color:var(--accent)}.rv small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:1px}.rv .ic{font-size:12px;color:var(--accent)}
 .vbfoot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.vbfoot .svnote{margin:0}.vbacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.relbox .startbox{padding:22px 24px}.rlist{display:grid;gap:10px;max-height:46vh;overflow:auto;margin-bottom:14px}.relrow{display:block!important;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}.relrow.hot{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.rl1{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);gap:10px;align-items:center}.rend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.relrow select,.rnew select{width:100%;min-width:0;height:30px}.rl2{display:flex;gap:12px;align-items:flex-end;margin-top:8px;flex-wrap:wrap}.rl2 label{display:grid;gap:3px;font-size:11.5px;color:var(--muted)}.rl2 input[type=color]{width:46px;height:30px;padding:2px}.rl2 button{height:30px}.rnew{border-top:1px solid var(--line);padding-top:12px}.rnew b{display:block;margin-bottom:8px;font-size:13px}
+.erdinp{position:absolute;z-index:30;box-sizing:border-box;border:2px solid #007aff;border-radius:5px;padding:0 6px;background:#fff;color:#1d1d1f;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;outline:0}
 .erow{display:grid;grid-template-columns:48px minmax(0,1fr) 24px 24px 24px;gap:4px 4px;margin-bottom:8px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}.erow [data-rf=type]{grid-column:2 / -1;height:26px;font-size:11.5px;color:var(--muted)}.erow input,.erow select{width:100%;min-width:0;padding:4px 6px;font-size:12px;height:28px}.erow button{padding:0;height:26px;width:24px;font-size:12px}.erow button:disabled{opacity:.35}
 .palhead{display:flex;gap:6px;align-items:center;margin-bottom:6px}.palhead input{margin:0!important;flex:1;min-width:0}.palhead .ibtn{width:30px;height:30px;flex:none}
 .palcfg{padding:8px;min-width:210px}.palcfg .pch{font-size:11.5px;color:var(--muted);padding:2px 6px 6px}.palcfg .pci{display:flex;align-items:center;gap:8px;padding:5px 6px;font-size:13px;border-radius:6px;cursor:pointer}.palcfg .pci:hover{background:var(--fill)}.palcfg .pcf{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}.palcfg .pcf button{font-size:11.5px;height:26px}
@@ -234,7 +237,7 @@ body.in-app .bar{padding-top:8px}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 2.3.1</p>
+    <p class="startver">Phiên bản 2.4.1</p>
   </div>
 </div>
 <div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
@@ -58459,10 +58462,20 @@ function arrowMarkup(p, from, color, sw) {
   const bx = p.x - Math.cos(ang) * L, by = p.y - Math.sin(ang) * L;
   return `<polygon points="${p.x},${p.y} ${bx - Math.sin(ang) * W},${by + Math.cos(ang) * W} ${bx + Math.sin(ang) * W},${by - Math.cos(ang) * W}" fill="${color}"/>`;
 }
+const dashOf = (e) => (e.dstyle === 'dot' ? '2 4' : e.dstyle === 'dashdot' ? '10 4 2 4' : e.dstyle === 'dash' || e.dash ? '7 5' : '');
+function midArrows(pts, dir, color) {   // filter direction like Power BI: small arrows in the middle of the line
+  if (!dir || pts.length < 2) return '';
+  let total = 0; for (let i = 0; i < pts.length - 1; i++) total += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+  let acc = 0, half = total / 2, mid = pts[0], t = { x: 1, y: 0 };
+  for (let i = 0; i < pts.length - 1; i++) { const L = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); if (acc + L >= half && L > 0) { const k = (half - acc) / L; mid = { x: pts[i].x + (pts[i + 1].x - pts[i].x) * k, y: pts[i].y + (pts[i + 1].y - pts[i].y) * k }; t = { x: (pts[i + 1].x - pts[i].x) / L, y: (pts[i + 1].y - pts[i].y) / L }; break; } acc += L; }
+  const tri = (c, sg) => { const ux = t.x * sg, uy = t.y * sg, px = -uy, py = ux; return `<polygon points="${c.x + ux * 7},${c.y + uy * 7} ${c.x - ux * 5 + px * 5.5},${c.y - uy * 5 + py * 5.5} ${c.x - ux * 5 - px * 5.5},${c.y - uy * 5 - py * 5.5}" fill="${color}"/>`; };
+  if (dir === 'ab') return tri(mid, 1); if (dir === 'ba') return tri(mid, -1);
+  return tri({ x: mid.x - t.x * 8, y: mid.y - t.y * 8 }, -1) + tri({ x: mid.x + t.x * 8, y: mid.y + t.y * 8 }, 1);
+}
 function edgeMarkup(e, selected) {
   const pts = edgePts(e), color = e.color || '#1d1d1f', sw = e.sw || 1.6, d = pts.map((p) => p.x + ',' + p.y).join(' ');
-  let m = `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round"${e.dash ? ' stroke-dasharray="7 5"' : ''}/>`;
-  const n = pts.length;
+  let m = `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round"${dashOf(e) ? ` stroke-dasharray="${dashOf(e)}"` : ''}/>`;
+  const n = pts.length; m += midArrows(pts, e.fdir, color);
   if (e.arrow === 'end' || e.arrow === 'both') m += arrowMarkup(pts[n - 1], pts[n - 2], color, sw);
   if (e.arrow === 'both') m += arrowMarkup(pts[0], pts[1], color, sw);
   if (e.label) {
@@ -58478,7 +58491,7 @@ const rotHandle = (s) => rotAbout(s, s.x + s.w / 2, s.y - 30, 1);
 const bendHandle = (e) => { if (e.kind === 'curved') { if (e.wp?.length || !e.cp) return null;   // old files keep their single drag point
     const p = edgePts(e), m = p[12]; return { x: m.x, y: m.y, curve: true }; } if (e.kind !== 'elbow') return null; const p = edgePts(e); return p.length === 4 ? { x: (p[1].x + p[2].x) / 2, y: (p[1].y + p[2].y) / 2, horizontal: Math.abs(p[1].y - p[2].y) < 0.01 } : null; };
 function handlesOf(s) { const [x0, y0, x1, y1] = rectOfS(s), xm = (x0 + x1) / 2, ym = (y0 + y1) / 2; return { nw: [x0, y0], n: [xm, y0], ne: [x1, y0], e: [x1, ym], se: [x1, y1], s: [xm, y1], sw: [x0, y1], w: [x0, ym] }; }
-let fRenderPage = null, erdFocusReq = null;
+let fRenderPage = null, erdFocusReq = null, fHoverRow = null;
 const bdOn = () => F.backdrop && (fRenderPage === null ? (F.cur || 0) : fRenderPage) === 0;
 function freeContent(withUi) {
   let m = '';
@@ -58496,11 +58509,13 @@ function freeOverlay() {
     const s = sel[0];
     if (!s.rot) for (const [k, [hx, hy]] of Object.entries(handlesOf(s))) o += `<rect x="${hx - HANDLE / 2}" y="${hy - HANDLE / 2}" width="${HANDLE}" height="${HANDLE}" fill="#fff" stroke="#007aff" stroke-width="1.5" data-h="${k}"/>`;
     const rh = rotHandle(s); o += `<line x1="${portPt(s, 't').x}" y1="${portPt(s, 't').y}" x2="${rh.x}" y2="${rh.y}" stroke="#007aff" stroke-width="1" pointer-events="none"/><circle cx="${rh.x}" cy="${rh.y}" r="6" fill="#fff" stroke="#007aff" stroke-width="1.8"/><path d="M${rh.x - 2.5} ${rh.y} a2.5 2.5 0 1 1 2.5 2.5" fill="none" stroke="#007aff" stroke-width="1.2" pointer-events="none"/>`;
+    if (s.type === 'erd') { const ax = s.x + s.w / 2, ay = s.y + s.h + 18; o += `<circle cx="${ax}" cy="${ay}" r="9" fill="#fff" stroke="#007aff" stroke-width="1.5"/><path d="M${ax - 4} ${ay}h8M${ax} ${ay - 4}v8" stroke="#007aff" stroke-width="1.8" stroke-linecap="round"/>`; }
     if (s.type === 'erd') {   // one connector dot on each side of every field, plus top and bottom for the whole table
       (s.attrs || []).forEach((a, i) => { const cy = erdRowY(s, i); for (const [px, pp] of [[s.x - 13, 'l'], [s.x + s.w + 13, 'r']]) o += `<circle cx="${px}" cy="${cy}" r="5" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; });
       for (const p of ['t', 'b']) { const q = portOut(s, p); o += `<circle cx="${q.x}" cy="${q.y}" r="6" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; }
     } else for (const p of ['t', 'r', 'b', 'l']) { const q = portOut(s, p); o += `<circle cx="${q.x}" cy="${q.y}" r="6" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; }
   }
+  if (fHoverRow && !fDrag) { const hs = fShape(fHoverRow.id); if (hs && hs.type === 'erd' && (hs.attrs || [])[fHoverRow.row]) { const ry = erdTop(hs) + fHoverRow.row * ERD_ROW, cy = ry + ERD_ROW / 2; o += `<rect x="${hs.x + 2}" y="${ry}" width="${hs.w - 4}" height="${ERD_ROW}" rx="4" fill="#007aff" fill-opacity=".09" pointer-events="none"/>`; if (!fSel.has(hs.id)) for (const px of [hs.x - 13, hs.x + hs.w + 13]) o += `<circle cx="${px}" cy="${cy}" r="5" fill="#007aff" stroke="#fff" stroke-width="1.5"/>`; } }
   if (fHover && fDrag?.kind === 'edge') { const s = fShape(fHover); if (s) o += `<rect x="${s.x - 4}" y="${s.y - 4}" width="${s.w + 8}" height="${s.h + 8}" rx="6" fill="#007aff" fill-opacity=".1" stroke="#007aff" stroke-width="2" pointer-events="none"/>`; }
   for (const id of fSel) {
     const e = fEdge(id); if (!e) continue;
@@ -58703,11 +58718,13 @@ function fhit(x, y) {
     const s = sel[0];
     const rh = rotHandle(s); if (Math.hypot(x - rh.x, y - rh.y) < 9 * k) return { t: 'rotate', id: s.id };
     if (!s.rot) for (const [hk, [hx, hy]] of Object.entries(handlesOf(s))) if (Math.abs(x - hx) < 7 * k && Math.abs(y - hy) < 7 * k) return { t: 'resize', id: s.id, h: hk };
+    if (s.type === 'erd' && Math.hypot(x - (s.x + s.w / 2), y - (s.y + s.h + 18)) < 11 * k) return { t: 'erdadd', id: s.id };
     if (s.type === 'erd') {
       for (let i = 0; i < (s.attrs || []).length; i++) { const cy = erdRowY(s, i); if (Math.hypot(x - (s.x - 13), y - cy) < 8 * k) return { t: 'port', id: s.id, p: 'l', row: i }; if (Math.hypot(x - (s.x + s.w + 13), y - cy) < 8 * k) return { t: 'port', id: s.id, p: 'r', row: i }; }
       for (const p of ['t', 'b']) { const q = portOut(s, p); if (Math.hypot(x - q.x, y - q.y) < 9 * k) return { t: 'port', id: s.id, p }; }
     } else for (const p of ['t', 'r', 'b', 'l']) { const q = portOut(s, p); if (Math.hypot(x - q.x, y - q.y) < 9 * k) return { t: 'port', id: s.id, p }; }
   }
+  if (fHoverRow) { const hs = fShape(fHoverRow.id); if (hs && hs.type === 'erd') { const cy = erdRowY(hs, fHoverRow.row); if (Math.hypot(x - (hs.x - 13), y - cy) < 8 * k) return { t: 'port', id: hs.id, p: 'l', row: fHoverRow.row }; if (Math.hypot(x - (hs.x + hs.w + 13), y - cy) < 8 * k) return { t: 'port', id: hs.id, p: 'r', row: fHoverRow.row }; } }
   for (let i = F.shapes.length - 1; i >= 0; i--) { const s = F.shapes[i]; if (!fFree(s)) continue; const u = rotAbout(s, x, y, -1); if (inR(u.x, u.y, [s.x, s.y, s.x + s.w, s.y + s.h + (s.type === 'actor' ? 20 : 0)])) return { t: 'shape', id: s.id }; }
   for (let i = F.edges.length - 1; i >= 0; i--) { const e = F.edges[i]; if (!fFree(e)) continue; const pts = edgePts(e); for (let j = 0; j < pts.length - 1; j++) if (dseg(x, y, pts[j], pts[j + 1]) < 7 * k) return { t: 'edge', id: e.id }; }
   return null;
@@ -58732,6 +58749,8 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     }
     if (h.t === 'ebend') { fDrag = { kind: 'ebend', id: h.id, horizontal: h.horizontal, curve: h.curve, before: fSnap(), moved: false }; return; }
     if (h.t === 'resize') { const s = fShape(h.id); fDrag = { kind: 'resize', id: h.id, h: h.h, o: { x: s.x, y: s.y, w: s.w, h: s.h }, before: fSnap(), moved: false }; return; }
+    if (h.t === 'erdadd') { erdAddField(h.id); return; }
+    if (fLinkMode && h.t === 'shape' && fShape(h.id)?.type === 'erd') { const q = fShape(h.id), row = erdRowAt(q, y); if (row >= 0) { fDrag = { kind: 'edge', from: { shape: q.id, port: x < q.x + q.w / 2 ? 'l' : 'r', row }, x0: x, y0: y, moved: false }; return; } }
     if (h.t === 'port') { fDrag = { kind: 'edge', from: { shape: h.id, port: h.p, ...(h.row !== undefined ? { row: h.row } : {}) }, x0: x, y0: y, moved: false }; return; }
     if (h.t === 'edge') { fSel = ev.shiftKey ? new Set([...fSel, h.id]) : new Set([h.id]); freeDraw(); freePanel(); fDrag = { kind: 'moveE', id: h.id, before: fSnap(), x0: x, y0: y, moved: false, orig: JSON.parse(JSON.stringify(fEdge(h.id))) }; return; }
     // a shape: shift toggles, otherwise select (keeping a group) and start moving
@@ -58741,8 +58760,9 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     fDrag = { kind: 'move', ids, orig: Object.fromEntries(ids.map((i) => [i, [fShape(i).x, fShape(i).y]])), x0: x, y0: y, before: fSnap(), moved: false, primary: h.id };
     freeDraw();
   });
+  svg.addEventListener('pointerleave', () => { if (fHoverRow) { fHoverRow = null; freeDraw(); } });
   svg.addEventListener('pointermove', (ev) => {
-    if (!fDrag) return;
+    if (!fDrag) { hoverErd(ev); return; }
     if (fDrag.kind === 'pan') { fvp.x = fDrag.vx + ev.clientX - fDrag.sx; fvp.y = fDrag.vy + ev.clientY - fDrag.sy; freeDraw(); return; }
     const [x, y] = fworld(ev), d = fDrag;
     if (d.kind === 'band') { d.x = x; d.y = y; freeDraw(); return; }
@@ -58816,7 +58836,8 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
   });
   svg.addEventListener('dblclick', (ev) => {
     const [x, y] = fworld(ev), h = fhit(x, y);
-    if (h && h.t === 'shape' && fShape(h.id)?.type === 'erd') { fSel = new Set([h.id]); freeDraw(); freePanel(); const i = erdRowAt(fShape(h.id), y); const el = document.querySelector(i >= 0 ? `#erdFields [data-i="${i}"] [data-rf=name]` : '[data-f=text]'); if (el) { el.focus(); el.select(); } }
+    if (h && h.t === 'shape' && fShape(h.id)?.type === 'erd') { const q = fShape(h.id); fSel = new Set([h.id]); freeDraw(); freePanel(); const i = erdRowAt(q, y); erdEdit(h.id, i >= 0 ? i : -1, x > q.x + q.w * 0.55 ? 'type' : 'name'); }
+    else if (h && h.t === 'edge' && fEdge(h.id) && erdEdge(fEdge(h.id))) openRelDialog(h.id);
     else if (h && (h.t === 'shape' || h.t === 'edge')) freeEditText(h.id);
     else if (!h && bdOn() && !ev.altKey && x >= 0 && y >= 0 && x <= F.backdrop.w && y <= F.backdrop.h && window.editBackdropSource) editBackdropSource();   // double-click the diagram itself: edit its source tab (Alt + double-click still adds text)
     else if (!h) { addShape('text', x, y); freeEditText(F.shapes[F.shapes.length - 1].id); }
@@ -58840,6 +58861,36 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     if (o.shape) addShape(o.shape, x, y); else if (o.line) addLine(o.line, x, y);
   });
 })();
+function hoverErd(ev) {   // a table row under the cursor lights up and offers connector dots without selecting the table first
+  if (tab !== 'free') return; const [x, y] = fworld(ev); let hit = null;
+  for (let i = F.shapes.length - 1; i >= 0; i--) { const q = F.shapes[i]; if (q.type !== 'erd' || !fFree(q)) continue; if (x >= q.x - 18 && x <= q.x + q.w + 18 && y >= q.y && y <= q.y + q.h) { const row = erdRowAt(q, y); if (row >= 0) hit = { id: q.id, row }; break; } }
+  const same = (!hit && !fHoverRow) || (hit && fHoverRow && hit.id === fHoverRow.id && hit.row === fHoverRow.row);
+  if (!same) { fHoverRow = hit; freeDraw(); }
+}
+function erdAddField(id) {
+  const q = fShape(id); if (!q) return; fmut(() => { fShape(id).attrs.push({ name: '', type: '', key: '' }); }, true); erdEdit(id, fShape(id).attrs.length - 1, 'name');
+}
+function erdEdit(id, row, part) {   // edit a field name, a type or the table name right on the canvas; Enter goes down, Tab goes across
+  const q = fShape(id); if (!q) return; document.getElementById('freeEdit')?.remove();
+  const svg = $('freeSvg').getBoundingClientRect(), host = $('freeCanvas').getBoundingClientRect(), k = fvp.k, ox = svg.left - host.left + fvp.x, oy = svg.top - host.top + fvp.y;
+  let x, y, w, h, val; const a = row >= 0 ? q.attrs[row] : null;
+  if (!a) { x = q.x + 8; y = q.y + 3; w = q.w - 16; h = 24; val = q.text || ''; part = 'title'; }
+  else { y = erdTop(q) + row * ERD_ROW + 2; h = ERD_ROW - 4; if (part === 'type') { x = q.x + q.w * 0.5; w = q.w * 0.5 - 6; val = a.type || ''; } else { const x0 = a.key ? 42 : 8; x = q.x + x0; w = q.w * 0.5 - x0 + 4; val = a.name || ''; } }
+  const inp = document.createElement('input'); inp.id = 'freeEdit'; inp.className = 'erdinp'; inp.value = val;
+  Object.assign(inp.style, { left: ox + x * k + 'px', top: oy + y * k + 'px', width: Math.max(60, w * k) + 'px', height: Math.max(20, h * k) + 'px', fontSize: Math.max(11, 12 * k) + 'px' });
+  $('freeCanvas').appendChild(inp); inp.focus(); inp.select();
+  let done = false;
+  const commit = (ok, next) => {
+    if (done) return; done = true; const v = inp.value.trim(); inp.remove();
+    if (!ok && a && !a.name && !a.type && !a.key) { fmut(() => { fShape(id).attrs.splice(row, 1); }, true); return; }   // Esc on a blank new field drops it
+    if (ok) fmut(() => { const t = fShape(id); if (!t) return; if (part === 'title') t.text = v || t.text; else t.attrs[row][part] = v; }, true);
+    if (next === 'down') { const t = fShape(id); if (row + 1 >= t.attrs.length) { if (v || part === 'type') fmut(() => { t.attrs.push({ name: '', type: '', key: '' }); }, true); else return; } erdEdit(id, row + 1, 'name'); }
+    else if (next === 'across') erdEdit(id, row, part === 'name' ? 'type' : 'name');
+    else if (next === 'up' && row > 0) erdEdit(id, row - 1, part);
+  };
+  inp.addEventListener('blur', () => commit(true));
+  inp.addEventListener('keydown', (ev) => { ev.stopPropagation(); if (ev.key === 'Escape') commit(false); else if (ev.key === 'Enter') { ev.preventDefault(); commit(true, 'down'); } else if (ev.key === 'Tab') { ev.preventDefault(); commit(true, a ? 'across' : null); } else if (ev.key === 'ArrowUp' && a) { ev.preventDefault(); commit(true, 'up'); } else if (ev.key === 'ArrowDown' && a) { ev.preventDefault(); commit(true, 'down'); } });
+}
 function freeEditText(id) {
   const o = fShape(id) || fEdge(id); if (!o) return;
   const svg = $('freeSvg').getBoundingClientRect(), host = $('freeCanvas').getBoundingClientRect();
@@ -58883,6 +58934,69 @@ document.addEventListener('paste', (ev) => {   // an image on the clipboard beco
 function colorField(label, field, value, list) {
   return `<label>${label}</label><div class="swrow">${list.map((c) => `<button class="sw" data-f="${field}" data-v="${c}" style="background:${c === 'transparent' ? 'repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 50%/8px 8px' : c}" title="${c}"></button>`).join('')}<input type="color" data-f="${field}" value="${/^#[0-9a-f]{6}$/i.test(value) ? value : '#ffffff'}" title="Chọn màu khác"></div>`;
 }
+// ---------- relationships between tables, like Power Pivot and Power BI ----------
+const RCARD = [['1:1', '1', '1'], ['1:N', '1', 'N'], ['N:1', 'N', '1'], ['N:N', 'N', 'N']];
+const cardOf = (e) => (RCARD.find((c) => c[1] === (e.ca || '') && c[2] === (e.cb || '')) || [''])[0];
+const erdEdge = (e) => !!(e.a.shape && e.b.shape && fShape(e.a.shape)?.type === 'erd' && fShape(e.b.shape)?.type === 'erd');
+let fLinkMode = false;
+function autoPorts(e) {
+  const A = fShape(e.a.shape), B = fShape(e.b.shape), left = A.x + A.w / 2 < B.x + B.w / 2;
+  if (Math.abs(A.x - B.x) < Math.min(A.w, B.w) * 0.6) { e.a.port = 'r'; e.b.port = 'r'; } else { e.a.port = left ? 'r' : 'l'; e.b.port = left ? 'l' : 'r'; }
+}
+function openRelDialog(focusId) {
+  if (typeof openDialog !== 'function') return;
+  const box = openDialog('Quan hệ giữa các bảng', '<div id="relBody"></div>', 980); box.classList.add('relbox');
+  let nw = { ta: '', fa: 0, tb: '', fb: 0, card: 'N:1' };
+  const tables = () => F.shapes.filter((q) => q.type === 'erd');
+  const topt = (sel) => tables().map((t) => `<option value="${t.id}"${t.id === sel ? ' selected' : ''}>${esc(t.text || t.id)}</option>`).join('');
+  const fopt = (tid, sel) => ((fShape(tid) || {}).attrs || []).map((a, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(a.name || '(chưa đặt tên)')}</option>`).join('') || '<option value="-1">(bảng chưa có trường)</option>';
+  const cardSel = (v) => `<select data-k="card">${RCARD.map((c) => `<option value="${c[0]}"${v === c[0] ? ' selected' : ''}>${c[0]}</option>`).join('')}${v ? '' : '<option value="" selected>Khác</option>'}</select>`;
+  const draw = () => {
+    const ts = tables(), rels = F.edges.filter(erdEdge);
+    if (!nw.ta || !fShape(nw.ta)) { nw.ta = ts[0]?.id || ''; nw.tb = ts[1]?.id || ts[0]?.id || ''; }
+    const body = box.querySelector('#relBody');
+    body.innerHTML = `<p class="svnote" style="margin:0 0 12px">Chọn bảng và trường ở hai đầu, số lượng (1:1, 1:N, N:1, N:N), kiểu nét và màu. Nét liền là quan hệ đang hoạt động, nét đứt là không hoạt động. Cũng có thể kéo chấm xanh cạnh một trường sang trường khác, hoặc bật "Nối trường" rồi kéo thẳng từ trường này sang trường kia.</p>
+      <div class="rlist">${rels.length ? rels.map((e) => `<div class="relrow${e.id === focusId ? ' hot' : ''}" data-e="${e.id}">
+        <div class="rl1"><span class="rend"><select data-k="ta">${topt(e.a.shape)}</select><select data-k="fa">${fopt(e.a.shape, e.a.row ?? 0)}</select></span>${cardSel(cardOf(e))}<span class="rend"><select data-k="tb">${topt(e.b.shape)}</select><select data-k="fb">${fopt(e.b.shape, e.b.row ?? 0)}</select></span></div>
+        <div class="rl2"><label>Nét<select data-k="dstyle">${[['', 'Liền'], ['dash', 'Nét đứt'], ['dot', 'Chấm'], ['dashdot', 'Đứt chấm']].map(([v, t]) => `<option value="${v}"${(e.dstyle || (e.dash ? 'dash' : '')) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+          <label>Màu<input type="color" data-k="color" value="${/^#[0-9a-f]{6}$/i.test(e.color || '') ? e.color : '#4b5563'}"></label>
+          <label>Hướng lọc<select data-k="fdir">${[['', 'Không'], ['ab', 'A đến B'], ['ba', 'B đến A'], ['both', 'Hai chiều']].map(([v, t]) => `<option value="${v}"${(e.fdir || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+          <button data-k="swap">Đảo đầu</button><button data-k="del" class="dangerb">Xóa</button></div></div>`).join('') : '<div class="hint">Chưa có quan hệ nào giữa các bảng.</div>'}</div>
+      <div class="rnew"><b>Thêm quan hệ</b>${ts.length < 1 ? '<div class="hint">Cần ít nhất một bảng CSDL trên trang.</div>' : `<div class="rl1"><span class="rend"><select id="nTa">${topt(nw.ta)}</select><select id="nFa">${fopt(nw.ta, nw.fa)}</select></span><select id="nCard">${RCARD.map((c) => `<option value="${c[0]}"${nw.card === c[0] ? ' selected' : ''}>${c[0]}</option>`).join('')}</select><span class="rend"><select id="nTb">${topt(nw.tb)}</select><select id="nFb">${fopt(nw.tb, nw.fb)}</select></span></div><div class="xfoot"><button id="nGo" class="primary">Tạo quan hệ</button></div>`}</div>`;
+    body.querySelectorAll('.relrow').forEach((row) => {
+      const id = row.dataset.e; row.onclick = (ev) => { if (ev.target.closest('select,input,button')) return; fSel = new Set([id]); freeDraw(); freePanel(); };
+      row.querySelectorAll('[data-k]').forEach((el) => {
+        const k = el.dataset.k, ev0 = el.tagName === 'BUTTON' ? 'click' : 'change';
+        el.addEventListener(ev0, () => {
+          fmut(() => {
+            const e = fEdge(id); if (!e) return;
+            if (k === 'ta' || k === 'tb') { const side = k === 'ta' ? e.a : e.b; side.shape = el.value; side.row = 0; autoPorts(e); }
+            else if (k === 'fa' || k === 'fb') { (k === 'fa' ? e.a : e.b).row = +el.value; }
+            else if (k === 'card') { const c = RCARD.find((x) => x[0] === el.value); if (c) { e.ca = c[1]; e.cb = c[2]; } }
+            else if (k === 'dstyle') { if (el.value) e.dstyle = el.value; else delete e.dstyle; delete e.dash; }
+            else if (k === 'color') e.color = el.value;
+            else if (k === 'fdir') { if (el.value) e.fdir = el.value; else delete e.fdir; }
+            else if (k === 'swap') { [e.a, e.b] = [e.b, e.a]; [e.ca, e.cb] = [e.cb, e.ca]; if (e.fdir === 'ab') e.fdir = 'ba'; else if (e.fdir === 'ba') e.fdir = 'ab'; autoPorts(e); }
+            else if (k === 'del') F.edges = F.edges.filter((x) => x.id !== id);
+          });
+          draw();
+        });
+      });
+    });
+    const q = (i) => body.querySelector(i);
+    if (q('#nTa')) {
+      q('#nTa').onchange = (e) => { nw.ta = e.target.value; nw.fa = 0; draw(); }; q('#nTb').onchange = (e) => { nw.tb = e.target.value; nw.fb = 0; draw(); };
+      q('#nFa').onchange = (e) => { nw.fa = +e.target.value; }; q('#nFb').onchange = (e) => { nw.fb = +e.target.value; }; q('#nCard').onchange = (e) => { nw.card = e.target.value; };
+      q('#nGo').onclick = () => {
+        const c = RCARD.find((x) => x[0] === nw.card), id = fNewId('e'); fmut(() => { const e = { id, ly: F.curLayer, a: { shape: nw.ta, port: 'r', row: nw.fa }, b: { shape: nw.tb, port: 'l', row: nw.fb }, kind: 'elbow', arelrow: 'none', color: '#4b5563', sw: 1.6, ca: c[1], cb: c[2] }; if (e.a.row < 0) delete e.a.row; if (e.b.row < 0) delete e.b.row; autoPorts(e); F.edges.push(e); });
+        focusId = id; draw(); box.querySelector('.relrow.hot')?.scrollIntoView({ block: 'nearest' });
+      };
+    }
+    box.querySelector('.relrow.hot')?.scrollIntoView({ block: 'nearest' });
+  };
+  draw();
+}
+window.openRelDialog = openRelDialog;
 function freePanel() { freePanel0(); if (tab === 'free') layersPanel($('side')); }
 function layersPanel(p) {
   const sel = [...fSel].filter((id) => fShape(id) || fEdge(id)), n = F.layers.length;
@@ -58960,13 +59074,19 @@ function freePanel0() {
     p.innerHTML = `<h3>Đường nối</h3>
       <label>Nhãn</label><input data-f="label" value="${esc(e.label || '')}">
       <label>Kiểu</label><select data-f="kind"><option value="straight"${e.kind !== 'elbow' ? ' selected' : ''}>Thẳng</option><option value="elbow"${e.kind === 'elbow' ? ' selected' : ''}>Gấp khúc</option><option value="curved"${e.kind === 'curved' ? ' selected' : ''}>Cong</option></select>
+      ${erdEdge(e) ? `<label>Kiểu quan hệ</label><select id="relCard">${[...RCARD.map((c) => [c[0], c[0]]), ['', 'Khác']].map(([v, t]) => `<option value="${v}"${cardOf(e) === v ? ' selected' : ''}>${t === '1:1' ? '1:1 (một một)' : t === '1:N' ? '1:N (một nhiều)' : t === 'N:1' ? 'N:1 (nhiều một)' : t === 'N:N' ? 'N:N (nhiều nhiều)' : t}</option>`).join('')}</select>` : ''}
       <div class="row2"><div><label>Đầu A</label><select data-f="ca">${[['', 'Không'], ['1', '1'], ['N', 'N'], ['0..1', '0..1'], ['1..N', '1..N']].map(([v, t]) => `<option value="${v}"${(e.ca || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div><label>Đầu B</label><select data-f="cb">${[['', 'Không'], ['1', '1'], ['N', 'N'], ['0..1', '0..1'], ['1..N', '1..N']].map(([v, t]) => `<option value="${v}"${(e.cb || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div>
       <label>Mũi tên</label><select data-f="arrow">${[['none', 'Không'], ['end', 'Một đầu (cuối)'], ['both', 'Hai đầu']].map(([v, t]) => `<option value="${v}"${(e.arrow || 'end') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       ${colorField('Màu', 'color', e.color || '#1d1d1f', FSTROKES)}
       <div class="row2"><div><label>Độ dày</label><input type="number" data-f="sw" min="0.5" max="8" step="0.5" value="${e.sw || 1.6}"></div><div></div></div>
-      <label><input type="checkbox" data-f="dash"${e.dash ? ' checked' : ''} style="width:auto"> nét đứt</label>
-      <div class="row"><button id="fSwap">Đảo chiều</button><button id="fDel">Xóa</button></div>${hint}`;
+      <label>Kiểu nét</label><select data-f="dstyle">${[['', 'Liền (đang hoạt động)'], ['dash', 'Nét đứt (không hoạt động)'], ['dot', 'Chấm'], ['dashdot', 'Đứt chấm']].map(([v, t]) => `<option value="${v}"${(e.dstyle || (e.dash ? 'dash' : '')) === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <label>Màu tùy chọn</label><input type="color" data-f="color" value="${/^#[0-9a-f]{6}$/i.test(e.color || '') ? e.color : '#1d1d1f'}" style="width:100%;height:30px;padding:2px">
+      <label>Hướng lọc (mũi tên giữa đường)</label><select data-f="fdir">${[['', 'Không'], ['ab', 'A đến B'], ['ba', 'B đến A'], ['both', 'Hai chiều']].map(([v, t]) => `<option value="${v}"${(e.fdir || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <div class="row"><button id="fSwap">Đảo chiều</button><button id="fDel">Xóa</button></div>
+      ${erdEdge(e) ? '<div class="row"><button id="fRel" class="primary">Quản lý quan hệ…</button></div>' : ''}${hint}`;
     bindFree(p, e.id);
+    if ($('relCard')) $('relCard').onchange = (ev) => { const c = RCARD.find((x) => x[0] === ev.target.value); if (c) fmut(() => { const q = fEdge(e.id); q.ca = c[1]; q.cb = c[2]; }); };
+    if ($('fRel')) $('fRel').onclick = () => openRelDialog(e.id);
   } else if (sel.length > 1) {
     p.innerHTML = `<h3>Đã chọn ${sel.length} đối tượng</h3>
       <div class="row"><button class="fal" data-al="left" title="Căn trái">⇤</button><button class="fal" data-al="cx" title="Căn giữa ngang">⇔</button><button class="fal" data-al="right" title="Căn phải">⇥</button><button class="fal" data-al="top" title="Căn trên">⤒</button><button class="fal" data-al="cy" title="Căn giữa dọc">⇕</button><button class="fal" data-al="bottom" title="Căn dưới">⤓</button></div>
@@ -58984,7 +59104,7 @@ function freePanel0() {
   }
 }
 function bindFree(p, id) {
-  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label' || f === 'ca' || f === 'cb')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; if (v === 'elbow') delete o.wp; } });
+  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label' || f === 'ca' || f === 'cb' || f === 'dstyle' || f === 'fdir')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; if (v === 'elbow') delete o.wp; } });
   p.querySelectorAll('[data-f]').forEach((el) => {
     const f = el.dataset.f;
     if (el.classList.contains('sw')) { el.onclick = () => set(f, el.dataset.v); return; }
@@ -59187,6 +59307,8 @@ function freeLoad(j) {
 $('bFUndo').onclick = freeUndo; $('bFRedo').onclick = freeRedo; $('bFDel').onclick = delFree;
 $('bFFit').onclick = freeFit; $('bFZoomIn').onclick = () => freeZoom(1.2); $('bFZoomOut').onclick = () => freeZoom(1 / 1.2);
 $('bFImg').onclick = () => $('fImg').click(); $('fImg').onchange = (ev) => { const [cx, cy] = viewCenter(); addImageFile(ev.target.files[0], cx, cy); ev.target.value = ''; };
+{ const b1 = document.createElement('button'); b1.id = 'bFLink'; b1.textContent = 'Nối trường'; b1.title = 'Bật: kéo thẳng từ một trường sang trường của bảng khác để tạo quan hệ (như Power BI)'; b1.onclick = () => { fLinkMode = !fLinkMode; b1.classList.toggle('primary', fLinkMode); $('freeSvg').style.cursor = fLinkMode ? 'crosshair' : ''; say(fLinkMode ? 'Nối trường: kéo từ một trường sang trường khác. Bấm lại nút để tắt.' : 'Đã tắt nối trường'); };
+  const b2 = document.createElement('button'); b2.id = 'bFRel'; b2.textContent = 'Quan hệ…'; b2.title = 'Mở bảng quản lý quan hệ giữa các bảng: chọn trường, 1:1, 1:N, nét liền hay đứt, màu'; b2.onclick = () => openRelDialog(); $('barFree').insertBefore(b2, $('bFImg')); $('barFree').insertBefore(b1, b2); }
 $('bFPng').onclick = freeExportPng; $('bFDrawio').onclick = freeExportDrawio;
 $('cFGrid').onchange = () => { F.grid = $('cFGrid').checked; freeDraw(); };
 $('freeSearch').oninput = (ev) => buildPalette(ev.target.value);
