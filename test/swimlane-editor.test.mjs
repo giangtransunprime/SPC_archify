@@ -98,3 +98,9 @@ test('editor links steps and tables both ways and builds one page with two diagr
   assert.match(built, /<iframe id="f1"/);
   assert.match(built, /data-swimlane-tables|lk-on/);
 });
+
+test('table editor offers multi-select, copy and paste, align and a snap grid', () => {
+  for (const name of ['function selectIds(', 'function erdCopy(', 'function erdPaste(', 'function erdAlign(', 'function gridMarkup(']) assert.ok(built.includes(name), name);
+  for (const id of ['id="barAlign"', 'id="cSnap"', 'id="sSnap"']) assert.ok(source.includes(id), id);
+  for (const kind of ['left', 'cx', 'right', 'top', 'cy', 'bottom', 'distH', 'distV']) assert.ok(source.includes(`data-al="${kind}"`), kind);
+});

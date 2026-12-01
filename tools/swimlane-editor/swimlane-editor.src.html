@@ -64,6 +64,8 @@ button:disabled{opacity:.4;cursor:default}
     <button id="bArr" title="Xếp lại các bảng thành lưới, gom theo nhóm">Tự xếp</button>
     <label title="Đường nối chạy thẳng tới dòng cột (khóa ngoại và cột được tham chiếu) thay vì mép bảng"><input type="checkbox" id="cAnchor" checked> nối tới dòng cột</label>
     <label title="Đầu mỗi quan hệ hiện chữ 1 hoặc N thay cho chân chim"><input type="checkbox" id="cText"> nhãn 1/N</label>
+    <label title="Khi dời bảng, tọa độ hút theo lưới; bỏ chọn để dời tự do từng đơn vị"><input type="checkbox" id="cSnap" checked> hút lưới</label><select id="sSnap" title="Bước lưới"><option>10</option><option>20</option><option>40</option></select>
+    <span id="barAlign" style="display:none"><button class="al" data-al="left" title="Căn các bảng đang chọn theo cạnh trái">⇤</button><button class="al" data-al="cx" title="Căn giữa theo chiều ngang">⇔</button><button class="al" data-al="right" title="Căn theo cạnh phải">⇥</button><button class="al" data-al="top" title="Căn theo cạnh trên">⤒</button><button class="al" data-al="cy" title="Căn giữa theo chiều dọc">⇕</button><button class="al" data-al="bottom" title="Căn theo cạnh dưới">⤓</button><button class="al" data-al="distH" title="Chia đều khoảng cách ngang (từ ba bảng)">⋯ ngang</button><button class="al" data-al="distV" title="Chia đều khoảng cách dọc (từ ba bảng)">⋮ dọc</button></span>
     <button id="bJsonGrid" title="Xuất JSON đặt bảng theo ô lưới (hàng, cột) để archify vẽ khung nhóm DIM, FACT...">Xuất JSON lưới</button>
     <span class="sep"></span>
     </span>

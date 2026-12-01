@@ -10,7 +10,11 @@ const KEY_COL = { pk: '#b7791f', fk: '#be185d', uk: '#667085' };
 const KEY_OPTS = [['', '—'], ['pk', 'PK khóa chính'], ['fk', 'FK khóa ngoại'], ['uk', 'UK duy nhất'], ['pk,fk', 'PK + FK'], ['fk,uk', 'FK + UK']];
 
 let E = JSON.parse($('seedErd').textContent);
-let eSel = null;                         // {kind:'table', id} | {kind:'rel', index}
+let eSel = null;                         // {kind:'table', id} | {kind:'multi', ids:[...]} | {kind:'rel', index}
+const selIds = (s0 = eSel) => (s0?.kind === 'table' ? [s0.id] : s0?.kind === 'multi' ? s0.ids : []);
+const snapStep = () => Math.max(1, +($('sSnap')?.value) || 10);
+const snapV = (v) => ($('cSnap')?.checked === false ? Math.round(v) : Math.round(v / snapStep()) * snapStep());
+let eClip = null;                        // tables (and the relationships among them) copied by Ctrl+C
 let eHist = [], eFut = [], eDrag = null;
 let vp = { x: 24, y: 24, k: 1 };
 let ERep = null, eShift = [0, 0], erdMode = 'fallback', erdKeyRendered = '', erdFailKey = '', erdPage = '';   // archify layout report, its offset from the model, preview mode
@@ -62,12 +66,18 @@ function eNorm() {
 eNorm();
 
 // ---------- model operations ----------
+function selectIds(ids) { // one id selects a table, several make a group, none clears
+  ids = [...new Set(ids)].filter((id) => tbl(id));
+  eSel = !ids.length ? null : ids.length === 1 ? { kind: 'table', id: ids[0] } : { kind: 'multi', ids };
+}
+const refreshSel = () => { erdDraw(); erdPanel(); erdButtons(); };
 function emut(fn, keepSel) {
   const before = eSnap();
   fn(); eNorm();
   if (eSnap() === before) return false;
   eHist.push(before); if (eHist.length > 100) eHist.shift(); eFut = [];
   if (!keepSel && eSel?.kind === 'table' && !tbl(eSel.id)) eSel = null;
+  if (eSel?.kind === 'multi') selectIds(eSel.ids);
   if (eSel?.kind === 'rel' && !E.relationships[eSel.index]) eSel = null;
   erdDraw(); erdPanel(); erdButtons(); return true;
 }
@@ -77,6 +87,7 @@ function erdButtons() {
   if (tab !== 'erd') return;
   $('bUndo').disabled = !eHist.length; $('bRedo').disabled = !eFut.length;
   $('bAddCol').disabled = eSel?.kind !== 'table';
+  $('barAlign').style.display = selIds().length > 1 ? 'contents' : 'none';
 }
 function newId(label) {
   let base = slug(label) || 'Bang'; if (!/^[A-Za-z]/.test(base)) base = 'T_' + base;
@@ -125,7 +136,16 @@ function delTable(id) {
   });
 }
 function delSelErd() {
-  if (eSel?.kind === 'table') delTable(eSel.id);
+  if (eSel?.kind === 'multi') {
+    const ids = eSel.ids;
+    if (!confirm('Xóa ' + ids.length + ' bảng đang chọn và các quan hệ của chúng?')) return;
+    eSel = null;
+    emut(() => {
+      E.entities = E.entities.filter((q) => !ids.includes(q.id));
+      E.relationships = E.relationships.filter((r) => !ids.includes(r.from) && !ids.includes(r.to));
+      for (const q of E.entities) for (const a of q.attributes) if (ids.some((id) => (a.references || '').startsWith(id + '.'))) { setKeys(a, keysOf(a).filter((k) => k !== 'fk')); delete a.references; }
+    });
+  } else if (eSel?.kind === 'table') delTable(eSel.id);
   else if (eSel?.kind === 'rel') { const i = eSel.index; eSel = null; emut(() => { E.relationships.splice(i, 1); }); }
 }
 // Drag a column onto another table (or one of its columns): the source column becomes a foreign key and the
@@ -230,9 +250,9 @@ function erdMarkup(light, withUi) {
     s += '</g>';
   });
   const clash = withUi ? overlapping() : new Set();
-  const order = [...E.entities].sort((a, b) => (sel?.kind === 'table' && a.id === sel.id ? 1 : 0) - (sel?.kind === 'table' && b.id === sel.id ? 1 : 0));
+  const order = [...E.entities].sort((a, b) => (selIds(sel).includes(a.id) ? 1 : 0) - (selIds(sel).includes(b.id) ? 1 : 0));
   for (const t of order) {
-    const [x, y] = t.pos, w = tw(t), h = th(t), hue = hueOf(t), on = sel?.kind === 'table' && sel.id === t.id;
+    const [x, y] = t.pos, w = tw(t), h = th(t), hue = hueOf(t), on = selIds(sel).includes(t.id);
     const slots = Math.max(1, ...t.attributes.map((a) => keysOf(a).length)), nameX = x + 10 + slots * 24;
     s += `<g data-t="${esc(t.id)}"><title>${esc(t.sublabel || t.label)}</title>`
       + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${P.panel}" stroke="${clash.has(t.id) ? '#d92d20' : hue}" stroke-opacity="${clash.has(t.id) ? 1 : .6}" stroke-width="${clash.has(t.id) ? 2.4 : 1.4}"${clash.has(t.id) ? ' stroke-dasharray="5 3"' : ''}/>`
@@ -252,7 +272,7 @@ function erdMarkup(light, withUi) {
     });
     if (on) {
       s += `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="11" fill="none" stroke="${P.accent}" stroke-width="2.2" stroke-dasharray="6 3"/>`;
-      t.attributes.forEach((a, i) => { for (const sx of [x, x + w]) s += `<circle cx="${sx}" cy="${y + HEAD_H + i * ROW_H + ROW_H / 2}" r="5" fill="${P.accent}" stroke="#fff" stroke-width="1.5"/>`; });
+      if (sel.kind === 'table') t.attributes.forEach((a, i) => { for (const sx of [x, x + w]) s += `<circle cx="${sx}" cy="${y + HEAD_H + i * ROW_H + ROW_H / 2}" r="5" fill="${P.accent}" stroke="#fff" stroke-width="1.5"/>`; });
     }
     s += '</g>';
   }
@@ -286,11 +306,16 @@ function erdDraw(force) {
   erdMode = 'fallback'; erdFailKey = key; erdPage = ''; erdShowMode(false); legacyDraw();
   say('archify chưa vẽ được (' + err.slice(0, 150) + '). Đang hiện bản nháp của editor, sửa xong sẽ tự chuyển lại.', true);
 }
+function gridMarkup() { // faint dots at the snap step, so the draft canvas shows where a table will land
+  if ($('cSnap')?.checked === false) return '';
+  const st = snapStep(), P = palette();
+  return `<defs><pattern id="eGrid" width="${st}" height="${st}" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="0.9" fill="${P.line}"/></pattern></defs><rect x="-6000" y="-6000" width="14000" height="14000" fill="url(#eGrid)" pointer-events="none"/>`;
+}
 function legacyDraw() {
   if (tab !== 'erd') return;
   const m = erdMarkup(false, true);
   $('erdWorld').setAttribute('transform', `translate(${vp.x} ${vp.y}) scale(${vp.k})`);
-  $('erdWorld').innerHTML = m.s;
+  $('erdWorld').innerHTML = gridMarkup() + m.s;
   $('erdSvg').style.cssText = m.vars + 'background:' + palette().bg;
   const g = document.getElementById('erdGhost'); if (g) $('erdWorld').appendChild(g);
 }
@@ -317,12 +342,16 @@ function erdFit() {
     if (ev.button !== 0 && ev.button !== 1) return;
     const [x, y] = world(ev), h = ehit(x, y);
     svg.setPointerCapture(ev.pointerId);
+    if (!h && ev.shiftKey && ev.button === 0) { eDrag = { kind: 'band', x0: x, y0: y, base: selIds() }; return; }
     if (!h || ev.button === 1) { if (eSel && ev.button === 0) { eSel = null; erdDraw(); erdPanel(); erdButtons(); } eDrag = { kind: 'pan', sx: ev.clientX, sy: ev.clientY, vx: vp.x, vy: vp.y }; return; }
     if (h.t === 'dot') { eDrag = { kind: 'link', id: h.id, idx: h.idx }; return; }
     if (h.t === 'rel') { eSel = { kind: 'rel', index: h.index }; erdDraw(); erdPanel(); erdButtons(); return; }
-    const t = tbl(h.id), changed = eSel?.kind !== 'table' || eSel.id !== h.id;
-    eSel = { kind: 'table', id: h.id };
-    eDrag = { kind: 'move', id: h.id, ox: x - t.pos[0], oy: y - t.pos[1], before: eSnap(), moved: false, x0: x, y0: y };
+    const t = tbl(h.id);
+    if (ev.shiftKey) { const ids = selIds(); selectIds(ids.includes(h.id) ? ids.filter((i) => i !== h.id) : [...ids, h.id]); refreshSel(); return; }
+    const keep = eSel?.kind === 'multi' && selIds().includes(h.id), changed = !keep && (eSel?.kind !== 'table' || eSel.id !== h.id);
+    if (!keep) selectIds([h.id]);
+    const ids = selIds();
+    eDrag = { kind: 'move', id: h.id, ids, orig: Object.fromEntries(ids.map((i) => [i, [...tbl(i).pos]])), ox: x - t.pos[0], oy: y - t.pos[1], before: eSnap(), moved: false, x0: x, y0: y };
     if (changed) { erdDraw(); erdPanel(); } erdButtons();
   });
   svg.addEventListener('pointermove', (ev) => {
@@ -331,8 +360,13 @@ function erdFit() {
     const [x, y] = world(ev);
     if (eDrag.kind === 'move') {
       if (!eDrag.moved && Math.hypot(x - eDrag.x0, y - eDrag.y0) < 4) return;
-      eDrag.moved = true; const t = tbl(eDrag.id);
-      t.pos = [Math.round((x - eDrag.ox) / 10) * 10, Math.round((y - eDrag.oy) / 10) * 10]; erdDraw();
+      eDrag.moved = true;
+      const o = eDrag.orig[eDrag.id], np = [snapV(x - eDrag.ox), snapV(y - eDrag.oy)], dx = np[0] - o[0], dy = np[1] - o[1];
+      for (const i of eDrag.ids) { const q = eDrag.orig[i]; tbl(i).pos = [q[0] + dx, q[1] + dy]; }
+      erdDraw();
+    } else if (eDrag.kind === 'band') {
+      const a = palette().accent;
+      ghost(`<rect x="${Math.min(eDrag.x0, x)}" y="${Math.min(eDrag.y0, y)}" width="${Math.abs(x - eDrag.x0)}" height="${Math.abs(y - eDrag.y0)}" fill="${a}" fill-opacity=".1" stroke="${a}" stroke-dasharray="5 3"/>`);
     } else if (eDrag.kind === 'link') {
       const t = tbl(eDrag.id), sx = t.pos[0] + tw(t), sy = t.pos[1] + HEAD_H + eDrag.idx * ROW_H + ROW_H / 2, tgt = ehit(x, y, true);
       const tt = tgt && tgt.id !== undefined ? tbl(tgt.id) : null;
@@ -345,6 +379,11 @@ function erdFit() {
     const d = eDrag; eDrag = null; if (!d) return;
     if (d.kind === 'pan') return;
     const [x, y] = world(ev);
+    if (d.kind === 'band') {
+      ghost('');
+      const box = [Math.min(d.x0, x), Math.min(d.y0, y), Math.max(d.x0, x), Math.max(d.y0, y)];
+      selectIds([...d.base, ...E.entities.filter((t) => overlap(rectOf(t), box)).map((t) => t.id)]); refreshSel(); return;
+    }
     if (d.kind === 'move' && d.moved) { eHist.push(d.before); if (eHist.length > 100) eHist.shift(); eFut = []; erdDraw(); erdButtons(); }
     else if (d.kind === 'link') {
       ghost('');
@@ -381,6 +420,8 @@ function erdOverlay() {
       m += `<rect x="${e.x - 4}" y="${e.y - 4}" width="${e.width + 8}" height="${e.height + 8}" rx="11" fill="none" stroke="${eAcc}" stroke-width="2.2" stroke-dasharray="6 3"/>`;
       for (const r of e.rows) for (const sx of [e.x, e.x + e.width]) m += `<circle cx="${sx}" cy="${r.y + r.height / 2}" r="5" fill="${eAcc}" stroke="#fff" stroke-width="1.5"/>`;
     }
+  } else if (eSel?.kind === 'multi') {
+    for (const id of eSel.ids) { const e = rent(id); if (e) m += `<rect x="${e.x - 4}" y="${e.y - 4}" width="${e.width + 8}" height="${e.height + 8}" rx="11" fill="none" stroke="${eAcc}" stroke-width="2.2" stroke-dasharray="6 3"/>`; }
   } else if (eSel?.kind === 'rel') {
     const r = ERep.relationships[eSel.index];
     if (r) m += `<polyline points="${r.points.map((q) => q.join(',')).join(' ')}" fill="none" stroke="${eAcc}" stroke-width="6" stroke-opacity=".4" stroke-linejoin="round"/>`;
@@ -416,6 +457,7 @@ function erdAttach(doc) {
     if (ev.button !== 0) return;
     const [x, y] = pt(ev), h = rhit(x, y, k());
     aSwallow = !!h;
+    if (!h && ev.shiftKey) { stop(ev); svg.setPointerCapture?.(ev.pointerId); aSwallow = true; aDrag = { kind: 'band', x0: x, y0: y, base: selIds() }; return; }   // shift + drag on empty space: box select
     if (!h) { if (eSel) { eSel = null; erdDraw(); erdPanel(); erdButtons(); } return; }   // empty space: let the viewer pan
     stop(ev);
     svg.setPointerCapture?.(ev.pointerId);
@@ -424,9 +466,11 @@ function erdAttach(doc) {
     aLast = { key, t: now };
     if (h.t === 'dot') { aDrag = { kind: 'link', id: h.id, idx: h.idx }; return; }
     if (h.t === 'rel') { eSel = { kind: 'rel', index: h.index }; erdDraw(); erdPanel(); erdButtons(); return; }
-    const changed = eSel?.kind !== 'table' || eSel.id !== h.id;
-    eSel = { kind: 'table', id: h.id };
-    aDrag = { kind: 'move', id: h.id, x0: x, y0: y, moved: false };
+    if (ev.shiftKey) { const ids = selIds(); selectIds(ids.includes(h.id) ? ids.filter((i) => i !== h.id) : [...ids, h.id]); refreshSel(); return; }
+    const keep = eSel?.kind === 'multi' && selIds().includes(h.id), changed = !keep && (eSel?.kind !== 'table' || eSel.id !== h.id);
+    if (!keep) selectIds([h.id]);
+    const ids = selIds();
+    aDrag = { kind: 'move', id: h.id, ids, orig: Object.fromEntries(ids.map((i) => [i, [...tbl(i).pos]])), x0: x, y0: y, moved: false };
     if (changed) { erdDraw(); erdPanel(); } erdButtons();
   }, true);
   doc.addEventListener('pointermove', (ev) => {
@@ -434,9 +478,11 @@ function erdAttach(doc) {
     const [x, y] = pt(ev);
     if (aDrag.kind === 'move') {
       if (!aDrag.moved && Math.hypot(x - aDrag.x0, y - aDrag.y0) < 6) return;
-      aDrag.moved = true; const e = rent(aDrag.id), t = tbl(aDrag.id);
-      const nx = Math.round((t.pos[0] + x - aDrag.x0) / 10) * 10 + eShift[0], ny = Math.round((t.pos[1] + y - aDrag.y0) / 10) * 10 + eShift[1];
-      ghost(`<rect x="${nx}" y="${ny}" width="${e.width}" height="${e.height}" rx="8" fill="${eAcc}" fill-opacity=".12" stroke="${eAcc}" stroke-width="2" stroke-dasharray="6 4"/>`);
+      aDrag.moved = true;
+      const o = aDrag.orig[aDrag.id], np = [snapV(o[0] + x - aDrag.x0), snapV(o[1] + y - aDrag.y0)], dx = np[0] - o[0], dy = np[1] - o[1];
+      ghost(aDrag.ids.map((i) => { const e = rent(i), q = aDrag.orig[i]; return `<rect x="${q[0] + dx + eShift[0]}" y="${q[1] + dy + eShift[1]}" width="${e.width}" height="${e.height}" rx="8" fill="${eAcc}" fill-opacity=".12" stroke="${eAcc}" stroke-width="2" stroke-dasharray="6 4"/>`; }).join(''));
+    } else if (aDrag.kind === 'band') {
+      ghost(`<rect x="${Math.min(aDrag.x0, x)}" y="${Math.min(aDrag.y0, y)}" width="${Math.abs(x - aDrag.x0)}" height="${Math.abs(y - aDrag.y0)}" fill="${eAcc}" fill-opacity=".1" stroke="${eAcc}" stroke-dasharray="5 3"/>`);
     } else {
       const e = rent(aDrag.id), r = e.rows[aDrag.idx], tgt = rhit(x, y, k(), true), te = tgt && tgt.id !== undefined ? rent(tgt.id) : null;
       ghost((te ? `<rect x="${te.x - 3}" y="${te.y - 3}" width="${te.width + 6}" height="${te.height + 6}" rx="10" fill="${eAcc}" fill-opacity=".1" stroke="${eAcc}" stroke-width="2"/>`
@@ -447,9 +493,12 @@ function erdAttach(doc) {
   doc.addEventListener('pointerup', (ev) => {
     const d = aDrag; if (!d) return; aDrag = null; stop(ev); ghost('');
     const [x, y] = pt(ev);
-    if (d.kind === 'move' && d.moved) {
-      const t0 = tbl(d.id), np = [Math.round((t0.pos[0] + x - d.x0) / 10) * 10, Math.round((t0.pos[1] + y - d.y0) / 10) * 10];
-      emut(() => { tbl(d.id).pos = np; }, true);
+    if (d.kind === 'band') {
+      const box = [Math.min(d.x0, x), Math.min(d.y0, y), Math.max(d.x0, x), Math.max(d.y0, y)];
+      selectIds([...d.base, ...ERep.entities.filter((e) => overlap([e.x, e.y, e.x + e.width, e.y + e.height], box)).map((e) => e.id)]); refreshSel();
+    } else if (d.kind === 'move' && d.moved) {
+      const o = d.orig[d.id], np = [snapV(o[0] + x - d.x0), snapV(o[1] + y - d.y0)], dx = np[0] - o[0], dy = np[1] - o[1];
+      emut(() => { for (const i of d.ids) { const q = d.orig[i]; tbl(i).pos = [q[0] + dx, q[1] + dy]; } }, true);
     } else if (d.kind === 'link') {
       const tgt = rhit(x, y, k(), true);
       if (tgt && (tgt.t === 'row' || tgt.t === 'head' || tgt.t === 'body')) linkFK(d.id, d.idx, tgt.id, tgt.t === 'row' ? tgt.idx : null);
@@ -463,9 +512,64 @@ function erdDouble(h) {
   else if (h.t === 'rel') { const r = E.relationships[h.index], v = prompt('Nhãn quan hệ (để trống = không nhãn):', r.label || ''); if (v != null) emut(() => { const q = E.relationships[h.index]; if (v) q.label = v; else delete q.label; }, true); }
 }
 $('erdPv').addEventListener('load', () => { if (erdMode === 'archify') erdAttach($('erdPv').contentDocument); });
+// ---------- copy, paste, align ----------
+function erdCopy() {
+  const ids = selIds();
+  if (!ids.length) { say('Chưa chọn bảng nào để sao chép', true); return; }
+  eClip = { tables: ids.map((i) => JSON.parse(JSON.stringify(tbl(i)))), rels: E.relationships.filter((r) => ids.includes(r.from) && ids.includes(r.to)).map((r) => JSON.parse(JSON.stringify(r))) };
+  say('Đã sao chép ' + ids.length + ' bảng');
+}
+function erdPaste() {
+  if (!eClip) { say('Chưa sao chép bảng nào', true); return; }
+  const used = new Set(E.entities.map((t) => t.id)), map = {};
+  for (const t of eClip.tables) { const base = t.id.replace(/_\d+$/, ''); let n = 2, id = base + '_' + n; while (used.has(id)) id = base + '_' + (++n); used.add(id); map[t.id] = id; }
+  const L = Math.min(...eClip.tables.map((t) => t.pos[0])), T = Math.min(...eClip.tables.map((t) => t.pos[1]));
+  const W = Math.max(...eClip.tables.map((t) => t.pos[0] + tw(t))) - L, H = Math.max(...eClip.tables.map((t) => t.pos[1] + th(t))) - T;
+  const spot = freeSpot([L + 40, T + 40], W, H), dx = spot[0] - L, dy = spot[1] - T;
+  const made = eClip.tables.map((t) => {
+    const c = JSON.parse(JSON.stringify(t)); c.id = map[t.id]; c.label = t.label + ' (bản sao)'; c.pos = [t.pos[0] + dx, t.pos[1] + dy];
+    for (const a of c.attributes) if (a.references) { const [tid, ...rest] = a.references.split('.'); if (map[tid]) a.references = map[tid] + '.' + rest.join('.'); }   // a key between two pasted tables follows the copies
+    return c;
+  });
+  emut(() => {
+    E.entities.push(...made);
+    for (const r of eClip.rels) { const q = JSON.parse(JSON.stringify(r)); q.from = map[q.from]; q.to = map[q.to]; E.relationships.push(q); }
+  });
+  selectIds(made.map((t) => t.id)); refreshSel(); say('Đã dán ' + made.length + ' bảng');
+}
+function erdAlign(kind) {
+  const ids = selIds(), ts = ids.map(tbl).filter(Boolean);
+  if (ts.length < 2 || (kind.startsWith('dist') && ts.length < 3)) { say(kind.startsWith('dist') ? 'Chia đều cần chọn từ ba bảng' : 'Cần chọn từ hai bảng', true); return; }
+  const L = Math.min(...ts.map((t) => t.pos[0])), R = Math.max(...ts.map((t) => t.pos[0] + tw(t)));
+  const T = Math.min(...ts.map((t) => t.pos[1])), B = Math.max(...ts.map((t) => t.pos[1] + th(t)));
+  emut(() => {
+    const list = ids.map(tbl);
+    if (kind === 'distH' || kind === 'distV') {
+      const h = kind === 'distH', size = (t) => (h ? tw(t) : th(t)), at = h ? 0 : 1;
+      const sorted = [...list].sort((a, b) => a.pos[at] - b.pos[at]);
+      const span = (h ? R - L : B - T) - sorted.reduce((n, t) => n + size(t), 0), gap = span / (sorted.length - 1);
+      let cur = h ? L : T;
+      for (const t of sorted) { t.pos[at] = Math.round(cur); cur += size(t) + gap; }
+      return;
+    }
+    for (const t of list) {
+      if (kind === 'left') t.pos[0] = L; else if (kind === 'right') t.pos[0] = R - tw(t); else if (kind === 'cx') t.pos[0] = Math.round((L + R) / 2 - tw(t) / 2);
+      else if (kind === 'top') t.pos[1] = T; else if (kind === 'bottom') t.pos[1] = B - th(t); else if (kind === 'cy') t.pos[1] = Math.round((T + B) / 2 - th(t) / 2);
+    }
+  }, true);
+}
 function erdKeyHandler(ev) {
   if (tab !== 'erd' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+  const mod = ev.ctrlKey || ev.metaKey, key = ev.key.toLowerCase();
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); delSelErd(); }
+  else if (mod && key === 'a') { ev.preventDefault(); selectIds(E.entities.map((t) => t.id)); refreshSel(); }
+  else if (mod && key === 'c') { ev.preventDefault(); erdCopy(); }
+  else if (mod && key === 'v') { ev.preventDefault(); erdPaste(); }
+  else if (mod && key === 'd') { ev.preventDefault(); erdCopy(); erdPaste(); }
+  else if (key.startsWith('arrow') && selIds().length) {
+    ev.preventDefault(); const st = ev.shiftKey ? 50 : snapStep(), dx = key === 'arrowleft' ? -st : key === 'arrowright' ? st : 0, dy = key === 'arrowup' ? -st : key === 'arrowdown' ? st : 0;
+    emut(() => { for (const id of selIds()) { const t = tbl(id); t.pos = [t.pos[0] + dx, t.pos[1] + dy]; } }, true);
+  }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z') { ev.preventDefault(); ev.shiftKey ? erdRedo() : erdUndo(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'y') { ev.preventDefault(); erdRedo(); }
   else if (ev.key === 'Escape') { eSel = null; erdDraw(); erdPanel(); erdButtons(); }
@@ -596,7 +700,14 @@ function usedBy(tableId) { // steps of the flow diagram that name this table (st
 function erdPanel() {
   if (tab !== 'erd') return;
   const p = $('side'), hint = `<div class="hint"><b>Kéo tiêu đề</b> để dời bảng. Chọn bảng rồi <b>kéo chấm xanh</b> ở mép một cột sang bảng khác (hoặc cột khác) để tạo khóa ngoại và quan hệ 1-N. <b>Nhấp đúp</b> tên bảng để đổi tên. Cuộn chuột để thu phóng, kéo nền để di chuyển.</div>`;
-  if (eSel?.kind === 'table') {
+  if (eSel?.kind === 'multi') {
+    const ts = eSel.ids.map(tbl).filter(Boolean);
+    p.innerHTML = `<h3>Đã chọn ${ts.length} bảng</h3>
+      <div class="hint">${ts.map((t) => esc(t.label)).join(', ')}</div>
+      <div class="row"><button id="mCopy">Sao chép</button><button id="mDup">Nhân đôi</button><button id="mDel">Xóa các bảng</button></div>
+      <div class="hint"><b>Shift + bấm</b> để thêm hoặc bớt một bảng, <b>Shift + kéo</b> trên nền để quét khung chọn, <b>Ctrl/Cmd + A</b> chọn tất cả. Kéo một bảng trong nhóm để dời cả nhóm; phím mũi tên dời một bước lưới (Shift: 50). <b>Ctrl/Cmd + C, V, D</b> sao chép, dán, nhân đôi. Các nút căn lề nằm trên thanh công cụ.</div>`;
+    $('mCopy').onclick = erdCopy; $('mDup').onclick = () => { erdCopy(); erdPaste(); }; $('mDel').onclick = delSelErd;
+  } else if (eSel?.kind === 'table') {
     const t = tbl(eSel.id); if (!t) { eSel = null; return erdPanel(); }
     p.innerHTML = `<h3>Bảng ${esc(t.label)}</h3>
       <label>Tên bảng</label><input data-t="label" value="${esc(t.label)}">
@@ -686,7 +797,9 @@ function setTab(t) {
 let erdFitted = false;
 $('tFlow').onclick = () => setTab('flow'); $('tErd').onclick = () => setTab('erd');
 $('bTbl').onclick = addTable; $('bAddCol').onclick = () => addCol(); $('bDelE').onclick = delSelErd;
-$('bJsonGrid').onclick = erdExportGrid; $('cAnchor').onchange = $('cText').onchange = () => erdDraw(true); $('bFit').onclick = erdFit; $('bArr').onclick = autoArrange;
+$('bJsonGrid').onclick = erdExportGrid; $('cAnchor').onchange = $('cText').onchange = () => erdDraw(true);
+$('cSnap').onchange = $('sSnap').onchange = () => { if (erdMode === 'fallback') legacyDraw(); };
+document.querySelectorAll('.al').forEach((b) => { b.onclick = () => erdAlign(b.dataset.al); }); $('bFit').onclick = erdFit; $('bArr').onclick = autoArrange;
 window.addEventListener('resize', () => { if (tab === 'erd') erdDraw(); });
 window.__erd = { get E() { return E; }, out: erdOut, outGrid: erdOutGrid, issues: erdIssues, linkFK, emut, setTab, load: erdLoad };
 if ($('seedErd').dataset.tab === 'erd') setTab('erd');

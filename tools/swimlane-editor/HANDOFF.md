@@ -27,6 +27,7 @@ Cách làm và ràng buộc đã kiểm bằng `archify finalize erd` (qua đủ
   (bảng, từng dòng cột, đường nối). Khi archify từ chối bố cục (bảng đè nhau, khóa ngoại thiếu đích...), editor
   chuyển sang bản nháp riêng để người dùng kéo cho hết lỗi, rồi tự chuyển lại. Trang cuối cùng đã qua cổng
   kiểm tra vẫn chỉ có khi chạy `archify finalize erd`.
+- **Chọn nhiều, sao chép dán, căn lề, lưới hút (tab Bảng CSDL)**: Shift + bấm thêm hoặc bớt bảng, Shift + kéo trên nền quét khung chọn, Ctrl/Cmd + A chọn tất cả; kéo một bảng trong nhóm dời cả nhóm, phím mũi tên dời một bước lưới (Shift: 50). Ctrl/Cmd + C, V, D sao chép, dán, nhân đôi (id mới, khóa ngoại giữa các bảng được dán trỏ sang bản sao, bản dán tự tìm chỗ trống). Thanh công cụ có nút căn trái, giữa, phải, trên, giữa dọc, dưới và chia đều ngang, dọc, cùng ô hút lưới (10, 20, 40). Chưa làm cho tab Lưu đồ, nơi bước nằm theo ô.
 - **Nối lưu đồ với bảng CSDL**: mỗi bước có `tables` (id bảng). Ở tab Lưu đồ, bảng bên phải của bước có danh sách bảng để chọn và liên kết nhảy sang bảng; ở tab Bảng CSDL, bảng bên phải liệt kê các bước dùng bảng đó và nhảy ngược lại. Id không còn trong sơ đồ bảng được đánh dấu ⚠. Nút "Xuất trang chung" tạo một trang HTML có hai iframe (hai trang archify thật), bảng đối chiếu, và làm nổi bật phần liên quan ở bên kia khi bấm một bước, một bảng hoặc một dòng đối chiếu. Trang chung là trang bao do editor sinh, chưa qua cổng `finalize`.
 - **Xuất JSON lưới** (nút trong tab Bảng CSDL): gom cột theo khoảng ngang chồng nhau, hàng theo đỉnh bảng gần nhau,
   ghi `row/col` kèm `tag` và `layout.mode: grid`. Nhóm không lấp đầy hình chữ nhật ô, hoặc hai bảng cùng ô, thì báo
@@ -51,9 +52,8 @@ Không sửa tay file `.html` đã dựng.
 
 3. **Ghi chú theo cột.** Trang mẫu có chữ "Nguồn" dài và ghi chú theo cột, nhưng schema chỉ có `name/type/key/references`.
    Hiện ghi chú đặt trong `type`. Cân nhắc mở rộng schema (`description` cho cột, `sublabel` hiển thị trong header).
-5. **Chức năng kiểu draw.io còn thiếu:** chọn nhiều đối tượng, sao chép dán, căn lề, lưới hút, kéo đầu quan hệ
-   sang cột khác, chỉnh đường nối, nhóm (container), in ra PDF, lưu thẳng vào thư mục người dùng.
-6. **Giao diện tiếng Việt cho trang archify** (hiện nút bấm của archify là tiếng Anh, `meta.locale: vi` chưa có bản dịch).
+5. **Chức năng kiểu draw.io còn thiếu:** kéo đầu quan hệ sang cột khác, chỉnh điểm uốn đường nối, nhóm (container), in ra PDF, lưu thẳng vào thư mục người dùng, chọn nhiều và sao chép dán cho tab Lưu đồ.
+6. ~~Giao diện tiếng Việt cho trang archify~~ đã có: `archify/locales/vi.json` (`meta.locale: vi`), chưa có người bản ngữ rà.
 
 ## Quy tắc khi làm
 
