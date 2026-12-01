@@ -1,7 +1,9 @@
 /* ERD pane of the editor. Inlined by build.mjs after the swimlane script, so it shares its globals
    ($, esc, say, save, tab, setTab...). Data model = the archify `erd` schema, every table placed by `pos`.
-   The canvas is drawn here (archify's erd renderer is still a CLI script); export JSON and run
-   `archify finalize erd` for the real, gated page. */
+   The preview is archify's own erd renderer (renderErd) in an iframe, with the editing overlay drawn on top
+   of it from the renderer's layout report. When archify refuses the layout (tables overlapping, a foreign key
+   without a target...) the editor falls back to its own draft canvas so the user can still fix it by dragging.
+   Export JSON and run `archify finalize erd` for the real, gated page. */
 const HEAD_H = 30, ROW_H = 20, PAD_B = 6, DEF_W = 240;
 const TAG_HUES = ['#2563eb', '#16a34a', '#c2410c', '#9333ea', '#be185d', '#0f766e', '#a16207'];
 const KEY_COL = { pk: '#b7791f', fk: '#be185d', uk: '#667085' };
@@ -11,6 +13,7 @@ let E = JSON.parse($('seedErd').textContent);
 let eSel = null;                         // {kind:'table', id} | {kind:'rel', index}
 let eHist = [], eFut = [], eDrag = null;
 let vp = { x: 24, y: 24, k: 1 };
+let ERep = null, eShift = [0, 0], erdMode = 'fallback', erdKeyRendered = '', erdFailKey = '', erdPage = '';   // archify layout report, its offset from the model, preview mode
 const eSnap = () => JSON.stringify(E);
 const keysOf = (a) => (a.key == null ? [] : Array.isArray(a.key) ? a.key : [a.key]);
 const setKeys = (a, ks) => {
@@ -249,7 +252,35 @@ function erdMarkup(light, withUi) {
   }
   return { vars, s };
 }
-function erdDraw() {
+function erdShiftOf() { // archify wants a positive canvas: erdOut moves every table by this much
+  if (!E.entities.length) return [0, 0];
+  const mx = Math.min(...E.entities.map((t) => t.pos[0])), my = Math.min(...E.entities.map((t) => t.pos[1]));
+  return [mx < 32 ? 40 - mx : 0, my < 32 ? 40 - my : 0];
+}
+function erdShowMode(archify) {
+  $('erdPv').hidden = !archify; $('erdSvg').hidden = archify;
+  if (tab === 'erd') $('bPage').textContent = archify ? 'Xuất HTML archify' : 'Xuất SVG';
+}
+function erdDraw(force) {
+  if (tab !== 'erd') return;
+  if (eDrag?.kind === 'move' && erdMode === 'fallback') return legacyDraw();     // live drag on the draft canvas
+  const key = eSnap();
+  if (!force && erdMode === 'archify' && key === erdKeyRendered) return erdOverlay();   // selection change only
+  if (!force && erdMode === 'fallback' && key === erdFailKey) return legacyDraw();        // same model archify already refused
+  const bad = E.entities.length ? erdIssues() : ['Chưa có bảng nào'];
+  let err = bad.length ? bad[0] : '';
+  if (!err) {
+    try {
+      const o = ArchifyBrowser.buildErdPage(erdOut());
+      ERep = o.report; erdPage = o.html; eShift = erdShiftOf(); erdKeyRendered = key; erdMode = 'archify';
+      $('erdPv').srcdoc = o.html;
+    } catch (e) { err = ArchifyBrowser.diagnosticsOf(e).join(' | '); }
+  }
+  if (!err) { erdShowMode(true); if (($('msg').textContent || '').startsWith('archify chưa vẽ')) say(''); return; }
+  erdMode = 'fallback'; erdFailKey = key; erdPage = ''; erdShowMode(false); legacyDraw();
+  say('archify chưa vẽ được (' + err.slice(0, 150) + '). Đang hiện bản nháp của editor, sửa xong sẽ tự chuyển lại.', true);
+}
+function legacyDraw() {
   if (tab !== 'erd') return;
   const m = erdMarkup(false, true);
   $('erdWorld').setAttribute('transform', `translate(${vp.x} ${vp.y}) scale(${vp.k})`);
@@ -264,6 +295,7 @@ function bbox() {
   return [x0 - 40, y0 - 40, x1 + 70, y1 + 40];
 }
 function erdFit() {
+  if (erdMode === 'archify') { erdDraw(true); return; }   // the archify page fits itself
   const r = $('erdSvg').getBoundingClientRect(), b = bbox();
   vp.k = Math.min(1.4, Math.max(0.2, Math.min(r.width / (b[2] - b[0]), r.height / (b[3] - b[1]))));
   vp.x = (r.width - (b[2] - b[0]) * vp.k) / 2 - b[0] * vp.k; vp.y = (r.height - (b[3] - b[1]) * vp.k) / 2 - b[1] * vp.k;
@@ -328,13 +360,111 @@ function erdFit() {
     vp.x = px - (px - vp.x) * (vp.k / k0); vp.y = py - (py - vp.y) * (vp.k / k0); erdDraw();
   }, { passive: false });
 })();
-document.addEventListener('keydown', (ev) => {
+// ---------- overlay and interaction inside the archify page ----------
+const ESVG = 'http://www.w3.org/2000/svg';
+const rent = (id) => ERep?.entities.find((q) => q.id === id);
+const eAcc = '#2563eb';
+function erdOverlay() {
+  const svg = $('erdPv').contentDocument?.querySelector('svg[data-erd-ui]'); if (!svg || !ERep) return;
+  svg.querySelector('#ed-ov')?.remove();
+  const g = svg.ownerDocument.createElementNS(ESVG, 'g'); g.id = 'ed-ov'; svg.appendChild(g);
+  let m = '';
+  if (eSel?.kind === 'table') {
+    const e = rent(eSel.id);
+    if (e) {
+      m += `<rect x="${e.x - 4}" y="${e.y - 4}" width="${e.width + 8}" height="${e.height + 8}" rx="11" fill="none" stroke="${eAcc}" stroke-width="2.2" stroke-dasharray="6 3"/>`;
+      for (const r of e.rows) for (const sx of [e.x, e.x + e.width]) m += `<circle cx="${sx}" cy="${r.y + r.height / 2}" r="5" fill="${eAcc}" stroke="#fff" stroke-width="1.5"/>`;
+    }
+  } else if (eSel?.kind === 'rel') {
+    const r = ERep.relationships[eSel.index];
+    if (r) m += `<polyline points="${r.points.map((q) => q.join(',')).join(' ')}" fill="none" stroke="${eAcc}" stroke-width="6" stroke-opacity=".4" stroke-linejoin="round"/>`;
+  }
+  g.innerHTML = m;
+}
+function rhit(x, y, k, noDots) { // x,y in the report's coordinates
+  if (!noDots && eSel?.kind === 'table') {
+    const e = rent(eSel.id);
+    if (e) for (let i = 0; i < e.rows.length; i++) for (const sx of [e.x, e.x + e.width]) if (Math.hypot(x - sx, y - (e.rows[i].y + e.rows[i].height / 2)) < 8 * k) return { t: 'dot', id: e.id, idx: i };
+  }
+  for (const e of [...ERep.entities].reverse()) {
+    if (x >= e.x && x <= e.x + e.width && y >= e.y && y <= e.y + e.height) {
+      if (y < e.y + e.headerHeight) return { t: 'head', id: e.id };
+      const i = e.rows.findIndex((r) => y >= r.y && y < r.y + r.height);
+      return i >= 0 ? { t: 'row', id: e.id, idx: i } : { t: 'body', id: e.id };
+    }
+  }
+  for (let i = 0; i < ERep.relationships.length; i++) { const p = ERep.relationships[i].points; for (let j = 0; j < p.length - 1; j++) if (distSeg2(x, y, p[j], p[j + 1]) < 6 * k) return { t: 'rel', index: i }; }
+  return null;
+}
+let aDrag = null, aLast = { key: '', t: 0 }, aSwallow = false;
+function erdAttach(doc) {
+  const svg = doc.querySelector('svg[data-erd-ui]'); if (!svg || !ERep) return;
+  erdOverlay();
+  const win = doc.defaultView, k = () => 1 / (svg.getScreenCTM().a || 1);
+  const pt = (ev) => { const p = new win.DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+  const stop = (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); };
+  const ghost = (html) => { const o = svg.querySelector('#ed-ov'); if (!o) return; o.querySelector('#ed-ghost')?.remove(); if (!html) return; const w = doc.createElementNS(ESVG, 'g'); w.id = 'ed-ghost'; w.setAttribute('pointer-events', 'none'); w.innerHTML = html; o.appendChild(w); };
+  for (const type of ['mousedown', 'click', 'dblclick']) doc.addEventListener(type, (ev) => { if (aSwallow) stop(ev); if (type === 'click') aSwallow = false; }, true);
+  doc.addEventListener('keydown', erdKeyHandler, true);
+  doc.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0) return;
+    const [x, y] = pt(ev), h = rhit(x, y, k());
+    aSwallow = !!h;
+    if (!h) { if (eSel) { eSel = null; erdDraw(); erdPanel(); erdButtons(); } return; }   // empty space: let the viewer pan
+    stop(ev);
+    svg.setPointerCapture?.(ev.pointerId);
+    const key = h.t + ':' + (h.id ?? h.index) + ':' + (h.idx ?? ''), now = Date.now();
+    if (['head', 'row', 'rel'].includes(h.t) && aLast.key === key && now - aLast.t < 450) { aLast = { key: '', t: 0 }; return erdDouble(h); }
+    aLast = { key, t: now };
+    if (h.t === 'dot') { aDrag = { kind: 'link', id: h.id, idx: h.idx }; return; }
+    if (h.t === 'rel') { eSel = { kind: 'rel', index: h.index }; erdDraw(); erdPanel(); erdButtons(); return; }
+    const changed = eSel?.kind !== 'table' || eSel.id !== h.id;
+    eSel = { kind: 'table', id: h.id };
+    aDrag = { kind: 'move', id: h.id, x0: x, y0: y, moved: false };
+    if (changed) { erdDraw(); erdPanel(); } erdButtons();
+  }, true);
+  doc.addEventListener('pointermove', (ev) => {
+    if (!aDrag) return;
+    const [x, y] = pt(ev);
+    if (aDrag.kind === 'move') {
+      if (!aDrag.moved && Math.hypot(x - aDrag.x0, y - aDrag.y0) < 6) return;
+      aDrag.moved = true; const e = rent(aDrag.id), t = tbl(aDrag.id);
+      const nx = Math.round((t.pos[0] + x - aDrag.x0) / 10) * 10 + eShift[0], ny = Math.round((t.pos[1] + y - aDrag.y0) / 10) * 10 + eShift[1];
+      ghost(`<rect x="${nx}" y="${ny}" width="${e.width}" height="${e.height}" rx="8" fill="${eAcc}" fill-opacity=".12" stroke="${eAcc}" stroke-width="2" stroke-dasharray="6 4"/>`);
+    } else {
+      const e = rent(aDrag.id), r = e.rows[aDrag.idx], tgt = rhit(x, y, k(), true), te = tgt && tgt.id !== undefined ? rent(tgt.id) : null;
+      ghost((te ? `<rect x="${te.x - 3}" y="${te.y - 3}" width="${te.width + 6}" height="${te.height + 6}" rx="10" fill="${eAcc}" fill-opacity=".1" stroke="${eAcc}" stroke-width="2"/>`
+        + (tgt.t === 'row' ? `<rect x="${te.x}" y="${te.rows[tgt.idx].y}" width="${te.width}" height="${te.rows[tgt.idx].height}" fill="${eAcc}" fill-opacity=".25"/>` : '') : '')
+        + `<line x1="${e.x + e.width}" y1="${r.y + r.height / 2}" x2="${x}" y2="${y}" stroke="${eAcc}" stroke-width="2.5" stroke-dasharray="6 4"/>`);
+    }
+  }, true);
+  doc.addEventListener('pointerup', (ev) => {
+    const d = aDrag; if (!d) return; aDrag = null; stop(ev); ghost('');
+    const [x, y] = pt(ev);
+    if (d.kind === 'move' && d.moved) {
+      const t0 = tbl(d.id), np = [Math.round((t0.pos[0] + x - d.x0) / 10) * 10, Math.round((t0.pos[1] + y - d.y0) / 10) * 10];
+      emut(() => { tbl(d.id).pos = np; }, true);
+    } else if (d.kind === 'link') {
+      const tgt = rhit(x, y, k(), true);
+      if (tgt && (tgt.t === 'row' || tgt.t === 'head' || tgt.t === 'body')) linkFK(d.id, d.idx, tgt.id, tgt.t === 'row' ? tgt.idx : null);
+      else say('Thả lên một bảng (hoặc một cột của bảng) khác để tạo khóa ngoại');
+    }
+  }, true);
+}
+function erdDouble(h) {
+  if (h.t === 'head') { const t = tbl(h.id), v = prompt('Tên bảng:', t.label); if (v) emut(() => { tbl(h.id).label = v; }, true); }
+  else if (h.t === 'row') { eSel = { kind: 'table', id: h.id }; erdDraw(); erdPanel(); const f = $('side').querySelector('[data-ci="' + h.idx + '"][data-f="name"]'); f?.focus(); f?.select(); }
+  else if (h.t === 'rel') { const r = E.relationships[h.index], v = prompt('Nhãn quan hệ (để trống = không nhãn):', r.label || ''); if (v != null) emut(() => { const q = E.relationships[h.index]; if (v) q.label = v; else delete q.label; }, true); }
+}
+$('erdPv').addEventListener('load', () => { if (erdMode === 'archify') erdAttach($('erdPv').contentDocument); });
+function erdKeyHandler(ev) {
   if (tab !== 'erd' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); delSelErd(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z') { ev.preventDefault(); ev.shiftKey ? erdRedo() : erdUndo(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'y') { ev.preventDefault(); erdRedo(); }
   else if (ev.key === 'Escape') { eSel = null; erdDraw(); erdPanel(); erdButtons(); }
-});
+}
+document.addEventListener('keydown', erdKeyHandler);
 
 // ---------- validation / export ----------
 function erdIssues() {
@@ -378,6 +508,10 @@ function erdExportJson() {
   const bad = erdIssues(); if (bad.length) { say('Chưa xuất được: ' + bad[0] + (bad.length > 1 ? ' (và ' + (bad.length - 1) + ' lỗi nữa)' : ''), true); return; }
   save(erdFile() + '.erd.json', JSON.stringify(erdOut(), null, 2), 'application/json');
   say('Đã xuất JSON. Nhóm (DIM/FACT...) chỉ hiện trong editor, archify chỉ vẽ nhóm với bảng đặt theo lưới. Kiểm bằng: archify finalize erd');
+}
+function erdExportPage() { // the real archify page when archify drew it, else the draft SVG
+  if (!erdPage) return erdExportSvg();
+  save(erdFile() + '.html', erdPage, 'text/html'); say('Đã tải trang archify (bản xem trước, chưa qua finalize)');
 }
 function erdExportSvg() {
   const b = bbox(), m = erdMarkup(true, false), w = Math.round(b[2] - b[0]), h = Math.round(b[3] - b[1]);
@@ -472,7 +606,7 @@ function setTab(t) {
   $('barFlow').style.display = t === 'flow' ? 'contents' : 'none'; $('barErd').style.display = t === 'erd' ? 'contents' : 'none';
   $('pv').hidden = t !== 'flow'; $('erdStage').hidden = t !== 'erd';
   document.querySelector('.descbox')?.remove(); $('msg').textContent = ''; $('bPage').textContent = t === 'erd' ? 'Xuất SVG' : 'Xuất HTML archify';
-  if (t === 'erd') { erdDraw(); erdPanel(); erdButtons(); if (!erdFitted) { erdFitted = true; erdFit(); } } else { panel(); buttons(); }
+  if (t === 'erd') { erdDraw(); erdShowMode(erdMode === 'archify'); erdPanel(); erdButtons(); if (!erdFitted) { erdFitted = true; erdFit(); } } else { panel(); buttons(); }
 }
 let erdFitted = false;
 $('tFlow').onclick = () => setTab('flow'); $('tErd').onclick = () => setTab('erd');

@@ -72,7 +72,7 @@ button:disabled{opacity:.4;cursor:default}
   </div>
   <div class="main">
     <div class="stage" id="stage"><iframe id="pv" title="Xem trước archify"></iframe>
-      <div id="erdStage" hidden><svg id="erdSvg" xmlns="http://www.w3.org/2000/svg"><g id="erdWorld"></g></svg></div></div>
+      <div id="erdStage" hidden><iframe id="erdPv" title="Xem trước archify (bảng CSDL)"></iframe><svg id="erdSvg" hidden xmlns="http://www.w3.org/2000/svg"><g id="erdWorld"></g></svg></div></div>
     <div class="side" id="side"></div>
   </div>
 </div>
@@ -464,7 +464,7 @@ $('bDel').onclick = delSel; $('bUndo').onclick = () => (tab === 'erd' ? erdUndo(
 function save(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 const fname = () => ((S.meta?.title || 'quy-trinh').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'quy-trinh');
 $('bJson').onclick = () => { if (tab === 'erd') return erdExportJson(); save(fname() + '.swimlane.json', JSON.stringify(out(), null, 2), 'application/json'); say('Đã xuất JSON, dùng được với archify finalize swimlane'); };
-$('bPage').onclick = () => { if (tab === 'erd') return erdExportSvg(); save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
+$('bPage').onclick = () => { if (tab === 'erd') return erdExportPage(); save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
 $('bHtml').onclick = () => {
   const json = JSON.stringify(out()).replace(/</g, '\\u003c'), ej = JSON.stringify(erdOut()).replace(/</g, '\\u003c');
   const html = SRC

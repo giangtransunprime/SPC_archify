@@ -22,8 +22,11 @@ Cách làm và ràng buộc đã kiểm bằng `archify finalize erd` (qua đủ
 - Bảng đè nhau bị báo lỗi (archify từ chối), bảng mới tự tìm chỗ trống.
 - Khi xuất, tọa độ được dịch về dương và trường `tag` bị bỏ, vì archify chỉ vẽ nhóm (`erd/domain-not-drawn`)
   với bảng đặt theo ô lưới `row/col`.
-- Bản xem trước ERD trong editor là bộ vẽ riêng của editor, chưa phải bộ vẽ của archify. Trang cuối cùng, đã qua
-  cổng kiểm tra, chỉ có khi chạy `archify finalize erd`.
+- Bản xem trước ERD dùng đúng bộ vẽ archify (`renderErd` trong `archify/renderers/erd/render-erd-core.mjs`) trong một iframe;
+  lớp kéo thả (chọn, dời bảng, kéo chấm xanh tạo khóa ngoại, nhấp đúp đổi tên) vẽ chồng lên trang đó theo `report`
+  (bảng, từng dòng cột, đường nối). Khi archify từ chối bố cục (bảng đè nhau, khóa ngoại thiếu đích...), editor
+  chuyển sang bản nháp riêng để người dùng kéo cho hết lỗi, rồi tự chuyển lại. Trang cuối cùng đã qua cổng
+  kiểm tra vẫn chỉ có khi chạy `archify finalize erd`.
 
 ## Dựng và kiểm
 
@@ -42,9 +45,6 @@ Không sửa tay file `.html` đã dựng.
 
 ## Việc nên làm tiếp (theo thứ tự)
 
-1. **Xem trước ERD bằng đúng bộ vẽ archify.** `archify/renderers/erd/render-erd.mjs` là script CLI (đọc argv,
-   `process.exit`). Tách phần vẽ thành `render-erd-core.mjs` có hàm `renderErd(er)` trả `{svg, report}` như
-   `swimlane-core.mjs`, rồi dùng trong editor thay bộ vẽ riêng. Giữ test golden hiện có của archify xanh.
 2. **Xuất theo lưới có nhóm.** Cho tùy chọn xuất `row/col` (gom cột theo x, hàng theo y) để giữ được nhóm
    DIM/FACT/BRIDGE như trang mẫu của người dùng. Điều kiện của archify: các thành viên một nhóm phải lấp đầy một hình chữ nhật ô.
 3. **Ghi chú theo cột.** Trang mẫu có chữ "Nguồn" dài và ghi chú theo cột, nhưng schema chỉ có `name/type/key/references`.

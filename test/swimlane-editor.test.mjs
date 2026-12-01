@@ -46,3 +46,25 @@ test('erd pane keeps its slots, seed and archify-compatible export rules', () =>
     if (a.references) assert.ok(ids.has(a.references.split('.')[0]), `${t.id}.${a.name} references a table in the seed`);
   }
 });
+
+test('built editor previews an erd with the shared archify renderer and reports row boxes', () => {
+  const [bundle] = [...built.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const sandbox = { URL, URLSearchParams, TextEncoder, TextDecoder, console };
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(`${bundle}\nglobalThis.ArchifyBrowser = ArchifyBrowser;`, sandbox);
+  const erd = {
+    schema_version: 1, diagram_type: 'erd', meta: { title: 'Thử nghiệm' },
+    entities: [
+      { id: 'A', label: 'A', pos: [40, 40], width: 260, attributes: [{ name: 'id', type: 'bigint', key: 'pk' }, { name: 'b_id', type: 'bigint', key: 'fk', references: 'B.id' }] },
+      { id: 'B', label: 'B', pos: [400, 40], width: 260, attributes: [{ name: 'id', type: 'bigint', key: 'pk' }] },
+    ],
+    relationships: [{ from: 'A', to: 'B', fromCardinality: 'many', toCardinality: 'one' }],
+  };
+  const { html, report } = sandbox.ArchifyBrowser.buildErdPage(erd);
+  assert.match(html, /data-erd-ui/);
+  assert.equal(JSON.stringify(report.entities.map((e) => [e.id, e.x, e.y])), JSON.stringify([['A', 40, 40], ['B', 400, 40]]));
+  assert.equal(report.entities[0].rows.length, 2);
+  assert.equal(report.entities[0].rows[1].y, 40 + report.entities[0].headerHeight + report.entities[0].rows[0].height);
+  assert.equal(report.relationships.length, 1);
+});
