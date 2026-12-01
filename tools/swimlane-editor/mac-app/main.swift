@@ -31,6 +31,63 @@ final class LibraryHandler: NSObject, WKScriptMessageHandlerWithReply {
     }
 }
 
+// Open, save and watch real files for the editor: the page asks, this answers (WKScriptMessageHandlerWithReply).
+final class FileHandler: NSObject, WKScriptMessageHandlerWithReply {
+    var window: () -> NSWindow? = { nil }
+    private func mtime(_ url: URL) -> Double {
+        ((try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date)?.timeIntervalSince1970 ?? -1
+    }
+    private func entry(_ url: URL) -> [String: Any]? {
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        return ["path": url.path, "name": url.lastPathComponent, "text": text, "mtime": mtime(url)]
+    }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let d = message.body as? [String: Any], let op = d["op"] as? String else { replyHandler(nil, "bad message"); return }
+        switch op {
+        case "open":
+            let panel = NSOpenPanel()
+            panel.allowsMultipleSelection = true
+            panel.allowedContentTypes = [.json, .xml] + (UTType(filenameExtension: "drawio").map { [$0] } ?? [])
+            let done: (NSApplication.ModalResponse) -> Void = { r in replyHandler(r == .OK ? panel.urls.compactMap { self.entry($0) } : [], nil) }
+            if let w = window() { panel.beginSheetModal(for: w, completionHandler: done) } else { done(panel.runModal()) }
+        case "saveAs":
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = (d["name"] as? String) ?? "du-an.spcproj.json"
+            panel.allowedContentTypes = [.json]
+            panel.canCreateDirectories = true
+            let text = (d["text"] as? String) ?? ""
+            let done: (NSApplication.ModalResponse) -> Void = { r in
+                guard r == .OK, let url = panel.url else { replyHandler(nil, nil); return }
+                do { try text.write(to: url, atomically: true, encoding: .utf8); replyHandler(["path": url.path, "mtime": self.mtime(url)], nil) }
+                catch { replyHandler(nil, error.localizedDescription) }
+            }
+            if let w = window() { panel.beginSheetModal(for: w, completionHandler: done) } else { done(panel.runModal()) }
+        case "write":
+            guard let path = d["path"] as? String, let text = d["text"] as? String else { replyHandler(nil, "bad args"); return }
+            do { try text.write(to: URL(fileURLWithPath: path), atomically: true, encoding: .utf8); replyHandler(mtime(URL(fileURLWithPath: path)), nil) }
+            catch { replyHandler(nil, error.localizedDescription) }
+        case "read":
+            guard let path = d["path"] as? String else { replyHandler(nil, "bad args"); return }
+            replyHandler(entry(URL(fileURLWithPath: path)) ?? NSNull(), nil)
+        case "stat":
+            guard let path = d["path"] as? String else { replyHandler(nil, "bad args"); return }
+            replyHandler(mtime(URL(fileURLWithPath: path)), nil)
+        case "widen":   // side-by-side needs room: grow the window to at least 1500 pt, kept on screen
+            if let w = window(), let screen = w.screen ?? NSScreen.main {
+                var f = w.frame; let vis = screen.visibleFrame
+                f.size.width = min(max(f.width, 1500), vis.width)
+                f.origin.x = max(vis.minX, min(f.origin.x, vis.maxX - f.width))
+                w.setFrame(f, display: true, animate: true)
+            }
+            replyHandler("ok", nil)
+        case "reveal":
+            if let path = d["path"] as? String { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+            replyHandler("ok", nil)
+        default: replyHandler(nil, "unknown op")
+        }
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
     var window: NSWindow!
     var web: WKWebView!
@@ -46,6 +103,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let config = WKWebViewConfiguration()
         config.userContentController.add(self, name: "spcPrint")
         config.userContentController.addScriptMessageHandler(libraryHandler, contentWorld: .page, name: "spcLib")
+        fileHandler.window = { [weak self] in self?.window }
+        config.userContentController.addScriptMessageHandler(fileHandler, contentWorld: .page, name: "spcFile")
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -108,7 +167,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         guard let text = try? String(contentsOf: url, encoding: .utf8),
               let name = try? JSONEncoder().encode(url.lastPathComponent),
               let body = try? JSONEncoder().encode(text) else { return }
-        let js = "window.spcOpenJson(\(String(decoding: name, as: UTF8.self)), \(String(decoding: body, as: UTF8.self)))"
+        let path = (try? JSONEncoder().encode(url.path)).map { String(decoding: $0, as: UTF8.self) } ?? "null"
+        let js = "window.spcOpenJson(\(String(decoding: name, as: UTF8.self)), \(String(decoding: body, as: UTF8.self)), \(path))"
         web.evaluateJavaScript(js, completionHandler: nil)
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -181,6 +241,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     let libraryHandler = LibraryHandler()
+    let fileHandler = FileHandler()
 
     // MARK: Printing the archify page
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -227,7 +288,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     // MARK: Menu bar
     func js(_ code: String) { web.evaluateJavaScript(code, completionHandler: nil) }
-    @objc func openFile(_ s: Any?) { js("document.getElementById('bLoad').click()") }
+    @objc func openFile(_ s: Any?) { js("window.spcOpenFiles ? spcOpenFiles() : document.getElementById('bLoad').click()") }
+    @objc func saveFile(_ s: Any?) { js("window.spcSave && spcSave()") }
+    @objc func saveFileAs(_ s: Any?) { js("window.spcSaveAs && spcSaveAs()") }
+    @objc func toggleSide(_ s: Any?) { js("window.spcToggleSide && spcToggleSide()") }
+    @objc func togglePal(_ s: Any?) { js("var h=document.getElementById('start'); if (h && !h.hidden && window.spcToggleHome) spcToggleHome(); else if (window.spcTogglePal) spcTogglePal()") }
+    @objc func goHome(_ s: Any?) { js("window.spcHome && spcHome()") }
     @objc func saveJSON(_ s: Any?) { js("document.getElementById('bJson').click()") }
     @objc func printPage(_ s: Any?) { js("document.getElementById('bPdf').click()") }
     @objc func zoomIn(_ s: Any?) { web.pageZoom = min(web.pageZoom + 0.1, 2.0) }
@@ -274,8 +340,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             add(m, "Thoát SPC Flowchart", #selector(NSApplication.terminate(_:)), "q")
         }
         submenu("Tệp") { m in
-            add(m, "Mở JSON…", #selector(openFile(_:)), "o", target: self)
-            add(m, "Xuất JSON", #selector(saveJSON(_:)), "s", target: self)
+            add(m, "Trang chủ", #selector(goHome(_:)), "h", mods: [.command, .shift], target: self)
+            m.addItem(.separator())
+            add(m, "Mở…", #selector(openFile(_:)), "o", target: self)
+            add(m, "Lưu", #selector(saveFile(_:)), "s", target: self)
+            add(m, "Lưu thành…", #selector(saveFileAs(_:)), "s", mods: [.command, .shift], target: self)
+            add(m, "Xuất JSON", #selector(saveJSON(_:)), "", target: self)
             m.addItem(.separator())
             add(m, "In hoặc lưu PDF…", #selector(printPage(_:)), "p", target: self)
             m.addItem(.separator())
@@ -291,6 +361,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             add(m, "Chọn tất cả", #selector(edit(_:)), "a", target: self, rep: "selectAll")
         }
         submenu("Hiển thị") { m in
+            add(m, "Ẩn hoặc hiện bảng thuộc tính", #selector(toggleSide(_:)), "i", mods: [.command, .option], target: self)
+            add(m, "Ẩn hoặc hiện bảng hình hoặc thanh bên", #selector(togglePal(_:)), "p", mods: [.command, .option], target: self)
+            m.addItem(.separator())
             add(m, "Phóng to giao diện", #selector(zoomIn(_:)), "+", target: self)
             add(m, "Thu nhỏ giao diện", #selector(zoomOut(_:)), "-", target: self)
             add(m, "Cỡ thật", #selector(zoomReset(_:)), "0", target: self)

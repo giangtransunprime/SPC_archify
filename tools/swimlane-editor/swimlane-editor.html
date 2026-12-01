@@ -10,7 +10,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--panel:#2c2c2e;--glass:rgba(44,44,46,.72);--line:rgba(235,235,245,.16);--fill:rgba(118,118,128,.26);--text:#f5f5f7;--muted:#a1a1a6;--accent:#0a84ff;--accent-soft:rgba(10,132,255,.22);--danger:#ff6961;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+.app{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);height:100vh}
 .bar .tabs{display:none!important}
 .projbar{display:flex;align-items:center;gap:8px;padding:5px 14px;background:var(--glass);border-bottom:1px solid var(--line);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);min-width:0}
 .projbar input#pName{width:170px;font-weight:650;border:1px solid transparent;background:transparent;border-radius:7px;padding:4px 8px;color:var(--text)}.projbar input#pName:hover,.projbar input#pName:focus{border-color:var(--line);background:var(--panel)}
@@ -25,6 +25,53 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/
 .tn{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer}.tn:hover{background:var(--fill)}.tn.on{background:var(--accent-soft);font-weight:600}.tn small{color:var(--muted)}
 .lcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-content:start;overflow:auto}
 .tcard{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:12px;display:grid;gap:5px;align-content:start}.tcard .tt{display:flex;justify-content:space-between;gap:8px}.tcard .tp{font-size:11.5px;color:var(--accent)}.tcard .tnote{font-size:12px;color:var(--muted)}.tcard .tm{font-size:11px;color:var(--muted)}.tcard .tact{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.tcard .tact button{padding:4px 9px;font-size:12px}
+.fbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:rgba(255,159,10,.16);border-bottom:1px solid var(--line);font-size:13px}.fbar[hidden]{display:flex!important;height:0;padding:0;overflow:hidden;border:0}.fbar span:last-child{display:flex;gap:8px;flex-shrink:0}
+body.split .app{width:50vw;overflow:hidden}#splitFrame{position:fixed;right:0;top:0;width:50vw;height:100vh;border:0;border-left:1px solid var(--line);background:var(--bg);z-index:30}
+#splitCtl{position:fixed;left:50vw;top:50%;transform:translate(-50%,-50%);z-index:40;display:flex;flex-direction:column;gap:8px}#splitCtl[hidden]{display:none}#splitCtl button{width:32px;height:32px;border-radius:50%;padding:0;font-size:15px;line-height:1;box-shadow:var(--shadow);background:var(--panel)}
+body.embed #pHome,body.embed #bStart{display:none}
+body.split .main,body.embed .main{grid-template-columns:minmax(0,1fr) min(var(--side-w),270px)}body.split .bar,body.embed .bar{padding:7px 10px}
+.start.home{display:block;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;z-index:100}.start.home[hidden]{display:none}
+.start.home .startbox{width:100vw;max-width:none;height:100vh;max-height:none;border-radius:0;box-shadow:none;border:0;padding:0;background:var(--bg);overflow:hidden;-webkit-backdrop-filter:none;backdrop-filter:none}.start.home .startbrand,.start.home .startx{display:none}
+.ic{flex:none;vertical-align:-.15em}
+body.side-off .main{grid-template-columns:minmax(0,1fr) 0}body.side-off .side{display:none}
+body.pal-off #freeStage{grid-template-columns:0 minmax(0,1fr)}body.pal-off .freepal{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}
+body.hs-off .hm{grid-template-columns:0 minmax(0,1fr)}body.hs-off .hs{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}body.hs-off #rzHs{display:none}
+.rz{position:absolute;top:0;bottom:0;width:9px;cursor:col-resize;z-index:25;touch-action:none}.rz:before{content:"";position:absolute;left:4px;top:0;bottom:0;width:1px;background:transparent;transition:background .12s}.rz:hover:before,.rz.drag:before{background:var(--accent);width:2px;left:3.5px}
+.ibtn{width:30px;padding:0;display:inline-grid;place-items:center;font-size:16px}.ibtn .ic{font-size:16px}
+body.side-off #pSideT,body.pal-off #pPal{background:var(--accent-soft);color:var(--accent)}#pPal[hidden]{display:none}
+.hbtn{width:30px;height:30px;padding:0;display:inline-grid;place-items:center;font-size:17px}.hh .lead{display:flex;align-items:center;gap:10px;min-width:0}
+.hm{display:grid;grid-template-columns:var(--hs-w) minmax(0,1fr);height:100vh;position:relative}
+.hs{background:var(--glass);border-right:1px solid var(--line);padding:18px 10px;overflow:auto}
+.hbrand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px;padding:0 10px 18px}.hbrand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(145deg,#5ac8fa,#5856d6);display:block}
+.hnav{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;cursor:pointer;color:var(--text);font-size:13.5px;margin-bottom:2px}.hnav .ic{font-size:17px;color:var(--muted)}.hnav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hnav:hover{background:var(--fill)}.hnav.on{background:var(--accent-soft);color:var(--accent);font-weight:600}.hnav.on .ic{color:var(--accent)}.hnav .dotc{font-size:9px;color:#34c759}
+.hsec{margin:20px 10px 6px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.hmain{display:flex;flex-direction:column;min-width:0;height:100vh;position:relative}
+.hh{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 32px 14px}.hh h1{margin:0;font-size:26px;font-weight:650;letter-spacing:-.01em;line-height:1.15}
+.hact{display:flex;gap:8px;align-items:center}.hsearch{display:flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:8px;background:var(--fill);width:210px;color:var(--muted)}.hsearch input{border:0;background:transparent;outline:0;width:100%;font:inherit;font-size:13px;color:var(--text);box-shadow:none;padding:0;height:auto}
+.hgrid{flex:1;overflow:auto;padding:10px 32px 96px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 22px;align-content:start}
+.hc{min-width:0}.ht{position:relative;height:136px;border-radius:12px;background:var(--panel);border:1px solid var(--line);padding:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05);color:var(--muted);font-size:34px}
+.hc.sel .ht{outline:3px solid var(--accent);outline-offset:1px}.hc:hover .ht{border-color:var(--border-strong,var(--line))}
+.hck{position:absolute;left:9px;top:9px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;opacity:0;color:#fff;padding:0;font-size:13px;box-shadow:none}.hc:hover .hck,.hc.sel .hck{opacity:1}.hc.sel .hck{background:var(--accent);border-color:var(--accent)}
+.hmore{position:absolute;right:8px;top:8px;border:0;background:var(--glass);width:26px;height:26px;border-radius:7px;opacity:0;padding:0;font-size:16px;color:var(--text);box-shadow:none;display:grid;place-items:center}.hc:hover .hmore{opacity:1}
+.hn{margin:12px 2px 0;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px}.hn .pinc{color:var(--accent);margin-right:6px;font-size:12px}
+.hmt{margin:3px 2px 0;color:var(--muted);font-size:12px;line-height:16px}
+.hf{display:flex;justify-content:space-between;align-items:center;margin:7px 2px 0;font-size:12px;gap:8px;line-height:16px}
+.hst{display:inline-flex;align-items:center;gap:6px;color:var(--muted);min-width:0;white-space:nowrap}.hst i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}.hst.ok{color:#248a3d}.hst.warn{color:#c93400}
+.hv{border:0;background:transparent;box-shadow:none;color:var(--accent);padding:0;height:auto;font-size:12px;white-space:nowrap}
+.hcap{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 8px 6px 18px;box-shadow:var(--shadow);font-size:13px}.hcap[hidden]{display:none}.hcap button{border-radius:99px}
+.hempty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:72px 0;text-align:center;color:var(--muted)}.hempty b{color:var(--text);font-size:15px}
+.sv .svrow{display:grid;grid-template-columns:64px 1fr;gap:8px;margin:0 0 4px;font-size:13px;align-items:baseline}.svl{color:var(--muted);font-size:12px}.svv{word-break:break-all}.sv label.svl{display:block;margin:14px 0 6px}.sv input[type=text]{width:100%}.svck{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px}.svnote{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 0 0}
+.cmphead{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-weight:600}.cgs{max-height:56vh;overflow:auto}
+.cg{margin:0 0 14px}.cgt{font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px;margin-bottom:4px}.cl{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:3px 0;font-size:13px;line-height:1.4}.cl b{text-align:center;font-weight:700}.cl em{font-style:normal;color:var(--muted);font-size:11.5px}.cl.ad b{color:#248a3d}.cl.rm b{color:#d92d20}.cl.md b{color:#c93400}.cl.none{color:var(--muted);display:block}
+.vbhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px}.vbt{font-size:17px;font-weight:650}.vbs{font-size:12px;color:var(--muted);margin-top:2px}
+.seg3{display:flex;gap:2px;padding:2px;background:var(--fill);border-radius:8px}.seg3 button{border:0;background:transparent;box-shadow:none;height:26px;padding:0 14px;border-radius:6px;color:var(--muted)}.seg3 button.on{background:var(--panel);color:var(--text);box-shadow:0 0 0 .5px var(--line),0 1px 2px rgba(0,0,0,.08)}.seg3 button:disabled{opacity:.4}
+.vbmain{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;min-height:380px}.vbl{min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chipb{height:26px;padding:0 12px;border-radius:99px}.chipb.on{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.vbprev{height:290px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px}.vbchg{margin-top:12px}.vbchg.small{max-height:120px;overflow:auto}
+.vbrail{border-left:1.5px solid var(--line);padding:2px 0 0 20px;overflow:auto;max-height:440px;margin-left:4px}
+.rv{position:relative;padding:0 0 15px 0;cursor:pointer;color:var(--muted);font-size:13px;line-height:1.35}.rv:before{content:"";position:absolute;left:-26px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--panel);border:1.5px solid var(--border-strong,var(--line))}.rv.on{color:var(--text);font-weight:600}.rv.on:before{background:var(--accent);border-color:var(--accent)}.rv small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:1px}.rv .ic{font-size:12px;color:var(--accent)}
+.vbfoot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.vbfoot .svnote{margin:0}.vbacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .dtitle{margin:0 0 12px;font-size:17px}.vbar{display:flex;gap:8px;margin-bottom:10px}.vbar input{flex:1}.vlist{display:grid;gap:6px;max-height:48vh;overflow:auto}
 .vrow,.rrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}.vrow small,.rrow small{display:block;color:var(--muted);font-size:11.5px}.vtag{font-size:10.5px;background:var(--fill);padding:1px 6px;border-radius:99px;color:var(--muted)}.rrow{cursor:pointer}.rrow:hover{border-color:var(--accent)}.recent{display:grid;gap:6px}
 .dangerb:hover,.rdel:hover{color:var(--danger)}.xgrid{display:grid;gap:12px}.xgrid label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.xgrid select,.xgrid input[type=number]{font:inherit}.xcol{display:grid;gap:4px}.xl{font-size:12px;color:var(--muted)}.xsel{display:flex;gap:6px}.mini{padding:3px 9px;font-size:11.5px}
@@ -53,7 +100,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .right{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap}
 .right button#bPage,.right button#bCombo{background:var(--accent);border-color:var(--accent);color:#fff}
 .right button#bPage:hover,.right button#bCombo:hover{filter:brightness(1.08)}
-.main{display:grid;grid-template-columns:1fr 310px;min-height:0;gap:0}
+:root{--side-w:310px;--pal-w:206px;--hs-w:216px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) var(--side-w);min-height:0;gap:0;position:relative}
 .stage{position:relative;min-height:0;margin:12px 0 12px 12px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:var(--shadow);border:1px solid var(--line)}
 .stage iframe{width:100%;height:100%;border:0;display:block;background:#fff}
 .side{margin:12px;border-radius:14px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border:1px solid var(--line);box-shadow:var(--shadow);padding:14px 14px 18px;overflow:auto}
@@ -75,7 +123,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #msg:empty{display:none}
 #msg.err{color:var(--danger)}
 body.in-app .bar{padding-top:8px}
-#freeStage{position:absolute;inset:0;display:grid;grid-template-columns:206px 1fr;background:#fff}
+#freeStage{position:absolute;inset:0;display:grid;grid-template-columns:var(--pal-w) minmax(0,1fr);background:#fff}
 .freepal{border-right:1px solid var(--line);background:var(--bg);overflow:auto;padding:10px 8px 14px}
 .freepal input{width:100%;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:var(--fill);margin-bottom:6px}
 .palh{font-weight:650;font-size:12px;margin:10px 4px 6px;color:var(--text)}
@@ -165,7 +213,8 @@ body.in-app .bar{padding-top:8px}
     <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,.drawio,.xml,application/json,text/xml" hidden>
     </span>
   </div>
-  <div class="projbar" id="projBar"><input id="pName" title="Tên dự án" spellcheck="false"><div id="docTabs"></div><button id="pAdd" title="Thêm tab mới vào dự án">＋ Tab</button><span class="sep"></span><button id="pLib" title="Kho mẫu: nhóm cấp 1, 2, 3; dùng lại mẫu đã lưu">Kho mẫu</button><button id="pTpl" title="Lưu tab đang xem hoặc cả dự án thành mẫu trong kho">Lưu làm mẫu</button><button id="pVer" title="Lịch sử, lưu mốc và khôi phục phiên bản">Phiên bản</button><button id="pSave" title="Tải về tệp dự án (.spcproj.json) chứa mọi tab">Lưu tệp dự án</button></div>
+  <div class="projbar" id="projBar"><button id="pPal" class="ibtn" title="Ẩn hoặc hiện bảng hình (kéo mép để đổi cỡ)" aria-label="Bảng hình" hidden></button><button id="pHome" title="Trang chủ: tệp gần đây, phiên bản">Trang chủ</button><input id="pName" title="Tên dự án" spellcheck="false"><div id="docTabs"></div><button id="pAdd" title="Thêm tab mới vào dự án">＋ Tab</button><span class="sep"></span><button id="pSplit" title="Chia đôi: mở thêm một dự án bên phải để so sánh hoặc chép qua lại">Chia đôi</button><button id="pVer" title="Lịch sử, so sánh và khôi phục phiên bản">Phiên bản</button><button id="pLib" title="Kho mẫu: nhóm cấp 1, 2, 3; dùng lại mẫu đã lưu">Kho mẫu</button><button id="pTpl" title="Lưu tab đang xem hoặc cả dự án thành mẫu trong kho">Lưu làm mẫu</button><button id="pSideT" class="ibtn" title="Ẩn hoặc hiện bảng thuộc tính bên phải (kéo mép để đổi cỡ)" aria-label="Bảng thuộc tính"></button><button id="pSave" class="primary" title="Lưu ra tệp (Cmd+S), mỗi lần lưu tạo một phiên bản">Lưu</button></div>
+  <div id="fileBanner" class="fbar" hidden></div>
   <div class="main">
     <div class="stage" id="stage"><iframe id="pv" title="Xem trước archify"></iframe>
       <div id="msg" class="hint"></div>
@@ -182,9 +231,10 @@ body.in-app .bar{padding-top:8px}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 1.5.0</p>
+    <p class="startver">Phiên bản 2.1.1</p>
   </div>
 </div>
+<div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
 <script id="seed" type="application/json">{"schema_version":1,"diagram_type":"swimlane","meta":{"title":"Order Fulfilment Swimlane","output":"examples/swimlane-order-fulfilment-rendered.html","quality_profile":"showcase"},"lanes":[{"id":"customer","label":"Customer"},{"id":"sales","label":"Sales team"},{"id":"warehouse","label":"Warehouse"},{"id":"finance","label":"Finance"},{"id":"issues","label":"Returns","variant":"exception"}],"steps":[{"id":"order","lane":"customer","type":"external","label":"1. Place order","description":"The customer places an order on the web shop or by message.","system":"Web shop, chat"},{"id":"check","lane":"sales","shape":"decision","label":"2. In stock?","description":"Sales checks the available stock for every line of the order.","system":"Stock sheet"},{"id":"confirm","lane":"sales","type":"frontend","label":"3. Confirm order","tag":"customer notified","description":"Sales confirms the order and sends the pick instruction to the warehouse.","system":"Order form"},{"id":"pick","lane":"warehouse","type":"backend","label":"4. Pick and ship","description":"The warehouse picks, packs and ships the goods, then records the stock movement.","system":"Delivery note"},{"id":"invoice","lane":"finance","type":"database","label":"5. Issue invoice","description":"Finance issues the invoice once delivery is confirmed and posts it to the ledger.","system":"Invoice, ledger"},{"id":"return","lane":"issues","type":"security","label":"6. Handle return","description":"A returned or damaged item is booked back into stock and the invoice is adjusted.","system":"Return slip"}],"edges":[{"from":"order","to":"check","label":"order","variant":"emphasis"},{"from":"check","to":"confirm","label":"yes","variant":"default"},{"from":"confirm","to":"pick","label":"pick list","variant":"emphasis"},{"from":"pick","to":"invoice","label":"delivered","variant":"default"},{"from":"pick","to":"return","label":"returned","variant":"security"}],"cards":[{"dot":"emerald","title":"How to read it","items":["Each column is one role and time runs top to bottom","The description beside a row explains the step in that row"]}]}</script>
 <script id="seedErd" type="application/json" data-tab="flow">{"schema_version":1,"diagram_type":"erd","meta":{"title":"Mô hình Dim - Fact đơn sàn"},"entities":[{"id":"Dim_San_Pham","label":"Dim_San_Pham","tag":"DIM","pos":[40,60],"sublabel":"Nguồn: File 1, sheet Nhanh_Full SP. 1 dòng = 1 sản phẩm nhanh.vn","attributes":[{"name":"ID_Nhanh","type":"ID sản phẩm","key":"pk"},{"name":"Ma_Vach","type":"Mã vạch = SKU Amilo","key":"uk"},{"name":"Ma_Nhanh","type":"Mã sản phẩm"},{"name":"Loai_SP","type":"Combo / Sản phẩm"},{"name":"Gia_Von","type":"Giá vốn"}]},{"id":"Dim_Gian_Hang","label":"Dim_Gian_Hang","tag":"DIM","pos":[40,330],"sublabel":"Nguồn: tên sheet File 2, cột Gian hàng File 3. 1 dòng = 1 gian hàng","attributes":[{"name":"Gian_Hang","type":"Shopee DA1, Shopee Mall...","key":"pk"},{"name":"San_Du_An","type":"Shopee / TikTok · DA1/DA2"},{"name":"Ma_Cua_Hang","type":"SHOSHP897, TIKSHP505..."}]},{"id":"Dim_Don_Goc","label":"Dim_Don_Goc","tag":"DIM","pos":[760,60],"sublabel":"Nguồn: nhanh.vn, đơn đầu tiên của chuỗi. 1 dòng = 1 đơn gốc","attributes":[{"name":"ID_Don_Goc","type":"ID nhanh của đơn đầu tiên","key":"pk"},{"name":"Ma_Don_San","type":"Mã đơn sàn"},{"name":"Ngay_Dat","type":"Ngày đặt"}]},{"id":"Fact_Don_San","label":"Fact_Don_San","tag":"FACT","pos":[400,60],"sublabel":"Nguồn: Shopee Order.all, TikTok file đơn. 1 dòng = 1 dòng hàng trong đơn sàn","attributes":[{"name":"ID_Don_Goc","type":"tra qua Map_Ma_Don","key":"fk","references":"Dim_Don_Goc.ID_Don_Goc"},{"name":"ID_Nhanh","type":"mã sản phẩm","key":"fk","references":"Dim_San_Pham.ID_Nhanh"},{"name":"Gian_Hang","type":"kênh bán","key":"fk","references":"Dim_Gian_Hang.Gian_Hang"},{"name":"Ma_Don_San","type":"Mã đơn hàng / Order ID"},{"name":"SL","type":"Số lượng"},{"name":"Gia","type":"Giá bán"},{"name":"Trang_Thai","type":"Trạng thái đơn"}]}],"relationships":[{"from":"Fact_Don_San","to":"Dim_Don_Goc","fromCardinality":"many","toCardinality":"one"},{"from":"Fact_Don_San","to":"Dim_San_Pham","fromCardinality":"many","toCardinality":"one"},{"from":"Fact_Don_San","to":"Dim_Gian_Hang","fromCardinality":"many","toCardinality":"one"}]}</script>
 <script id="seedFree" type="application/json">null</script>
@@ -59190,9 +59240,9 @@ async function projectSave() {
   pSaving = true;
   try {
     P.updated = Date.now(); P.persisted = true;
-    const body = { id: P.id, name: P.name, created: P.created, updated: P.updated, active: P.active, sheets: P.sheets };
+    const body = { id: P.id, name: P.name, created: P.created, updated: P.updated, active: P.active, sheets: P.sheets, file: P.file || null, fileMtime: P.fileMtime || 0, fileHash: P.fileHash || '', fileSeenHash: P.fileSeenHash || '', pinned: !!P.pinned, source: P.source || null };
     const ok = await kv.set('p:' + P.id, body);
-    await kv.set('i:' + P.id, { id: P.id, name: P.name, updated: P.updated, tabs: P.sheets.map((s) => [s.kind, s.title]) });
+    await kv.set('i:' + P.id, typeof indexOf === 'function' ? indexOf(body) : { id: P.id, name: P.name, updated: P.updated, tabs: P.sheets.map((s) => [s.kind, s.title]) });
     if (ok !== false) pSaved = snap;
     if (snap !== lastVerSnap && Date.now() - lastVerAt > AUTO_EVERY_MS) await createVersion('Tự động', true);
   } finally { pSaving = false; }
@@ -59202,12 +59252,14 @@ window.spcDirty = () => { try { if (!P) return false; storeSheet(); const s = pS
 window.addEventListener('beforeunload', () => { try { projectSave(); } catch (e) { /* ignore */ } });
 
 // ----- versions -----
-async function createVersion(label, auto) {
+async function createVersion(label, auto, kind, pin) {
   if (!P) return null; storeSheet(); const snap = pSnapshot();
-  if (auto && snap === lastVerSnap) return null;
+  if ((auto || kind === 'save') && snap === lastVerSnap) return null;
   const at = Date.now(), key = P.id + ':' + at;
+  let sum = ''; try { if (lastVerSnap && typeof diffProject === 'function') sum = diffSummary(diffProject(JSON.parse(lastVerSnap).sheets, P.sheets)); } catch (e) { /* ignore */ }
+  const nm = label || (kind === 'save' ? 'Lưu ' + new Date(at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : auto ? 'Tự động' : 'Phiên bản');
   await kv.set('v:' + key, JSON.parse(snap));
-  await kv.set('vi:' + key, { at, label: label || 'Phiên bản', auto: !!auto, size: snap.length, tabs: P.sheets.length });
+  await kv.set('vi:' + key, { at, label: nm, auto: !!auto, kind: kind || (auto ? 'auto' : 'named'), sum, pinned: !!pin, size: snap.length, tabs: P.sheets.length });
   lastVerAt = at; lastVerSnap = snap;
   if (auto) await pruneVersions();
   return key;
@@ -59218,12 +59270,12 @@ async function listVersions() {
   return out.sort((a, b) => b.at - a.at);
 }
 async function pruneVersions() {
-  const list = (await listVersions()).filter((v) => v.auto);
+  const list = (await listVersions()).filter((v) => v.auto && !v.pinned);
   for (const v of list.slice(AUTO_KEEP)) { await kv.del('v:' + v.key); await kv.del('vi:' + v.key); }
 }
 async function restoreVersion(key) {
   const v = await kv.get('v:' + key); if (!v) { say('Không đọc được phiên bản này', true); return; }
-  await createVersion('Trước khi khôi phục', true);
+  await createVersion('Trước khi khôi phục', true, 'auto');
   for (const s of P.sheets) delete PH[s.id];
   P.name = v.name || P.name; P.sheets = v.sheets.map((s) => ({ ...s })); P.active = Math.min(v.active || 0, P.sheets.length - 1);
   loadSheet(P.sheets[P.active]); drawDocTabs(); await projectSave(); say('Đã khôi phục phiên bản. Bản trước đó được giữ trong lịch sử.');
@@ -59260,6 +59312,7 @@ function startProject(p, fresh) {
   loadSheet(P.sheets[P.active]); drawDocTabs();
   pSaved = pSnapshot(); pInit = fresh ? pSaved : ''; lastVerSnap = pSaved; lastVerAt = Date.now();
   window.__mark = JSON.stringify([S, E, F]);
+  if (typeof hideFileBanner === 'function') hideFileBanner();
 }
 async function newProject(kind) {
   await leaveProject();
@@ -59442,7 +59495,7 @@ function addMenu(anchor) {
 $('pAdd').onclick = (ev) => { ev.stopPropagation(); addMenu($('pAdd')); };
 $('pName').onchange = () => { P.name = $('pName').value.trim() || 'Dự án chưa đặt tên'; $('pName').value = P.name; projectAutosave(true); };
 $('bLoad').addEventListener('click', () => { window.__openAsProject = false; });
-$('pVer').onclick = showVersions; $('pSave').onclick = exportProjectFile;
+$('pVer').onclick = () => showVersions(); $('pSave').onclick = exportProjectFile;
 $('bPdf').onclick = () => openExport('pdf'); $('bPage').onclick = () => openExport('html'); $('bFPng').onclick = () => openExport('png');
 $('bPdf').textContent = 'Xuất PDF…'; $('bPage').textContent = 'Xuất HTML…';
 $('bPdf').title = 'Xuất PDF: chọn tab, khổ giấy, lề'; $('bPage').title = 'Xuất HTML: chọn tab, gộp một tệp có thanh chọn tab';
@@ -59457,7 +59510,7 @@ async function projectBoot() {
   pSaved = ''; pInit = pSnapshot(); drawDocTabs();
   // bring in the single autosave of the older version, once
   try {
-    const old = JSON.parse(localStorage.getItem(FKEY) || 'null');
+    const old = window.__embed ? null : JSON.parse(localStorage.getItem(FKEY) || 'null');
     if (old && !(await kv.get('migrated'))) {
       await kv.set('migrated', 1);
       const sheets = []; if (old.S) sheets.push({ id: puid('s'), title: titleFromData('flow', old.S), kind: 'flow', data: old.S }); if (old.E) sheets.push({ id: puid('s'), title: titleFromData('erd', old.E), kind: 'erd', data: old.E });
@@ -59610,6 +59663,383 @@ async function openLibrary() {
 
 // ----- wiring -----
 $('pLib').onclick = openLibrary; $('pTpl').onclick = openSaveTemplate;
+
+// ---------- Home (recent projects), files on disk, version browser, side-by-side ----------
+const ICONS = { clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pin: '<path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', dot: '<circle cx="12" cy="12" r="5" fill="currentColor"/>', sbl: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', sbr: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M14.5 5v14"/>' };
+const ic = (n, c) => `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const fileBridge = () => window.webkit?.messageHandlers?.spcFile;
+const nativeFiles = () => !!fileBridge();
+const hashText = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h); };
+const fmtWhen = (t) => {
+  const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  if (day(d) === day(now)) return 'Hôm nay ' + hm;
+  if (day(d) === day(now) - 86400000) return 'Hôm qua ' + hm;
+  return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }) + ' ' + hm;
+};
+
+// ----- project <-> file text -----
+function projectFileText(p) {
+  p = p || P;
+  return JSON.stringify({ diagram_type: 'spc-project', version: 1, name: p.name, active: p.active, sheets: p.sheets.map((s) => ({ title: s.title, kind: s.kind, data: s.data })) }, null, 2);
+}
+const fileSlug = (p) => (slugT(p.name) || 'du-an') + '.spcproj.json';
+
+// ----- comparing two states of a project -----
+const NOUN = { flow: ['bước', 'làn', 'mũi tên'], erd: ['bảng', 'cột', 'quan hệ'], free: ['hình', 'đường nối', ''] };
+function itemsOf(sh) {   // [[group, id, text]] so two states can be compared by id
+  const d = sh.data || {}, out = [];
+  if (sh.kind === 'flow') {
+    for (const s of d.steps || []) out.push([0, s.id, (s.label || '') + '|' + s.lane + '|' + (s.shape || '') + '|' + (s.description || '')]);
+    for (const l of d.lanes || []) out.push([1, l.id, l.label || '']);
+    for (const e of d.edges || []) out.push([2, e.from + '>' + e.to, e.label || '']);
+  } else if (sh.kind === 'erd') {
+    for (const t of d.entities || []) { out.push([0, t.id, (t.label || '') + '|' + (t.sublabel || '')]); for (const a of t.attributes || []) out.push([1, t.id + '.' + a.name, (a.type || '') + '|' + (a.key || '') + '|' + (a.references || '')]); }
+    for (const r of d.relationships || []) out.push([2, r.from + '>' + r.to, '']);
+  } else {
+    const pages = d.pages && d.pages.length ? d.pages : [{ shapes: d.shapes || [], edges: d.edges || [] }];
+    for (const pg of pages) { for (const s of pg.shapes || []) out.push([0, s.id, (s.text || '') + '|' + s.type + '|' + Math.round(s.x) + ',' + Math.round(s.y) + '|' + Math.round(s.w) + ',' + Math.round(s.h)]); for (const e of pg.edges || []) out.push([1, e.id, JSON.stringify([e.a, e.b, e.kind])]); }
+  }
+  return out;
+}
+const labelOf = (sh, g, id) => { const d = sh.data || {}; if (sh.kind === 'flow') { if (g === 0) return (d.steps || []).find((s) => s.id === id)?.label || id; if (g === 1) return (d.lanes || []).find((l) => l.id === id)?.label || id; } return id; };
+function diffSheet(a, b) {   // a = older, b = newer (either may be null)
+  const ia = new Map((a ? itemsOf(a) : []).map((x) => [x[0] + ':' + x[1], x])), ib = new Map((b ? itemsOf(b) : []).map((x) => [x[0] + ':' + x[1], x]));
+  const r = { add: [], del: [], mod: [], kind: (b || a).kind };
+  for (const [k, x] of ib) { const o = ia.get(k); if (!o) r.add.push([x[0], labelOf(b, x[0], x[1])]); else if (o[2] !== x[2]) r.mod.push([x[0], labelOf(b, x[0], x[1])]); }
+  for (const [k, x] of ia) if (!ib.has(k)) r.del.push([x[0], labelOf(a, x[0], x[1])]);
+  return r;
+}
+function diffProject(oldS, newS) {   // sheets matched by id, then by kind and title
+  const used = new Set(), res = [];
+  for (const n of newS) {
+    const o = oldS.find((x) => !used.has(x) && x.id && x.id === n.id) || oldS.find((x) => !used.has(x) && x.kind === n.kind && x.title === n.title);
+    if (o) used.add(o); res.push({ title: n.title, kind: n.kind, state: o ? 'same' : 'new', ...diffSheet(o || null, n) });
+  }
+  for (const o of oldS) if (!used.has(o)) res.push({ title: o.title, kind: o.kind, state: 'gone', ...diffSheet(o, null) });
+  return res;
+}
+function diffSummary(diff) {
+  let add = [0, 0, 0], del = [0, 0, 0], mod = 0, tabs = 0;
+  for (const d of diff) { if (d.state !== 'same') tabs++; d.add.forEach((x) => add[x[0]]++); d.del.forEach((x) => del[x[0]]++); mod += d.mod.length; }
+  const parts = [], kinds = [...new Set(diff.map((d) => d.kind))], noun = (g) => (NOUN[kinds.length === 1 ? kinds[0] : 'flow'][g] || 'mục');
+  const A = add.reduce((a, b) => a + b, 0), D = del.reduce((a, b) => a + b, 0);
+  if (A) parts.push('+' + A + ' ' + (add.filter(Boolean).length === 1 ? noun(add.findIndex(Boolean)) : 'mục'));
+  if (D) parts.push('−' + D + ' ' + (del.filter(Boolean).length === 1 ? noun(del.findIndex(Boolean)) : 'mục'));
+  if (mod) parts.push('sửa ' + mod + ' mục');
+  if (tabs) parts.push((tabs === 1 ? '' : tabs + ' ') + 'tab đổi');
+  return parts.length ? parts.join(', ') : 'không đổi';
+}
+
+// ----- small previews (thumbnails and the larger preview) -----
+function miniSvg(sh, w, h, labels) {
+  const d = sh.data || {}, g = [], T = (x, y, t, fs) => labels ? `<text x="${x}" y="${y}" font-size="${fs}" text-anchor="middle" fill="currentColor" opacity=".8">${esc(String(t).slice(0, 16))}</text>` : '';
+  const S = 'stroke="currentColor" stroke-opacity=".55" fill="none" stroke-width="1"';
+  if (sh.kind === 'flow') {
+    const lanes = d.lanes || [], steps = d.steps || [], rows = Math.max(1, ...steps.map((s) => s.row || 1)), cw = w / Math.max(1, lanes.length), rh = h / (rows + 0.6), pos = {};
+    lanes.forEach((l, i) => { if (i) g.push(`<line x1="${i * cw}" y1="0" x2="${i * cw}" y2="${h}" stroke="currentColor" stroke-opacity=".12"/>`); });
+    for (const s of steps) { const li = Math.max(0, lanes.findIndex((l) => l.id === s.lane)), bw = cw * 0.74, bh = Math.min(rh * 0.62, labels ? 22 : 14), x = li * cw + (cw - bw) / 2, y = ((s.row || 1) - 0.5) * rh; pos[s.id] = [x + bw / 2, y + bh / 2, bh]; }
+    for (const e of d.edges || []) { const a = pos[e.from], b = pos[e.to]; if (a && b) g.push(`<line x1="${a[0]}" y1="${a[1] + a[2] / 2}" x2="${b[0]}" y2="${b[1] - b[2] / 2}" stroke="currentColor" stroke-opacity=".4"/>`); }
+    for (const s of steps) { const p = pos[s.id], bw = cw * 0.74, bh = p[2], x = p[0] - bw / 2, y = p[1] - bh / 2; g.push(s.shape === 'decision' ? `<polygon points="${p[0]},${y} ${x + bw},${p[1]} ${p[0]},${y + bh} ${x},${p[1]}" ${S}/>` : `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="${s.shape === 'terminator' ? bh / 2 : 2.5}" ${S}/>`, T(p[0], p[1] + 3, s.label || '', Math.min(9, bh * 0.5))); }
+  } else if (sh.kind === 'erd') {
+    const ents = d.entities || [], P2 = ents.map((t, i) => ({ t, x: (t.pos ? t.pos[0] : (t.col || 0) * 340 + 40), y: (t.pos ? t.pos[1] : (t.row || 0) * 300 + 40), w: t.width || 260, h: 40 + (t.attributes || []).length * 22 }));
+    const x0 = Math.min(0, ...P2.map((p) => p.x)), y0 = Math.min(0, ...P2.map((p) => p.y)), W = Math.max(300, ...P2.map((p) => p.x + p.w)) - x0, H = Math.max(200, ...P2.map((p) => p.y + p.h)) - y0, k = Math.min(w / W, h / H) * 0.94;
+    for (const p of P2) { g.push(`<rect x="${(p.x - x0) * k + 2}" y="${(p.y - y0) * k + 2}" width="${p.w * k}" height="${p.h * k}" rx="2" ${S}/><line x1="${(p.x - x0) * k + 2}" y1="${(p.y - y0 + 28) * k + 2}" x2="${(p.x - x0 + p.w) * k + 2}" y2="${(p.y - y0 + 28) * k + 2}" stroke="currentColor" stroke-opacity=".3"/>`, T((p.x - x0 + p.w / 2) * k + 2, (p.y - y0 + 18) * k + 2 + 3, p.t.label || p.t.id, Math.min(10, 14 * k + 3))); }
+    for (const r of d.relationships || []) { const a = P2.find((p) => p.t.id === r.from), b = P2.find((p) => p.t.id === r.to); if (a && b) g.push(`<line x1="${(a.x - x0 + a.w / 2) * k + 2}" y1="${(a.y - y0 + a.h / 2) * k + 2}" x2="${(b.x - x0 + b.w / 2) * k + 2}" y2="${(b.y - y0 + b.h / 2) * k + 2}" stroke="currentColor" stroke-opacity=".35"/>`); }
+  } else {
+    const pages = d.pages && d.pages.length ? d.pages : [{ shapes: d.shapes || [], edges: d.edges || [] }], pg = pages[Math.min(d.cur || 0, pages.length - 1)], sp = pg.shapes || [];
+    if (sp.length) {
+      const x0 = Math.min(...sp.map((s) => s.x)), y0 = Math.min(...sp.map((s) => s.y)), W = Math.max(...sp.map((s) => s.x + s.w)) - x0 || 1, H = Math.max(...sp.map((s) => s.y + s.h)) - y0 || 1, k = Math.min(w / W, h / H) * 0.94, ox = (w - W * k) / 2, oy = (h - H * k) / 2;
+      for (const s of sp) if (s.type === 'image') g.push(`<rect x="${(s.x - x0) * k + ox}" y="${(s.y - y0) * k + oy}" width="${s.w * k}" height="${s.h * k}" fill="currentColor" fill-opacity=".12"/>`); else g.push(`<rect x="${(s.x - x0) * k + ox}" y="${(s.y - y0) * k + oy}" width="${s.w * k}" height="${s.h * k}" rx="${s.type === 'round' || s.type === 'ellipse' ? Math.min(s.h * k / 2, 8) : 1.5}" ${S}/>`, T((s.x - x0 + s.w / 2) * k + ox, (s.y - y0 + s.h / 2) * k + oy + 3, s.text || '', Math.min(9, s.h * k * 0.5)));
+    }
+  }
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="color:var(--text-secondary)">${g.join('')}</svg>`;
+}
+
+// ----- saving to a file on disk, with a version -----
+function toastTop(msg, bad) { say(msg, !!bad); }
+async function writeToDisk(saveAs, versionName, pin) {
+  storeSheet(); const text = projectFileText();
+  if (!nativeFiles()) { exportProjectFile(); await createVersion(versionName || null, false, 'save', pin); P.fileHash = hashText(text); await projectSave(); return true; }
+  let r;
+  if (!P.file || saveAs) { r = await fileBridge().postMessage({ op: 'saveAs', name: fileSlug(P), text }); if (!r) return false; P.file = r.path; P.fileMtime = r.mtime; }
+  else { const mt = await fileBridge().postMessage({ op: 'write', path: P.file, text }); P.fileMtime = mt; }
+  P.fileHash = hashText(text); P.fileSeenHash = P.fileHash;
+  const key = await createVersion(versionName || null, false, 'save', pin);
+  P.persisted = true; await projectSave(true); hideFileBanner(); drawDocTabs();
+  const info = key ? (await kv.get('vi:' + key)) : null;
+  toastTop('Đã lưu ' + P.file.split('/').pop() + (info && info.sum && info.sum !== 'không đổi' ? ' · ' + info.sum : ''));
+  return true;
+}
+function saveSheetDialog(saveAs) {
+  storeSheet(); const last = (P.file || '').split('/').pop();
+  const box = openDialog(saveAs || !P.file ? 'Lưu "' + P.name + '"' : 'Lưu vào ' + last, `
+    <div class="sv"><div class="svrow"><span class="svl">Vị trí</span><span class="svv">${P.file && !saveAs ? esc(P.file) : 'Chọn ở bước tiếp theo'}</span></div>
+    <label class="svl" for="vName">Tên phiên bản (không bắt buộc)</label><input id="vName" type="text" placeholder="Ví dụ: Bản gửi anh Giang">
+    <label class="svck"><input id="vPin" type="checkbox"> Ghim phiên bản này, giữ mãi</label>
+    <p class="svnote">Mỗi lần lưu tạo một phiên bản kèm tóm tắt thay đổi. Phiên bản tự động giữ ${AUTO_KEEP} bản gần nhất, bản có tên hoặc ghim giữ mãi.</p></div>
+    <div class="xfoot"><button id="vNo">Hủy</button><button id="vGo" class="primary">Lưu</button></div>`, 440);
+  box.querySelector('#vNo').onclick = box.close; box.querySelector('#vName').focus();
+  box.querySelector('#vGo').onclick = async () => { const n = box.querySelector('#vName').value.trim(), pin = box.querySelector('#vPin').checked; box.close(); await writeToDisk(saveAs, n, pin || !!n); };
+}
+async function spcSave() { if (!P) return; if (P.file && nativeFiles()) await writeToDisk(false); else saveSheetDialog(false); }
+async function spcSaveAs() { if (P) saveSheetDialog(true); }
+window.spcSave = spcSave; window.spcSaveAs = spcSaveAs;
+
+// ----- opening files (several at once) -----
+async function projectFromText(name, text, path) {
+  const j = JSON.parse(text);
+  if (j.diagram_type === 'spc-project') { const p = importProject(j, name); p.file = path || null; p.fileMtime = 0; p.fileHash = path ? hashText(text) : ''; return p; }
+  const before = JSON.stringify([S, E, F]); storeSheet(); const keepP = P, keepA = P.active;
+  await _openJsonText(name, text);   // the original opener fills S, E or F and sets the tab
+  const kind = tab, d = dataOf(kind), title = name.replace(/\.(swimlane|erd|spcflow)?\.?(json|xml|drawio)$/i, '') || titleFromData(kind, d);
+  P = keepP; P.active = keepA; loadSheet(P.sheets[P.active]);   // put the editor back where it was
+  return { id: puid('p'), name: title, created: Date.now(), updated: Date.now(), active: 0, persisted: false, source: path || null, sheets: [{ id: puid('s'), title, kind, data: d }] };
+}
+async function openEntries(entries) {
+  hideStart(); const made = [];
+  for (const e of entries) {
+    try {
+      let p = null;
+      if (e.path) { for (const k of await kv.keys('i:')) { const ix = await kv.get(k); if (ix && ix.file === e.path) { p = await kv.get('p:' + ix.id); if (p) { p.persisted = true; p.diskText = e.text; } break; } } }
+      if (!p) p = await projectFromText(e.name, e.text, e.path);
+      made.push(p);
+    } catch (err) { toastTop('Không mở được ' + e.name + ': ' + err.message, true); }
+  }
+  if (!made.length) return;
+  await leaveProject(); startProject(made[0], !made[0].persisted); made[0].persisted ? 0 : (P.persisted = false, await projectSave(true));
+  if (made[0].diskText) { await fileWatchTick(true); }
+  for (const p of made.slice(1)) { await kv.set('p:' + p.id, { ...p, persisted: true }); await kv.set('i:' + p.id, indexOf({ ...p, persisted: true })); }
+  if (made.length >= 2) await openSplitWith(made[1]); else toastTop('Đã mở ' + made[0].name);
+}
+async function spcOpenFiles() {
+  if (nativeFiles()) { const list = await fileBridge().postMessage({ op: 'open' }); if (list && list.length) await openEntries(list); return; }
+  window.__openAsProject = true; $('fLoad').click();
+}
+window.spcOpenFiles = spcOpenFiles;
+window.spcOpenJson = async (name, text, path) => { await openEntries([{ name, text, path: path || null }]); };
+
+// ----- the file changed outside the app -----
+function hideFileBanner() { $('fileBanner').hidden = true; }
+async function fileWatchTick(force) {
+  if (!P || !P.file || !nativeFiles()) return;
+  try {
+    const mt = await fileBridge().postMessage({ op: 'stat', path: P.file });
+    if (mt < 0) { if (P.fileMissing !== true) { P.fileMissing = true; showFileBanner('missing'); } return; }
+    if (!force && mt === P.fileMtime) return;
+    const r = await fileBridge().postMessage({ op: 'read', path: P.file }); if (!r || !r.text) return;
+    P.fileMtime = r.mtime;
+    const h = hashText(r.text);
+    if (h === P.fileHash || h === P.fileSeenHash) return;
+    P.diskText = r.text; P.fileDiskHash = h; showFileBanner('changed');
+  } catch (e) { /* ignore */ }
+}
+function showFileBanner(kind) {
+  const b = $('fileBanner'); b.hidden = false; const name = (P.file || '').split('/').pop();
+  b.innerHTML = kind === 'missing' ? `<span><b>${esc(name)}</b> không còn ở vị trí cũ.</span><span><button id="fbSaveAs">Lưu thành…</button><button id="fbIgnore">Bỏ qua</button></span>` :
+    `<span><b>${esc(name)}</b> vừa được sửa ở nơi khác (ví dụ Claude qua MCP).${spcDirty() ? ' Bạn cũng có thay đổi chưa lưu.' : ''}</span><span><button id="fbCmp">So sánh</button><button id="fbReload" class="primary">Tải lại từ đĩa</button><button id="fbKeep">Giữ bản của tôi</button></span>`;
+  const q = (id) => b.querySelector(id);
+  if (q('#fbSaveAs')) { q('#fbSaveAs').onclick = () => { hideFileBanner(); spcSaveAs(); }; q('#fbIgnore').onclick = hideFileBanner; return; }
+  q('#fbKeep').onclick = () => { P.fileSeenHash = P.fileDiskHash; hideFileBanner(); toastTop('Giữ bản của bạn. Lần Lưu sau sẽ ghi đè tệp trên đĩa.'); };
+  q('#fbCmp').onclick = () => { try { const d = JSON.parse(P.diskText); openCompareDialog('Bản trong app', P.sheets, 'Tệp trên đĩa', (d.sheets || []).map((s) => ({ title: s.title, kind: s.kind, data: s.data }))); } catch (e) { toastTop('Không đọc được tệp trên đĩa', true); } };
+  q('#fbReload').onclick = async () => {
+    await createVersion('Trước khi tải lại từ đĩa', true, 'auto');
+    const p = importProject(JSON.parse(P.diskText), P.file); P.sheets = p.sheets; P.name = p.name || P.name; P.active = Math.min(P.active, P.sheets.length - 1);
+    for (const k of Object.keys(PH)) delete PH[k]; loadSheet(P.sheets[P.active]); P.fileHash = P.fileDiskHash; P.fileSeenHash = P.fileDiskHash; drawDocTabs(); await projectSave(true); hideFileBanner(); toastTop('Đã tải lại từ đĩa. Bản cũ giữ trong phiên bản.');
+  };
+}
+setInterval(() => fileWatchTick(false), 3000);
+
+// ----- compare two states -----
+function openCompareDialog(nameA, sheetsA, nameB, sheetsB) {
+  const diff = diffProject(sheetsA, sheetsB), sym = ['+', '−', '~'];
+  const rows = diff.map((d) => {
+    const lines = [...d.add.map((x) => ['ad', '+', x[1], NOUN[d.kind][x[0]]]), ...d.del.map((x) => ['rm', '−', x[1], NOUN[d.kind][x[0]]]), ...d.mod.map((x) => ['md', '~', x[1], NOUN[d.kind][x[0]]])];
+    return `<div class="cg"><div class="cgt"><i style="color:${KINDS[d.kind][2]}">${KINDS[d.kind][1]}</i>${esc(d.title)}${d.state === 'new' ? ' <span class="badge">chỉ ở bên phải</span>' : d.state === 'gone' ? ' <span class="badge">chỉ ở bên trái</span>' : ''}</div>${lines.length ? lines.slice(0, 60).map((l) => `<div class="cl ${l[0]}"><b>${l[1]}</b><span>${esc(l[2])}</span><em>${esc(l[3] || '')}</em></div>`).join('') + (lines.length > 60 ? `<div class="cl"><span>và ${lines.length - 60} mục khác</span></div>` : '') : '<div class="cl none">Giống nhau</div>'}</div>`;
+  }).join('');
+  openDialog('So sánh', `<div class="cmphead"><span>${esc(nameA)}</span>${ic('arrow')}<span>${esc(nameB)}</span></div><p class="svnote" style="margin:0 0 10px">${esc(diffSummary(diff))}. Dấu + là có thêm ở bên phải, − là bên phải thiếu.</p><div class="cgs">${rows}</div>`, 600);
+}
+
+// ----- the version browser -----
+async function listVersionsOf(pid) { const out = []; for (const k of await kv.keys('vi:' + pid + ':')) { const v = await kv.get(k); if (v) out.push({ ...v, key: k.slice(3) }); } return out.sort((a, b) => b.at - a.at); }
+async function openVersionBrowser(pid) {
+  pid = pid || P.id; const live = P && pid === P.id;
+  let name, cur;
+  if (live) { storeSheet(); name = P.name; cur = P.sheets.map((s) => ({ ...s })); } else { const b = await kv.get('p:' + pid); if (!b) { toastTop('Không đọc được dự án', true); return; } name = b.name; cur = b.sheets; }
+  let vers = await listVersionsOf(pid), idx = 0, mode = 'old', sheetI = 0, snap = null;
+  const box = openDialog(name, '<div id="vbw"></div>', 900); box.classList.add('vbox');
+  const load = async () => { snap = idx === 0 ? null : await kv.get('v:' + vers[idx - 1].key); };
+  const draw = async () => {
+    await load(); const v = idx === 0 ? null : vers[idx - 1], oldSheets = snap ? snap.sheets : cur, diff = diffProject(oldSheets, cur);
+    sheetI = Math.min(sheetI, Math.max(0, (mode === 'now' ? cur : oldSheets).length - 1));
+    const shown = (mode === 'now' ? cur : oldSheets)[sheetI];
+    const title = idx === 0 ? 'Hiện tại' : (v.label || 'Phiên bản'), when = idx === 0 ? 'Bản đang làm' : fmtWhen(v.at);
+    const rail = [`<div class="rv${idx === 0 ? ' on' : ''}" data-i="0">Hiện tại<small>bản đang làm</small></div>`].concat(vers.map((x, i) => `<div class="rv${idx === i + 1 ? ' on' : ''}" data-i="${i + 1}">${x.pinned ? ic('pin') + ' ' : ''}${esc(x.label || 'Phiên bản')}<small>${esc(fmtWhen(x.at))}${x.sum ? ' · ' + esc(x.sum) : ''}</small></div>`)).join('');
+    const chg = diff.map((d) => { const n = d.add.length + d.del.length + d.mod.length; return n || d.state !== 'same' ? `<div class="cg"><div class="cgt"><i style="color:${KINDS[d.kind][2]}">${KINDS[d.kind][1]}</i>${esc(d.title)}${d.state === 'new' ? ' <span class="badge">mới ở hiện tại</span>' : d.state === 'gone' ? ' <span class="badge">đã bỏ ở hiện tại</span>' : ''}</div>${[...d.del.map((x) => ['ad', '+', x[1], NOUN[d.kind][x[0]], 'có ở bản này']), ...d.add.map((x) => ['rm', '−', x[1], NOUN[d.kind][x[0]], 'chưa có ở bản này']), ...d.mod.map((x) => ['md', '~', x[1], NOUN[d.kind][x[0]], 'khác']) ].slice(0, 40).map((l) => `<div class="cl ${l[0]}"><b>${l[1]}</b><span>${esc(l[2])}</span><em>${esc(l[3] || '')}</em></div>`).join('')}</div>` : ''; }).join('') || '<div class="cl none">Bản này giống bản hiện tại.</div>';
+    box.querySelector('#vbw').innerHTML = `
+      <div class="vbhead"><div><div class="vbt">${esc(title)}</div><div class="vbs">${esc(when)}${v && v.sum ? ' · ' + esc(v.sum) : ''}</div></div>
+        <div class="seg3">${[['old', 'Bản cũ'], ['diff', 'So sánh'], ['now', 'Hiện tại']].map(([k, t]) => `<button data-m="${k}"${mode === k ? ' class="on"' : ''}${idx === 0 && k !== 'now' ? ' disabled' : ''}>${t}</button>`).join('')}</div></div>
+      <div class="vbmain"><div class="vbl">
+        ${mode === 'diff' ? `<div class="vbchg">${chg}</div>` : `<div class="chips">${(mode === 'now' ? cur : oldSheets).map((s, i) => `<button class="chipb${i === sheetI ? ' on' : ''}" data-s="${i}">${esc(s.title)}</button>`).join('')}</div><div class="vbprev">${shown ? miniSvg(shown, 560, 300, true) : ''}</div><div class="vbchg small">${idx === 0 ? '' : chg}</div>`}
+      </div><div class="vbrail">${rail}</div></div>
+      <div class="vbfoot"><span class="svnote">Khôi phục không xóa gì: bản hiện tại được lưu lại trước.</span><span class="vbacts">
+        ${idx === 0 ? '' : `<button data-a="pin">${v.pinned ? 'Bỏ ghim' : 'Đặt tên, ghim'}</button><button data-a="del">Xóa</button><button data-a="copy">Mở bản sao</button><button data-a="side">Mở song song</button><button data-a="dup">Nhân bản thành tệp</button><button data-a="restore" class="primary">Khôi phục</button>`}</span></div>`;
+    const w = box.querySelector('#vbw');
+    w.querySelectorAll('.rv').forEach((el) => { el.onclick = () => { idx = +el.dataset.i; mode = idx === 0 ? 'now' : mode === 'now' ? 'old' : mode; sheetI = 0; draw(); }; });
+    w.querySelectorAll('[data-m]').forEach((el) => { el.onclick = () => { mode = el.dataset.m; draw(); }; });
+    w.querySelectorAll('[data-s]').forEach((el) => { el.onclick = () => { sheetI = +el.dataset.s; draw(); }; });
+    const act = (a, fn) => { const b = w.querySelector(`[data-a=${a}]`); if (b) b.onclick = fn; };
+    act('pin', async () => { const k = vers[idx - 1]; if (!k.pinned) { const l = prompt('Tên phiên bản:', k.label || ''); if (l === null) return; k.label = l.trim() || k.label; k.pinned = true; k.auto = false; } else k.pinned = false; await kv.set('vi:' + k.key, { at: k.at, label: k.label, auto: k.auto, kind: k.kind, sum: k.sum, pinned: k.pinned, size: k.size, tabs: k.tabs }); draw(); });
+    act('del', async () => { if (!confirm('Xóa phiên bản này?')) return; const k = vers[idx - 1]; await kv.del('v:' + k.key); await kv.del('vi:' + k.key); vers = await listVersionsOf(pid); idx = 0; mode = 'now'; draw(); });
+    const copies = () => oldSheets.map((s) => ({ title: s.title + ' · ' + (v.label || fmtWhen(v.at)), kind: s.kind, data: clone(s.data) }));
+    act('copy', async () => { box.close(); if (!live) await openProject(pid); for (const s of copies()) addSheet(s.kind, s.data, s.title); toastTop('Đã mở bản cũ thành tab mới (bản sao, sửa được).'); });
+    act('side', async () => { box.close(); const body = { id: puid('p'), name: name + ' · ' + (v.label || fmtWhen(v.at)), created: Date.now(), updated: Date.now(), active: 0, persisted: false, sheets: copies().map((s) => ({ id: puid('s'), ...s })) }; if (!live) await openProject(pid); await openSplitWith(body); });
+    act('dup', async () => { box.close(); await leaveProject(); startProject({ id: puid('p'), name: name + ' (bản sao)', created: Date.now(), updated: Date.now(), active: 0, persisted: false, sheets: oldSheets.map((s) => ({ id: puid('s'), title: s.title, kind: s.kind, data: clone(s.data) })) }, true); await projectSave(true); toastTop('Đã tạo dự án mới từ phiên bản này.'); });
+    act('restore', async () => { if (!confirm('Khôi phục "' + (v.label || fmtWhen(v.at)) + '"? Bản hiện tại được lưu lại trước.')) return; box.close(); if (!live) await openProject(pid); await restoreVersion(v.key); });
+  };
+  draw();
+}
+showVersions = () => openVersionBrowser(P.id);
+
+// ----- two editors side by side -----
+let splitFrame = null;
+function closeSplit() {
+  if (!splitFrame) return;
+  try { splitFrame.contentWindow.projectSave && splitFrame.contentWindow.projectSave(); } catch (e) { /* ignore */ }
+  splitFrame.remove(); splitFrame = null; document.body.classList.remove('split'); $('splitCtl').hidden = true; setTimeout(() => { if (tab === 'free') freeDraw(); else if (tab === 'erd') erdDraw(); }, 50);
+}
+async function openSplitWith(body) {
+  if (!body) return; if (body.id === P.id) { body = { ...clone(body), id: puid('p'), name: body.name + ' (khung phải)', persisted: false, file: null }; }
+  closeSplit(); hideStart(); if (nativeFiles()) { try { await fileBridge().postMessage({ op: 'widen' }); } catch (e) { /* ignore */ } }
+  const f = document.createElement('iframe'); f.id = 'splitFrame'; f.title = 'Khung phải'; splitFrame = f;
+  f.srcdoc = SRC.replace('<head>', '<head><script>window.__noStart=true;window.__embed=true;<\/script>');
+  document.body.appendChild(f); document.body.classList.add('split'); $('splitCtl').hidden = false;
+  await new Promise((res) => { f.onload = res; });
+  for (let i = 0; i < 60 && !(f.contentWindow.__ready); i++) await new Promise((r) => setTimeout(r, 100));
+  f.contentWindow.spcLoadProject(clone(body));
+  setTimeout(() => { if (tab === 'free') freeDraw(); else if (tab === 'erd') erdDraw(); }, 60);
+  toastTop('Chia đôi: bên trái ' + P.name + ', bên phải ' + body.name);
+}
+window.spcLoadProject = (body) => { body.persisted = !!body.persisted; startProject(body, !body.persisted); };
+function spcCopyOut() {   // used by the other editor: copy the current selection and hand it over
+  if (tab === 'flow') { copySteps(); if (!sClip) return null; const used = new Set(sClip.steps.map((x) => x.lane)); return { kind: 'flow', clip: sClip, lanes: S.lanes.filter((l) => used.has(l.id)).map((l) => ({ ...l })) }; }
+  if (tab === 'erd') { erdCopy(); return eClip ? { kind: 'erd', clip: eClip } : null; }
+  freeCopy(); return fClip ? { kind: 'free', clip: fClip } : null;
+}
+function spcPasteIn(m) {
+  if (!m || m.kind !== tab) { say('Chép được giữa hai tab cùng loại (lưu đồ với lưu đồ, bảng với bảng, vẽ tự do với vẽ tự do)', true); return false; }
+  if (tab === 'flow') {   // steps need their lanes: reuse a lane with the same name, or add it
+    const map = {}; for (const l of m.lanes || []) { const have = S.lanes.find((x) => x.id === l.id) || S.lanes.find((x) => x.label === l.label); if (have) map[l.id] = have.id; else { let id = l.id; while (S.lanes.some((x) => x.id === id)) id += '_2'; S.lanes.push({ ...l, id }); map[l.id] = id; } }
+    sClip = { ...m.clip, steps: m.clip.steps.map((x) => ({ ...x, lane: map[x.lane] || x.lane })) }; pasteSteps();
+  } else if (tab === 'erd') { eClip = m.clip; erdPaste(); } else { fClip = m.clip; freePaste(); }
+  return true;
+}
+window.spcCopyOut = spcCopyOut; window.spcPasteIn = spcPasteIn;
+function crossCopy(dir) {
+  if (!splitFrame) return; const from = dir === 'right' ? window : splitFrame.contentWindow, to = dir === 'right' ? splitFrame.contentWindow : window;
+  const m = from.spcCopyOut(); if (!m) { say('Chọn hình, bước hoặc bảng ở khung nguồn trước', true); return; }
+  if (to.spcPasteIn(JSON.parse(JSON.stringify(m)))) say('Đã chép sang khung ' + (dir === 'right' ? 'phải' : 'trái'));
+}
+$('scR').onclick = () => crossCopy('right'); $('scL').onclick = () => crossCopy('left'); $('scX').onclick = closeSplit;
+$('pSplit').onclick = async () => { if (splitFrame) { closeSplit(); return; } showHome('split'); };
+
+// ----- home -----
+let homeSel = new Set(), homeNav = 'recent', homeQuery = '', homePick = null;
+const indexOf = (p) => ({ id: p.id, name: p.name, updated: p.updated, tabs: p.sheets.map((s) => [s.kind, s.title]), file: p.file || null, pinned: !!p.pinned, dirty: !!(p.file && p.fileHash && hashText(projectFileText(p)) !== p.fileHash), thumb: (typeof miniSvg === 'function' && p.sheets[p.active]) ? miniSvg(p.sheets[p.active], 190, 120, false) : '' });
+const NAVS = [['recent', 'Gần đây', 'clock'], ['pinned', 'Đã ghim', 'pin'], ['app', 'Dự án', 'folder'], ['disk', 'Trên đĩa', 'file'], ['lib', 'Kho mẫu', 'grid']];
+async function buildHome() {
+  const el = $('start'); el.classList.add('home'); if (homePick) el.classList.add('picking'); else el.classList.remove('picking');
+  let list = await recentProjects(); const counts = {};
+  await Promise.all(list.map(async (p) => { counts[p.id] = (await kv.keys('vi:' + p.id + ':')).length; }));
+  const q = homeQuery.toLowerCase();
+  const pass = (p) => (homeNav === 'pinned' ? p.pinned : homeNav === 'app' ? !p.file : homeNav === 'disk' ? !!p.file : true) && (!q || (p.name + ' ' + p.tabs.map((t) => t[1]).join(' ')).toLowerCase().includes(q));
+  list = list.filter(pass); homeSel = new Set([...homeSel].filter((id) => list.some((p) => p.id === id)));
+  const open = P && P.persisted !== false ? P : P;
+  $('startBody').innerHTML = `<div class="hm"><aside class="hs"><div class="hbrand"><i></i>SPC Flowchart</div>
+    ${NAVS.map(([k, t, ic0]) => `<div class="hnav${homeNav === k ? ' on' : ''}" data-n="${k}">${ic(ic0)}<span>${t}</span></div>`).join('')}
+    ${P ? `<div class="hsec">Đang mở</div><div class="hnav" id="hOpen">${ic('dot','dotc')}<span>${esc(P.name)}</span></div>` : ''}</aside>
+    <section class="hmain"><header class="hh"><div class="lead"><button id="hSb" class="hbtn" title="Ẩn hoặc hiện thanh bên" aria-label="Thanh bên">${ic('sbl')}</button><h1>${homePick ? 'Chọn tệp cho khung phải' : esc(NAVS.find((n) => n[0] === homeNav)[1])}</h1></div><div class="hact"><label class="hsearch">${ic('search')}<input id="hQ" placeholder="Tìm" value="${esc(homeQuery)}"></label>${homePick ? '<button id="hCancel">Hủy</button>' : '<button id="hOpenF">Mở…</button><button id="hNew" class="primary">Dự án mới</button>'}${P && !homePick ? '<button id="hBack">Quay lại</button>' : ''}</div></header>
+    <div class="hgrid">${list.length ? list.map((p) => {
+      const st = p.file ? (p.dirty ? ['warn', 'Chưa lưu ra tệp'] : ['ok', 'Khớp tệp trên đĩa']) : ['mute', 'Chỉ trong app'];
+      return `<div class="hc${homeSel.has(p.id) ? ' sel' : ''}" data-id="${esc(p.id)}"><div class="ht">${p.thumb || ic('file')}<button class="hck" title="Chọn" aria-label="Chọn">${ic('check')}</button><button class="hmore" title="Thêm" aria-label="Thêm">${ic('dots')}</button></div>
+      <div class="hn" title="${esc(p.name)}">${p.pinned ? ic('pin', 'pinc') : ''}${esc(p.name)}</div><div class="hmt">${esc(fmtWhen(p.updated))} · ${p.tabs.length} tab</div>
+      <div class="hf"><span class="hst ${st[0]}"><i></i>${st[1]}</span><button class="hv" data-v="${esc(p.id)}">${counts[p.id] || 0} phiên bản</button></div></div>`; }).join('') : `<div class="hempty"><b>Chưa có gì ở đây</b><span>Bấm "Dự án mới" để bắt đầu, hoặc "Mở…" để chọn một hay nhiều tệp.</span></div>`}</div>
+    <div class="hcap" ${homeSel.size ? '' : 'hidden'}><span>Đã chọn ${homeSel.size}</span>${homePick ? '' : homeSel.size === 1 ? '<button data-c="one" class="primary">Mở</button><button data-c="side">Mở ở khung phải</button>' : '<button data-c="par" class="primary">Mở song song</button>' + (homeSel.size === 2 ? '<button data-c="cmp">So sánh</button>' : '')}${homePick && homeSel.size === 1 ? '<button data-c="pick" class="primary">Mở ở khung phải</button>' : ''}</div></section></div>`;
+  wireHome(list); $('hSb').onclick = () => toggleUi('hs'); const hm = document.querySelector('.hm'); hm.insertAdjacentHTML('beforeend', '<div class="rz" id="rzHs" title="Kéo để đổi cỡ thanh bên, nhấp đúp để về mặc định"></div>'); makeResizer($('rzHs'), hm, 'hs', 'left', 160, 340);
+}
+function wireHome(list) {
+  const root = $('startBody'), byId = (id) => list.find((p) => p.id === id), q = (s) => root.querySelector(s);
+  root.querySelectorAll('.hnav[data-n]').forEach((n) => { n.onclick = () => { if (n.dataset.n === 'lib') { openLibrary(); return; } homeNav = n.dataset.n; buildHome(); }; });
+  if (q('#hOpen')) q('#hOpen').onclick = hideStart; if (q('#hBack')) q('#hBack').onclick = hideStart; if (q('#hCancel')) q('#hCancel').onclick = () => { homePick = null; hideStart(); };
+  q('#hQ').oninput = (e) => { homeQuery = e.target.value; clearTimeout(buildHome.t); buildHome.t = setTimeout(() => buildHome().then(() => { const i = $('hQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }), 180); };
+  if (q('#hOpenF')) q('#hOpenF').onclick = () => spcOpenFiles();
+  if (q('#hNew')) q('#hNew').onclick = (ev) => { ev.stopPropagation(); popMenu(q('#hNew'), [['Trang vẽ tự do', () => { hideStart(); newProject('free'); }], ['Lưu đồ làn dọc', () => { hideStart(); newProject('flow'); }], ['Sơ đồ bảng CSDL', () => { hideStart(); newProject('erd'); }], ['Từ kho mẫu…', () => openLibrary()], ['Xem ví dụ', () => { hideStart(); openDemo(); }]]); };
+  root.querySelectorAll('.hc').forEach((c) => {
+    const id = c.dataset.id, p = byId(id);
+    c.onclick = (ev) => { if (ev.target.closest('.hmore,.hv')) return; if (ev.target.closest('.hck') || ev.metaKey || ev.shiftKey || ev.ctrlKey) { homeSel.has(id) ? homeSel.delete(id) : homeSel.add(id); } else { const had = homeSel.size === 1 && homeSel.has(id); homeSel = had ? new Set() : new Set([id]); } buildHome(); };
+    c.ondblclick = async (ev) => { if (ev.target.closest('.hmore,.hv,.hck')) return; if (homePick) { await pickSide(id); return; } hideStart(); await openProject(id); fileWatchTick(true); };
+    c.querySelector('.hv').onclick = () => { hideStart(); openVersionBrowser(id); };
+    c.querySelector('.hmore').onclick = (ev) => { ev.stopPropagation(); popMenu(ev.currentTarget, [['Mở', async () => { hideStart(); await openProject(id); fileWatchTick(true); }], ['Mở ở khung phải', () => pickSide(id)], [p.pinned ? 'Bỏ ghim' : 'Ghim', async () => { const b = await kv.get('p:' + id); b.pinned = !p.pinned; await kv.set('p:' + id, b); await kv.set('i:' + id, indexOf(b)); buildHome(); }], ['Phiên bản…', () => { hideStart(); openVersionBrowser(id); }], ['Đổi tên', async () => { const n = prompt('Tên dự án:', p.name); if (n && n.trim()) { const b = await kv.get('p:' + id); b.name = n.trim(); await kv.set('p:' + id, b); await kv.set('i:' + id, indexOf(b)); if (P && P.id === id) { P.name = b.name; drawDocTabs(); } buildHome(); } }], ...(p.file && nativeFiles() ? [['Hiện trong Finder', () => fileBridge().postMessage({ op: 'reveal', path: p.file })]] : []), ['Xóa khỏi danh sách', async () => { if (confirm('Xóa "' + p.name + '" cùng mọi phiên bản trong app? Tệp trên đĩa (nếu có) không bị xóa.')) { await deleteProject(id); if (P && P.id === id) P.persisted = false; buildHome(); } }]]); };
+  });
+  root.querySelectorAll('.hcap [data-c]').forEach((b) => { b.onclick = async () => {
+    const ids = [...homeSel], c = b.dataset.c;
+    if (c === 'one') { hideStart(); await openProject(ids[0]); fileWatchTick(true); }
+    else if (c === 'side') await pickSide(ids[0]);
+    else if (c === 'pick') await pickSide(ids[0]);
+    else if (c === 'par') { const bodies = await Promise.all(ids.slice(0, 2).map((i) => kv.get('p:' + i))); hideStart(); await openProject(ids[0]); homeSel = new Set(); await openSplitWith({ ...bodies[1], persisted: true }); }
+    else if (c === 'cmp') { const [a, d] = await Promise.all(ids.map((i) => kv.get('p:' + i))); hideStart(); openCompareDialog(a.name, a.sheets, d.name, d.sheets); }
+  }; });
+}
+async function pickSide(id) { const b = await kv.get('p:' + id); homePick = null; if (!b) return; b.persisted = true; await openSplitWith(b); }
+function popMenu(anchor, items) {
+  document.querySelector('.addmenu')?.remove();
+  const m = document.createElement('div'); m.className = 'addmenu'; m.style.zIndex = 400;
+  m.innerHTML = items.map((it, i) => `<button data-i="${i}">${esc(it[0])}</button>`).join(''); document.body.appendChild(m);
+  const r = anchor.getBoundingClientRect(); m.style.left = Math.min(r.left, innerWidth - 200) + 'px'; m.style.top = r.bottom + 4 + 'px';
+  m.querySelectorAll('button').forEach((b) => { b.onclick = () => { m.remove(); items[+b.dataset.i][1](); }; });
+  setTimeout(() => document.addEventListener('click', function off() { m.remove(); document.removeEventListener('click', off); }, { once: true }), 0);
+}
+function showHome(mode) { homePick = mode === 'split' ? true : null; homeSel = new Set(); $('start').hidden = false; buildHome(); }
+buildStart = function () { buildHome(); };
+showStart = function () { showHome(); };
+window.spcHome = () => showHome();
+$('bStart').onclick = () => showHome(); $('pHome').onclick = () => showHome();
+$('pSave').onclick = spcSave; $('bLoad').onclick = spcOpenFiles;
+if (window.__embed) { document.body.classList.add('embed'); }
+window.__ready = true;
+
+// ----- show, hide and resize the side panels -----
+const UIK = 'spcflowchart.ui', UIDEF = { side: 310, pal: 206, hs: 216 };
+let ui = { ...UIDEF, sideOff: false, palOff: false, hsOff: false };
+try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UIK) || '{}') }; } catch (e) { /* ignore */ }
+function applyUi() {
+  const r = document.documentElement.style; r.setProperty('--side-w', ui.side + 'px'); r.setProperty('--pal-w', ui.pal + 'px'); r.setProperty('--hs-w', ui.hs + 'px');
+  document.body.classList.toggle('side-off', !!ui.sideOff); document.body.classList.toggle('pal-off', !!ui.palOff); document.body.classList.toggle('hs-off', !!ui.hsOff);
+  for (const [id, host, k] of [['rzSide', '.main', 'side'], ['rzPal', '#freeStage', 'pal']]) { const h = $(id); if (h) h.hidden = !!ui[k + 'Off'] || (k === 'pal' && tab !== 'free'); }
+  $('pPal').hidden = tab !== 'free';
+}
+function saveUi() { try { localStorage.setItem(UIK, JSON.stringify(ui)); } catch (e) { /* ignore */ } applyUi(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }
+function toggleUi(k) { ui[k + 'Off'] = !ui[k + 'Off']; saveUi(); }
+function makeResizer(h, host, key, edge, min, max) {
+  if (!h) return;
+  const place = () => { h.style.left = edge === 'left' ? 'calc(var(--' + (key === 'hs' ? 'hs' : key === 'pal' ? 'pal' : 'side') + '-w) - 4px)' : ''; h.style.right = edge === 'right' ? 'calc(var(--side-w) - 4px)' : ''; };
+  place();
+  h.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault(); h.setPointerCapture(ev.pointerId); h.classList.add('drag'); const box = host.getBoundingClientRect();
+    const move = (e) => { const w = edge === 'left' ? e.clientX - box.left : box.right - e.clientX; ui[key] = Math.max(min, Math.min(max, Math.round(w))); applyUi(); window.dispatchEvent(new Event('resize')); };
+    const up = () => { h.classList.remove('drag'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); saveUi(); };
+    h.addEventListener('pointermove', move); h.addEventListener('pointerup', up);
+  });
+  h.addEventListener('dblclick', () => { ui[key] = UIDEF[key]; saveUi(); });
+}
+document.querySelector('.main').insertAdjacentHTML('beforeend', '<div class="rz" id="rzSide" title="Kéo để đổi cỡ bảng bên phải, nhấp đúp để về mặc định"></div>');
+$('freeStage').insertAdjacentHTML('beforeend', '<div class="rz" id="rzPal" title="Kéo để đổi cỡ bảng hình, nhấp đúp để về mặc định"></div>');
+makeResizer($('rzSide'), document.querySelector('.main'), 'side', 'right', 220, 600); makeResizer($('rzPal'), $('freeStage'), 'pal', 'left', 120, 420);
+$('pSideT').innerHTML = ic('sbr'); $('pPal').innerHTML = ic('sbl');
+$('pSideT').onclick = () => toggleUi('side'); $('pPal').onclick = () => toggleUi('pal');
+window.spcToggleSide = () => toggleUi('side'); window.spcTogglePal = () => toggleUi('pal'); window.spcToggleHome = () => toggleUi('hs');
+const _setTab3 = setTab; setTab = function (t) { _setTab3(t); applyUi(); };
+applyUi();
 
 </script>
 </body>

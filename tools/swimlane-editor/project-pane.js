@@ -105,9 +105,9 @@ async function projectSave() {
   pSaving = true;
   try {
     P.updated = Date.now(); P.persisted = true;
-    const body = { id: P.id, name: P.name, created: P.created, updated: P.updated, active: P.active, sheets: P.sheets };
+    const body = { id: P.id, name: P.name, created: P.created, updated: P.updated, active: P.active, sheets: P.sheets, file: P.file || null, fileMtime: P.fileMtime || 0, fileHash: P.fileHash || '', fileSeenHash: P.fileSeenHash || '', pinned: !!P.pinned, source: P.source || null };
     const ok = await kv.set('p:' + P.id, body);
-    await kv.set('i:' + P.id, { id: P.id, name: P.name, updated: P.updated, tabs: P.sheets.map((s) => [s.kind, s.title]) });
+    await kv.set('i:' + P.id, typeof indexOf === 'function' ? indexOf(body) : { id: P.id, name: P.name, updated: P.updated, tabs: P.sheets.map((s) => [s.kind, s.title]) });
     if (ok !== false) pSaved = snap;
     if (snap !== lastVerSnap && Date.now() - lastVerAt > AUTO_EVERY_MS) await createVersion('Tự động', true);
   } finally { pSaving = false; }
@@ -117,12 +117,14 @@ window.spcDirty = () => { try { if (!P) return false; storeSheet(); const s = pS
 window.addEventListener('beforeunload', () => { try { projectSave(); } catch (e) { /* ignore */ } });
 
 // ----- versions -----
-async function createVersion(label, auto) {
+async function createVersion(label, auto, kind, pin) {
   if (!P) return null; storeSheet(); const snap = pSnapshot();
-  if (auto && snap === lastVerSnap) return null;
+  if ((auto || kind === 'save') && snap === lastVerSnap) return null;
   const at = Date.now(), key = P.id + ':' + at;
+  let sum = ''; try { if (lastVerSnap && typeof diffProject === 'function') sum = diffSummary(diffProject(JSON.parse(lastVerSnap).sheets, P.sheets)); } catch (e) { /* ignore */ }
+  const nm = label || (kind === 'save' ? 'Lưu ' + new Date(at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : auto ? 'Tự động' : 'Phiên bản');
   await kv.set('v:' + key, JSON.parse(snap));
-  await kv.set('vi:' + key, { at, label: label || 'Phiên bản', auto: !!auto, size: snap.length, tabs: P.sheets.length });
+  await kv.set('vi:' + key, { at, label: nm, auto: !!auto, kind: kind || (auto ? 'auto' : 'named'), sum, pinned: !!pin, size: snap.length, tabs: P.sheets.length });
   lastVerAt = at; lastVerSnap = snap;
   if (auto) await pruneVersions();
   return key;
@@ -133,12 +135,12 @@ async function listVersions() {
   return out.sort((a, b) => b.at - a.at);
 }
 async function pruneVersions() {
-  const list = (await listVersions()).filter((v) => v.auto);
+  const list = (await listVersions()).filter((v) => v.auto && !v.pinned);
   for (const v of list.slice(AUTO_KEEP)) { await kv.del('v:' + v.key); await kv.del('vi:' + v.key); }
 }
 async function restoreVersion(key) {
   const v = await kv.get('v:' + key); if (!v) { say('Không đọc được phiên bản này', true); return; }
-  await createVersion('Trước khi khôi phục', true);
+  await createVersion('Trước khi khôi phục', true, 'auto');
   for (const s of P.sheets) delete PH[s.id];
   P.name = v.name || P.name; P.sheets = v.sheets.map((s) => ({ ...s })); P.active = Math.min(v.active || 0, P.sheets.length - 1);
   loadSheet(P.sheets[P.active]); drawDocTabs(); await projectSave(); say('Đã khôi phục phiên bản. Bản trước đó được giữ trong lịch sử.');
@@ -175,6 +177,7 @@ function startProject(p, fresh) {
   loadSheet(P.sheets[P.active]); drawDocTabs();
   pSaved = pSnapshot(); pInit = fresh ? pSaved : ''; lastVerSnap = pSaved; lastVerAt = Date.now();
   window.__mark = JSON.stringify([S, E, F]);
+  if (typeof hideFileBanner === 'function') hideFileBanner();
 }
 async function newProject(kind) {
   await leaveProject();
@@ -357,7 +360,7 @@ function addMenu(anchor) {
 $('pAdd').onclick = (ev) => { ev.stopPropagation(); addMenu($('pAdd')); };
 $('pName').onchange = () => { P.name = $('pName').value.trim() || 'Dự án chưa đặt tên'; $('pName').value = P.name; projectAutosave(true); };
 $('bLoad').addEventListener('click', () => { window.__openAsProject = false; });
-$('pVer').onclick = showVersions; $('pSave').onclick = exportProjectFile;
+$('pVer').onclick = () => showVersions(); $('pSave').onclick = exportProjectFile;
 $('bPdf').onclick = () => openExport('pdf'); $('bPage').onclick = () => openExport('html'); $('bFPng').onclick = () => openExport('png');
 $('bPdf').textContent = 'Xuất PDF…'; $('bPage').textContent = 'Xuất HTML…';
 $('bPdf').title = 'Xuất PDF: chọn tab, khổ giấy, lề'; $('bPage').title = 'Xuất HTML: chọn tab, gộp một tệp có thanh chọn tab';
@@ -372,7 +375,7 @@ async function projectBoot() {
   pSaved = ''; pInit = pSnapshot(); drawDocTabs();
   // bring in the single autosave of the older version, once
   try {
-    const old = JSON.parse(localStorage.getItem(FKEY) || 'null');
+    const old = window.__embed ? null : JSON.parse(localStorage.getItem(FKEY) || 'null');
     if (old && !(await kv.get('migrated'))) {
       await kv.set('migrated', 1);
       const sheets = []; if (old.S) sheets.push({ id: puid('s'), title: titleFromData('flow', old.S), kind: 'flow', data: old.S }); if (old.E) sheets.push({ id: puid('s'), title: titleFromData('erd', old.E), kind: 'erd', data: old.E });
