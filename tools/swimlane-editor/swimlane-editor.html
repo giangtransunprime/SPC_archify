@@ -233,7 +233,7 @@ body.in-app .bar{padding-top:8px}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 2.2.0</p>
+    <p class="startver">Phiên bản 2.2.1</p>
   </div>
 </div>
 <div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
@@ -58775,6 +58775,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
   svg.addEventListener('dblclick', (ev) => {
     const [x, y] = fworld(ev), h = fhit(x, y);
     if (h && (h.t === 'shape' || h.t === 'edge')) freeEditText(h.id);
+    else if (!h && bdOn() && !ev.altKey && x >= 0 && y >= 0 && x <= F.backdrop.w && y <= F.backdrop.h && window.editBackdropSource) editBackdropSource();   // double-click the diagram itself: edit its source tab (Alt + double-click still adds text)
     else if (!h) { addShape('text', x, y); freeEditText(F.shapes[F.shapes.length - 1].id); }
   });
   svg.addEventListener('wheel', (ev) => {
@@ -58844,8 +58845,8 @@ function layersPanel(p) {
   const sel = [...fSel].filter((id) => fShape(id) || fEdge(id)), n = F.layers.length;
   const rows = [...F.layers].reverse().map((l) => `<div class="lyrow${l.id === F.curLayer ? ' on' : ''}" data-ly="${l.id}"><button class="lyb" data-act="hide" title="${l.hide ? 'Hiện lớp' : 'Ẩn lớp'}">${l.hide ? '🚫' : '👁'}</button><button class="lyb" data-act="lock" title="${l.lock ? 'Mở khóa lớp' : 'Khóa lớp (không chọn được)'}">${l.lock ? '🔒' : '🔓'}</button><span class="lyn" data-act="cur" title="Bấm để vẽ vào lớp này">${esc(l.name)}${l.id === F.curLayer ? ' ✓' : ''}</span></div>`).join('');
   const mv = sel.length ? `<label>Chuyển phần chọn sang lớp</label><select id="lyMove"><option value="">Chọn lớp...</option>${F.layers.map((l) => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select>` : '';
-  if (F.backdrop) p.insertAdjacentHTML('beforeend', `<div class="lypanel"><h3>Nền sơ đồ</h3><div class="hint">Nền lấy từ tab "${esc(F.backdrop.from || '')}", chỉ để vẽ lên trên, không chọn được.</div><div class="row"><button id="bdRef">Cập nhật nền</button><button id="bdDel">Gỡ nền</button></div></div>`);
-  if (F.backdrop) { $('bdRef').onclick = () => window.refreshBackdrop && refreshBackdrop(); $('bdDel').onclick = () => { if (confirm('Gỡ nền sơ đồ khỏi tab này? Hình đã vẽ vẫn giữ.')) fmut(() => { delete F.backdrop; }); }; }
+  if (F.backdrop) p.insertAdjacentHTML('beforeend', `<div class="lypanel"><h3>Nền sơ đồ</h3><div class="hint">Nền là sơ đồ của tab "${esc(F.backdrop.from || '')}", chỉ để vẽ lên trên. Muốn sửa nội dung sơ đồ: bấm "Sửa sơ đồ gốc" hoặc nhấp đúp vào sơ đồ; quay lại tab này thì nền tự cập nhật.</div><div class="row"><button id="bdEdit" class="primary">Sửa sơ đồ gốc</button><button id="bdRef">Cập nhật nền</button><button id="bdDel">Gỡ nền</button></div></div>`);
+  if (F.backdrop) { $('bdEdit').onclick = () => window.editBackdropSource && editBackdropSource(); $('bdRef').onclick = () => window.refreshBackdrop && refreshBackdrop(); $('bdDel').onclick = () => { if (confirm('Gỡ nền sơ đồ khỏi tab này? Hình đã vẽ vẫn giữ.')) fmut(() => { delete F.backdrop; }); }; }
   p.insertAdjacentHTML('beforeend', `<div class="lypanel"><h3>Lớp</h3><div class="hint">Lớp trên cùng nằm phía trước. Hình mới vẽ vào lớp có dấu ✓.</div>${rows}<div class="row"><button id="lyAdd">＋ Thêm lớp</button><button id="lyRen">Đổi tên</button><button id="lyDel"${n < 2 ? ' disabled' : ''}>Xóa lớp</button></div>${mv}</div>`);
   p.querySelectorAll('.lyrow').forEach((r) => {
     const id = r.dataset.ly;
@@ -60094,18 +60095,33 @@ function captureDiagram() {
 function drawOver() {
   if (tab !== 'flow' && tab !== 'erd') return; const src = P.sheets[P.active], cap = captureDiagram();
   if (!cap || !cap.inner) { say(cap && cap.big ? 'Sơ đồ quá lớn để làm nền' : 'Chưa có sơ đồ để làm nền (bản nháp chưa vẽ được bằng archify)', true); return; }
-  const d = blankData('free'); d.meta.title = src.title + ' · vẽ thêm'; d.backdrop = { w: cap.w, h: cap.h, inner: cap.inner, from: src.title, srcId: src.id, at: Date.now() };
-  addSheet('free', d, src.title + ' · vẽ thêm'); say('Đã mở tab vẽ thêm trên nền sơ đồ "' + src.title + '". Dùng bảng hình bên trái; bấm ⚙ để chọn bộ hình.');
+  const d = blankData('free'); d.meta.title = src.title + ' · vẽ thêm'; d.backdrop = { w: cap.w, h: cap.h, inner: cap.inner, from: src.title, srcId: src.id, srcHash: hashText(JSON.stringify(src.data)), at: Date.now() };
+  addSheet('free', d, src.title + ' · vẽ thêm'); say('Đã mở tab vẽ thêm trên nền sơ đồ "' + src.title + '". Vẽ bằng bảng hình bên trái (⚙ chọn bộ hình). Muốn sửa nội dung sơ đồ, nhấp đúp vào sơ đồ.');
 }
-function refreshBackdrop() {
+function refreshBackdrop(silent) {
   const bd = F.backdrop; if (!bd) return; const si = P.sheets.findIndex((s) => s.id === bd.srcId);
   if (si < 0) { say('Không còn tab gốc của nền này', true); return; }
   storeSheet(); const keep = P.active; P.active = si; loadSheet(P.sheets[si]); const cap = captureDiagram(); P.active = keep; loadSheet(P.sheets[keep]); drawDocTabs();
   if (!cap || !cap.inner) { say('Không lấy lại được sơ đồ gốc', true); return; }
-  fmut(() => { F.backdrop = { ...bd, w: cap.w, h: cap.h, inner: cap.inner, at: Date.now() }; }); freeFit(); say('Đã cập nhật nền từ tab "' + P.sheets[si].title + '"');
+  const srcHash = hashText(JSON.stringify(P.sheets[si].data)); fmut(() => { F.backdrop = { ...bd, w: cap.w, h: cap.h, inner: cap.inner, srcHash, at: Date.now() }; }); if (!silent) { freeFit(); say('Đã cập nhật nền từ tab "' + P.sheets[si].title + '"'); }
 }
 window.refreshBackdrop = refreshBackdrop;
 for (const id of ['barFlow', 'barErd']) { const b = document.createElement('button'); b.className = 'bover'; b.textContent = 'Vẽ thêm lên sơ đồ'; b.title = 'Mở tab Vẽ tự do dùng sơ đồ này làm nền, để thêm hình quy trình, bảng, ghi chú bằng bộ hình đầy đủ'; b.onclick = drawOver; $(id).appendChild(b); }
+
+function editBackdropSource() {
+  const bd = F && F.backdrop; if (!bd) return; const si = P.sheets.findIndex((s) => s.id === bd.srcId);
+  if (si < 0) { say('Không còn tab gốc của nền này', true); return; }
+  activateSheet(si); say('Đang sửa sơ đồ gốc "' + P.sheets[si].title + '". Quay lại tab vẽ thêm thì nền tự cập nhật.');
+}
+window.editBackdropSource = editBackdropSource;
+const _activateSheet = activateSheet;
+activateSheet = function (i) {   // coming back to a drawing tab: refresh its background when the source diagram changed
+  _activateSheet(i); const sh = P.sheets[P.active];
+  if (sh && sh.kind === 'free' && F.backdrop && F.backdrop.srcId) {
+    const src = P.sheets.find((s) => s.id === F.backdrop.srcId);
+    if (src && F.backdrop.srcHash && hashText(JSON.stringify(src.data)) !== F.backdrop.srcHash) setTimeout(() => { if (P.sheets[P.active] === sh) refreshBackdrop(true); }, 30);
+  }
+};
 
 </script>
 </body>

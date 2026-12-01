@@ -550,6 +550,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
   svg.addEventListener('dblclick', (ev) => {
     const [x, y] = fworld(ev), h = fhit(x, y);
     if (h && (h.t === 'shape' || h.t === 'edge')) freeEditText(h.id);
+    else if (!h && bdOn() && !ev.altKey && x >= 0 && y >= 0 && x <= F.backdrop.w && y <= F.backdrop.h && window.editBackdropSource) editBackdropSource();   // double-click the diagram itself: edit its source tab (Alt + double-click still adds text)
     else if (!h) { addShape('text', x, y); freeEditText(F.shapes[F.shapes.length - 1].id); }
   });
   svg.addEventListener('wheel', (ev) => {
@@ -619,8 +620,8 @@ function layersPanel(p) {
   const sel = [...fSel].filter((id) => fShape(id) || fEdge(id)), n = F.layers.length;
   const rows = [...F.layers].reverse().map((l) => `<div class="lyrow${l.id === F.curLayer ? ' on' : ''}" data-ly="${l.id}"><button class="lyb" data-act="hide" title="${l.hide ? 'Hiện lớp' : 'Ẩn lớp'}">${l.hide ? '🚫' : '👁'}</button><button class="lyb" data-act="lock" title="${l.lock ? 'Mở khóa lớp' : 'Khóa lớp (không chọn được)'}">${l.lock ? '🔒' : '🔓'}</button><span class="lyn" data-act="cur" title="Bấm để vẽ vào lớp này">${esc(l.name)}${l.id === F.curLayer ? ' ✓' : ''}</span></div>`).join('');
   const mv = sel.length ? `<label>Chuyển phần chọn sang lớp</label><select id="lyMove"><option value="">Chọn lớp...</option>${F.layers.map((l) => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select>` : '';
-  if (F.backdrop) p.insertAdjacentHTML('beforeend', `<div class="lypanel"><h3>Nền sơ đồ</h3><div class="hint">Nền lấy từ tab "${esc(F.backdrop.from || '')}", chỉ để vẽ lên trên, không chọn được.</div><div class="row"><button id="bdRef">Cập nhật nền</button><button id="bdDel">Gỡ nền</button></div></div>`);
-  if (F.backdrop) { $('bdRef').onclick = () => window.refreshBackdrop && refreshBackdrop(); $('bdDel').onclick = () => { if (confirm('Gỡ nền sơ đồ khỏi tab này? Hình đã vẽ vẫn giữ.')) fmut(() => { delete F.backdrop; }); }; }
+  if (F.backdrop) p.insertAdjacentHTML('beforeend', `<div class="lypanel"><h3>Nền sơ đồ</h3><div class="hint">Nền là sơ đồ của tab "${esc(F.backdrop.from || '')}", chỉ để vẽ lên trên. Muốn sửa nội dung sơ đồ: bấm "Sửa sơ đồ gốc" hoặc nhấp đúp vào sơ đồ; quay lại tab này thì nền tự cập nhật.</div><div class="row"><button id="bdEdit" class="primary">Sửa sơ đồ gốc</button><button id="bdRef">Cập nhật nền</button><button id="bdDel">Gỡ nền</button></div></div>`);
+  if (F.backdrop) { $('bdEdit').onclick = () => window.editBackdropSource && editBackdropSource(); $('bdRef').onclick = () => window.refreshBackdrop && refreshBackdrop(); $('bdDel').onclick = () => { if (confirm('Gỡ nền sơ đồ khỏi tab này? Hình đã vẽ vẫn giữ.')) fmut(() => { delete F.backdrop; }); }; }
   p.insertAdjacentHTML('beforeend', `<div class="lypanel"><h3>Lớp</h3><div class="hint">Lớp trên cùng nằm phía trước. Hình mới vẽ vào lớp có dấu ✓.</div>${rows}<div class="row"><button id="lyAdd">＋ Thêm lớp</button><button id="lyRen">Đổi tên</button><button id="lyDel"${n < 2 ? ' disabled' : ''}>Xóa lớp</button></div>${mv}</div>`);
   p.querySelectorAll('.lyrow').forEach((r) => {
     const id = r.dataset.ly;

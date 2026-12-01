@@ -398,15 +398,30 @@ function captureDiagram() {
 function drawOver() {
   if (tab !== 'flow' && tab !== 'erd') return; const src = P.sheets[P.active], cap = captureDiagram();
   if (!cap || !cap.inner) { say(cap && cap.big ? 'Sơ đồ quá lớn để làm nền' : 'Chưa có sơ đồ để làm nền (bản nháp chưa vẽ được bằng archify)', true); return; }
-  const d = blankData('free'); d.meta.title = src.title + ' · vẽ thêm'; d.backdrop = { w: cap.w, h: cap.h, inner: cap.inner, from: src.title, srcId: src.id, at: Date.now() };
-  addSheet('free', d, src.title + ' · vẽ thêm'); say('Đã mở tab vẽ thêm trên nền sơ đồ "' + src.title + '". Dùng bảng hình bên trái; bấm ⚙ để chọn bộ hình.');
+  const d = blankData('free'); d.meta.title = src.title + ' · vẽ thêm'; d.backdrop = { w: cap.w, h: cap.h, inner: cap.inner, from: src.title, srcId: src.id, srcHash: hashText(JSON.stringify(src.data)), at: Date.now() };
+  addSheet('free', d, src.title + ' · vẽ thêm'); say('Đã mở tab vẽ thêm trên nền sơ đồ "' + src.title + '". Vẽ bằng bảng hình bên trái (⚙ chọn bộ hình). Muốn sửa nội dung sơ đồ, nhấp đúp vào sơ đồ.');
 }
-function refreshBackdrop() {
+function refreshBackdrop(silent) {
   const bd = F.backdrop; if (!bd) return; const si = P.sheets.findIndex((s) => s.id === bd.srcId);
   if (si < 0) { say('Không còn tab gốc của nền này', true); return; }
   storeSheet(); const keep = P.active; P.active = si; loadSheet(P.sheets[si]); const cap = captureDiagram(); P.active = keep; loadSheet(P.sheets[keep]); drawDocTabs();
   if (!cap || !cap.inner) { say('Không lấy lại được sơ đồ gốc', true); return; }
-  fmut(() => { F.backdrop = { ...bd, w: cap.w, h: cap.h, inner: cap.inner, at: Date.now() }; }); freeFit(); say('Đã cập nhật nền từ tab "' + P.sheets[si].title + '"');
+  const srcHash = hashText(JSON.stringify(P.sheets[si].data)); fmut(() => { F.backdrop = { ...bd, w: cap.w, h: cap.h, inner: cap.inner, srcHash, at: Date.now() }; }); if (!silent) { freeFit(); say('Đã cập nhật nền từ tab "' + P.sheets[si].title + '"'); }
 }
 window.refreshBackdrop = refreshBackdrop;
 for (const id of ['barFlow', 'barErd']) { const b = document.createElement('button'); b.className = 'bover'; b.textContent = 'Vẽ thêm lên sơ đồ'; b.title = 'Mở tab Vẽ tự do dùng sơ đồ này làm nền, để thêm hình quy trình, bảng, ghi chú bằng bộ hình đầy đủ'; b.onclick = drawOver; $(id).appendChild(b); }
+
+function editBackdropSource() {
+  const bd = F && F.backdrop; if (!bd) return; const si = P.sheets.findIndex((s) => s.id === bd.srcId);
+  if (si < 0) { say('Không còn tab gốc của nền này', true); return; }
+  activateSheet(si); say('Đang sửa sơ đồ gốc "' + P.sheets[si].title + '". Quay lại tab vẽ thêm thì nền tự cập nhật.');
+}
+window.editBackdropSource = editBackdropSource;
+const _activateSheet = activateSheet;
+activateSheet = function (i) {   // coming back to a drawing tab: refresh its background when the source diagram changed
+  _activateSheet(i); const sh = P.sheets[P.active];
+  if (sh && sh.kind === 'free' && F.backdrop && F.backdrop.srcId) {
+    const src = P.sheets.find((s) => s.id === F.backdrop.srcId);
+    if (src && F.backdrop.srcHash && hashText(JSON.stringify(src.data)) !== F.backdrop.srcHash) setTimeout(() => { if (P.sheets[P.active] === sh) refreshBackdrop(true); }, 30);
+  }
+};
