@@ -97,6 +97,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     var printDelegates: [PrintLoader] = []
     var closing = false
 
+    /// Snap beside the Claude Code window in front: same top and height, starting at its right edge and filling the rest of that screen.
+    func frameBesideClaude() -> NSRect? {
+        guard let primary = NSScreen.screens.first,
+              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return nil }
+        for w in list {   // front to back: the first Claude window is the one the user is working in
+            guard (w[kCGWindowLayer as String] as? Int) == 0, let owner = w[kCGWindowOwnerName as String] as? String, owner.contains("Claude"), owner != "SPC Flowchart",
+                  let b = w[kCGWindowBounds as String] as? [String: CGFloat], (b["Width"] ?? 0) > 250, (b["Height"] ?? 0) > 250 else { continue }
+            let r = NSRect(x: b["X"] ?? 0, y: primary.frame.height - (b["Y"] ?? 0) - (b["Height"] ?? 0), width: b["Width"] ?? 0, height: b["Height"] ?? 0)
+            guard let scr = NSScreen.screens.max(by: { $0.frame.intersection(r).width * $0.frame.intersection(r).height < $1.frame.intersection(r).width * $1.frame.intersection(r).height }),
+                  scr.frame.intersects(r) else { return nil }
+            let free = scr.visibleFrame.maxX - r.maxX
+            if free >= 520 { return NSRect(x: r.maxX, y: r.minY, width: free, height: r.height) }
+            return nil   // Claude fills the screen: fall back to the screen choice below
+        }
+        return nil
+    }
+
     /// The screen to open on: where the biggest Claude window sits (the external monitor in the usual setup), else any non-built-in screen, else the pointer's screen.
     func targetScreen() -> NSScreen? {
         let screens = NSScreen.screens
@@ -142,8 +159,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         // open on the Space and screen the user is working on (also over a full-screen app such as the Claude window), never on another Space
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         if !window.setFrameUsingName("SPCFlowchartMain") { window.center() }
-        let here = targetScreen()
-        if let vf = here?.visibleFrame, !vf.contains(NSPoint(x: window.frame.midX, y: window.frame.midY)) {
+        if let f = frameBesideClaude() { window.setFrame(f, display: false) }
+        else if let vf = targetScreen()?.visibleFrame, !vf.contains(NSPoint(x: window.frame.midX, y: window.frame.midY)) {
             var f = window.frame
             f.size.width = min(f.size.width, vf.width - 40); f.size.height = min(f.size.height, vf.height - 40)
             f.origin = NSPoint(x: vf.midX - f.width / 2, y: vf.midY - f.height / 2)

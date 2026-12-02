@@ -146,3 +146,6 @@ Không sửa tay file `.html` đã dựng.
 ## 3.2.2 (mở ra màn hình ngoài, nơi cửa sổ Claude chính nằm)
 - `main.swift` `targetScreen()`: chọn màn hình có cửa sổ Claude lớn nhất (qua `CGWindowListCopyWindowInfo`), nếu không thì màn hình không phải "Built-in", cuối cùng mới theo con trỏ. Nếu tâm khung đã lưu không nằm trong màn hình đó thì căn giữa lại ở đó.
 - Khung xem trong Claude (phụ): `/Users/a7xvn/Downloads/.claude/launch.json` có cấu hình `spc-flowchart` (cổng 8731) để mở trình sửa dạng trang web trong khung trình duyệt của Claude. Không nằm trong kho mã.
+
+## 3.2.3 (xếp sát bên phải cửa sổ Claude Code)
+- `main.swift` `frameBesideClaude()`: lấy cửa sổ "Claude" đang ở phía trước (thứ tự trước ra sau của `CGWindowListCopyWindowInfo`), đặt app ngay mép phải của nó, cùng đỉnh và chiều cao, rộng hết phần còn lại của màn hình đó. Nếu phần trống dưới 520px (Claude chiếm gần hết màn hình) thì rơi về `targetScreen()` (căn giữa ở màn hình có cửa sổ Claude lớn nhất). Chạy mỗi lần mở app, nên kích thước kéo tay lần trước không được giữ.
