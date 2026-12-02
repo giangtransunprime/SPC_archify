@@ -60,3 +60,35 @@ test('template library: save into three levels, find, reuse', async () => {
     assert.ok((await c.call('spc_library_use', { template: 'không có mẫu này', path: path.join(dir, 'c.spcproj.json') })).isError);
   } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('MCP builds a free-canvas database diagram: tables, field-to-field relations and field notes', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-free-erd-')), f = path.join(dir, 'p.spcproj.json'), c = client();
+  try {
+    await c.rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
+    const names = (await c.rpc('tools/list', {})).result.tools.map((t) => t.name);
+    for (const n of ['spc_free_erd', 'spc_field_note']) assert.ok(names.includes(n), n);
+    await c.call('spc_project_create', { path: f, sheets: [{ kind: 'free', title: 'Bảng tự do' }] });
+    const r = await c.call('spc_free_erd', {
+      path: f,
+      tables: [
+        { key: 'a', text: 'Dim_Gian_Hang', x: 0, y: 0, attrs: [{ name: 'Gian_Hang', key: 'pk', type: 'text', note: 'Gian hàng trên sàn', use: 'ok' }, { name: 'San_Du_An' }] },
+        { key: 'b', text: 'Fact_Don_San', x: 500, y: 0, attrs: [{ name: 'Gian_Hang', key: 'fk' }, { name: 'SL', type: 'int' }] },
+      ],
+      relations: [{ from: 'Fact_Don_San.Gian_Hang', to: 'Dim_Gian_Hang.Gian_Hang', card: 'N:1', line: 'dash', label: 'kênh bán' }],
+    });
+    assert.ok(!r.isError, r.content[0].text);
+    let pg = JSON.parse(fs.readFileSync(f, 'utf8')).sheets[0].data.pages[0];
+    assert.equal(pg.shapes.filter((s) => s.type === 'erd').length, 2);
+    const e = pg.edges[0], from = pg.shapes.find((s) => s.id === e.a.shape), to = pg.shapes.find((s) => s.id === e.b.shape);
+    assert.equal(from.text, 'Fact_Don_San'); assert.equal(from.attrs[e.a.row].name, 'Gian_Hang');
+    assert.equal(to.text, 'Dim_Gian_Hang'); assert.equal(to.attrs[e.b.row].name, 'Gian_Hang');
+    assert.deepEqual([e.ca, e.cb, e.dstyle, e.label], ['N', '1', 'dash', 'kênh bán']);
+    const n = await c.call('spc_field_note', { path: f, items: [{ table: 'Dim_Gian_Hang', field: 'San_Du_An', note: 'Sàn và dự án', who: 'nhanh.vn', ex: 'Shopee DA1', use: 'mid' }, { table: 'Dim_Gian_Hang', field: 'Gian_Hang', use: '' }] });
+    assert.ok(!n.isError, n.content[0].text);
+    pg = JSON.parse(fs.readFileSync(f, 'utf8')).sheets[0].data.pages[0];
+    const dim = pg.shapes.find((s) => s.text === 'Dim_Gian_Hang');
+    assert.deepEqual([dim.attrs[1].note, dim.attrs[1].who, dim.attrs[1].ex, dim.attrs[1].use], ['Sàn và dự án', 'nhanh.vn', 'Shopee DA1', 'mid']);
+    assert.equal(dim.attrs[0].use, undefined);
+    assert.ok((await c.call('spc_free_erd', { path: f, relations: [{ from: 'Fact_Don_San.khong_co', to: 'Dim_Gian_Hang.Gian_Hang' }] })).isError);
+  } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});

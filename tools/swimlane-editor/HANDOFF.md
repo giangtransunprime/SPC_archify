@@ -149,3 +149,8 @@ Không sửa tay file `.html` đã dựng.
 
 ## 3.2.3 (xếp sát bên phải cửa sổ Claude Code)
 - `main.swift` `frameBesideClaude()`: lấy cửa sổ "Claude" đang ở phía trước (thứ tự trước ra sau của `CGWindowListCopyWindowInfo`), đặt app ngay mép phải của nó, cùng đỉnh và chiều cao, rộng hết phần còn lại của màn hình đó. Nếu phần trống dưới 520px (Claude chiếm gần hết màn hình) thì rơi về `targetScreen()` (căn giữa ở màn hình có cửa sổ Claude lớn nhất). Chạy mỗi lần mở app, nên kích thước kéo tay lần trước không được giữ.
+
+## MCP (cập nhật sau bản 3.2.3)
+- Thêm `spc_free_erd` (bảng CSDL có trường + quan hệ trường với trường, card 1:1|1:N|N:1|N:N, nét solid|dash|dot|dashdot, màu) và `spc_field_note` (note/who/ex/use của trường) cho tab vẽ tự do; `spc_guide` có chủ đề `free_erd`. Helper `freePage()`/`d_sync()` dùng chung. Test mới trong `test/swimlane-mcp.test.mjs`.
+- `spc_export` vẫn chỉ xuất HTML/PDF cho tab lưu đồ và bảng CSDL; xuất `.drawio` và PNG của tab vẽ tự do làm trong app.
+- Skill: bản trong kho (`tools/swimlane-editor/skill/spc_flowchart2/SKILL.md`) đã thêm hai công cụ mới; bản đã cài ở `~/.claude/skills` chưa chép lại.

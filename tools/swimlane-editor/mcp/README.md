@@ -21,6 +21,8 @@ claude mcp add --scope user spc-flowchart -e ARCHIFY_CHROME="/Applications/Googl
 | `spc_flow_add_steps`, `spc_flow_connect` | Thêm làn, bước (tự đặt id, hàng, nối tuần tự), mũi tên rẽ nhánh |
 | `spc_erd_add_tables`, `spc_erd_relate` | Thêm bảng và cột; cột có `references` tự tạo quan hệ nhiều-một |
 | `spc_free_add` | Thêm hình và đường nối vào trang vẽ tự do |
+| `spc_free_erd` | Thêm bảng CSDL có trường và quan hệ trường với trường (1:1, 1:N, N:1, N:N; nét liền, đứt, chấm; mỗi quan hệ tự có màu) vào trang vẽ tự do |
+| `spc_field_note` | Ghi ý nghĩa, ai cấp, ví dụ, dùng nối cho trường của bảng trong trang vẽ tự do (hiện khi rê chuột vào trường) |
 | `spc_validate` | Kiểm bằng bộ vẽ archify thật, không cần Chrome |
 | `spc_finalize` | Chạy đủ 4 cổng archify (cần Chrome) |
 | `spc_export` | HTML (một tệp, nhiều tab) hoặc PDF (chọn tab, khổ giấy, lề, hướng) |

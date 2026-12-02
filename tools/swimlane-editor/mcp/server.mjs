@@ -59,6 +59,11 @@ function pickSheet(j, tab) {
   return s;
 }
 const count = (s) => (s.kind === 'flow' ? `${s.data.steps?.length || 0} bước, ${s.data.lanes?.length || 0} làn, ${s.data.edges?.length || 0} mũi tên` : s.kind === 'erd' ? `${s.data.entities?.length || 0} bảng, ${s.data.relationships?.length || 0} quan hệ` : `${(s.data.pages || []).reduce((n, p) => n + (p.shapes || []).length, 0) || s.data.shapes?.length || 0} hình`);
+function freePage(d) {   // the page being edited, creating the pages list for old files
+  d.pages ||= [{ id: 'p1', name: 'Trang 1', shapes: d.shapes || [], edges: d.edges || [] }]; d.cur = Math.min(d.cur || 0, d.pages.length - 1);
+  const pg = d.pages[d.cur]; pg.shapes ||= []; pg.edges ||= []; return pg;
+}
+const d_sync = (d, pg) => { d.shapes = pg.shapes; d.edges = pg.edges; };
 async function check(s) {   // returns [] when archify renders it
   if (s.kind === 'free') return [];
   try { await page(s.kind, s.data); return []; } catch (e) { return diagnostics(e); }
@@ -108,6 +113,7 @@ Dùng spc_flow_add_steps (tự đặt id, hàng, nối mũi tên tuần tự n�
   erd: `erd: entities[{id,label,pos:[x,y] hoặc row/col,sublabel?,attributes[{name,type?,key?(pk|fk|uk),references?("Bang.cot"),description?,style?(muted|manual),details?}]}], relationships[{from,to,fromCardinality,toCardinality,hue?}].
 sublabel ghi nguồn bảng, dùng **đậm**. Cột có references thì spc_erd_add_tables tự thêm quan hệ many -> one. layout:{mode:"grid",anchor:"column",cardinalityStyle:"text"} để đường nối chạy tới đúng cột và hiện 1, N.`,
   free: `free (vẽ tự do): shapes[{id,type,x,y,w,h,text,fill,stroke}], edges[{id,a:{shape,port}|{x,y},b:...,kind:straight|elbow|curved,arrow}]. Có 45 hình (rect, round, diamond, ellipse, cylinder, cloud...). Dùng spc_free_add để thêm hình và đường nối; xem và xuất trong app.`,
+  free_erd: `Bảng CSDL trong tab vẽ tự do (kéo thả, sửa trường, nối trường với trường như Power BI): dùng spc_free_erd (bảng + quan hệ \"Bang.cot\", card 1:1|1:N|N:1|N:N, line solid|dash|dot|dashdot, mỗi quan hệ tự có màu) và spc_field_note (ý nghĩa, ai cấp, ví dụ, dùng nối). Trong app: rê vào trường để xem ghi chú, nhấp đúp để ghim sáng cả chuỗi quan hệ, chú giải quan hệ ở bảng bên phải cho ẩn hoặc hiện từng đường.`,
   export: `spc_export: format html (một tệp, nhiều tab có thanh chọn) hoặc pdf (khổ A5,A4,A3,A2,Letter,Legal,Tabloid hoặc width_mm x height_mm; lề mm; hướng auto|landscape|portrait). PDF dùng Chrome headless: đặt ARCHIFY_CHROME nếu Chrome không ở chỗ mặc định. Tab free không xuất được qua MCP, dùng app.`,
 };
 
@@ -154,7 +160,7 @@ async function doExport(a) {
 const tabProp = { description: 'Số thứ tự tab (0, 1...) hoặc tên tab. Bỏ trống là tab đang xem.' };
 const pathProp = { type: 'string', description: 'Đường dẫn tệp .spcproj.json' };
 const TOOLS = [
-  { name: 'spc_guide', description: 'Hướng dẫn rất ngắn về định dạng dự án, lưu đồ, bảng CSDL, vẽ tự do và xuất. Gọi trước khi làm nếu chưa rõ.', inputSchema: { type: 'object', properties: { topic: { type: 'string', enum: ['all', 'flow', 'erd', 'free', 'export'] } } }, run: async (a) => ({ text: GUIDE[a.topic || 'all'] || GUIDE.all }) },
+  { name: 'spc_guide', description: 'Hướng dẫn rất ngắn về định dạng dự án, lưu đồ, bảng CSDL, vẽ tự do và xuất. Gọi trước khi làm nếu chưa rõ.', inputSchema: { type: 'object', properties: { topic: { type: 'string', enum: ['all', 'flow', 'erd', 'free', 'free_erd', 'export'] } } }, run: async (a) => ({ text: GUIDE[a.topic || 'all'] || GUIDE.all }) },
   { name: 'spc_project_create', description: 'Tạo tệp dự án mới với các tab trống. sheets: [{kind: flow|erd|free, title}]. Mặc định một tab lưu đồ.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, name: { type: 'string' }, sheets: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string', enum: ['flow', 'erd', 'free'] }, title: { type: 'string' } } } }, overwrite: { type: 'boolean' } } },
     run: async (a) => {
       let f = abs(a.path); if (!/\.spcproj\.json$/.test(f)) f = f.replace(/\.json$/, '') + '.spcproj.json';
@@ -223,6 +229,41 @@ const TOOLS = [
       for (const sh of a.shapes || []) { const id = uid('n') + n++; if (sh.key) keys[sh.key] = id; keys[(a.shapes || []).indexOf(sh)] = id; pg.shapes.push({ id, type: sh.type, x: sh.x, y: sh.y, w: sh.w || 120, h: sh.h || 60, text: sh.text || '', fill: sh.fill || '#ffffff', stroke: sh.stroke || '#1d1d1f', sw: 1.5, fs: 13, color: '#1d1d1f' }); }
       for (const e of a.edges || []) { const A = keys[e.from] || e.from, B = keys[e.to] || e.to; pg.edges.push({ id: uid('e') + n++, a: { shape: A, port: 'r' }, b: { shape: B, port: 'l' }, kind: e.kind || 'straight', arrow: 'end', dash: false, color: '#1d1d1f', sw: 1.6, ...(e.label ? { label: e.label } : {}) }); }
       d.shapes = pg.shapes; d.edges = pg.edges; writeProject(f, j); return { text: `Đã thêm ${(a.shapes || []).length} hình, ${(a.edges || []).length} đường nối vào "${s.title}".` };
+    } },
+  { name: 'spc_free_erd', description: 'Thêm bảng CSDL (có trường) và quan hệ trường-với-trường vào tab vẽ tự do, trộn được với hình lưu đồ trong cùng trang. tables: [{key?, text, sub? (ghi nguồn), x, y, w?, attrs:[{name, type?, key? (pk|fk|uk), note? (ý nghĩa), who? (ai cấp), ex? (ví dụ), use? (ok|mid|no = dùng nối)}]}]; relations: [{from:"Bang.cot", to:"Bang.cot", card? (1:1|1:N|N:1|N:N, mặc định N:1), line? (solid|dash|dot|dashdot), color?, label?}]. Bảng trong relations tìm theo key hoặc tên bảng, kể cả bảng đã có trên trang. Mỗi quan hệ tự có màu riêng nếu không chỉ định color.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp, tables: { type: 'array', items: { type: 'object', required: ['text', 'x', 'y'], properties: { key: { type: 'string' }, text: { type: 'string' }, sub: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, fill: { type: 'string' }, stroke: { type: 'string' }, attrs: { type: 'array', items: { type: 'object', required: ['name'], properties: { name: { type: 'string' }, type: { type: 'string' }, key: { type: 'string', enum: ['', 'pk', 'fk', 'uk'] }, note: { type: 'string' }, who: { type: 'string' }, ex: { type: 'string' }, use: { type: 'string', enum: ['', 'ok', 'mid', 'no'] } } } } } } }, relations: { type: 'array', items: { type: 'object', required: ['from', 'to'], properties: { from: { type: 'string' }, to: { type: 'string' }, card: { type: 'string', enum: ['1:1', '1:N', 'N:1', 'N:N'] }, line: { type: 'string', enum: ['solid', 'dash', 'dot', 'dashdot'] }, color: { type: 'string' }, label: { type: 'string' } } } } } },
+    run: async (a) => {
+      const { f, j } = readProject(a.path), s = pickSheet(j, a.tab); if (s.kind !== 'free') throw new Error('Tab này không phải vẽ tự do');
+      const pg = freePage(s.data), keys = {}; let n = 0;
+      for (const t of a.tables || []) {
+        const id = uid('t') + n++; if (t.key) keys[t.key] = id; keys[t.text] = id;
+        pg.shapes.push({ id, type: 'erd', x: t.x, y: t.y, w: t.w || 300, h: 120, text: t.text, sub: t.sub || '', fill: t.fill || '#ffffff', stroke: t.stroke || '#6d5bd0', sw: 1.4, fs: 13, color: '#1d1d1f', attrs: (t.attrs || []).map((q) => ({ name: q.name, type: q.type || '', key: q.key || '', ...(q.note ? { note: q.note } : {}), ...(q.who ? { who: q.who } : {}), ...(q.ex ? { ex: q.ex } : {}), ...(q.use ? { use: q.use } : {}) })) });
+      }
+      const end = (ref) => {   // "Bang.cot" -> {shape,row}
+        const dot = String(ref).lastIndexOf('.'), tn = dot < 0 ? ref : ref.slice(0, dot), fn = dot < 0 ? '' : ref.slice(dot + 1);
+        const sh = pg.shapes.find((x) => x.type === 'erd' && (x.id === keys[tn] || x.text === tn)); if (!sh) throw new Error('Không thấy bảng "' + tn + '" trên trang');
+        const row = fn ? sh.attrs.findIndex((q) => q.name === fn) : -1; if (fn && row < 0) throw new Error('Bảng "' + tn + '" không có trường "' + fn + '"');
+        return { sh, row };
+      };
+      const CARD = { '1:1': ['1', '1'], '1:N': ['1', 'N'], 'N:1': ['N', '1'], 'N:N': ['N', 'N'] };
+      for (const r of a.relations || []) {
+        const A = end(r.from), B = end(r.to), [ca, cb] = CARD[r.card || 'N:1'] || CARD['N:1'], left = A.sh.x + A.sh.w / 2 <= B.sh.x + B.sh.w / 2;
+        const mk = (e, port) => ({ shape: e.sh.id, port, ...(e.row >= 0 ? { row: e.row } : {}) });
+        pg.edges.push({ id: uid('e') + n++, a: mk(A, left ? 'r' : 'l'), b: mk(B, left ? 'l' : 'r'), kind: 'elbow', arrow: 'none', dash: false, ...(r.line && r.line !== 'solid' ? { dstyle: r.line } : {}), color: r.color || '', sw: 1.6, ca, cb, ...(r.label ? { label: r.label } : {}) });
+      }
+      d_sync(s.data, pg); writeProject(f, j);
+      return { text: `Đã thêm ${(a.tables || []).length} bảng, ${(a.relations || []).length} quan hệ vào "${s.title}". Mở trong app để xem; chọn một trường hoặc nhấp đúp để làm sáng đường nối.` };
+    } },
+  { name: 'spc_field_note', description: 'Ghi hoặc sửa ghi chú cho trường của bảng CSDL đã có trong tab vẽ tự do (hiện khi rê chuột vào trường trong app). items: [{table, field, note? (ý nghĩa), who? (ai cấp), ex? (ví dụ), use? (ok|mid|no = có dùng để nối bảng không)}]. Giá trị rỗng "" thì xóa mục đó.', inputSchema: { type: 'object', required: ['path', 'items'], properties: { path: pathProp, tab: tabProp, items: { type: 'array', items: { type: 'object', required: ['table', 'field'], properties: { table: { type: 'string' }, field: { type: 'string' }, note: { type: 'string' }, who: { type: 'string' }, ex: { type: 'string' }, use: { type: 'string', enum: ['', 'ok', 'mid', 'no'] } } } } } },
+    run: async (a) => {
+      const { f, j } = readProject(a.path), s = pickSheet(j, a.tab); if (s.kind !== 'free') throw new Error('Tab này không phải vẽ tự do');
+      const pg = freePage(s.data); let done = 0;
+      for (const it of a.items) {
+        const sh = pg.shapes.find((x) => x.type === 'erd' && x.text === it.table); if (!sh) throw new Error('Không thấy bảng "' + it.table + '"');
+        const at = sh.attrs.find((q) => q.name === it.field); if (!at) throw new Error('Bảng "' + it.table + '" không có trường "' + it.field + '"');
+        for (const k of ['note', 'who', 'ex', 'use']) if (it[k] !== undefined) { if (it[k]) at[k] = it[k]; else delete at[k]; }
+        done++;
+      }
+      d_sync(s.data, pg); writeProject(f, j); return { text: `Đã ghi chú ${done} trường trong "${s.title}".` };
     } },
   { name: 'spc_validate', description: 'Kiểm tra dự án bằng bộ vẽ archify thật. Trả về từng tab đạt hay lỗi (kèm lý do ngắn). Nhanh, không cần Chrome.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp } },
     run: async (a) => { const { j } = readProject(a.path), list = a.tab === undefined ? j.sheets : [pickSheet(j, a.tab)], out = []; let bad = false; for (const s of list) { const e = await check(s); if (e.length) bad = true; out.push(`${s.title} [${s.kind}]: ${e.length ? 'LỖI ' + e.slice(0, 5).join(' | ') : 'đạt'}`); } return { text: out.join('\n'), isError: bad }; } },
