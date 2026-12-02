@@ -174,3 +174,8 @@ Không sửa tay file `.html` đã dựng.
 - MCP: `spc_flow_add_steps` nhận `span`.
 - Lưu ý: trong `mutate()` bản dữ liệu `S` bị thay, nên hàm sửa phải tra lại bước theo id bên trong, không giữ tham chiếu cũ.
 - Nhấp đúp ô cột phụ (ví dụ Biểu mẫu) để sửa tại chỗ (`editDesc(id, col)`); ô trống và ô gộp nhiều bước (spans) vẫn sửa qua bảng thuộc tính hoặc JSON.
+
+## 3.5.0 Ô trống, ô gộp, liên kết bảng CSDL
+- Cột phụ: nhấp đúp ô trống để nhập (`emptyCellRect`, ô thuộc bước đầu tiên của hàng theo thứ tự làn); nhấp đúp ô gộp (`t:'span'`) để sửa, để trống thì xóa ô gộp. Chọn nhiều bước ở các hàng khác nhau rồi bấm "Gộp ô cột …" (`mergeCells`) để tạo ô gộp; archify báo lỗi nếu chồng nhau và editor tự hoàn tác. Đánh đổi: vùng cột phụ khi có cột phụ nay bắt chuột (kéo nền để cuộn trang không còn ăn ở đó).
+- Bảng CSDL: `E.links` {idBảng: tênTab}; bảng thuộc tính có ô chọn tab, Cmd/Ctrl+bấm bảng để đi, huy hiệu ↗ ở chế độ archify, `erdOut` bỏ `links`, HTML xuất bấm chuyển tab được, MCP `spc_link` nhận cả tab bảng CSDL.
+- Kiểm bằng ba agent Haiku (ô trống/ô gộp/liên kết) trên trình duyệt, báo cáo đạt hết sau một vòng sửa lỗi ô trống.

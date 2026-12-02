@@ -263,7 +263,7 @@ function gatherSheets(idxs) {
     for (const i of idxs) {
       const sh = P.sheets[i]; P.active = i; loadSheet(sh);
       if (sh.kind === 'flow') items.push({ title: sh.title, kind: 'flow', html: lastHtml, links: S.links || null });
-      else if (sh.kind === 'erd') { if (erdMode === 'archify' && erdPage) items.push({ title: sh.title, kind: 'erd', html: erdPage }); else warn.push('Tab "' + sh.title + '": sơ đồ bảng chưa vẽ được bằng archify nên không xuất.'); }
+      else if (sh.kind === 'erd') { if (erdMode === 'archify' && erdPage) items.push({ title: sh.title, kind: 'erd', html: erdPage, links: E.links || null }); else warn.push('Tab "' + sh.title + '": sơ đồ bảng chưa vẽ được bằng archify nên không xuất.'); }
       else items.push({ title: sh.title, kind: 'free', pages: freePageSvgs() });
     }
   } finally { P.active = keep; loadSheet(P.sheets[keep]); drawDocTabs(); }
@@ -292,7 +292,7 @@ function htmlBundle(items) {
   if (items.length === 1) return toHtml(items[0]);
   const tabs = items.map((it, i) => `<button data-i="${i}"${i ? '' : ' class="on"'}>${esc(it.title)}</button>`).join('');
   const withLinks = (it) => {   // a clickable step jumps to its tab in the bundle's own tab bar
-    const html = toHtml(it); if (!it.links || it.kind !== 'flow') return html;
+    const html = toHtml(it); if (!it.links || (it.kind !== 'flow' && it.kind !== 'erd')) return html;
     const js = `(function(L){document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-node-id]');if(!g)return;var t=L[g.getAttribute('data-node-id')];if(t)parent.postMessage({spcGoto:t},'*')});Object.keys(L).forEach(function(id){var n=document.querySelector('[data-node-id="'+id+'"]');if(n)n.style.cursor='pointer'})})(${JSON.stringify(it.links).replace(/</g, '\\u003c')})`;
     const k = html.toLowerCase().lastIndexOf('</body>'); return k < 0 ? html : html.slice(0, k) + '<script>' + js + '<\/script>' + html.slice(k);
   };

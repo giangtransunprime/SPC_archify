@@ -377,6 +377,12 @@ function hit(x, y, scale){
   for (const s of R.steps) if (inRect(x, y, s)) return { t: 'step', id: s.id };
   for (const d of R.descriptions) if (inRect(x, y, d)) return { t: 'desc', id: d.id };
   for (const c of R.cells || []) if (c.step && inRect(x, y, c)) return { t: 'cell', id: c.step, col: c.column };
+  for (const c of R.cells || []) if (c.span && inRect(x, y, c)) return { t: 'span', col: c.column, from: c.span[0], to: c.span[1] };
+  if (R.columns?.length && y > R.headerBottom && y < R.bodyBottom){   // an empty cell of an extra column belongs to the first step on that row
+    const col = R.columns.find((q) => x >= q.x && x < q.x + q.width), ri = R.rows.find((q) => y >= q.top && y < q.top + q.height);
+    const owner = col && ri && S.steps.filter((q) => q.row === ri.row).sort((a, b) => laneIdx(a.lane) - laneIdx(b.lane))[0];
+    if (owner) return { t: 'cell', id: owner.id, col: col.id, empty: true };
+  }
   if (y >= R.top && y <= R.headerBottom){
     const l = R.lanes.find((q) => x >= q.x && x < q.x + q.width); if (l) return { t: 'lhead', id: l.id };
   }
@@ -447,8 +453,8 @@ function attach(doc, rep){
     swallow = !!h;
     if (!h){ if (sel){ sel = null; connectFrom = null; drawOverlay(); panel(); } return; }
     stop(ev);
-    const key = h.t + ':' + (h.id ?? h.index ?? h.i), now = Date.now();
-    if (['step', 'desc', 'cell', 'edge', 'lhead'].includes(h.t) && lastDown.key === key && now - lastDown.t < 450 && !connectMode){ lastDown = { key: '', t: 0 }; onDouble(h); return; }
+    const key = h.t + ':' + (h.id ?? h.index ?? h.i ?? h.from) + (h.col ? ':' + h.col : ''), now = Date.now();
+    if (['step', 'desc', 'cell', 'span', 'edge', 'lhead'].includes(h.t) && lastDown.key === key && now - lastDown.t < 450 && !connectMode){ lastDown = { key: '', t: 0 }; onDouble(h); return; }
     lastDown = { key, t: now };
     if (h.t === 'lanedel'){ delLane(h.id); return; }
     if (h.t === 'laneadd'){ addLane(h.i); return; }
@@ -459,6 +465,7 @@ function attach(doc, rep){
     if (h.t === 'lhead'){ sel = { kind: 'lane', id: h.id }; drag = { kind: 'lane', id: h.id, x0: x, moved: false }; drawOverlay(); panel(); return; }
     if (h.t === 'edge'){ sel = { kind: 'edge', index: h.index }; drawOverlay(); panel(); return; }
     if (h.t === 'desc' || h.t === 'cell'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); return; }
+    if (h.t === 'span'){ sel = { kind: 'step', id: h.from }; drawOverlay(); panel(); return; }
     if (h.t === 'step'){
       if (connectMode){
         if (!connectFrom){ connectFrom = h.id; sel = { kind: 'step', id: h.id }; say('Bấm bước đích'); drawOverlay(); panel(); }
@@ -567,20 +574,26 @@ document.addEventListener('keydown', onKey);
 function onDouble(h){
   if (h.t === 'desc'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); editDesc(h.id); }
   else if (h.t === 'cell'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); editDesc(h.id, h.col); }
+  else if (h.t === 'span'){ editDesc(h.from, h.col, h.to); }
   else if (h.t === 'step'){ const s = S.steps.find((q) => q.id === h.id); const v = prompt('Nhãn bước:', s.label); if (v) mutate(() => { S.steps.find((q) => q.id === h.id).label = v; }); }
   else if (h.t === 'edge'){ const e = S.edges[h.index]; const v = prompt('Nhãn mũi tên (để trống = không nhãn):', e.label || ''); if (v != null) mutate(() => { const q = S.edges[h.index]; if (v) q.label = v; else delete q.label; }); }
   else if (h.t === 'lhead'){ const l = S.lanes.find((q) => q.id === h.id); const v = prompt('Tên làn:', l.label); if (v) mutate(() => { S.lanes.find((q) => q.id === h.id).label = v; }); }
 }
-function editDesc(id, col){ // col given: edit that extra-column cell of the step; otherwise the description
-  const s = S.steps.find((q) => q.id === id), d = col ? (R.cells || []).find((q) => q.step === id && q.column === col) : R.descriptions.find((q) => q.id === id); if (!s || !d || !view) return;
-  const cur = () => (col ? S.steps.find((q) => q.id === id)?.cells?.[col] : S.steps.find((q) => q.id === id)?.description) || '';
+function emptyCellRect(s, col){ // an empty extra-column cell is not in the report: take the column's width and the step's row
+  const c = (R.columns || []).find((q) => q.id === col), r = R.rows.find((q) => q.row === s.row); if (!c || !r) return null;
+  return { x: c.x + 6, y: r.top + 8, width: c.width - 12, height: Math.max(24, r.height - 16) };
+}
+function editDesc(id, col, spanTo){ // col given: edit that extra-column cell of the step; otherwise the description
+  const s = S.steps.find((q) => q.id === id), d = spanTo ? (R.cells || []).find((q) => q.span?.[0] === id && q.span[1] === spanTo && q.column === col) : col ? ((R.cells || []).find((q) => q.step === id && q.column === col) || emptyCellRect(s, col)) : R.descriptions.find((q) => q.id === id); if (!s || !d) return;
+  const spanOfCol = () => S.layout?.columns?.find((c) => c.id === col)?.spans?.find((q) => q.from === id && q.to === spanTo);
+  const cur = () => (spanTo ? spanOfCol()?.text : col ? S.steps.find((q) => q.id === id)?.cells?.[col] : S.steps.find((q) => q.id === id)?.description) || '';
   document.querySelector('.descbox')?.remove();
   const m = view.svg.getScreenCTM(), fr = $('pv').getBoundingClientRect(), st = $('stage').getBoundingClientRect();
   const ta = document.createElement('textarea'); ta.className = 'descbox'; ta.value = cur();
   Object.assign(ta.style, { left: fr.left - st.left + m.e + d.x * m.a - 6 + 'px', top: fr.top - st.top + m.f + d.y * m.d - 6 + 'px', width: Math.max(d.width * m.a + 12, 260) + 'px', height: Math.max(d.height * m.d + 60, 110) + 'px' });
   $('stage').appendChild(ta); ta.focus();
   let done = false;
-  const fin = (ok) => { if (done) return; done = true; const v = ta.value, old = cur(); ta.remove(); if (ok && v !== old) mutate(() => { const t = S.steps.find((q) => q.id === id); if (col){ t.cells ||= {}; if (v.trim()) t.cells[col] = v; else delete t.cells[col]; if (!Object.keys(t.cells).length) delete t.cells; } else t.description = v; }); };
+  const fin = (ok) => { if (done) return; done = true; const v = ta.value, old = cur(); ta.remove(); if (ok && v !== old) mutate(() => { if (spanTo){ const c = S.layout.columns.find((q) => q.id === col); if (v.trim()) c.spans.find((q) => q.from === id && q.to === spanTo).text = v; else { c.spans = c.spans.filter((q) => !(q.from === id && q.to === spanTo)); if (!c.spans.length) delete c.spans; } return; } const t = S.steps.find((q) => q.id === id); if (col){ t.cells ||= {}; if (v.trim()) t.cells[col] = v; else delete t.cells[col]; if (!Object.keys(t.cells).length) delete t.cells; } else t.description = v; }); };
   ta.onblur = () => fin(true);
   ta.onkeydown = (e) => { if (e.key === 'Escape'){ e.preventDefault(); fin(false); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); fin(true); } };
 }
@@ -675,6 +688,17 @@ function pasteSteps(){
     selectSteps(made.map((s) => s.id)); say('Đã dán ' + made.length + ' bước ở cuối quy trình, kéo về chỗ cần');
   }
 }
+function mergeCells(colId){ // one box of the extra column over the rows of every selected step
+  const ids = selSteps(), list = ids.map((i) => S.steps.find((q) => q.id === i)).filter(Boolean).sort((a, b) => a.row - b.row);
+  const top = list[0], bot = list[list.length - 1];
+  if (!top || top.row === bot.row){ say('Chọn các bước ở ít nhất hai hàng khác nhau', true); return; }
+  const text = prompt('Nội dung ô gộp (cột này):', list.map((q) => q.cells?.[colId]).filter(Boolean).join('; ')); if (!text || !text.trim()) return;
+  mutate(() => {
+    const col = S.layout.columns.find((c) => c.id === colId); col.spans ||= [];
+    for (const q of S.steps) if (q.row >= top.row && q.row <= bot.row && q.cells?.[colId] !== undefined){ delete q.cells[colId]; if (!Object.keys(q.cells).length) delete q.cells; }
+    col.spans.push({ from: top.id, to: bot.id, text });
+  });
+}
 function moveGroup(d, x, y){ // the whole selection moves by the same lanes and rows as the step that was dragged
   const ids = sel.ids, c = cellAt(x, y), prim = S.steps.find((s) => s.id === d.id), rows = R.rows;
   const targetRow = c.ri < rows.length ? rows[c.ri].row : Math.max(0, ...rows.map((r) => r.row)) + 1;
@@ -707,7 +731,9 @@ function panel(){
     const names = sel.ids.map((id) => S.steps.find((s) => s.id === id)?.label).filter(Boolean);
     p.innerHTML = `<h3>Đã chọn ${sel.ids.length} bước</h3><div class="hint">${names.map(esc).join('; ')}</div>
       <div class="row"><button id="sCopy">Sao chép</button><button id="sDup">Nhân đôi</button><button id="sDel">Xóa các bước</button></div>
+      ${(S.layout?.columns || []).map((c) => `<div class="row"><button data-merge="${esc(c.id)}" title="Một ô duy nhất của cột này phủ từ bước trên cùng đến bước dưới cùng đang chọn, cho một nội dung chung của nhiều bước">Gộp ô cột "${esc(c.title)}"</button></div>`).join('')}
       <div class="hint"><b>Shift + bấm</b> để thêm hoặc bớt một bước, <b>Ctrl/Cmd + A</b> chọn tất cả. Kéo một bước trong nhóm để dời cả nhóm sang làn hoặc hàng khác (các ô đích phải trống). <b>Ctrl/Cmd + C, V, D</b> sao chép, dán, nhân đôi: bản sao nằm ở cuối quy trình, kèm các mũi tên giữa các bước được chọn.</div>`;
+    p.querySelectorAll('[data-merge]').forEach((b) => b.onclick = () => mergeCells(b.dataset.merge));
     $('sCopy').onclick = copySteps; $('sDup').onclick = () => { copySteps(); pasteSteps(); }; $('sDel').onclick = delSel;
   } else if (sel?.kind === 'step'){
     const s = S.steps.find((x) => x.id === sel.id); if (!s){ sel = null; return panel(); }

@@ -129,7 +129,7 @@ function delTable(id) {
   if ((nRel || t.attributes.length > 1) && !confirm('Xóa bảng "' + t.label + '"' + (nRel ? ' và ' + nRel + ' quan hệ của nó' : '') + '?')) return;
   eSel = null;
   emut(() => {
-    E.entities = E.entities.filter((q) => q.id !== id);
+    E.entities = E.entities.filter((q) => q.id !== id); if (E.links) { delete E.links[id]; if (!Object.keys(E.links).length) delete E.links; }
     E.relationships = E.relationships.filter((r) => r.from !== id && r.to !== id);
     for (const q of E.entities) for (const a of q.attributes) if ((a.references || '').startsWith(id + '.')) { setKeys(a, keysOf(a).filter((k) => k !== 'fk')); delete a.references; }
     if (Array.isArray(E.meta.views)) { E.meta.views.forEach((v) => { v.focus = (v.focus || []).filter((f) => f !== id); }); E.meta.views = E.meta.views.filter((v) => v.focus.length); if (!E.meta.views.length) delete E.meta.views; }
@@ -341,6 +341,7 @@ function erdFit() {
   svg.addEventListener('pointerdown', (ev) => {
     if (ev.button !== 0 && ev.button !== 1) return;
     const [x, y] = world(ev), h = ehit(x, y);
+    if (h && ['head', 'row', 'body'].includes(h.t) && (ev.metaKey || ev.ctrlKey) && E.links?.[h.id]) { gotoSheetByTitle(E.links[h.id]); return; }
     svg.setPointerCapture(ev.pointerId);
     if (!h && ev.shiftKey && ev.button === 0) { eDrag = { kind: 'band', x0: x, y0: y, base: selIds() }; return; }
     if (!h || ev.button === 1) { if (eSel && ev.button === 0) { eSel = null; erdDraw(); erdPanel(); erdButtons(); } eDrag = { kind: 'pan', sx: ev.clientX, sy: ev.clientY, vx: vp.x, vy: vp.y }; return; }
@@ -414,6 +415,7 @@ function erdOverlay() {
   svg.querySelector('#ed-ov')?.remove();
   const g = svg.ownerDocument.createElementNS(ESVG, 'g'); g.id = 'ed-ov'; svg.appendChild(g);
   let m = tagBoxMarkup(eShift[0], eShift[1]);
+  if (E.links) for (const id of Object.keys(E.links)) { const e = rent(id); if (!e) continue; const cx = e.x + e.width - 2, cy = e.y + 2; m += `<g pointer-events="none"><circle cx="${cx}" cy="${cy}" r="9" fill="#007aff" stroke="#fff" stroke-width="1.5"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">↗</text></g>`; }
   if (eSel?.kind === 'table') {
     const e = rent(eSel.id);
     if (e) {
@@ -472,6 +474,7 @@ function erdAttach(doc) {
   doc.addEventListener('pointerdown', (ev) => {
     if (ev.button !== 0) return;
     const [x, y] = pt(ev), h = rhit(x, y, k());
+    if (h && ['head', 'row', 'body'].includes(h.t) && (ev.metaKey || ev.ctrlKey) && E.links?.[h.id]) { aSwallow = true; stop(ev); gotoSheetByTitle(E.links[h.id]); return; }   // Cmd or Ctrl + click follows the link
     aSwallow = !!h;
     if (!h && ev.shiftKey) { stop(ev); svg.setPointerCapture?.(ev.pointerId); aSwallow = true; aDrag = { kind: 'band', x0: x, y0: y, base: selIds() }; return; }   // shift + drag on empty space: box select
     if (!h) { if (eSel) { eSel = null; erdDraw(); erdPanel(); erdButtons(); } return; }   // empty space: let the viewer pan
@@ -675,7 +678,7 @@ function erdOut() {
   o.schema_version = 1; o.diagram_type = 'erd';
   o.meta ||= {}; if (!o.meta.title) o.meta.title = 'Sơ đồ CSDL';
   o.meta.output = (slug(o.meta.title).toLowerCase() || 'erd') + '.html';
-  delete o.meta.locale;
+  delete o.meta.locale; delete o.links;   // tab links are ours, archify's schema does not know them
   const lay = erdLayoutOpts(); if (lay) o.layout = lay;   // every table has a pos, so the grid block only switches the options on
   const mx = Math.min(...o.entities.map((t) => t.pos[0])), my = Math.min(...o.entities.map((t) => t.pos[1])); // archify wants a positive canvas
   const dx = mx < 32 ? 40 - mx : 0, dy = my < 32 ? 40 - my : 0;
@@ -797,6 +800,7 @@ function erdPanel() {
         <div style="display:flex;gap:4px;margin-top:4px"><select data-ci="${i}" data-f="key" style="flex:1">${KEY_OPTS.map(([v, l]) => `<option value="${v}"${ks === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <button data-act="up" data-ci="${i}" title="Lên">↑</button><button data-act="down" data-ci="${i}" title="Xuống">↓</button><button data-act="del" data-ci="${i}" title="Xóa cột">✕</button></div>
         ${ks.includes('fk') ? `<select data-ci="${i}" data-f="references" style="margin-top:4px">${refOptions(a.references)}</select>` : ''}</div>`; }).join('')}
+      <label>Khi bấm bảng này thì mở tab (quy trình khác)</label><div class="row"><select id="pLink" style="flex:1">${linkOptions(E.links?.[t.id])}</select><button id="pGo" title="Đi tới tab đã chọn"${E.links?.[t.id] ? '' : ' disabled'}>Đi tới</button></div>
       ${t.tag ? `<div class="row"><button id="pSelTag">Chọn cả nhóm ${esc(t.tag)}</button></div>` : ''}
       ${usedBy(t.id)}
       <div class="row"><button id="pAddCol">＋ Thêm cột</button><button id="pDelT">Xóa bảng</button></div>${hint}`;
@@ -830,6 +834,8 @@ function erdPanel() {
         else { const j = act === 'up' ? i - 1 : i + 1; if (j >= 0 && j < arr.length) [arr[i], arr[j]] = [arr[j], arr[i]]; }
       }, true);
     }));
+    $('pLink').onchange = () => { const v = $('pLink').value, id = t.id; emut(() => { E.links ||= {}; if (v) E.links[id] = v; else delete E.links[id]; if (!Object.keys(E.links).length) delete E.links; }); };
+    $('pGo').onclick = () => gotoSheetByTitle(E.links?.[t.id]);
     if (t.tag) $('pSelTag').onclick = () => { selectIds(E.entities.filter((q) => q.tag === t.tag).map((q) => q.id)); refreshSel(); };
     $('pAddCol').onclick = () => addCol(t.id); $('pDelT').onclick = () => delTable(t.id);
   } else if (eSel?.kind === 'rel') {

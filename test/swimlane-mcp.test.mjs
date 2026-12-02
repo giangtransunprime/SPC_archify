@@ -130,3 +130,21 @@ test('MCP html export keeps tab links clickable in the bundle', async () => {
     assert.match(html, new RegExp(`&quot;${id}&quot;:&quot;Hai&quot;|"${id}":"Hai"`));
   } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('MCP links a database table to another tab, validates, and exports it clickable', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-link-erd-')), f = path.join(dir, 'p.spcproj.json'), c = client();
+  try {
+    await c.rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
+    await c.call('spc_project_create', { path: f, name: 'Lke', sheets: [{ kind: 'erd', title: 'CSDL' }, { kind: 'flow', title: 'Quy trình' }] });
+    await c.call('spc_erd_add_tables', { path: f, tab: 0, tables: [{ id: 'Dim_A', columns: [{ name: 'id', key: 'pk' }] }] });
+    await c.call('spc_flow_add_steps', { path: f, tab: 1, chain: true, steps: [{ lane: 'A', label: '1. Đi', shape: 'terminator' }] });
+    const r = await c.call('spc_link', { path: f, links: [{ tab: 'CSDL', id: 'Dim_A', to: 'Quy trình' }] });
+    assert.ok(!r.isError, r.content[0].text);
+    assert.equal(JSON.parse(fs.readFileSync(f, 'utf8')).sheets[0].data.links.Dim_A, 'Quy trình');
+    assert.ok(!(await c.call('spc_validate', { path: f })).isError);
+    assert.ok((await c.call('spc_link', { path: f, links: [{ tab: 'CSDL', id: 'Khong_co', to: 'Quy trình' }] })).isError);
+    const ex = await c.call('spc_export', { path: f, format: 'html', out_dir: dir });
+    assert.ok(!ex.isError, ex.content[0].text);
+    assert.match(fs.readFileSync(path.join(dir, 'lke.html'), 'utf8'), /spcGoto/);
+  } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});

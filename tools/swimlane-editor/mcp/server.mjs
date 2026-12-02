@@ -139,7 +139,7 @@ async function doExport(a) {
   const want = a.tabs && a.tabs.length ? a.tabs.map((t) => pickSheet(j, t)) : j.sheets, items = [], notes = [];
   for (const s of want) {
     if (s.kind === 'free') { notes.push(`Bỏ qua tab "${s.title}" (vẽ tự do chỉ xuất được trong app).`); continue; }
-    try { items.push({ title: s.title, html: injectLinks((await page(s.kind, s.data)).html, s.kind === 'flow' ? s.data.links : null) }); } catch (e) { notes.push(`Tab "${s.title}" lỗi: ${diagnostics(e).slice(0, 3).join(' | ')}`); }
+    try { items.push({ title: s.title, html: injectLinks((await page(s.kind, s.data)).html, s.kind === 'flow' || s.kind === 'erd' ? s.data.links : null) }); } catch (e) { notes.push(`Tab "${s.title}" lỗi: ${diagnostics(e).slice(0, 3).join(' | ')}`); }
   }
   if (!items.length) return { text: 'Không có tab nào xuất được. ' + notes.join(' '), isError: true };
   const base = path.join(outDir, slug(j.name));
@@ -273,7 +273,7 @@ const TOOLS = [
       }
       d_sync(s.data, pg); writeProject(f, j); return { text: `Đã ghi chú ${done} trường trong "${s.title}".` };
     } },
-  { name: 'spc_link', description: 'Nối các tab của một dự án với nhau: bấm một bước (lưu đồ) hoặc một hình (vẽ tự do) ở tab này thì mở tab khác, ví dụ hết quy trình 1 thì "bắt đầu quy trình 2". links: [{tab, id, to}] với tab = tab chứa bước, id = id bước (vẽ tự do: id hoặc chữ trong hình), to = tên tab đích (để trống "" để gỡ liên kết). Trong app: chế độ xem bấm bước, hoặc Cmd/Ctrl + bấm khi đang sửa; trang HTML xuất ra cũng bấm được.', inputSchema: { type: 'object', required: ['path', 'links'], properties: { path: pathProp, links: { type: 'array', items: { type: 'object', required: ['tab', 'id', 'to'], properties: { tab: { type: 'string' }, id: { type: 'string' }, to: { type: 'string' } } } } } },
+  { name: 'spc_link', description: 'Nối các tab của một dự án với nhau: bấm một bước (lưu đồ) một bảng (sơ đồ CSDL) hoặc một hình (vẽ tự do) ở tab này thì mở tab khác, ví dụ hết quy trình 1 thì "bắt đầu quy trình 2". links: [{tab, id, to}] với tab = tab chứa bước, id = id bước (vẽ tự do: id hoặc chữ trong hình), to = tên tab đích (để trống "" để gỡ liên kết). Trong app: chế độ xem bấm bước, hoặc Cmd/Ctrl + bấm khi đang sửa; trang HTML xuất ra cũng bấm được.', inputSchema: { type: 'object', required: ['path', 'links'], properties: { path: pathProp, links: { type: 'array', items: { type: 'object', required: ['tab', 'id', 'to'], properties: { tab: { type: 'string' }, id: { type: 'string' }, to: { type: 'string' } } } } } },
     run: async (a) => {
       const { f, j } = readProject(a.path); let n = 0;
       for (const l of a.links) {
@@ -284,8 +284,8 @@ const TOOLS = [
           if (!sh) throw new Error('Không thấy hình "' + l.id + '" trong tab "' + s.title + '"');
           if (l.to) sh.link = pickSheet(j, l.to).title; else delete sh.link;
         } else {
-          if (s.kind !== 'flow') throw new Error('Tab "' + s.title + '" là sơ đồ bảng CSDL; hiện chỉ nối được từ bước của lưu đồ hoặc hình ở tab vẽ tự do.');
-          if (!(d.steps || []).some((q) => q.id === l.id)) throw new Error('Không thấy bước "' + l.id + '" trong tab "' + s.title + '"');
+          const found = s.kind === 'erd' ? (d.entities || []).some((q) => q.id === l.id) : (d.steps || []).some((q) => q.id === l.id);
+          if (!found) throw new Error('Không thấy ' + (s.kind === 'erd' ? 'bảng' : 'bước') + ' "' + l.id + '" trong tab "' + s.title + '"');
           d.links ||= {}; if (l.to) d.links[l.id] = pickSheet(j, l.to).title; else delete d.links[l.id]; if (!Object.keys(d.links).length) delete d.links;
         }
         n++;
@@ -299,7 +299,7 @@ const TOOLS = [
       const { f, j } = readProject(a.path), s = pickSheet(j, a.tab); if (s.kind === 'free') throw new Error('Tab vẽ tự do không qua cổng archify');
       const chrome = chromePath(); if (!chrome) return { text: 'Không thấy Chrome (đặt ARCHIFY_CHROME).', isError: true };
       const dir = abs(a.out_dir || path.join(path.dirname(f), 'finalize-' + Date.now())); fs.mkdirSync(dir, { recursive: true });
-      const inp = path.join(dir, 'in.json'); fs.writeFileSync(inp, JSON.stringify({ ...s.data, schema_version: 1, diagram_type: s.kind === 'flow' ? 'swimlane' : 'erd' }));
+      const inp = path.join(dir, 'in.json'); fs.writeFileSync(inp, JSON.stringify({ ...Object.fromEntries(Object.entries(s.data).filter(([k]) => k !== 'links')), schema_version: 1, diagram_type: s.kind === 'flow' ? 'swimlane' : 'erd' }));
       const r = spawnSync('node', [path.join(repo, 'archify/bin/archify.mjs'), 'finalize', s.kind === 'flow' ? 'swimlane' : 'erd', inp, path.join(dir, 'out.html'), '--quality', 'showcase', '--out-dir', path.join(dir, 'gate'), '--json'], { encoding: 'utf8', env: { ...process.env, ARCHIFY_CHROME: chrome }, timeout: 180000 });
       const txt = (r.stdout || '') + (r.stderr || ''); let ok = r.status === 0; return { text: (ok ? 'Qua đủ 4 cổng. ' : 'Chưa qua. ') + `Kết quả ở ${dir}. ` + txt.slice(-600), isError: !ok };
     } },
