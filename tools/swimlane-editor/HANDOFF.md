@@ -121,3 +121,9 @@ Không sửa tay file `.html` đã dựng.
 - Bảng thuộc tính bị vẽ lại sau mỗi lần lưu: `freePanel()` nay giữ ô đang gõ (chữ + con trỏ); Tab trong danh sách trường chuyển sang ô kế bằng code (không mất con trỏ).
 - Lưu ý khi thử từ xa (computer-use): cửa sổ ở nền nên ô sửa tại chỗ tự đóng sau ~0,3s do mất focus; người dùng thật không bị.
 - Test: `node --test test/*.test.mjs` → 3253 đạt, 5 lỗi sẵn có ở đóng gói Skill (clean-skill-staging, skill-installation: archify.zip lệch SKILL.md, update-notifier), không liên quan editor.
+
+## 3.0.0–3.1.3 (xuất .drawio giữ trường, thanh công cụ kiểu Office)
+- `.drawio`: bảng CSDL xuất thành swimlane + mỗi trường một ô con (`<id>_r<i>`), đường nối trỏ vào ô trường, đầu đường dùng ER (ERone/ERmany), màu theo `relColor`, nét theo `dashOf`. Test: `test/swimlane-drawio-export.test.mjs` (chạy hàm thuần của canvas-pane.js trong vm).
+- Thanh công cụ gom nhóm bấm mới xổ: `<span class="mnu"><button class="mbtn">…</button><div class="pop">…</div></span>`. Nhóm: Chèn, Công cụ (lưu đồ); Xem, Chèn, Xuất trang (vẽ tự do); Xem, Xuất bảng (bảng CSDL); Xuất, Tệp (chung); Dự án (thanh dự án: chia đôi, phiên bản, kho mẫu, lưu làm mẫu). Mã id nút giữ nguyên nên mọi handler cũ vẫn chạy.
+- Mã xổ nằm trong một `<script>` riêng ngay sau `#projBar` (KHÔNG để cuối script chính, có thể không chạy). Danh sách được chuyển ra `document.body` khi mở (position fixed) vì `.bar` có backdrop-filter nên cắt phần tử fixed bên trong. Esc, bấm ngoài hoặc chọn một việc thì đóng.
+- ⚠ Khi thử bằng computer-use: `build.sh --install` KHÔNG tự mở lại bản mới nếu app đang chạy. Phải `pkill -x "SPC Flowchart"` rồi `open -a "/Applications/SPC Flowchart.app"`. Mã cửa sổ (window_id) không đổi = đang xem bản cũ.

@@ -1018,22 +1018,36 @@ function drawioPage(pg) {
   const lid = (o) => { const i = F.layers.findIndex((l) => l.id === o.ly); return i <= 0 ? '1' : 'ly_' + F.layers[i].id; };   // the bottom layer keeps draw.io's default id "1"
   let cells = '<mxCell id="0"/>' + F.layers.map((l, i) => `<mxCell id="${i === 0 ? '1' : 'ly_' + xmlAttr(l.id)}" value="${xmlAttr(l.name)}" parent="0"${l.hide ? ' visible="0"' : ''}${l.lock ? ' style="locked=1;"' : ''}/>`).join('');
   const none = (c) => (!c || c === 'transparent' ? 'none' : c);
+  const rowId = (sh, i) => `${sh.id}_r${i}`;
   for (const sh of pg.shapes) {
+    if (sh.type === 'erd') {   // a database table becomes a draw.io stack: header plus one child cell per field, so lines can join a field and the fields stay editable
+      const top = erdTop(sh) - sh.y;
+      cells += `<mxCell id="${sh.id}" value="${xmlAttr(sh.text || 'Ten_Bang')}" style="${xmlAttr(`swimlane;fontStyle=1;horizontal=1;startSize=${ERD_HEAD};childLayout=stackLayout;resizeParent=1;whiteSpace=wrap;html=1;fontFamily=Courier New;fillColor=${none(sh.fill)};strokeColor=${none(sh.stroke)};swimlaneFillColor=${none(sh.fill)};fontColor=${sh.color || '#1d1d1f'};`)}" vertex="1" parent="${lid(sh)}"><mxGeometry x="${Math.round(sh.x)}" y="${Math.round(sh.y)}" width="${Math.round(sh.w)}" height="${Math.round(sh.h)}" as="geometry"/></mxCell>`;
+      const subs = erdSubLines(sh);
+      if (subs.length) cells += `<mxCell id="${sh.id}_sub" value="${xmlAttr(subs.join('\n'))}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;fontSize=10;fontColor=#6e6e73;whiteSpace=wrap;" vertex="1" parent="${sh.id}"><mxGeometry y="${ERD_HEAD}" width="${Math.round(sh.w)}" height="${top - ERD_HEAD}" as="geometry"/></mxCell>`;
+      (sh.attrs || []).forEach((a, i) => {
+        const label = `${a.key ? a.key.toUpperCase() + '  ' : ''}${a.name || ''}${a.type ? '  :  ' + a.type : ''}`;
+        cells += `<mxCell id="${rowId(sh, i)}" value="${xmlAttr(label)}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;fontFamily=Courier New;fontSize=12;${a.key === 'pk' ? 'fontStyle=1;' : ''}" vertex="1" parent="${sh.id}"><mxGeometry y="${Math.round(top + i * ERD_ROW)}" width="${Math.round(sh.w)}" height="${ERD_ROW}" as="geometry"/></mxCell>`;
+      });
+      continue;
+    }
     const fontStyle = (sh.bold ? 1 : 0) + (sh.italic ? 2 : 0) + (sh.underline ? 4 : 0);
     const st = `${sh.type === 'image' ? 'shape=image;imageAspect=1;image=' + String(sh.src || '').replace(';base64', '') : DRAWIO[sh.type] || 'rounded=0'};${fontStyle ? 'fontStyle=' + fontStyle + ';' : ''}whiteSpace=wrap;html=1;fillColor=${none(sh.fill)};strokeColor=${none(sh.stroke)};strokeWidth=${sh.sw ?? 1.5};fontSize=${sh.fs || 13};fontColor=${sh.color || '#1d1d1f'};${sh.dash ? 'dashed=1;' : ''}${sh.rot ? 'rotation=' + sh.rot + ';' : ''}${sh.align === 'l' ? 'align=left;' : sh.align === 'r' ? 'align=right;' : ''}`;
     cells += `<mxCell id="${sh.id}" value="${xmlAttr(sh.text || '')}" style="${xmlAttr(st)}" vertex="1" parent="${lid(sh)}"><mxGeometry x="${Math.round(sh.x)}" y="${Math.round(sh.y)}" width="${Math.round(sh.w)}" height="${Math.round(sh.h)}" as="geometry"/></mxCell>`;
   }
   const byId = Object.fromEntries(pg.shapes.map((x) => [x.id, x]));
+  const ER = { N: 'ERmany', n: 'ERmany', 1: 'ERone', '0..1': 'ERzeroToOne', '0..N': 'ERzeroToMany' };
   for (const e of pg.edges) {
-    let st = `${e.kind === 'elbow' ? 'edgeStyle=orthogonalEdgeStyle;' : ''}${e.kind === 'curved' ? 'curved=1;' : ''}endArrow=${e.arrow === 'none' ? 'none' : 'classic'};startArrow=${e.arrow === 'both' ? 'classic' : 'none'};strokeColor=${e.color || '#1d1d1f'};strokeWidth=${e.sw || 1.6};${e.dash ? 'dashed=1;' : ''}html=1;`;
+    const rel = erdEdge(e), ca = ER[e.ca || ''], cb = ER[e.cb || ''];
+    let st = `${e.kind === 'elbow' ? 'edgeStyle=orthogonalEdgeStyle;' : ''}${e.kind === 'curved' ? 'curved=1;' : ''}endArrow=${rel && cb ? cb : e.arrow === 'none' || rel ? 'none' : 'classic'};startArrow=${rel && ca ? ca : e.arrow === 'both' ? 'classic' : 'none'};strokeColor=${rel ? relColor(e) : e.color || '#1d1d1f'};strokeWidth=${e.sw || 1.6};${dashOf(e) ? 'dashed=1;' : ''}html=1;`;
     let pts = '';
     for (const [k, a, exit] of [['a', 'source', 'exit'], ['b', 'target', 'entry']]) {
       const end = e[k];
-      if (end.shape && byId[end.shape]) { const [px, py] = PORTXY[end.port]; st += `${exit}X=${px};${exit}Y=${py};`; }
+      if (end.shape && byId[end.shape]) { const [px, py] = PORTXY[end.port] || [0.5, 0.5]; st += `${exit}X=${px};${exit}Y=${py};`; }
       else pts += `<mxPoint x="${Math.round(end.x)}" y="${Math.round(end.y)}" as="${a}Point"/>`;
     }
     if (e.wp?.length) pts += '<Array as="points">' + e.wp.map((q) => `<mxPoint x="${Math.round(q.x)}" y="${Math.round(q.y)}"/>`).join('') + '</Array>';
-    cells += `<mxCell id="${e.id}" value="${xmlAttr(e.label || '')}" style="${xmlAttr(st)}" edge="1" parent="${lid(e)}"${e.a.shape && byId[e.a.shape] ? ` source="${e.a.shape}"` : ''}${e.b.shape && byId[e.b.shape] ? ` target="${e.b.shape}"` : ''}><mxGeometry relative="1" as="geometry">${pts}</mxGeometry></mxCell>`;
+    cells += `<mxCell id="${e.id}" value="${xmlAttr(e.label || '')}" style="${xmlAttr(st)}" edge="1" parent="${lid(e)}"${e.a.shape && byId[e.a.shape] ? ` source="${e.a.row >= 0 && byId[e.a.shape].type === 'erd' && (byId[e.a.shape].attrs || [])[e.a.row] ? rowId(byId[e.a.shape], e.a.row) : e.a.shape}"` : ''}${e.b.shape && byId[e.b.shape] ? ` target="${e.b.row >= 0 && byId[e.b.shape].type === 'erd' && (byId[e.b.shape].attrs || [])[e.b.row] ? rowId(byId[e.b.shape], e.b.row) : e.b.shape}"` : ''}><mxGeometry relative="1" as="geometry">${pts}</mxGeometry></mxCell>`;
   }
   return `<diagram id="${xmlAttr(pg.id || 'p1')}" name="${xmlAttr(pg.name || 'Trang')}"><mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" page="0" math="0" shadow="0"><root>${cells}</root></mxGraphModel></diagram>`;
 }

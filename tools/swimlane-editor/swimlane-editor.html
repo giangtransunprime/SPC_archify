@@ -86,9 +86,17 @@ body.side-off #pSideT,body.pal-off #pPal{background:var(--accent-soft);color:var
 
 .bar{display:flex;flex-wrap:wrap;gap:6px 6px;align-items:center;padding:9px 14px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--line);position:relative;z-index:20}
 .bar .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+.mnu{display:inline-block}.mnu>.mbtn{font-weight:550}.mnu.open>.mbtn{background:var(--accent-soft);border-color:transparent}
+.pop{display:none;position:fixed;z-index:500;min-width:210px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:5px;flex-direction:column;gap:1px}
+.pop.show{display:flex}
+.pop button{width:100%;text-align:left;border:0;background:none;box-shadow:none;border-radius:6px;padding:7px 10px;white-space:nowrap}
+.pop button:hover{background:var(--accent-soft)}
+.pop label{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:6px;white-space:nowrap;color:var(--text)}
+.pop label:hover{background:var(--accent-soft)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px;letter-spacing:-.01em;margin-right:6px}
 .brand i{width:24px;height:24px;border-radius:7px;background:linear-gradient(145deg,#5ac8fa,#007aff 55%,#5856d6);box-shadow:0 1px 3px rgba(0,122,255,.45);display:grid;place-items:center}
 .brand i:after{content:"";width:10px;height:10px;border:2px solid #fff;border-radius:3px;border-top-color:transparent;border-left-color:transparent;transform:rotate(45deg) translate(-1px,-1px)}
+@media (max-width:1180px){.brand{font-size:0;gap:0}.bar .sep{margin:0 1px}.bar{gap:5px 5px;padding:8px 10px}}
 .tabs{display:inline-flex!important;gap:0!important;padding:2px;background:var(--fill);border-radius:9px}
 .tabs button{border:0;background:transparent;box-shadow:none;border-radius:7px;padding:4px 16px;font-weight:600;color:var(--muted)}
 .tabs button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -173,26 +181,23 @@ body.in-app .bar{padding-top:8px}
     <button id="bMode" title="Chuyển giữa sửa và xem như bản archify (thu phóng, tìm, lọc...)">Đang: Chỉnh sửa</button>
     <span class="sep"></span>
     <button id="bAdd" title="Thêm bước mới ngay dưới bước đang chọn">＋ Bước</button>
-    <button id="bDec" title="Thêm hình thoi quyết định">◇ Quyết định</button>
-    <button id="bLane" title="Thêm làn (nhóm đối tượng)">＋ Làn</button>
-    <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="autoLink" checked>tự nối từ bước đang chọn</label>
+    <span class="mnu"><button class="mbtn" type="button">Chèn ▾</button><div class="pop"><button id="bDec" title="Thêm hình thoi quyết định">◇ Quyết định</button><button id="bLane" title="Thêm làn (nhóm đối tượng)">＋ Làn</button><label><input type="checkbox" id="autoLink" checked>tự nối từ bước đang chọn</label></div></span>
     <span class="sep"></span>
     <button id="bConn" title="Bấm bước nguồn rồi bước đích; hoặc kéo chấm xanh quanh bước đang chọn">➜ Nối mũi tên</button>
     <button id="bDel">🗑 Xóa</button>
     <span class="sep"></span>
     <button id="bUndo">↶</button><button id="bRedo">↷</button>
-    <button id="bNum" title="Đánh số lại nhãn theo thứ tự hàng">1.2.3 Đánh số lại</button>
+    <span class="mnu"><button class="mbtn" type="button">Công cụ ▾</button><div class="pop"><button id="bNum" title="Đánh số lại nhãn theo thứ tự hàng">1.2.3 Đánh số lại</button></div></span>
     <span class="sep"></span>
     </span>
     <span id="barFree" style="display:none">
     <button id="bFUndo" title="Hoàn tác">↶</button><button id="bFRedo" title="Làm lại">↷</button>
     <button id="bFDel" title="Xóa đối tượng đang chọn">🗑 Xóa</button>
     <span class="sep"></span>
-    <button id="bFZoomOut" title="Thu nhỏ">−</button><button id="bFZoomIn" title="Phóng to">＋</button><button id="bFFit" title="Vừa khung">Vừa khung</button>
-    <label title="Hút theo lưới 10 và hiện lưới"><input type="checkbox" id="cFGrid" checked> lưới</label>
-    <span class="sep"></span>
-    <button id="bFImg" title="Chèn ảnh từ máy (cũng kéo thả hoặc dán được ảnh vào trang)">Chèn ảnh</button><input type="file" id="fImg" accept="image/*" hidden>
-    <button id="bFPng" title="Tải ảnh PNG của trang đang xem">Xuất PNG</button><button id="bFDrawio" title="Tải tệp .drawio để mở trong draw.io (diagrams.net)">Xuất .drawio</button>
+    <button id="bFZoomOut" title="Thu nhỏ">−</button><button id="bFZoomIn" title="Phóng to">＋</button>
+    <span class="mnu"><button class="mbtn" type="button">Xem ▾</button><div class="pop"><button id="bFFit" title="Vừa khung">Vừa khung</button><label title="Hút theo lưới 10 và hiện lưới"><input type="checkbox" id="cFGrid" checked> hiện lưới và hút lưới</label></div></span>
+    <span class="mnu"><button class="mbtn" type="button">Chèn ▾</button><div class="pop"><button id="bFImg" title="Chèn ảnh từ máy (cũng kéo thả hoặc dán được ảnh vào trang)">Chèn ảnh…</button><input type="file" id="fImg" accept="image/*" hidden></div></span>
+    <span class="mnu"><button class="mbtn" type="button">Xuất trang ▾</button><div class="pop"><button id="bFPng" title="Tải ảnh PNG của trang đang xem">Ảnh PNG</button><button id="bFDrawio" title="Tải tệp .drawio để mở trong draw.io (diagrams.net)">Tệp .drawio</button></div></span>
     <span class="sep"></span>
     </span>
     <span id="barErd" style="display:none">
@@ -200,26 +205,37 @@ body.in-app .bar{padding-top:8px}
     <button id="bAddCol" title="Thêm cột vào bảng đang chọn">＋ Cột</button>
     <button id="bDelE" title="Xóa bảng hoặc quan hệ đang chọn">🗑 Xóa</button>
     <span class="sep"></span>
-    <button id="bFit" title="Thu phóng vừa khung">Vừa khung</button>
-    <button id="bArr" title="Xếp lại các bảng thành lưới, gom theo nhóm">Tự xếp</button>
-    <label title="Đường nối chạy thẳng tới dòng cột (khóa ngoại và cột được tham chiếu) thay vì mép bảng"><input type="checkbox" id="cAnchor" checked> nối tới dòng cột</label>
-    <label title="Đầu mỗi quan hệ hiện chữ 1 hoặc N thay cho chân chim"><input type="checkbox" id="cText"> nhãn 1/N</label>
-    <label title="Khi dời bảng, tọa độ hút theo lưới; bỏ chọn để dời tự do từng đơn vị"><input type="checkbox" id="cSnap" checked> hút lưới</label><select id="sSnap" title="Bước lưới"><option>10</option><option>20</option><option>40</option></select>
+    <span class="mnu"><button class="mbtn" type="button">Xem ▾</button><div class="pop"><button id="bFit" title="Thu phóng vừa khung">Vừa khung</button><button id="bArr" title="Xếp lại các bảng thành lưới, gom theo nhóm">Tự xếp</button><label title="Đường nối chạy thẳng tới dòng cột (khóa ngoại và cột được tham chiếu) thay vì mép bảng"><input type="checkbox" id="cAnchor" checked> nối tới dòng cột</label><label title="Đầu mỗi quan hệ hiện chữ 1 hoặc N thay cho chân chim"><input type="checkbox" id="cText"> nhãn 1/N</label><label title="Khi dời bảng, tọa độ hút theo lưới; bỏ chọn để dời tự do từng đơn vị"><input type="checkbox" id="cSnap" checked> hút lưới <select id="sSnap" title="Bước lưới"><option>10</option><option>20</option><option>40</option></select></label></div></span>
     <span id="barAlign" style="display:none"><button class="al" data-al="left" title="Căn các bảng đang chọn theo cạnh trái">⇤</button><button class="al" data-al="cx" title="Căn giữa theo chiều ngang">⇔</button><button class="al" data-al="right" title="Căn theo cạnh phải">⇥</button><button class="al" data-al="top" title="Căn theo cạnh trên">⤒</button><button class="al" data-al="cy" title="Căn giữa theo chiều dọc">⇕</button><button class="al" data-al="bottom" title="Căn theo cạnh dưới">⤓</button><button class="al" data-al="distH" title="Chia đều khoảng cách ngang (từ ba bảng)">⋯ ngang</button><button class="al" data-al="distV" title="Chia đều khoảng cách dọc (từ ba bảng)">⋮ dọc</button></span>
-    <button id="bJsonGrid" title="Xuất JSON đặt bảng theo ô lưới (hàng, cột) để archify vẽ khung nhóm DIM, FACT...">Xuất JSON lưới</button>
+    <span class="mnu"><button class="mbtn" type="button">Xuất bảng ▾</button><div class="pop"><button id="bJsonGrid" title="Xuất JSON đặt bảng theo ô lưới (hàng, cột) để archify vẽ khung nhóm DIM, FACT...">Xuất JSON lưới</button></div></span>
     <span class="sep"></span>
     </span>
     <span class="right">
-    <button id="bJson">Xuất JSON</button>
-    <button id="bPage" title="Tải trang archify đang xem, dùng được độc lập">Xuất HTML archify</button>
-    <button id="bPdf" title="In trang đang xem ra giấy hoặc lưu thành PDF (chọn Lưu dưới dạng PDF trong hộp thoại in)">In PDF</button>
-    <button id="bCombo" title="Một trang có cả lưu đồ và sơ đồ bảng, kèm bảng đối chiếu; bấm bước hoặc bảng để thấy phần liên quan ở bên kia">Xuất trang chung</button>
-    <button id="bStart" title="Về màn hình khởi động: tạo mới, mở tệp, tiếp tục">Trang chủ</button>
-    <button id="bHtml" title="Tải lại chính trình chỉnh sửa này kèm quy trình hiện tại">Lưu file làm việc</button>
-    <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,.drawio,.xml,application/json,text/xml" hidden>
+    <span class="mnu"><button class="mbtn" type="button">Xuất ▾</button><div class="pop"><button id="bJson">Tệp JSON</button><button id="bPage" title="Tải trang archify đang xem, dùng được độc lập">Trang HTML archify</button><button id="bPdf" title="In trang đang xem ra giấy hoặc lưu thành PDF (chọn Lưu dưới dạng PDF trong hộp thoại in)">In hoặc lưu PDF…</button><button id="bCombo" title="Một trang có cả lưu đồ và sơ đồ bảng, kèm bảng đối chiếu; bấm bước hoặc bảng để thấy phần liên quan ở bên kia">Trang chung lưu đồ và bảng</button></div></span>
+    <span class="mnu"><button class="mbtn" type="button">Tệp ▾</button><div class="pop"><button id="bStart" title="Về màn hình khởi động: tạo mới, mở tệp, tiếp tục">Trang chủ</button><button id="bHtml" title="Tải lại chính trình chỉnh sửa này kèm quy trình hiện tại">Lưu file làm việc</button><button id="bLoad">Mở JSON hoặc .drawio…</button><input type="file" id="fLoad" accept=".json,.drawio,.xml,application/json,text/xml" hidden></div></span>
     </span>
   </div>
-  <div class="projbar" id="projBar"><button id="pPal" class="ibtn" title="Ẩn hoặc hiện bảng hình (kéo mép để đổi cỡ)" aria-label="Bảng hình" hidden></button><button id="pHome" title="Trang chủ: tệp gần đây, phiên bản">Trang chủ</button><input id="pName" title="Tên dự án" spellcheck="false"><div id="docTabs"></div><button id="pAdd" title="Thêm tab mới vào dự án">＋ Tab</button><span class="sep"></span><button id="pSplit" title="Chia đôi: mở thêm một dự án bên phải để so sánh hoặc chép qua lại">Chia đôi</button><button id="pVer" title="Lịch sử, so sánh và khôi phục phiên bản">Phiên bản</button><button id="pLib" title="Kho mẫu: nhóm cấp 1, 2, 3; dùng lại mẫu đã lưu">Kho mẫu</button><button id="pTpl" title="Lưu tab đang xem hoặc cả dự án thành mẫu trong kho">Lưu làm mẫu</button><button id="pSideT" class="ibtn" title="Ẩn hoặc hiện bảng thuộc tính bên phải (kéo mép để đổi cỡ)" aria-label="Bảng thuộc tính"></button><button id="pSave" class="primary" title="Lưu ra tệp (Cmd+S), mỗi lần lưu tạo một phiên bản">Lưu</button></div>
+  <div class="projbar" id="projBar"><button id="pPal" class="ibtn" title="Ẩn hoặc hiện bảng hình (kéo mép để đổi cỡ)" aria-label="Bảng hình" hidden></button><button id="pHome" title="Trang chủ: tệp gần đây, phiên bản">Trang chủ</button><input id="pName" title="Tên dự án" spellcheck="false"><div id="docTabs"></div><button id="pAdd" title="Thêm tab mới vào dự án">＋ Tab</button><span class="sep"></span><span class="mnu"><button class="mbtn" type="button">Dự án ▾</button><div class="pop"><button id="pSplit" title="Chia đôi: mở thêm một dự án bên phải để so sánh hoặc chép qua lại">Chia đôi màn hình</button><button id="pVer" title="Lịch sử, so sánh và khôi phục phiên bản">Phiên bản…</button><button id="pLib" title="Kho mẫu: nhóm cấp 1, 2, 3; dùng lại mẫu đã lưu">Kho mẫu…</button><button id="pTpl" title="Lưu tab đang xem hoặc cả dự án thành mẫu trong kho">Lưu làm mẫu…</button></div></span><button id="pSideT" class="ibtn" title="Ẩn hoặc hiện bảng thuộc tính bên phải (kéo mép để đổi cỡ)" aria-label="Bảng thuộc tính"></button><button id="pSave" class="primary" title="Lưu ra tệp (Cmd+S), mỗi lần lưu tạo một phiên bản">Lưu</button></div>
+<script>
+(() => {   // Office-style groups: a button opens its list (moved to the page body so no bar can clip it), a click elsewhere or Esc closes it
+  const close = (except) => document.querySelectorAll('.mnu.open').forEach((m) => { if (m === except) return; m.classList.remove('open'); const p = m._pop; if (p) { p.classList.remove('show'); m.appendChild(p); } });
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('.mnu > .mbtn');
+    if (b) {
+      const m = b.parentElement, was = m.classList.contains('open'); close(m);
+      if (was) { close(); return; }
+      const p = m._pop = m._pop || m.querySelector('.pop'), r = b.getBoundingClientRect();
+      document.body.appendChild(p); m.classList.add('open'); p.classList.add('show');
+      const w = p.offsetWidth; p.style.top = r.bottom + 4 + 'px'; p.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+      return;
+    }
+    const inPop = ev.target.closest('.pop');
+    if (inPop && ev.target.closest('button')) { setTimeout(() => close(), 0); return; }   // pick an action: the list folds away
+    if (!inPop) close();
+  }, true);
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
+  window.addEventListener('resize', () => close());
+})();</script>
   <div id="fileBanner" class="fbar" hidden></div>
   <div class="main">
     <div class="stage" id="stage"><iframe id="pv" title="Xem trước archify"></iframe>
@@ -237,7 +253,7 @@ body.in-app .bar{padding-top:8px}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 2.9.4</p>
+    <p class="startver">Phiên bản 3.1.2</p>
   </div>
 </div>
 <div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
@@ -59247,22 +59263,36 @@ function drawioPage(pg) {
   const lid = (o) => { const i = F.layers.findIndex((l) => l.id === o.ly); return i <= 0 ? '1' : 'ly_' + F.layers[i].id; };   // the bottom layer keeps draw.io's default id "1"
   let cells = '<mxCell id="0"/>' + F.layers.map((l, i) => `<mxCell id="${i === 0 ? '1' : 'ly_' + xmlAttr(l.id)}" value="${xmlAttr(l.name)}" parent="0"${l.hide ? ' visible="0"' : ''}${l.lock ? ' style="locked=1;"' : ''}/>`).join('');
   const none = (c) => (!c || c === 'transparent' ? 'none' : c);
+  const rowId = (sh, i) => `${sh.id}_r${i}`;
   for (const sh of pg.shapes) {
+    if (sh.type === 'erd') {   // a database table becomes a draw.io stack: header plus one child cell per field, so lines can join a field and the fields stay editable
+      const top = erdTop(sh) - sh.y;
+      cells += `<mxCell id="${sh.id}" value="${xmlAttr(sh.text || 'Ten_Bang')}" style="${xmlAttr(`swimlane;fontStyle=1;horizontal=1;startSize=${ERD_HEAD};childLayout=stackLayout;resizeParent=1;whiteSpace=wrap;html=1;fontFamily=Courier New;fillColor=${none(sh.fill)};strokeColor=${none(sh.stroke)};swimlaneFillColor=${none(sh.fill)};fontColor=${sh.color || '#1d1d1f'};`)}" vertex="1" parent="${lid(sh)}"><mxGeometry x="${Math.round(sh.x)}" y="${Math.round(sh.y)}" width="${Math.round(sh.w)}" height="${Math.round(sh.h)}" as="geometry"/></mxCell>`;
+      const subs = erdSubLines(sh);
+      if (subs.length) cells += `<mxCell id="${sh.id}_sub" value="${xmlAttr(subs.join('\n'))}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;fontSize=10;fontColor=#6e6e73;whiteSpace=wrap;" vertex="1" parent="${sh.id}"><mxGeometry y="${ERD_HEAD}" width="${Math.round(sh.w)}" height="${top - ERD_HEAD}" as="geometry"/></mxCell>`;
+      (sh.attrs || []).forEach((a, i) => {
+        const label = `${a.key ? a.key.toUpperCase() + '  ' : ''}${a.name || ''}${a.type ? '  :  ' + a.type : ''}`;
+        cells += `<mxCell id="${rowId(sh, i)}" value="${xmlAttr(label)}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;fontFamily=Courier New;fontSize=12;${a.key === 'pk' ? 'fontStyle=1;' : ''}" vertex="1" parent="${sh.id}"><mxGeometry y="${Math.round(top + i * ERD_ROW)}" width="${Math.round(sh.w)}" height="${ERD_ROW}" as="geometry"/></mxCell>`;
+      });
+      continue;
+    }
     const fontStyle = (sh.bold ? 1 : 0) + (sh.italic ? 2 : 0) + (sh.underline ? 4 : 0);
     const st = `${sh.type === 'image' ? 'shape=image;imageAspect=1;image=' + String(sh.src || '').replace(';base64', '') : DRAWIO[sh.type] || 'rounded=0'};${fontStyle ? 'fontStyle=' + fontStyle + ';' : ''}whiteSpace=wrap;html=1;fillColor=${none(sh.fill)};strokeColor=${none(sh.stroke)};strokeWidth=${sh.sw ?? 1.5};fontSize=${sh.fs || 13};fontColor=${sh.color || '#1d1d1f'};${sh.dash ? 'dashed=1;' : ''}${sh.rot ? 'rotation=' + sh.rot + ';' : ''}${sh.align === 'l' ? 'align=left;' : sh.align === 'r' ? 'align=right;' : ''}`;
     cells += `<mxCell id="${sh.id}" value="${xmlAttr(sh.text || '')}" style="${xmlAttr(st)}" vertex="1" parent="${lid(sh)}"><mxGeometry x="${Math.round(sh.x)}" y="${Math.round(sh.y)}" width="${Math.round(sh.w)}" height="${Math.round(sh.h)}" as="geometry"/></mxCell>`;
   }
   const byId = Object.fromEntries(pg.shapes.map((x) => [x.id, x]));
+  const ER = { N: 'ERmany', n: 'ERmany', 1: 'ERone', '0..1': 'ERzeroToOne', '0..N': 'ERzeroToMany' };
   for (const e of pg.edges) {
-    let st = `${e.kind === 'elbow' ? 'edgeStyle=orthogonalEdgeStyle;' : ''}${e.kind === 'curved' ? 'curved=1;' : ''}endArrow=${e.arrow === 'none' ? 'none' : 'classic'};startArrow=${e.arrow === 'both' ? 'classic' : 'none'};strokeColor=${e.color || '#1d1d1f'};strokeWidth=${e.sw || 1.6};${e.dash ? 'dashed=1;' : ''}html=1;`;
+    const rel = erdEdge(e), ca = ER[e.ca || ''], cb = ER[e.cb || ''];
+    let st = `${e.kind === 'elbow' ? 'edgeStyle=orthogonalEdgeStyle;' : ''}${e.kind === 'curved' ? 'curved=1;' : ''}endArrow=${rel && cb ? cb : e.arrow === 'none' || rel ? 'none' : 'classic'};startArrow=${rel && ca ? ca : e.arrow === 'both' ? 'classic' : 'none'};strokeColor=${rel ? relColor(e) : e.color || '#1d1d1f'};strokeWidth=${e.sw || 1.6};${dashOf(e) ? 'dashed=1;' : ''}html=1;`;
     let pts = '';
     for (const [k, a, exit] of [['a', 'source', 'exit'], ['b', 'target', 'entry']]) {
       const end = e[k];
-      if (end.shape && byId[end.shape]) { const [px, py] = PORTXY[end.port]; st += `${exit}X=${px};${exit}Y=${py};`; }
+      if (end.shape && byId[end.shape]) { const [px, py] = PORTXY[end.port] || [0.5, 0.5]; st += `${exit}X=${px};${exit}Y=${py};`; }
       else pts += `<mxPoint x="${Math.round(end.x)}" y="${Math.round(end.y)}" as="${a}Point"/>`;
     }
     if (e.wp?.length) pts += '<Array as="points">' + e.wp.map((q) => `<mxPoint x="${Math.round(q.x)}" y="${Math.round(q.y)}"/>`).join('') + '</Array>';
-    cells += `<mxCell id="${e.id}" value="${xmlAttr(e.label || '')}" style="${xmlAttr(st)}" edge="1" parent="${lid(e)}"${e.a.shape && byId[e.a.shape] ? ` source="${e.a.shape}"` : ''}${e.b.shape && byId[e.b.shape] ? ` target="${e.b.shape}"` : ''}><mxGeometry relative="1" as="geometry">${pts}</mxGeometry></mxCell>`;
+    cells += `<mxCell id="${e.id}" value="${xmlAttr(e.label || '')}" style="${xmlAttr(st)}" edge="1" parent="${lid(e)}"${e.a.shape && byId[e.a.shape] ? ` source="${e.a.row >= 0 && byId[e.a.shape].type === 'erd' && (byId[e.a.shape].attrs || [])[e.a.row] ? rowId(byId[e.a.shape], e.a.row) : e.a.shape}"` : ''}${e.b.shape && byId[e.b.shape] ? ` target="${e.b.row >= 0 && byId[e.b.shape].type === 'erd' && (byId[e.b.shape].attrs || [])[e.b.row] ? rowId(byId[e.b.shape], e.b.row) : e.b.shape}"` : ''}><mxGeometry relative="1" as="geometry">${pts}</mxGeometry></mxCell>`;
   }
   return `<diagram id="${xmlAttr(pg.id || 'p1')}" name="${xmlAttr(pg.name || 'Trang')}"><mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" page="0" math="0" shadow="0"><root>${cells}</root></mxGraphModel></diagram>`;
 }
@@ -60448,6 +60478,7 @@ function toEditable() {
   addSheet('free', d, src.title + ' · sửa tự do'); freeFit(); say('Đã chuyển thành hình sửa được: thêm, sửa trường, nối trường, trộn thêm hình quy trình. Tab gốc vẫn còn nguyên.');
 }
 for (const id of ['barFlow', 'barErd']) { const b = document.createElement('button'); b.className = 'bover primary'; b.textContent = 'Sửa tự do trên canvas'; b.title = 'Chuyển sơ đồ này thành hình sửa được trong một tab Vẽ tự do mới: thêm trường, nối từng trường, trộn thêm hình quy trình. Tab gốc giữ nguyên'; b.onclick = toEditable; $(id).appendChild(b); }
+
 
 </script>
 </body>
