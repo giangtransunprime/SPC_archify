@@ -97,6 +97,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     var printDelegates: [PrintLoader] = []
     var closing = false
 
+    /// Keep a window whole on one screen: a frame that straddles two displays, or is taller than its screen, loses its top (the toolbar) off-screen.
+    func clampToOneScreen(_ f: NSRect) -> NSRect {
+        let scr = NSScreen.screens.max(by: { $0.frame.intersection(f).width * $0.frame.intersection(f).height < $1.frame.intersection(f).width * $1.frame.intersection(f).height }) ?? NSScreen.main
+        guard let vf = scr?.visibleFrame else { return f }
+        var r = f
+        r.size.width = min(r.width, vf.width); r.size.height = min(r.height, vf.height)
+        r.origin.x = min(max(r.minX, vf.minX), vf.maxX - r.width)
+        r.origin.y = min(max(r.minY, vf.minY), vf.maxY - r.height)
+        return r
+    }
+
+    /// The green button fills the screen the window is on, never more.
+    func windowWillUseStandardFrame(_ window: NSWindow, defaultFrame: NSRect) -> NSRect {
+        return (window.screen ?? NSScreen.main)?.visibleFrame ?? defaultFrame
+    }
+
     /// Snap beside the Claude Code window in front: same top and height, starting at its right edge and filling the rest of that screen.
     func frameBesideClaude() -> NSRect? {
         guard let primary = NSScreen.screens.first,
@@ -166,6 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             f.origin = NSPoint(x: vf.midX - f.width / 2, y: vf.midY - f.height / 2)
             window.setFrame(f, display: false)
         }
+        window.setFrame(clampToOneScreen(window.frame), display: false)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         if let url = Bundle.main.url(forResource: "editor", withExtension: "html") {

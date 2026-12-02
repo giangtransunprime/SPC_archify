@@ -154,3 +154,7 @@ Không sửa tay file `.html` đã dựng.
 - Thêm `spc_free_erd` (bảng CSDL có trường + quan hệ trường với trường, card 1:1|1:N|N:1|N:N, nét solid|dash|dot|dashdot, màu) và `spc_field_note` (note/who/ex/use của trường) cho tab vẽ tự do; `spc_guide` có chủ đề `free_erd`. Helper `freePage()`/`d_sync()` dùng chung. Test mới trong `test/swimlane-mcp.test.mjs`.
 - `spc_export` vẫn chỉ xuất HTML/PDF cho tab lưu đồ và bảng CSDL; xuất `.drawio` và PNG của tab vẽ tự do làm trong app.
 - Skill: bản trong kho (`tools/swimlane-editor/skill/spc_flowchart2/SKILL.md`) đã thêm hai công cụ mới; bản đã cài ở `~/.claude/skills` chưa chép lại.
+
+## 3.2.4 (không để mất phần trên của cửa sổ)
+- Nguyên nhân: cửa sổ lớn hơn hoặc trải qua hai màn hình (khi bố trí màn hình đổi) nên phần trên, gồm thanh công cụ, nằm ngoài vùng hiển thị; không liên quan đến thu phóng giao diện.
+- `main.swift`: `clampToOneScreen()` ép khung cửa sổ nằm trọn trong vùng hiển thị của một màn hình mỗi lần mở; `windowWillUseStandardFrame` để nút phóng to xanh chỉ lấp đầy màn hình đang chứa cửa sổ.
