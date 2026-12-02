@@ -216,26 +216,6 @@ body.in-app .bar{padding-top:8px}
     </span>
   </div>
   <div class="projbar" id="projBar"><button id="pPal" class="ibtn" title="Ẩn hoặc hiện bảng hình (kéo mép để đổi cỡ)" aria-label="Bảng hình" hidden></button><button id="pHome" title="Trang chủ: tệp gần đây, phiên bản">Trang chủ</button><input id="pName" title="Tên dự án" spellcheck="false"><div id="docTabs"></div><button id="pAdd" title="Thêm tab mới vào dự án">＋ Tab</button><span class="sep"></span><span class="mnu"><button class="mbtn" type="button">Dự án ▾</button><div class="pop"><button id="pSplit" title="Chia đôi: mở thêm một dự án bên phải để so sánh hoặc chép qua lại">Chia đôi màn hình</button><button id="pVer" title="Lịch sử, so sánh và khôi phục phiên bản">Phiên bản…</button><button id="pLib" title="Kho mẫu: nhóm cấp 1, 2, 3; dùng lại mẫu đã lưu">Kho mẫu…</button><button id="pTpl" title="Lưu tab đang xem hoặc cả dự án thành mẫu trong kho">Lưu làm mẫu…</button></div></span><button id="pSideT" class="ibtn" title="Ẩn hoặc hiện bảng thuộc tính bên phải (kéo mép để đổi cỡ)" aria-label="Bảng thuộc tính"></button><button id="pSave" class="primary" title="Lưu ra tệp (Cmd+S), mỗi lần lưu tạo một phiên bản">Lưu</button></div>
-<script>
-(() => {   // Office-style groups: a button opens its list (moved to the page body so no bar can clip it), a click elsewhere or Esc closes it
-  const close = (except) => document.querySelectorAll('.mnu.open').forEach((m) => { if (m === except) return; m.classList.remove('open'); const p = m._pop; if (p) { p.classList.remove('show'); m.appendChild(p); } });
-  document.addEventListener('click', (ev) => {
-    const b = ev.target.closest('.mnu > .mbtn');
-    if (b) {
-      const m = b.parentElement, was = m.classList.contains('open'); close(m);
-      if (was) { close(); return; }
-      const p = m._pop = m._pop || m.querySelector('.pop'), r = b.getBoundingClientRect();
-      document.body.appendChild(p); m.classList.add('open'); p.classList.add('show');
-      const w = p.offsetWidth; p.style.top = r.bottom + 4 + 'px'; p.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
-      return;
-    }
-    const inPop = ev.target.closest('.pop');
-    if (inPop && ev.target.closest('button')) { setTimeout(() => close(), 0); return; }   // pick an action: the list folds away
-    if (!inPop) close();
-  }, true);
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
-  window.addEventListener('resize', () => close());
-})();</script>
   <div id="fileBanner" class="fbar" hidden></div>
   <div class="main">
     <div class="stage" id="stage"><iframe id="pv" title="Xem trước archify"></iframe>
@@ -262,6 +242,25 @@ body.in-app .bar{padding-top:8px}
 <script id="seedFree" type="application/json">null</script>
 <script>/*__ARCHIFY_BUNDLE__*/</script>
 <script>
+(() => {   // Office-style groups: a button opens its list (moved to the page body so no bar can clip it), a click elsewhere or Esc closes it
+  const close = (except) => document.querySelectorAll('.mnu.open').forEach((m) => { if (m === except) return; m.classList.remove('open'); const p = m._pop; if (p) { p.classList.remove('show'); m.appendChild(p); } });
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('.mnu > .mbtn');
+    if (b) {
+      const m = b.parentElement, was = m.classList.contains('open'); close(m);
+      if (was) { close(); return; }
+      const p = m._pop = m._pop || m.querySelector('.pop'), r = b.getBoundingClientRect();
+      document.body.appendChild(p); m.classList.add('open'); p.classList.add('show');
+      const w = p.offsetWidth; p.style.top = r.bottom + 4 + 'px'; p.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+      return;
+    }
+    const inPop = ev.target.closest('.pop');
+    if (inPop && ev.target.closest('button')) { setTimeout(() => close(), 0); return; }   // pick an action: the list folds away
+    if (!inPop) close();
+  }, true);
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
+  window.addEventListener('resize', () => close());
+})();
 const SRC = '<!doctype html>\n' + document.documentElement.outerHTML;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -827,7 +826,6 @@ panel(); buttons();
 /*__PROJECT_PANE__*/
 /*__LIBRARY_PANE__*/
 /*__HOME_PANE__*/
-
 </script>
 </body>
 </html>

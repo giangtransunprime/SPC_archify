@@ -127,3 +127,10 @@ Không sửa tay file `.html` đã dựng.
 - Thanh công cụ gom nhóm bấm mới xổ: `<span class="mnu"><button class="mbtn">…</button><div class="pop">…</div></span>`. Nhóm: Chèn, Công cụ (lưu đồ); Xem, Chèn, Xuất trang (vẽ tự do); Xem, Xuất bảng (bảng CSDL); Xuất, Tệp (chung); Dự án (thanh dự án: chia đôi, phiên bản, kho mẫu, lưu làm mẫu). Mã id nút giữ nguyên nên mọi handler cũ vẫn chạy.
 - Mã xổ nằm trong một `<script>` riêng ngay sau `#projBar` (KHÔNG để cuối script chính, có thể không chạy). Danh sách được chuyển ra `document.body` khi mở (position fixed) vì `.bar` có backdrop-filter nên cắt phần tử fixed bên trong. Esc, bấm ngoài hoặc chọn một việc thì đóng.
 - ⚠ Khi thử bằng computer-use: `build.sh --install` KHÔNG tự mở lại bản mới nếu app đang chạy. Phải `pkill -x "SPC Flowchart"` rồi `open -a "/Applications/SPC Flowchart.app"`. Mã cửa sổ (window_id) không đổi = đang xem bản cũ.
+
+## 3.1.4–3.1.6 (sửa lỗi khởi động do thanh công cụ mới)
+- Lỗi: `canvas-pane.js` chèn "Nối trường" và "Quan hệ…" bằng `$('barFree').insertBefore(.., $('bFImg'))`, nhưng `bFImg` nay nằm trong nhóm Chèn nên ném lỗi `NotFoundError` và mã khởi động dừng (app vào thẳng trình sửa, Trang chủ không mở). Sửa: neo vào `$('bFImg').closest('.mnu')`.
+- Cách bắt lỗi JS nhanh không cần cửa sổ app: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --enable-logging=stderr --v=0 --virtual-time-budget=6000 --dump-dom file://…/swimlane-editor.html 2>&1 >/dev/null | grep CONSOLE`.
+- Mã mở/đóng menu nằm ĐẦU script chính (test `swimlane-editor.test.mjs` yêu cầu đúng 2 khối `<script>` thường: bộ vẽ rồi script chính).
+- Khi thêm nút vào thanh: nếu mã khác chèn trước/sau một nút theo id, nhớ nút đó có thể đang nằm trong `.pop`.
+- `archify.zip` dựng lại bằng Node 22.23.5 (zlib 1.3.1-e00f703) qua nvm: `nvm use 22 && bash scripts/build-zip.sh`. Toàn bộ test: 3264 đạt, 0 lỗi (Node 22).

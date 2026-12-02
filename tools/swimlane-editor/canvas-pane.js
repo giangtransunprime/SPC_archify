@@ -1186,7 +1186,7 @@ $('bFUndo').onclick = freeUndo; $('bFRedo').onclick = freeRedo; $('bFDel').oncli
 $('bFFit').onclick = freeFit; $('bFZoomIn').onclick = () => freeZoom(1.2); $('bFZoomOut').onclick = () => freeZoom(1 / 1.2);
 $('bFImg').onclick = () => $('fImg').click(); $('fImg').onchange = (ev) => { const [cx, cy] = viewCenter(); addImageFile(ev.target.files[0], cx, cy); ev.target.value = ''; };
 { const b1 = document.createElement('button'); b1.id = 'bFLink'; b1.textContent = 'Nối trường'; b1.title = 'Bật: kéo thẳng từ một trường sang trường của bảng khác để tạo quan hệ (như Power BI)'; b1.onclick = () => { fLinkMode = !fLinkMode; b1.classList.toggle('primary', fLinkMode); $('freeSvg').style.cursor = fLinkMode ? 'crosshair' : ''; say(fLinkMode ? 'Nối trường: kéo từ một trường sang trường khác. Bấm lại nút để tắt.' : 'Đã tắt nối trường'); };
-  const b2 = document.createElement('button'); b2.id = 'bFRel'; b2.textContent = 'Quan hệ…'; b2.title = 'Mở bảng quản lý quan hệ giữa các bảng: chọn trường, 1:1, 1:N, nét liền hay đứt, màu'; b2.onclick = () => openRelDialog(); $('barFree').insertBefore(b2, $('bFImg')); $('barFree').insertBefore(b1, b2); }
+  const b2 = document.createElement('button'); b2.id = 'bFRel'; b2.textContent = 'Quan hệ…'; b2.title = 'Mở bảng quản lý quan hệ giữa các bảng: chọn trường, 1:1, 1:N, nét liền hay đứt, màu'; b2.onclick = () => openRelDialog(); const anchor = $('bFImg').closest('.mnu') || $('bFImg'); anchor.parentNode.insertBefore(b2, anchor); anchor.parentNode.insertBefore(b1, b2); }
 $('bFPng').onclick = freeExportPng; $('bFDrawio').onclick = freeExportDrawio;
 $('cFGrid').onchange = () => { F.grid = $('cFGrid').checked; freeDraw(); };
 $('freeSearch').oninput = (ev) => buildPalette(ev.target.value);
