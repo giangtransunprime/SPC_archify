@@ -134,3 +134,7 @@ Không sửa tay file `.html` đã dựng.
 - Mã mở/đóng menu nằm ĐẦU script chính (test `swimlane-editor.test.mjs` yêu cầu đúng 2 khối `<script>` thường: bộ vẽ rồi script chính).
 - Khi thêm nút vào thanh: nếu mã khác chèn trước/sau một nút theo id, nhớ nút đó có thể đang nằm trong `.pop`.
 - `archify.zip` dựng lại bằng Node 22.23.5 (zlib 1.3.1-e00f703) qua nvm: `nvm use 22 && bash scripts/build-zip.sh`. Toàn bộ test: 3264 đạt, 0 lỗi (Node 22).
+
+## 3.2.0 (co dãn cửa sổ tự do)
+- `main.swift`: `window.minSize` hạ từ 980×620 xuống 360×300.
+- CSS: dưới 820px bảng thuộc tính, bảng hình và thanh bên trang chủ tự ẩn (nút bật/tắt vẫn dùng được ở cỡ lớn hơn); dưới 560px thanh dự án xuống dòng.

@@ -116,7 +116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.titlebarAppearsTransparent = true
         window.delegate = self
         window.contentView = web
-        window.minSize = NSSize(width: 980, height: 620)
+        window.minSize = NSSize(width: 360, height: 300)
         window.setFrameAutosaveName("SPCFlowchartMain")
         if !window.setFrameUsingName("SPCFlowchartMain") { window.center() }
         window.makeKeyAndOrderFront(nil)
