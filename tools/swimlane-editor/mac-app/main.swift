@@ -97,6 +97,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     var printDelegates: [PrintLoader] = []
     var closing = false
 
+    /// The screen to open on: where the biggest Claude window sits (the external monitor in the usual setup), else any non-built-in screen, else the pointer's screen.
+    func targetScreen() -> NSScreen? {
+        let screens = NSScreen.screens
+        if let primary = screens.first,
+           let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] {
+            var best: (area: CGFloat, rect: NSRect)? = nil
+            for w in list {
+                guard (w[kCGWindowLayer as String] as? Int) == 0, let owner = w[kCGWindowOwnerName as String] as? String, owner.contains("Claude"),
+                      owner != "SPC Flowchart", let b = w[kCGWindowBounds as String] as? [String: CGFloat] else { continue }
+                let r = NSRect(x: b["X"] ?? 0, y: primary.frame.height - (b["Y"] ?? 0) - (b["Height"] ?? 0), width: b["Width"] ?? 0, height: b["Height"] ?? 0)
+                if best == nil || r.width * r.height > best!.area { best = (r.width * r.height, r) }
+            }
+            if let r = best?.rect {
+                let pick = screens.max(by: { $0.frame.intersection(r).width * $0.frame.intersection(r).height < $1.frame.intersection(r).width * $1.frame.intersection(r).height })
+                if let pick = pick, pick.frame.intersects(r) { return pick }
+            }
+        }
+        if let ext = screens.first(where: { !$0.localizedName.contains("Built-in") && !$0.localizedName.contains("Built‑in") }) { return ext }
+        return screens.first(where: { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }) ?? NSScreen.main
+    }
+
     func applicationDidFinishLaunching(_ note: Notification) {
         NSApp.setActivationPolicy(.regular)
         buildMenu()
@@ -121,8 +142,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         // open on the Space and screen the user is working on (also over a full-screen app such as the Claude window), never on another Space
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         if !window.setFrameUsingName("SPCFlowchartMain") { window.center() }
-        let here = NSScreen.screens.first(where: { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }) ?? NSScreen.main
-        if let vf = here?.visibleFrame, !window.frame.intersects(vf) || window.frame.intersection(vf).width < 200 {
+        let here = targetScreen()
+        if let vf = here?.visibleFrame, !vf.contains(NSPoint(x: window.frame.midX, y: window.frame.midY)) {
             var f = window.frame
             f.size.width = min(f.size.width, vf.width - 40); f.size.height = min(f.size.height, vf.height - 40)
             f.origin = NSPoint(x: vf.midX - f.width / 2, y: vf.midY - f.height / 2)

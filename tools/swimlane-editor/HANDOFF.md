@@ -142,3 +142,7 @@ Không sửa tay file `.html` đã dựng.
 ## 3.2.1 (cửa sổ luôn mở ở Space và màn hình đang dùng)
 - `main.swift`: `collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]` (mở ở Space hiện tại, kể cả khi Space đó là app toàn màn hình như cửa sổ Claude), và nếu khung đã lưu nằm ngoài màn hình có con trỏ thì căn lại giữa màn hình đó.
 - `build.sh --install`: chờ app cũ thoát hẳn, `pkill` nếu còn, rồi mới thay và mở lại, nên cài lại luôn thấy bản mới.
+
+## 3.2.2 (mở ra màn hình ngoài, nơi cửa sổ Claude chính nằm)
+- `main.swift` `targetScreen()`: chọn màn hình có cửa sổ Claude lớn nhất (qua `CGWindowListCopyWindowInfo`), nếu không thì màn hình không phải "Built-in", cuối cùng mới theo con trỏ. Nếu tâm khung đã lưu không nằm trong màn hình đó thì căn giữa lại ở đó.
+- Khung xem trong Claude (phụ): `/Users/a7xvn/Downloads/.claude/launch.json` có cấu hình `spc-flowchart` (cổng 8731) để mở trình sửa dạng trang web trong khung trình duyệt của Claude. Không nằm trong kho mã.
