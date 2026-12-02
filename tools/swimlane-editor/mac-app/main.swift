@@ -1,0 +1,462 @@
+// SPC Flowchart: a small macOS shell around the offline editor (editor.html in Resources).
+// It adds what a web page cannot do alone: native dialogs for alert, confirm and prompt, a save
+// panel for downloads, an open panel for the file input, a print panel for the archify page,
+// a menu bar with the usual shortcuts, and opening JSON files from Finder.
+import Cocoa
+import WebKit
+import UniformTypeIdentifiers
+
+// The template library is one JSON file shared with the MCP server:
+// ~/Library/Application Support/SPC Flowchart/library.json (or the path in SPC_FLOWCHART_LIBRARY).
+final class LibraryHandler: NSObject, WKScriptMessageHandlerWithReply {
+    static var fileURL: URL {
+        if let p = ProcessInfo.processInfo.environment["SPC_FLOWCHART_LIBRARY"], !p.isEmpty { return URL(fileURLWithPath: p) }
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
+        return base.appendingPathComponent("SPC Flowchart/library.json")
+    }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let d = message.body as? [String: Any], let op = d["op"] as? String else { replyHandler(nil, "bad message"); return }
+        let url = LibraryHandler.fileURL
+        if op == "read" {
+            replyHandler((try? String(contentsOf: url, encoding: .utf8)) ?? "", nil)
+        } else if op == "write", let text = d["text"] as? String {
+            do {
+                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try text.write(to: url, atomically: true, encoding: .utf8)
+                replyHandler("ok", nil)
+            } catch { replyHandler(nil, error.localizedDescription) }
+        } else if op == "path" {
+            replyHandler(url.path, nil)
+        } else { replyHandler(nil, "unknown op") }
+    }
+}
+
+// Open, save and watch real files for the editor: the page asks, this answers (WKScriptMessageHandlerWithReply).
+final class FileHandler: NSObject, WKScriptMessageHandlerWithReply {
+    var window: () -> NSWindow? = { nil }
+    private func mtime(_ url: URL) -> Double {
+        ((try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date)?.timeIntervalSince1970 ?? -1
+    }
+    private func entry(_ url: URL) -> [String: Any]? {
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        return ["path": url.path, "name": url.lastPathComponent, "text": text, "mtime": mtime(url)]
+    }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let d = message.body as? [String: Any], let op = d["op"] as? String else { replyHandler(nil, "bad message"); return }
+        switch op {
+        case "open":
+            let panel = NSOpenPanel()
+            panel.allowsMultipleSelection = true
+            panel.allowedContentTypes = [.json, .xml] + (UTType(filenameExtension: "drawio").map { [$0] } ?? [])
+            let done: (NSApplication.ModalResponse) -> Void = { r in replyHandler(r == .OK ? panel.urls.compactMap { self.entry($0) } : [], nil) }
+            if let w = window() { panel.beginSheetModal(for: w, completionHandler: done) } else { done(panel.runModal()) }
+        case "saveAs":
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = (d["name"] as? String) ?? "du-an.spcproj.json"
+            panel.allowedContentTypes = [.json]
+            panel.canCreateDirectories = true
+            let text = (d["text"] as? String) ?? ""
+            let done: (NSApplication.ModalResponse) -> Void = { r in
+                guard r == .OK, let url = panel.url else { replyHandler(nil, nil); return }
+                do { try text.write(to: url, atomically: true, encoding: .utf8); replyHandler(["path": url.path, "mtime": self.mtime(url)], nil) }
+                catch { replyHandler(nil, error.localizedDescription) }
+            }
+            if let w = window() { panel.beginSheetModal(for: w, completionHandler: done) } else { done(panel.runModal()) }
+        case "write":
+            guard let path = d["path"] as? String, let text = d["text"] as? String else { replyHandler(nil, "bad args"); return }
+            do { try text.write(to: URL(fileURLWithPath: path), atomically: true, encoding: .utf8); replyHandler(mtime(URL(fileURLWithPath: path)), nil) }
+            catch { replyHandler(nil, error.localizedDescription) }
+        case "read":
+            guard let path = d["path"] as? String else { replyHandler(nil, "bad args"); return }
+            replyHandler(entry(URL(fileURLWithPath: path)) ?? NSNull(), nil)
+        case "stat":
+            guard let path = d["path"] as? String else { replyHandler(nil, "bad args"); return }
+            replyHandler(mtime(URL(fileURLWithPath: path)), nil)
+        case "widen":   // side-by-side needs room: grow the window to at least 1500 pt, kept on screen
+            if let w = window(), let screen = w.screen ?? NSScreen.main {
+                var f = w.frame; let vis = screen.visibleFrame
+                f.size.width = min(max(f.width, 1500), vis.width)
+                f.origin.x = max(vis.minX, min(f.origin.x, vis.maxX - f.width))
+                w.setFrame(f, display: true, animate: true)
+            }
+            replyHandler("ok", nil)
+        case "reveal":
+            if let path = d["path"] as? String { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+            replyHandler("ok", nil)
+        default: replyHandler(nil, "unknown op")
+        }
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
+    var window: NSWindow!
+    var web: WKWebView!
+    var loaded = false
+    var queuedFiles: [URL] = []
+    var printers: [WKWebView] = []
+    var printDelegates: [PrintLoader] = []
+    var closing = false
+
+    /// Keep a window whole on one screen: a frame that straddles two displays, or is taller than its screen, loses its top (the toolbar) off-screen.
+    func clampToOneScreen(_ f: NSRect) -> NSRect {
+        let scr = NSScreen.screens.max(by: { $0.frame.intersection(f).width * $0.frame.intersection(f).height < $1.frame.intersection(f).width * $1.frame.intersection(f).height }) ?? NSScreen.main
+        guard let vf = scr?.visibleFrame else { return f }
+        var r = f
+        r.size.width = min(r.width, vf.width); r.size.height = min(r.height, vf.height)
+        r.origin.x = min(max(r.minX, vf.minX), vf.maxX - r.width)
+        r.origin.y = min(max(r.minY, vf.minY), vf.maxY - r.height)
+        return r
+    }
+
+    /// The green button fills the screen the window is on, never more.
+    func windowWillUseStandardFrame(_ window: NSWindow, defaultFrame: NSRect) -> NSRect {
+        return (window.screen ?? NSScreen.main)?.visibleFrame ?? defaultFrame
+    }
+
+    /// Snap beside the Claude Code window in front: same top and height, starting at its right edge and filling the rest of that screen.
+    func frameBesideClaude() -> NSRect? {
+        guard let primary = NSScreen.screens.first,
+              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return nil }
+        for w in list {   // front to back: the first Claude window is the one the user is working in
+            guard (w[kCGWindowLayer as String] as? Int) == 0, let owner = w[kCGWindowOwnerName as String] as? String, owner.contains("Claude"), owner != "SPC Flowchart",
+                  let b = w[kCGWindowBounds as String] as? [String: CGFloat], (b["Width"] ?? 0) > 250, (b["Height"] ?? 0) > 250 else { continue }
+            let r = NSRect(x: b["X"] ?? 0, y: primary.frame.height - (b["Y"] ?? 0) - (b["Height"] ?? 0), width: b["Width"] ?? 0, height: b["Height"] ?? 0)
+            guard let scr = NSScreen.screens.max(by: { $0.frame.intersection(r).width * $0.frame.intersection(r).height < $1.frame.intersection(r).width * $1.frame.intersection(r).height }),
+                  scr.frame.intersects(r) else { return nil }
+            let free = scr.visibleFrame.maxX - r.maxX
+            if free >= 520 { return NSRect(x: r.maxX, y: r.minY, width: free, height: r.height) }
+            return nil   // Claude fills the screen: fall back to the screen choice below
+        }
+        return nil
+    }
+
+    /// The screen to open on: where the biggest Claude window sits (the external monitor in the usual setup), else any non-built-in screen, else the pointer's screen.
+    func targetScreen() -> NSScreen? {
+        let screens = NSScreen.screens
+        if let primary = screens.first,
+           let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] {
+            var best: (area: CGFloat, rect: NSRect)? = nil
+            for w in list {
+                guard (w[kCGWindowLayer as String] as? Int) == 0, let owner = w[kCGWindowOwnerName as String] as? String, owner.contains("Claude"),
+                      owner != "SPC Flowchart", let b = w[kCGWindowBounds as String] as? [String: CGFloat] else { continue }
+                let r = NSRect(x: b["X"] ?? 0, y: primary.frame.height - (b["Y"] ?? 0) - (b["Height"] ?? 0), width: b["Width"] ?? 0, height: b["Height"] ?? 0)
+                if best == nil || r.width * r.height > best!.area { best = (r.width * r.height, r) }
+            }
+            if let r = best?.rect {
+                let pick = screens.max(by: { $0.frame.intersection(r).width * $0.frame.intersection(r).height < $1.frame.intersection(r).width * $1.frame.intersection(r).height })
+                if let pick = pick, pick.frame.intersects(r) { return pick }
+            }
+        }
+        if let ext = screens.first(where: { !$0.localizedName.contains("Built-in") && !$0.localizedName.contains("Built‑in") }) { return ext }
+        return screens.first(where: { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }) ?? NSScreen.main
+    }
+
+    func applicationDidFinishLaunching(_ note: Notification) {
+        NSApp.setActivationPolicy(.regular)
+        buildMenu()
+        let config = WKWebViewConfiguration()
+        config.userContentController.add(self, name: "spcPrint")
+        config.userContentController.addScriptMessageHandler(libraryHandler, contentWorld: .page, name: "spcLib")
+        fileHandler.window = { [weak self] in self?.window }
+        config.userContentController.addScriptMessageHandler(fileHandler, contentWorld: .page, name: "spcFile")
+        web = WKWebView(frame: .zero, configuration: config)
+        web.navigationDelegate = self
+        web.uiDelegate = self
+        web.setValue(false, forKey: "drawsBackground")
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1400, height: 880),
+                          styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                          backing: .buffered, defer: false)
+        window.title = "SPC Flowchart"
+        window.titlebarAppearsTransparent = true
+        window.delegate = self
+        window.contentView = web
+        window.minSize = NSSize(width: 360, height: 300)
+        window.setFrameAutosaveName("SPCFlowchartMain")
+        // open on the Space and screen the user is working on (also over a full-screen app such as the Claude window), never on another Space
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        if !window.setFrameUsingName("SPCFlowchartMain") { window.center() }
+        if let f = frameBesideClaude() { window.setFrame(f, display: false) }
+        else if let vf = targetScreen()?.visibleFrame, !vf.contains(NSPoint(x: window.frame.midX, y: window.frame.midY)) {
+            var f = window.frame
+            f.size.width = min(f.size.width, vf.width - 40); f.size.height = min(f.size.height, vf.height - 40)
+            f.origin = NSPoint(x: vf.midX - f.width / 2, y: vf.midY - f.height / 2)
+            window.setFrame(f, display: false)
+        }
+        window.setFrame(clampToOneScreen(window.frame), display: false)
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        if let url = Bundle.main.url(forResource: "editor", withExtension: "html") {
+            web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    // MARK: Asking before unsaved work is lost
+    func askIfDirty(_ done: @escaping (Bool) -> Void) {
+        web.evaluateJavaScript("window.spcDirty && window.spcDirty()") { [weak self] result, _ in
+            guard let self = self, (result as? Bool) == true else { done(true); return }
+            let alert = NSAlert()
+            alert.messageText = "Thoát mà chưa lưu?"
+            alert.informativeText = "Sơ đồ đang sửa chưa được xuất hoặc lưu. Thoát bây giờ sẽ mất các thay đổi."
+            alert.addButton(withTitle: "Ở lại")
+            alert.addButton(withTitle: "Thoát không lưu")
+            alert.beginSheetModal(for: self.window) { done($0 == .alertSecondButtonReturn) }
+        }
+    }
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if closing { return true }
+        askIfDirty { [weak self] ok in
+            guard ok, let self = self else { return }
+            self.closing = true
+            sender.close()
+        }
+        return false
+    }
+    func applicationShouldTerminate(_ app: NSApplication) -> NSApplication.TerminateReply {
+        if closing { return .terminateNow }
+        askIfDirty { [weak self] ok in
+            if ok { self?.closing = true }
+            NSApp.reply(toApplicationShouldTerminate: ok)
+        }
+        return .terminateLater
+    }
+    func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
+
+    // MARK: Opening files from Finder
+    func application(_ application: NSApplication, open urls: [URL]) {
+        if loaded { urls.forEach(openJSON) } else { queuedFiles += urls }
+    }
+    func openJSON(_ url: URL) {
+        guard let text = try? String(contentsOf: url, encoding: .utf8),
+              let name = try? JSONEncoder().encode(url.lastPathComponent),
+              let body = try? JSONEncoder().encode(text) else { return }
+        let path = (try? JSONEncoder().encode(url.path)).map { String(decoding: $0, as: UTF8.self) } ?? "null"
+        let js = "window.spcOpenJson(\(String(decoding: name, as: UTF8.self)), \(String(decoding: body, as: UTF8.self)), \(path))"
+        web.evaluateJavaScript(js, completionHandler: nil)
+    }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        loaded = true
+        queuedFiles.forEach(openJSON)
+        queuedFiles = []
+    }
+
+    // MARK: Navigation and downloads
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if action.shouldPerformDownload { decisionHandler(.download); return }
+        if let url = action.request.url, url.scheme == "http" || url.scheme == "https" {
+            NSWorkspace.shared.open(url)
+            decisionHandler(.cancel); return
+        }
+        decisionHandler(.allow)
+    }
+    func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        decisionHandler(response.canShowMIMEType ? .allow : .download)
+    }
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
+
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = suggestedFilename
+        panel.canCreateDirectories = true
+        panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+        panel.beginSheetModal(for: window) { result in
+            if result == .OK, let url = panel.url {
+                try? FileManager.default.removeItem(at: url)
+                completionHandler(url)
+            } else { completionHandler(nil) }
+        }
+    }
+    func downloadDidFinish(_ download: WKDownload) {
+        web.evaluateJavaScript("say('Đã lưu tệp')", completionHandler: nil)
+    }
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        let message = (error as NSError).code == NSUserCancelledError ? "" : "Không lưu được tệp: \(error.localizedDescription)"
+        if !message.isEmpty, let data = try? JSONEncoder().encode(message) {
+            web.evaluateJavaScript("say(\(String(decoding: data, as: UTF8.self)), true)", completionHandler: nil)
+        }
+    }
+
+    // MARK: Native dialogs for alert, confirm, prompt and the file input
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        let alert = NSAlert(); alert.messageText = message; alert.addButton(withTitle: "OK")
+        alert.beginSheetModal(for: window) { _ in completionHandler() }
+    }
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        let alert = NSAlert(); alert.messageText = message
+        alert.addButton(withTitle: "OK"); alert.addButton(withTitle: "Hủy")
+        alert.beginSheetModal(for: window) { completionHandler($0 == .alertFirstButtonReturn) }
+    }
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
+        let alert = NSAlert(); alert.messageText = prompt
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
+        field.stringValue = defaultText ?? ""
+        alert.accessoryView = field
+        alert.addButton(withTitle: "OK"); alert.addButton(withTitle: "Hủy")
+        alert.window.initialFirstResponder = field
+        alert.beginSheetModal(for: window) { completionHandler($0 == .alertFirstButtonReturn ? field.stringValue : nil) }
+    }
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.allowedContentTypes = [.json, .xml] + (UTType(filenameExtension: "drawio").map { [$0] } ?? [])
+        panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
+    }
+
+    let libraryHandler = LibraryHandler()
+    let fileHandler = FileHandler()
+
+    // MARK: Printing the archify page
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "spcPrint" else { return }
+        // The page sends either the HTML alone (landscape, default paper) or {html, paperW, paperH, landscape} with the paper in millimetres.
+        var html = ""
+        var paper: NSSize? = nil
+        var landscape = true
+        if let s = message.body as? String { html = s }
+        else if let d = message.body as? [String: Any] {
+            html = (d["html"] as? String) ?? ""
+            if let w = (d["paperW"] as? NSNumber)?.doubleValue, let h = (d["paperH"] as? NSNumber)?.doubleValue, w > 0, h > 0 {
+                paper = NSSize(width: w * 72.0 / 25.4, height: h * 72.0 / 25.4)
+            }
+            if let l = d["landscape"] as? Bool { landscape = l }
+        }
+        if html.isEmpty { return }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("spc-flowchart-print-\(UUID().uuidString).html")
+        do { try html.write(to: file, atomically: true, encoding: .utf8) } catch { return }
+        let printer = WKWebView(frame: NSRect(x: 0, y: 0, width: 1100, height: 780))
+        let loader = PrintLoader(file: file) { [weak self] view in
+            guard let self = self else { return }
+            let info = (NSPrintInfo.shared.copy() as? NSPrintInfo) ?? NSPrintInfo.shared
+            if let paper = paper { info.paperSize = paper }
+            info.orientation = landscape ? .landscape : .portrait
+            if paper != nil { info.topMargin = 0; info.bottomMargin = 0; info.leftMargin = 0; info.rightMargin = 0 }   // the page's own @page margin applies
+            info.isHorizontallyCentered = true
+            info.horizontalPagination = .fit
+            info.verticalPagination = .automatic
+            let op = view.printOperation(with: info)
+            op.view?.frame = NSRect(x: 0, y: 0, width: 1100, height: 780)
+            op.showsPrintPanel = true
+            op.showsProgressPanel = true
+            op.runModal(for: self.window, delegate: nil, didRun: nil, contextInfo: nil)
+            self.printers.removeAll { $0 === view }
+            self.printDelegates.removeAll { $0.file == file }
+            try? FileManager.default.removeItem(at: file)
+        }
+        printer.navigationDelegate = loader
+        printers.append(printer)
+        printDelegates.append(loader)
+        printer.loadFileURL(file, allowingReadAccessTo: file.deletingLastPathComponent())
+    }
+
+    // MARK: Menu bar
+    func js(_ code: String) { web.evaluateJavaScript(code, completionHandler: nil) }
+    @objc func openFile(_ s: Any?) { js("window.spcOpenFiles ? spcOpenFiles() : document.getElementById('bLoad').click()") }
+    @objc func saveFile(_ s: Any?) { js("window.spcSave && spcSave()") }
+    @objc func saveFileAs(_ s: Any?) { js("window.spcSaveAs && spcSaveAs()") }
+    @objc func toggleSide(_ s: Any?) { js("window.spcToggleSide && spcToggleSide()") }
+    @objc func togglePal(_ s: Any?) { js("var h=document.getElementById('start'); if (h && !h.hidden && window.spcToggleHome) spcToggleHome(); else if (window.spcTogglePal) spcTogglePal()") }
+    @objc func goHome(_ s: Any?) { js("window.spcHome && spcHome()") }
+    @objc func saveJSON(_ s: Any?) { js("document.getElementById('bJson').click()") }
+    @objc func printPage(_ s: Any?) { js("document.getElementById('bPdf').click()") }
+    @objc func zoomIn(_ s: Any?) { web.pageZoom = min(web.pageZoom + 0.1, 2.0) }
+    @objc func zoomOut(_ s: Any?) { web.pageZoom = max(web.pageZoom - 0.1, 0.6) }
+    @objc func zoomReset(_ s: Any?) { web.pageZoom = 1.0 }
+    @objc func openRepo(_ s: Any?) { if let u = URL(string: "https://github.com/giangtransunprime/SPC_archify") { NSWorkspace.shared.open(u) } }
+
+    // Editing commands go to a text field when one has focus, and otherwise to the editor's own
+    // shortcuts (copy, paste and undo of tables and steps), which listen for keydown.
+    @objc func edit(_ sender: NSMenuItem) {
+        guard let name = sender.representedObject as? String else { return }
+        let probe = "(function(){var a=document.activeElement;while(a&&a.tagName==='IFRAME'&&a.contentDocument)a=a.contentDocument.activeElement;var t=a&&a.tagName;return t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!!(a&&a.isContentEditable);})()"
+        web.evaluateJavaScript(probe) { [weak self] result, _ in
+            guard let self = self else { return }
+            if (result as? Bool) == true {
+                NSApp.sendAction(Selector(name + ":"), to: nil, from: nil)
+            } else {
+                let keys = ["cut": "x", "copy": "c", "paste": "v", "selectAll": "a", "undo": "z", "redo": "z"]
+                let shift = name == "redo" ? "true" : "false"
+                self.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'\(keys[name] ?? "")',metaKey:true,shiftKey:\(shift),bubbles:true,cancelable:true}))")
+            }
+        }
+    }
+
+    func buildMenu() {
+        let main = NSMenu()
+        func add(_ menu: NSMenu, _ title: String, _ action: Selector?, _ key: String = "", mods: NSEvent.ModifierFlags = .command, target: AnyObject? = nil, rep: String? = nil) {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+            item.keyEquivalentModifierMask = mods
+            if let target = target { item.target = target }
+            item.representedObject = rep
+            menu.addItem(item)
+        }
+        func submenu(_ title: String, _ build: (NSMenu) -> Void) {
+            let item = NSMenuItem(); main.addItem(item)
+            let menu = NSMenu(title: title); build(menu); item.submenu = menu
+        }
+        submenu("SPC Flowchart") { m in
+            add(m, "Giới thiệu SPC Flowchart", #selector(NSApplication.orderFrontStandardAboutPanel(_:)))
+            m.addItem(.separator())
+            add(m, "Ẩn SPC Flowchart", #selector(NSApplication.hide(_:)), "h")
+            add(m, "Ẩn các ứng dụng khác", #selector(NSApplication.hideOtherApplications(_:)), "h", mods: [.command, .option])
+            m.addItem(.separator())
+            add(m, "Thoát SPC Flowchart", #selector(NSApplication.terminate(_:)), "q")
+        }
+        submenu("Tệp") { m in
+            add(m, "Trang chủ", #selector(goHome(_:)), "h", mods: [.command, .shift], target: self)
+            m.addItem(.separator())
+            add(m, "Mở…", #selector(openFile(_:)), "o", target: self)
+            add(m, "Lưu", #selector(saveFile(_:)), "s", target: self)
+            add(m, "Lưu thành…", #selector(saveFileAs(_:)), "s", mods: [.command, .shift], target: self)
+            add(m, "Xuất JSON", #selector(saveJSON(_:)), "", target: self)
+            m.addItem(.separator())
+            add(m, "In hoặc lưu PDF…", #selector(printPage(_:)), "p", target: self)
+            m.addItem(.separator())
+            add(m, "Đóng cửa sổ", #selector(NSWindow.performClose(_:)), "w")
+        }
+        submenu("Chỉnh sửa") { m in
+            add(m, "Hoàn tác", #selector(edit(_:)), "z", target: self, rep: "undo")
+            add(m, "Làm lại", #selector(edit(_:)), "z", mods: [.command, .shift], target: self, rep: "redo")
+            m.addItem(.separator())
+            add(m, "Cắt", #selector(edit(_:)), "x", target: self, rep: "cut")
+            add(m, "Sao chép", #selector(edit(_:)), "c", target: self, rep: "copy")
+            add(m, "Dán", #selector(edit(_:)), "v", target: self, rep: "paste")
+            add(m, "Chọn tất cả", #selector(edit(_:)), "a", target: self, rep: "selectAll")
+        }
+        submenu("Hiển thị") { m in
+            add(m, "Ẩn hoặc hiện bảng thuộc tính", #selector(toggleSide(_:)), "i", mods: [.command, .option], target: self)
+            add(m, "Ẩn hoặc hiện bảng hình hoặc thanh bên", #selector(togglePal(_:)), "p", mods: [.command, .option], target: self)
+            m.addItem(.separator())
+            add(m, "Phóng to giao diện", #selector(zoomIn(_:)), "+", target: self)
+            add(m, "Thu nhỏ giao diện", #selector(zoomOut(_:)), "-", target: self)
+            add(m, "Cỡ thật", #selector(zoomReset(_:)), "0", target: self)
+            m.addItem(.separator())
+            add(m, "Vào chế độ toàn màn hình", #selector(NSWindow.toggleFullScreen(_:)), "f", mods: [.command, .control])
+        }
+        submenu("Cửa sổ") { m in
+            add(m, "Thu nhỏ", #selector(NSWindow.performMiniaturize(_:)), "m")
+            add(m, "Phóng to", #selector(NSWindow.performZoom(_:)))
+            NSApp.windowsMenu = m
+        }
+        submenu("Trợ giúp") { m in
+            add(m, "Mã nguồn trên GitHub", #selector(openRepo(_:)), target: self)
+        }
+        NSApp.mainMenu = main
+    }
+}
+
+// Loads the page to print into an off-screen web view, waits a moment for layout, then hands it over.
+final class PrintLoader: NSObject, WKNavigationDelegate {
+    let file: URL
+    let done: (WKWebView) -> Void
+    init(file: URL, done: @escaping (WKWebView) -> Void) { self.file = file; self.done = done }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [done] in done(webView) }
+    }
+}
+
+let app = NSApplication.shared
+let delegate = AppDelegate()
+app.delegate = delegate
+app.run()

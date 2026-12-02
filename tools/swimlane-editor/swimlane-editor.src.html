@@ -3,64 +3,267 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Swimlane Editor</title>
+<title>SPC Flowchart</title>
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--line:#d5d9e0;--text:#1d2430;--muted:#667085;--accent:#2563eb}
-@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--line:#323b49;--text:#e6eaf0;--muted:#97a3b6;--accent:#6ea0ff}}
+/* SPC Flowchart: macOS-like look. Translucent toolbar and inspector, system blue, rounded controls, light and dark. */
+:root{--bg:#ececf0;--panel:#ffffff;--glass:rgba(255,255,255,.72);--line:rgba(60,60,67,.16);--fill:rgba(118,118,128,.12);--text:#1d1d1f;--muted:#6e6e73;--accent:#007aff;--accent-soft:rgba(0,122,255,.14);--danger:#d92d20;--shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--panel:#2c2c2e;--glass:rgba(44,44,46,.72);--line:rgba(235,235,245,.16);--fill:rgba(118,118,128,.26);--text:#f5f5f7;--muted:#a1a1a6;--accent:#0a84ff;--accent-soft:rgba(10,132,255,.22);--danger:#ff6961;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.app{display:grid;grid-template-rows:auto 1fr;height:100vh}
-.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
-.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);height:100vh}
+.bar .tabs{display:none!important}
+.projbar{display:flex;align-items:center;gap:8px;padding:5px 14px;background:var(--glass);border-bottom:1px solid var(--line);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);min-width:0}
+.projbar input#pName{width:170px;font-weight:650;border:1px solid transparent;background:transparent;border-radius:7px;padding:4px 8px;color:var(--text)}.projbar input#pName:hover,.projbar input#pName:focus{border-color:var(--line);background:var(--panel)}
+#docTabs{display:flex;gap:2px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}#docTabs::-webkit-scrollbar{display:none}
+.dtab{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:9px 9px 0 0;color:var(--muted);cursor:pointer;white-space:nowrap;border:1px solid transparent;border-bottom:0;max-width:220px}.dtab:hover{background:var(--fill)}
+.dtab.on{background:var(--panel);color:var(--text);border-color:var(--line);font-weight:600}.dtab.over{outline:2px dashed var(--accent)}.dtab i{font-style:normal;font-size:13px}.dtab .dt{overflow:hidden;text-overflow:ellipsis}
+.dtab .dx{border:0;background:transparent;box-shadow:none;padding:0 5px;border-radius:5px;color:var(--muted);font-size:15px;line-height:1}.dtab .dx:hover{background:var(--fill);color:var(--danger)}
+.addmenu{position:fixed;z-index:120;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:4px;display:grid;min-width:170px}.addmenu button{text-align:left;border:0;background:transparent;box-shadow:none;padding:7px 10px;border-radius:7px}.addmenu button:hover{background:var(--accent-soft)}
+.tcats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tcats label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.lbar{display:flex;gap:8px;margin-bottom:10px}.lbar input[type=text],.lbar input#lSearch{flex:1}.lbody{display:grid;grid-template-columns:240px 1fr;gap:12px;min-height:46vh;max-height:60vh}
+.ltree{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:auto;padding:6px}.ltools{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.tn{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer}.tn:hover{background:var(--fill)}.tn.on{background:var(--accent-soft);font-weight:600}.tn small{color:var(--muted)}
+.lcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-content:start;overflow:auto}
+.tcard{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:12px;display:grid;gap:5px;align-content:start}.tcard .tt{display:flex;justify-content:space-between;gap:8px}.tcard .tp{font-size:11.5px;color:var(--accent)}.tcard .tnote{font-size:12px;color:var(--muted)}.tcard .tm{font-size:11px;color:var(--muted)}.tcard .tact{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.tcard .tact button{padding:4px 9px;font-size:12px}
+.fbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:rgba(255,159,10,.16);border-bottom:1px solid var(--line);font-size:13px}.fbar[hidden]{display:flex!important;height:0;padding:0;overflow:hidden;border:0}.fbar span:last-child{display:flex;gap:8px;flex-shrink:0}
+body.split .app{width:50vw;overflow:hidden}#splitFrame{position:fixed;right:0;top:0;width:50vw;height:100vh;border:0;border-left:1px solid var(--line);background:var(--bg);z-index:30}
+#splitCtl{position:fixed;left:50vw;top:50%;transform:translate(-50%,-50%);z-index:40;display:flex;flex-direction:column;gap:8px}#splitCtl[hidden]{display:none}#splitCtl button{width:32px;height:32px;border-radius:50%;padding:0;font-size:15px;line-height:1;box-shadow:var(--shadow);background:var(--panel)}
+body.embed #pHome,body.embed #bStart{display:none}
+body.split .main,body.embed .main{grid-template-columns:minmax(0,1fr) min(var(--side-w),270px)}body.split .bar,body.embed .bar{padding:7px 10px}
+.start.home{display:block;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;z-index:100}.start.home[hidden]{display:none}
+.start.home .startbox{width:100vw;max-width:none;height:100vh;max-height:none;border-radius:0;box-shadow:none;border:0;padding:0;background:var(--bg);overflow:hidden;-webkit-backdrop-filter:none;backdrop-filter:none}.start.home .startbrand,.start.home .startx{display:none}
+.ic{flex:none;vertical-align:-.15em}
+body.side-off .main{grid-template-columns:minmax(0,1fr) 0}body.side-off .side{display:none}
+body.pal-off #freeStage{grid-template-columns:0 minmax(0,1fr)}body.pal-off .freepal{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}
+body.hs-off .hm{grid-template-columns:0 minmax(0,1fr)}body.hs-off .hs{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}body.hs-off #rzHs{display:none}
+.rz{position:absolute;top:0;bottom:0;width:9px;cursor:col-resize;z-index:25;touch-action:none}.rz:before{content:"";position:absolute;left:4px;top:0;bottom:0;width:1px;background:transparent;transition:background .12s}.rz:hover:before,.rz.drag:before{background:var(--accent);width:2px;left:3.5px}
+.ibtn{width:30px;padding:0;display:inline-grid;place-items:center;font-size:16px}.ibtn .ic{font-size:16px}
+body.side-off #pSideT,body.pal-off #pPal{background:var(--accent-soft);color:var(--accent)}#pPal[hidden]{display:none}
+.hbtn{width:30px;height:30px;padding:0;display:inline-grid;place-items:center;font-size:17px}.hh .lead{display:flex;align-items:center;gap:10px;min-width:0}
+.hm{display:grid;grid-template-columns:var(--hs-w) minmax(0,1fr);height:100vh;position:relative}
+.hs{background:var(--glass);border-right:1px solid var(--line);padding:18px 10px;overflow:auto}
+.hbrand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px;padding:0 10px 18px}.hbrand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(145deg,#5ac8fa,#5856d6);display:block}
+.hnav{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;cursor:pointer;color:var(--text);font-size:13.5px;margin-bottom:2px}.hnav .ic{font-size:17px;color:var(--muted)}.hnav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hnav:hover{background:var(--fill)}.hnav.on{background:var(--accent-soft);color:var(--accent);font-weight:600}.hnav.on .ic{color:var(--accent)}.hnav .dotc{font-size:9px;color:#34c759}
+.hsec{margin:20px 10px 6px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.hmain{display:flex;flex-direction:column;min-width:0;height:100vh;position:relative}
+.hh{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 32px 14px}.hh h1{margin:0;font-size:26px;font-weight:650;letter-spacing:-.01em;line-height:1.15}
+.hact{display:flex;gap:8px;align-items:center}.hsearch{display:flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:8px;background:var(--fill);width:210px;color:var(--muted)}.hsearch input{border:0;background:transparent;outline:0;width:100%;font:inherit;font-size:13px;color:var(--text);box-shadow:none;padding:0;height:auto}
+.hgrid{flex:1;overflow:auto;padding:10px 32px 96px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 22px;align-content:start}
+.hc{min-width:0}.ht{position:relative;height:136px;border-radius:12px;background:var(--panel);border:1px solid var(--line);padding:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05);color:var(--muted);font-size:34px}
+.hc.sel .ht{outline:3px solid var(--accent);outline-offset:1px}.hc:hover .ht{border-color:var(--border-strong,var(--line))}
+.hck{position:absolute;left:9px;top:9px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;opacity:0;color:#fff;padding:0;font-size:13px;box-shadow:none}.hc:hover .hck,.hc.sel .hck{opacity:1}.hc.sel .hck{background:var(--accent);border-color:var(--accent)}
+.hmore{position:absolute;right:8px;top:8px;border:0;background:var(--glass);width:26px;height:26px;border-radius:7px;opacity:0;padding:0;font-size:16px;color:var(--text);box-shadow:none;display:grid;place-items:center}.hc:hover .hmore{opacity:1}
+.hn{margin:12px 2px 0;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px}.hn .pinc{color:var(--accent);margin-right:6px;font-size:12px}
+.hmt{margin:3px 2px 0;color:var(--muted);font-size:12px;line-height:16px}
+.hf{display:flex;justify-content:space-between;align-items:center;margin:7px 2px 0;font-size:12px;gap:8px;line-height:16px}
+.hst{display:inline-flex;align-items:center;gap:6px;color:var(--muted);min-width:0;white-space:nowrap}.hst i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}.hst.ok{color:#248a3d}.hst.warn{color:#c93400}
+.hv{border:0;background:transparent;box-shadow:none;color:var(--accent);padding:0;height:auto;font-size:12px;white-space:nowrap}
+.hcap{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 8px 6px 18px;box-shadow:var(--shadow);font-size:13px}.hcap[hidden]{display:none}.hcap button{border-radius:99px}
+.hempty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:72px 0;text-align:center;color:var(--muted)}.hempty b{color:var(--text);font-size:15px}
+.sv .svrow{display:grid;grid-template-columns:64px 1fr;gap:8px;margin:0 0 4px;font-size:13px;align-items:baseline}.svl{color:var(--muted);font-size:12px}.svv{word-break:break-all}.sv label.svl{display:block;margin:14px 0 6px}.sv input[type=text]{width:100%}.svck{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px}.svnote{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 0 0}
+.cmphead{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-weight:600}.cgs{max-height:56vh;overflow:auto}
+.cg{margin:0 0 14px}.cgt{font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px;margin-bottom:4px}.cl{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:3px 0;font-size:13px;line-height:1.4}.cl b{text-align:center;font-weight:700}.cl em{font-style:normal;color:var(--muted);font-size:11.5px}.cl.ad b{color:#248a3d}.cl.rm b{color:#d92d20}.cl.md b{color:#c93400}.cl.none{color:var(--muted);display:block}
+.vbhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px}.vbt{font-size:17px;font-weight:650}.vbs{font-size:12px;color:var(--muted);margin-top:2px}
+.seg3{display:flex;gap:2px;padding:2px;background:var(--fill);border-radius:8px}.seg3 button{border:0;background:transparent;box-shadow:none;height:26px;padding:0 14px;border-radius:6px;color:var(--muted)}.seg3 button.on{background:var(--panel);color:var(--text);box-shadow:0 0 0 .5px var(--line),0 1px 2px rgba(0,0,0,.08)}.seg3 button:disabled{opacity:.4}
+.vbmain{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;min-height:380px}.vbl{min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chipb{height:26px;padding:0 12px;border-radius:99px}.chipb.on{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.vbprev{height:290px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px}.vbchg{margin-top:12px}.vbchg.small{max-height:120px;overflow:auto}
+.vbrail{border-left:1.5px solid var(--line);padding:2px 0 0 20px;overflow:auto;max-height:440px;margin-left:4px}
+.rv{position:relative;padding:0 0 15px 0;cursor:pointer;color:var(--muted);font-size:13px;line-height:1.35}.rv:before{content:"";position:absolute;left:-26px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--panel);border:1.5px solid var(--border-strong,var(--line))}.rv.on{color:var(--text);font-weight:600}.rv.on:before{background:var(--accent);border-color:var(--accent)}.rv small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:1px}.rv .ic{font-size:12px;color:var(--accent)}
+.vbfoot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.vbfoot .svnote{margin:0}.vbacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.relbox .startbox{padding:22px 24px}.rlist{display:grid;gap:10px;max-height:46vh;overflow:auto;margin-bottom:14px}.relrow{display:block!important;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}.relrow.hot{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.rl1{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);gap:10px;align-items:center}.rend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.relrow select,.rnew select{width:100%;min-width:0;height:30px}.rl2{display:flex;gap:12px;align-items:flex-end;margin-top:8px;flex-wrap:wrap}.rl2 label{display:grid;gap:3px;font-size:11.5px;color:var(--muted)}.rl2 input[type=color]{width:46px;height:30px;padding:2px}.rl2 button{height:30px}.rnew{border-top:1px solid var(--line);padding-top:12px}.rnew b{display:block;margin-bottom:8px;font-size:13px}
+.erdinp{position:absolute;z-index:30;box-sizing:border-box;border:2px solid #007aff;border-radius:5px;padding:0 6px;background:#fff;color:#1d1d1f;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;outline:0}
+.erow{display:grid;grid-template-columns:48px minmax(0,1fr) 24px 24px 24px;gap:4px 4px;margin-bottom:8px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}.erow .eddet{grid-column:1 / -1;font-size:11.5px}.erow .eddet summary{cursor:pointer;color:var(--muted);padding:2px 0}.erow .eddet input,.erow .eddet select{margin-top:4px;height:26px;font-size:11.5px}.lgrow{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:11.5px}.lgrow:hover{background:var(--line)}.lgrow.on{outline:2px solid #007aff}.lgrow.off{opacity:.45}.lgrow i{flex:none;width:16px;height:4px;border-radius:2px}.lgrow span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.lgrow b{color:var(--muted);font-weight:600}.lgrow button{border:0;background:none;cursor:pointer;padding:0 2px}.erow [data-rf=type]{grid-column:2 / -1;height:26px;font-size:11.5px;color:var(--muted)}.erow input,.erow select{width:100%;min-width:0;padding:4px 6px;font-size:12px;height:28px}.erow button{padding:0;height:26px;width:24px;font-size:12px}.erow button:disabled{opacity:.35}
+.palhead{display:flex;gap:6px;align-items:center;margin-bottom:6px}.palhead input{margin:0!important;flex:1;min-width:0}.palhead .ibtn{width:30px;height:30px;flex:none}
+.palcfg{padding:8px;min-width:210px}.palcfg .pch{font-size:11.5px;color:var(--muted);padding:2px 6px 6px}.palcfg .pci{display:flex;align-items:center;gap:8px;padding:5px 6px;font-size:13px;border-radius:6px;cursor:pointer}.palcfg .pci:hover{background:var(--fill)}.palcfg .pcf{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}.palcfg .pcf button{font-size:11.5px;height:26px}
+.dtitle{margin:0 0 12px;font-size:17px}.vbar{display:flex;gap:8px;margin-bottom:10px}.vbar input{flex:1}.vlist{display:grid;gap:6px;max-height:48vh;overflow:auto}
+.vrow,.rrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}.vrow small,.rrow small{display:block;color:var(--muted);font-size:11.5px}.vtag{font-size:10.5px;background:var(--fill);padding:1px 6px;border-radius:99px;color:var(--muted)}.rrow{cursor:pointer}.rrow:hover{border-color:var(--accent)}.recent{display:grid;gap:6px}
+.dangerb:hover,.rdel:hover{color:var(--danger)}.xgrid{display:grid;gap:12px}.xgrid label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.xgrid select,.xgrid input[type=number]{font:inherit}.xcol{display:grid;gap:4px}.xl{font-size:12px;color:var(--muted)}.xsel{display:flex;gap:6px}.mini{padding:3px 9px;font-size:11.5px}
+.xrow{display:flex!important;flex-direction:row!important;align-items:center;gap:7px!important;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)!important;font-size:13px!important}.xrow small{margin-left:auto;color:var(--muted)}.xrow.off{opacity:.4}
+.xopts{display:grid;gap:8px}.xopts input[type=number]{width:80px}.xfoot{display:flex;justify-content:flex-end;margin-top:12px}.primary{background:var(--accent)!important;color:#fff!important;border-color:transparent!important}
+
+.bar{display:flex;flex-wrap:wrap;gap:6px 6px;align-items:center;padding:9px 14px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--line);position:relative;z-index:20}
+.bar .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+.mnu{display:inline-block}.mnu>.mbtn{font-weight:550}.mnu.open>.mbtn{background:var(--accent-soft);border-color:transparent}
+.pop{display:none;position:fixed;z-index:500;min-width:210px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:5px;flex-direction:column;gap:1px}
+.pop.show{display:flex}
+.pop button{width:100%;text-align:left;border:0;background:none;box-shadow:none;border-radius:6px;padding:7px 10px;white-space:nowrap}
+.pop button:hover{background:var(--accent-soft)}
+.pop label{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:6px;white-space:nowrap;color:var(--text)}
+.pop label:hover{background:var(--accent-soft)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px;letter-spacing:-.01em;margin-right:6px}
+.brand i{width:24px;height:24px;border-radius:7px;background:linear-gradient(145deg,#5ac8fa,#007aff 55%,#5856d6);box-shadow:0 1px 3px rgba(0,122,255,.45);display:grid;place-items:center}
+.brand i:after{content:"";width:10px;height:10px;border:2px solid #fff;border-radius:3px;border-top-color:transparent;border-left-color:transparent;transform:rotate(45deg) translate(-1px,-1px)}
+@media (max-width:1180px){.brand{font-size:0;gap:0}.bar .sep{margin:0 1px}.bar{gap:5px 5px;padding:8px 10px}}
+.tabs{display:inline-flex!important;gap:0!important;padding:2px;background:var(--fill);border-radius:9px}
+.tabs button{border:0;background:transparent;box-shadow:none;border-radius:7px;padding:4px 16px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tabs button:hover{color:var(--text)}
 button,select,input,textarea{font:inherit;color:var(--text)}
-button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
-button:hover{border-color:var(--accent)}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 11px;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.05);transition:background .12s,border-color .12s,transform .06s}
+button:hover{background:var(--accent-soft);border-color:transparent}
+button:active{transform:scale(.97)}
 button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-button:disabled{opacity:.4;cursor:default}
-.main{display:grid;grid-template-columns:1fr 290px;min-height:0}
-.stage{position:relative;min-height:0;background:#0b0f14}
+button:disabled{opacity:.38;cursor:default;background:var(--panel)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.bar label{display:inline-flex;gap:5px;align-items:center;color:var(--muted);padding:0 4px}
+.bar input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.bar select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+.right{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap}
+.right button#bPage,.right button#bCombo{background:var(--accent);border-color:var(--accent);color:#fff}
+.right button#bPage:hover,.right button#bCombo:hover{filter:brightness(1.08)}
+:root{--side-w:310px;--pal-w:206px;--hs-w:216px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) var(--side-w);min-height:0;gap:0;position:relative}
+.stage{position:relative;min-height:0;margin:12px 0 12px 12px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:var(--shadow);border:1px solid var(--line)}
 .stage iframe{width:100%;height:100%;border:0;display:block;background:#fff}
-.side{border-left:1px solid var(--line);background:var(--panel);padding:12px;overflow:auto}
-.side h3{margin:0 0 8px;font-size:13px}
-.side label{display:block;margin:8px 0 3px;color:var(--muted);font-size:12px}
-.side input,.side textarea,.side select{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.side{margin:12px;border-radius:14px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border:1px solid var(--line);box-shadow:var(--shadow);padding:14px 14px 18px;overflow:auto}
+.side h3{margin:0 0 8px;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.side label{display:block;margin:10px 0 4px;color:var(--muted);font-size:11.5px;font-weight:500}
+.side input,.side textarea,.side select{width:100%;padding:6px 9px;border:1px solid transparent;border-radius:8px;background:var(--fill)}
+.side input[type=checkbox]{width:auto;accent-color:var(--accent)}
 .side textarea{min-height:90px;resize:vertical}
-.row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.hint{color:var(--muted);font-size:12px;margin-top:12px}.hint b{color:var(--text)}
-.err{color:#d92d20}
-.descbox{position:absolute;z-index:5;font:13px/1.4 system-ui,sans-serif;padding:4px 6px;border:2px solid var(--accent);border-radius:6px;background:var(--panel);color:var(--text);resize:none}
+.side a{color:var(--accent);text-decoration:none}.side a:hover{text-decoration:underline}
+.side code{background:var(--fill);border-radius:4px;padding:0 4px}
+.row{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:12px;margin-top:12px}.hint b{color:var(--text);font-weight:600}
+.err{color:var(--danger)}
+.descbox{position:absolute;z-index:5;font:13px/1.4 -apple-system,system-ui,sans-serif;padding:5px 8px;border:2px solid var(--accent);border-radius:8px;background:var(--panel);color:var(--text);resize:none;box-shadow:var(--shadow)}
+[hidden]{display:none!important}
+#erdStage{position:absolute;inset:0}
+#erdSvg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+#msg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;max-width:min(86%,720px);margin:0;padding:8px 16px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--text);font-size:12.5px;pointer-events:none}
+#msg:empty{display:none}
+#msg.err{color:var(--danger)}
+body.in-app .bar{padding-top:8px}
+#freeStage{position:absolute;inset:0;display:grid;grid-template-columns:var(--pal-w) minmax(0,1fr);background:#fff}
+.freepal{border-right:1px solid var(--line);background:var(--bg);overflow:auto;padding:10px 8px 14px}
+.freepal input{width:100%;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:var(--fill);margin-bottom:6px}
+.palh{font-weight:650;font-size:12px;margin:10px 4px 6px;color:var(--text)}
+.palg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pali svg{width:100%;height:34px}
+.pali{padding:3px;border-radius:8px;background:#fff;border:1px solid transparent;box-shadow:none;display:grid;place-items:center;cursor:grab}
+.pali:hover{border-color:var(--accent);background:var(--accent-soft)}
+#freeCanvas{position:relative;overflow:hidden;background:#fff}
+.startver{margin:14px 0 0;text-align:center;font-size:11px;color:var(--muted,#8e8e93)}
+.lypanel{margin-top:14px;border-top:1px solid var(--line,#e5e5ea);padding-top:8px}.lyrow{display:flex;align-items:center;gap:4px;padding:2px 4px;border-radius:7px}.lyrow.on{background:rgba(0,122,255,.12)}.lyb{border:0;background:transparent;box-shadow:none;padding:2px 4px;font-size:13px;cursor:pointer}.lyn{flex:1;cursor:pointer;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#freeSvg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#freeCanvas .freepages{position:absolute;left:10px;bottom:10px;z-index:6;display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.pgtab{border:0;background:transparent;box-shadow:none;border-radius:8px;padding:3px 10px;color:var(--muted);font-weight:600}
+.pgtab.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.swrow{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.sw{width:20px;height:20px;padding:0;border-radius:6px;border:1px solid var(--line);box-shadow:none}
+.swrow input[type=color]{width:26px!important;height:22px;padding:0;border:0;background:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.start{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.startbox{position:relative;width:min(860px,94vw);max-height:92vh;overflow:auto;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.28);padding:28px 30px 30px}
+.startx{position:absolute;right:16px;top:14px;border-radius:50%;width:28px;height:28px;padding:0;color:var(--muted)}
+.startbrand{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.startbrand i{width:52px;height:52px;border-radius:14px;background:linear-gradient(145deg,#5ac8fa,#007aff 55%,#5856d6);box-shadow:0 4px 12px rgba(0,122,255,.4)}
+.startbrand h1{margin:0;font-size:24px;letter-spacing:-.02em}.startbrand p{margin:2px 0 0;color:var(--muted)}
+.sgroup{font-weight:650;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:20px 2px 10px}
+.scards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.scard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
+.scard:hover{transform:translateY(-2px);background:var(--panel);border-color:var(--accent)}
+.scard:disabled{opacity:.45;transform:none;cursor:default;border-color:var(--line)}
+.scard b{font-size:14px}.scard small{color:var(--muted);font-size:12px;line-height:1.35}
+.sicon{width:38px;height:38px;border-radius:11px;color:#fff;display:grid;place-items:center;font-size:20px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+/* narrow windows: side panels fold away on their own so the canvas keeps the room (the toggles still work above this width) */
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr) 0!important}.side,#rzSide{display:none}#freeStage{grid-template-columns:0 minmax(0,1fr)!important}.freepal,#rzPal{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}.hm{grid-template-columns:0 minmax(0,1fr)!important}.hs,#rzHs{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}.projbar input#pName{width:110px}}
+@media (max-width:560px){.projbar{flex-wrap:wrap}.projbar input#pName{width:90px}}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="bar">
+    <span class="brand"><i></i>SPC Flowchart</span>
+    <span class="tabs"><button id="tFlow" class="on" title="Lưu đồ swimlane">Lưu đồ</button><button id="tErd" title="Bảng cơ sở dữ liệu (ERD)">Bảng CSDL</button><button id="tFree" title="Trang vẽ tự do với bộ hình như draw.io">Vẽ tự do</button></span>
+    <span class="sep"></span>
+    <span id="barFlow" style="display:contents">
     <button id="bMode" title="Chuyển giữa sửa và xem như bản archify (thu phóng, tìm, lọc...)">Đang: Chỉnh sửa</button>
     <span class="sep"></span>
     <button id="bAdd" title="Thêm bước mới ngay dưới bước đang chọn">＋ Bước</button>
-    <button id="bDec" title="Thêm hình thoi quyết định">◇ Quyết định</button>
-    <button id="bLane" title="Thêm làn (nhóm đối tượng)">＋ Làn</button>
-    <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="autoLink" checked>tự nối từ bước đang chọn</label>
+    <span class="mnu"><button class="mbtn" type="button">Chèn ▾</button><div class="pop"><button id="bDec" title="Thêm hình thoi quyết định">◇ Quyết định</button><button id="bLane" title="Thêm làn (nhóm đối tượng)">＋ Làn</button><label><input type="checkbox" id="autoLink" checked>tự nối từ bước đang chọn</label></div></span>
     <span class="sep"></span>
     <button id="bConn" title="Bấm bước nguồn rồi bước đích; hoặc kéo chấm xanh quanh bước đang chọn">➜ Nối mũi tên</button>
     <button id="bDel">🗑 Xóa</button>
     <span class="sep"></span>
     <button id="bUndo">↶</button><button id="bRedo">↷</button>
-    <button id="bNum" title="Đánh số lại nhãn theo thứ tự hàng">1.2.3 Đánh số lại</button>
+    <span class="mnu"><button class="mbtn" type="button">Công cụ ▾</button><div class="pop"><button id="bNum" title="Đánh số lại nhãn theo thứ tự hàng">1.2.3 Đánh số lại</button></div></span>
     <span class="sep"></span>
-    <button id="bJson">Xuất JSON</button>
-    <button id="bPage" title="Tải trang archify đang xem, dùng được độc lập">Xuất HTML archify</button>
-    <button id="bHtml" title="Tải lại chính trình chỉnh sửa này kèm quy trình hiện tại">Lưu file làm việc</button>
-    <button id="bLoad">Mở JSON</button><input type="file" id="fLoad" accept=".json,application/json" hidden>
-    <span id="msg" class="hint" style="margin:0 0 0 auto"></span>
+    </span>
+    <span id="barFree" style="display:none">
+    <button id="bFUndo" title="Hoàn tác">↶</button><button id="bFRedo" title="Làm lại">↷</button>
+    <button id="bFDel" title="Xóa đối tượng đang chọn">🗑 Xóa</button>
+    <span class="sep"></span>
+    <button id="bFZoomOut" title="Thu nhỏ">−</button><button id="bFZoomIn" title="Phóng to">＋</button>
+    <span class="mnu"><button class="mbtn" type="button">Xem ▾</button><div class="pop"><button id="bFFit" title="Vừa khung">Vừa khung</button><label title="Hút theo lưới 10 và hiện lưới"><input type="checkbox" id="cFGrid" checked> hiện lưới và hút lưới</label></div></span>
+    <span class="mnu"><button class="mbtn" type="button">Chèn ▾</button><div class="pop"><button id="bFImg" title="Chèn ảnh từ máy (cũng kéo thả hoặc dán được ảnh vào trang)">Chèn ảnh…</button><input type="file" id="fImg" accept="image/*" hidden></div></span>
+    <span class="mnu"><button class="mbtn" type="button">Xuất trang ▾</button><div class="pop"><button id="bFPng" title="Tải ảnh PNG của trang đang xem">Ảnh PNG</button><button id="bFDrawio" title="Tải tệp .drawio để mở trong draw.io (diagrams.net)">Tệp .drawio</button></div></span>
+    <span class="sep"></span>
+    </span>
+    <span id="barErd" style="display:none">
+    <button id="bTbl" title="Thêm bảng mới">＋ Bảng</button>
+    <button id="bAddCol" title="Thêm cột vào bảng đang chọn">＋ Cột</button>
+    <button id="bDelE" title="Xóa bảng hoặc quan hệ đang chọn">🗑 Xóa</button>
+    <span class="sep"></span>
+    <span class="mnu"><button class="mbtn" type="button">Xem ▾</button><div class="pop"><button id="bFit" title="Thu phóng vừa khung">Vừa khung</button><button id="bArr" title="Xếp lại các bảng thành lưới, gom theo nhóm">Tự xếp</button><label title="Đường nối chạy thẳng tới dòng cột (khóa ngoại và cột được tham chiếu) thay vì mép bảng"><input type="checkbox" id="cAnchor" checked> nối tới dòng cột</label><label title="Đầu mỗi quan hệ hiện chữ 1 hoặc N thay cho chân chim"><input type="checkbox" id="cText"> nhãn 1/N</label><label title="Khi dời bảng, tọa độ hút theo lưới; bỏ chọn để dời tự do từng đơn vị"><input type="checkbox" id="cSnap" checked> hút lưới <select id="sSnap" title="Bước lưới"><option>10</option><option>20</option><option>40</option></select></label></div></span>
+    <span id="barAlign" style="display:none"><button class="al" data-al="left" title="Căn các bảng đang chọn theo cạnh trái">⇤</button><button class="al" data-al="cx" title="Căn giữa theo chiều ngang">⇔</button><button class="al" data-al="right" title="Căn theo cạnh phải">⇥</button><button class="al" data-al="top" title="Căn theo cạnh trên">⤒</button><button class="al" data-al="cy" title="Căn giữa theo chiều dọc">⇕</button><button class="al" data-al="bottom" title="Căn theo cạnh dưới">⤓</button><button class="al" data-al="distH" title="Chia đều khoảng cách ngang (từ ba bảng)">⋯ ngang</button><button class="al" data-al="distV" title="Chia đều khoảng cách dọc (từ ba bảng)">⋮ dọc</button></span>
+    <span class="mnu"><button class="mbtn" type="button">Xuất bảng ▾</button><div class="pop"><button id="bJsonGrid" title="Xuất JSON đặt bảng theo ô lưới (hàng, cột) để archify vẽ khung nhóm DIM, FACT...">Xuất JSON lưới</button></div></span>
+    <span class="sep"></span>
+    </span>
+    <span class="right">
+    <span class="mnu"><button class="mbtn" type="button">Xuất ▾</button><div class="pop"><button id="bJson">Tệp JSON</button><button id="bPage" title="Tải trang archify đang xem, dùng được độc lập">Trang HTML archify</button><button id="bPdf" title="In trang đang xem ra giấy hoặc lưu thành PDF (chọn Lưu dưới dạng PDF trong hộp thoại in)">In hoặc lưu PDF…</button><button id="bCombo" title="Một trang có cả lưu đồ và sơ đồ bảng, kèm bảng đối chiếu; bấm bước hoặc bảng để thấy phần liên quan ở bên kia">Trang chung lưu đồ và bảng</button></div></span>
+    <span class="mnu"><button class="mbtn" type="button">Tệp ▾</button><div class="pop"><button id="bStart" title="Về màn hình khởi động: tạo mới, mở tệp, tiếp tục">Trang chủ</button><button id="bHtml" title="Tải lại chính trình chỉnh sửa này kèm quy trình hiện tại">Lưu file làm việc</button><button id="bLoad">Mở JSON hoặc .drawio…</button><input type="file" id="fLoad" accept=".json,.drawio,.xml,application/json,text/xml" hidden></div></span>
+    </span>
   </div>
+  <div class="projbar" id="projBar"><button id="pPal" class="ibtn" title="Ẩn hoặc hiện bảng hình (kéo mép để đổi cỡ)" aria-label="Bảng hình" hidden></button><button id="pHome" title="Trang chủ: tệp gần đây, phiên bản">Trang chủ</button><input id="pName" title="Tên dự án" spellcheck="false"><div id="docTabs"></div><button id="pAdd" title="Thêm tab mới vào dự án">＋ Tab</button><span class="sep"></span><span class="mnu"><button class="mbtn" type="button">Dự án ▾</button><div class="pop"><button id="pSplit" title="Chia đôi: mở thêm một dự án bên phải để so sánh hoặc chép qua lại">Chia đôi màn hình</button><button id="pVer" title="Lịch sử, so sánh và khôi phục phiên bản">Phiên bản…</button><button id="pLib" title="Kho mẫu: nhóm cấp 1, 2, 3; dùng lại mẫu đã lưu">Kho mẫu…</button><button id="pTpl" title="Lưu tab đang xem hoặc cả dự án thành mẫu trong kho">Lưu làm mẫu…</button></div></span><button id="pSideT" class="ibtn" title="Ẩn hoặc hiện bảng thuộc tính bên phải (kéo mép để đổi cỡ)" aria-label="Bảng thuộc tính"></button><button id="pSave" class="primary" title="Lưu ra tệp (Cmd+S), mỗi lần lưu tạo một phiên bản">Lưu</button></div>
+  <div id="fileBanner" class="fbar" hidden></div>
   <div class="main">
-    <div class="stage" id="stage"><iframe id="pv" title="Xem trước archify"></iframe></div>
+    <div class="stage" id="stage"><iframe id="pv" title="Xem trước archify"></iframe>
+      <div id="msg" class="hint"></div>
+      <div id="freeStage" hidden>
+        <div class="freepal"><div class="palhead"><input id="freeSearch" placeholder="Nhập / để tìm hình" autocomplete="off"><button id="palCfg" class="ibtn" title="Chọn bộ hình hiện trong bảng (quy trình, CSDL, UML...)" aria-label="Chọn bộ hình">⚙</button></div><div id="freePal"></div></div>
+        <div id="freeCanvas"><div id="freePages" class="freepages"></div><svg id="freeSvg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="freeGrid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="0.8" cy="0.8" r="0.8" fill="#c7c9d1"/></pattern></defs><rect id="freeGridRect" width="100%" height="100%" fill="url(#freeGrid)"/><g id="freeWorld"></g></svg></div>
+      </div>
+      <div id="erdStage" hidden><iframe id="erdPv" title="Xem trước archify (bảng CSDL)"></iframe><svg id="erdSvg" hidden xmlns="http://www.w3.org/2000/svg"><g id="erdWorld"></g></svg></div></div>
     <div class="side" id="side"></div>
   </div>
 </div>
+<div id="start" class="start" hidden>
+  <div class="startbox">
+    <button id="startClose" class="startx" title="Đóng">✕</button>
+    <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
+    <div id="startBody"></div>
+    <p class="startver">Phiên bản __VERSION__</p>
+  </div>
+</div>
+<div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
 <script id="seed" type="application/json">__SEED__</script>
+<script id="seedErd" type="application/json" data-tab="flow">__SEED_ERD__</script>
+<script id="seedFree" type="application/json">null</script>
 <script>/*__ARCHIFY_BUNDLE__*/</script>
 <script>
+(() => {   // Office-style groups: a button opens its list (moved to the page body so no bar can clip it), a click elsewhere or Esc closes it
+  const close = (except) => document.querySelectorAll('.mnu.open').forEach((m) => { if (m === except) return; m.classList.remove('open'); const p = m._pop; if (p) { p.classList.remove('show'); m.appendChild(p); } });
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('.mnu > .mbtn');
+    if (b) {
+      const m = b.parentElement, was = m.classList.contains('open'); close(m);
+      if (was) { close(); return; }
+      const p = m._pop = m._pop || m.querySelector('.pop'), r = b.getBoundingClientRect();
+      document.body.appendChild(p); m.classList.add('open'); p.classList.add('show');
+      const w = p.offsetWidth; p.style.top = r.bottom + 4 + 'px'; p.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+      return;
+    }
+    const inPop = ev.target.closest('.pop');
+    if (inPop && ev.target.closest('button')) { setTimeout(() => close(), 0); return; }   // pick an action: the list folds away
+    if (!inPop) close();
+  }, true);
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
+  window.addEventListener('resize', () => close());
+})();
 const SRC = '<!doctype html>\n' + document.documentElement.outerHTML;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -69,7 +272,7 @@ const SIDES = ['top', 'bottom', 'left', 'right'];
 const ACCENT = '#2563eb';
 
 let S = JSON.parse($('seed').textContent);
-let sel = null, mode = 'edit', connectMode = false, connectFrom = null;
+let sel = null, mode = 'edit', connectMode = false, connectFrom = null, tab = 'flow';
 let hist = [], fut = [], seq = 1;
 let R = null, lastHtml = '', view = null;      // R: layout report of the page now shown; view: {doc, svg, rep}
 
@@ -92,7 +295,7 @@ const laneIdx = (id) => S.lanes.findIndex((l) => l.id === id);
 // ---------- diagram out / render ----------
 function clean(o){ const c = { ...o }; for (const k of Object.keys(c)) if (c[k] === '' || c[k] == null) delete c[k]; return c; }
 function out(){
-  const o = { ...S, schema_version: 1, diagram_type: 'swimlane' };
+  const o = { ...S, schema_version: 1, diagram_type: 'swimlane' }; delete o.links;   // tab links are ours, archify's schema does not know them
   o.meta = { ...(S.meta || {}) }; if (!o.meta.title) o.meta.title = 'Quy trình';
   o.steps = [...S.steps].sort((a, b) => a.row - b.row || laneIdx(a.lane) - laneIdx(b.lane)).map((s) => { const c = clean(s); if (!c.label) c.label = 'Bước'; if (c.shape === 'step') delete c.shape; return c; });
   o.edges = S.edges.map(clean);
@@ -148,6 +351,16 @@ function cellAt(x, y){
   for (let i = 0; i < rows.length; i++) if (y < rows[i].top + rows[i].height){ ri = i; break; }
   return { lane, ri };
 }
+const EPS = 1e-6, SNAP = 0.125, PADL = 17;   // widths and positions move in eighths of a lane; PADL is the gap between a box and its lane edge
+const offOf = (s) => Math.min(Math.max(+s.offset || 0, 0), 1);
+const spanOf = (s) => Math.max(1, Math.min(+s.span || 1, S.lanes.length - laneIdx(s.lane) - offOf(s)));   // width in lanes (may be fractional)
+const startOf = (s) => laneIdx(s.lane) + offOf(s), endOf = (s) => startOf(s) + spanOf(s);
+const cellRange = (start, end) => [Math.floor(start + EPS), Math.ceil(end - EPS) - 1];
+function blocker(id, row, start, end){ // the step that already sits in one of the lane cells the range start..end touches on this row
+  const [a, b] = cellRange(start, end);
+  return S.steps.find((q) => { if (q.id === id || q.row !== row) return false; const [c, d] = cellRange(startOf(q), endOf(q)); return c <= b && d >= a; });
+}
+const grips = (s) => [{ side: 'l', x: s.x, y: s.y + s.height }, { side: 'r', x: s.x + s.width, y: s.y + s.height }];
 function hit(x, y, scale){
   const k = 1 / scale;
   for (const l of R.lanes.map((l, i) => ({ l, i }))){
@@ -163,10 +376,18 @@ function hit(x, y, scale){
   }
   if (sel?.kind === 'step'){
     const s = stepRep(sel.id);
+    if (s) for (const g of grips(s)) if (Math.abs(x - g.x) < 9 * k && Math.abs(y - g.y) < 9 * k) return { t: 'rz', id: s.id, side: g.side };
     if (s) for (const sd of SIDES){ const [hx, hy] = anchor(s, sd); if (Math.hypot(x - hx, y - hy) < 11 * k) return { t: 'handle', id: s.id, side: sd }; }
   }
   for (const s of R.steps) if (inRect(x, y, s)) return { t: 'step', id: s.id };
   for (const d of R.descriptions) if (inRect(x, y, d)) return { t: 'desc', id: d.id };
+  for (const c of R.cells || []) if (c.step && inRect(x, y, c)) return { t: 'cell', id: c.step, col: c.column };
+  for (const c of R.cells || []) if (c.span && inRect(x, y, c)) return { t: 'span', col: c.column, from: c.span[0], to: c.span[1] };
+  if (R.columns?.length && y > R.headerBottom && y < R.bodyBottom){   // an empty cell of an extra column belongs to the first step on that row
+    const col = R.columns.find((q) => x >= q.x && x < q.x + q.width), ri = R.rows.find((q) => y >= q.top && y < q.top + q.height);
+    const owner = col && ri && S.steps.filter((q) => q.row === ri.row).sort((a, b) => laneIdx(a.lane) - laneIdx(b.lane))[0];
+    if (owner) return { t: 'cell', id: owner.id, col: col.id, empty: true };
+  }
   if (y >= R.top && y <= R.headerBottom){
     const l = R.lanes.find((q) => x >= q.x && x < q.x + q.width); if (l) return { t: 'lhead', id: l.id };
   }
@@ -180,7 +401,13 @@ function ov(){ return view?.svg.querySelector('#ed-ov'); }
 function mk(tag, attrs){ const e = view.doc.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
 function drawOverlay(){
   if (!view) return;
-  view.svg.querySelector('#ed-ov')?.remove();
+  view.svg.querySelector('#ed-ov')?.remove(); view.svg.querySelector('#ed-ln')?.remove();
+  if (S.links && R?.steps){   // a small arrow on every step that opens another tab (edit and view mode)
+    const ln = mk('g', { id: 'ed-ln', 'pointer-events': 'none', 'font-family': 'system-ui,sans-serif' }); view.svg.appendChild(ln);
+    for (const s of R.steps){ if (!S.links[s.id]) continue; const cx = s.x + s.width - 2, cy = s.y + 2;
+      ln.appendChild(mk('circle', { cx, cy, r: 9, fill: ACCENT, stroke: '#fff', 'stroke-width': 2 }));
+      const t = mk('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff' }); t.textContent = '↗'; ln.appendChild(t); }
+  }
   if (mode !== 'edit') return;
   const g = mk('g', { id: 'ed-ov', 'font-family': 'system-ui,sans-serif' }); view.svg.appendChild(g);
   const circle = (cx, cy, r, fill, stroke) => g.appendChild(mk('circle', { cx, cy, r, fill, stroke, 'stroke-width': 2 }));
@@ -193,10 +420,12 @@ function drawOverlay(){
   if (sel?.kind === 'step'){
     const s = stepRep(sel.id);
     if (s){ g.appendChild(mk('rect', { x: s.x - 4, y: s.y - 4, width: s.width + 8, height: s.height + 8, rx: 10, fill: 'none', stroke: ACCENT, 'stroke-width': 2.5, 'stroke-dasharray': '6 3' }));
-      for (const sd of SIDES){ const [hx, hy] = anchor(s, sd); circle(hx, hy, 6, ACCENT, '#fff'); } }
+      for (const sd of SIDES){ const [hx, hy] = anchor(s, sd); circle(hx, hy, 6, ACCENT, '#fff'); }
+      for (const gr of grips(s)) g.appendChild(mk('rect', { x: gr.x - 6, y: gr.y - 6, width: 12, height: 12, rx: 2, fill: '#fff', stroke: ACCENT, 'stroke-width': 2, cursor: 'ew-resize' })); }
     const d = R.descriptions.find((q) => q.id === sel.id);
     if (d) g.appendChild(mk('rect', { x: d.x - 4, y: d.y - 2, width: d.width + 8, height: d.height + 4, rx: 4, fill: ACCENT, 'fill-opacity': .08, stroke: ACCENT, 'stroke-width': 1.5 }));
   }
+  if (sel?.kind === 'steps') for (const id of sel.ids){ const s = stepRep(id); if (s) g.appendChild(mk('rect', { x: s.x - 4, y: s.y - 4, width: s.width + 8, height: s.height + 8, rx: 10, fill: 'none', stroke: ACCENT, 'stroke-width': 2.5, 'stroke-dasharray': '6 3' })); }
   if (sel?.kind === 'edge'){
     const e = R.edges.find((q) => q.index === sel.index);
     if (e){ g.appendChild(mk('polyline', { points: e.points.map((p) => p.join(',')).join(' '), fill: 'none', stroke: ACCENT, 'stroke-width': 5, 'stroke-opacity': .45, 'stroke-linejoin': 'round' }));
@@ -217,30 +446,39 @@ function attach(doc, rep){
   const stop = (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); };
   for (const type of ['mousedown', 'click', 'dblclick']) doc.addEventListener(type, (ev) => { if (mode === 'edit' && swallow) stop(ev); if (type === 'click') swallow = false; }, true);
   doc.addEventListener('keydown', onKey, true);
+  doc.addEventListener('click', (ev) => {   // in view mode a plain click on a linked step opens its tab
+    if (mode !== 'view' || !S.links) return; const [x, y] = pt(ev), h = hit(x, y, scale());
+    if (h?.t === 'step' && S.links[h.id]) gotoSheetByTitle(S.links[h.id]);
+  });
 
   doc.addEventListener('pointerdown', (ev) => {
     if (mode !== 'edit' || ev.button !== 0) return;
     const [x, y] = pt(ev), h = hit(x, y, scale());
+    if (h?.t === 'step' && (ev.metaKey || ev.ctrlKey) && S.links?.[h.id]){ swallow = true; stop(ev); gotoSheetByTitle(S.links[h.id]); return; }   // Cmd or Ctrl + click follows the link while editing
     swallow = !!h;
     if (!h){ if (sel){ sel = null; connectFrom = null; drawOverlay(); panel(); } return; }
     stop(ev);
-    const key = h.t + ':' + (h.id ?? h.index ?? h.i), now = Date.now();
-    if (['step', 'desc', 'edge', 'lhead'].includes(h.t) && lastDown.key === key && now - lastDown.t < 450 && !connectMode){ lastDown = { key: '', t: 0 }; onDouble(h); return; }
+    const key = h.t + ':' + (h.id ?? h.index ?? h.i ?? h.from) + (h.col ? ':' + h.col : ''), now = Date.now();
+    if (['step', 'desc', 'cell', 'span', 'edge', 'lhead'].includes(h.t) && lastDown.key === key && now - lastDown.t < 450 && !connectMode){ lastDown = { key: '', t: 0 }; onDouble(h); return; }
     lastDown = { key, t: now };
     if (h.t === 'lanedel'){ delLane(h.id); return; }
     if (h.t === 'laneadd'){ addLane(h.i); return; }
     svg.setPointerCapture?.(ev.pointerId);
     if (h.t === 'ehandle'){ drag = { kind: 'reend', index: h.index, end: h.end }; return; }
+    if (h.t === 'rz'){ const st = S.steps.find((q) => q.id === h.id); drag = { kind: 'resize', id: h.id, side: h.side, start0: startOf(st), end0: endOf(st) }; return; }
     if (h.t === 'handle'){ drag = { kind: 'connect', from: h.id, side: h.side }; return; }
     if (h.t === 'lhead'){ sel = { kind: 'lane', id: h.id }; drag = { kind: 'lane', id: h.id, x0: x, moved: false }; drawOverlay(); panel(); return; }
     if (h.t === 'edge'){ sel = { kind: 'edge', index: h.index }; drawOverlay(); panel(); return; }
-    if (h.t === 'desc'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); return; }
+    if (h.t === 'desc' || h.t === 'cell'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); return; }
+    if (h.t === 'span'){ sel = { kind: 'step', id: h.from }; drawOverlay(); panel(); return; }
     if (h.t === 'step'){
       if (connectMode){
         if (!connectFrom){ connectFrom = h.id; sel = { kind: 'step', id: h.id }; say('Bấm bước đích'); drawOverlay(); panel(); }
         else { const a = connectFrom; connectFrom = null; addEdge(a, h.id); }
         return;
       }
+      if (ev.shiftKey){ const ids = selSteps(); selectSteps(ids.includes(h.id) ? ids.filter((i) => i !== h.id) : [...ids, h.id]); return; }
+      if (sel?.kind === 'steps' && sel.ids.includes(h.id)){ drag = { kind: 'move', id: h.id, x0: x, y0: y, moved: false }; return; }
       sel = { kind: 'step', id: h.id }; drag = { kind: 'move', id: h.id, x0: x, y0: y, moved: false }; drawOverlay(); panel();
     }
   }, true);
@@ -248,10 +486,16 @@ function attach(doc, rep){
   doc.addEventListener('pointermove', (ev) => {
     if (!drag || mode !== 'edit') return;
     const [x, y] = pt(ev);
+    if (drag.kind === 'resize'){
+      const rg = resizeRange(drag, x, ev.shiftKey), rep0 = stepRep(drag.id), lw = R.lanes[0].width, x0 = R.lanes[0].x + rg.start * lw + PADL, x1 = R.lanes[0].x + rg.end * lw - PADL;
+      ghostSvg(`<rect x="${x0}" y="${rep0.y - 6}" width="${x1 - x0}" height="${rep0.height + 12}" fill="${ACCENT}" fill-opacity=".15" stroke="${ACCENT}" stroke-dasharray="6 4"/>`);
+      return;
+    }
     if (drag.kind === 'move'){
       if (!drag.moved && Math.hypot(x - drag.x0, y - drag.y0) < 6) return;
       drag.moved = true;
-      const c = cellAt(x, y), l = R.lanes[c.lane], rows = R.rows;
+      const c = cellAt(x, y), rows = R.rows, ms = S.steps.find((q) => q.id === drag.id), need = ms ? Math.ceil(offOf(ms) + spanOf(ms) - EPS) : 1;
+      const l0 = R.lanes[Math.min(c.lane, R.lanes.length - need)], l1 = R.lanes[Math.min(c.lane, R.lanes.length - need) + need - 1], l = { x: l0.x, width: l1.x + l1.width - l0.x };
       const top = c.ri < rows.length ? rows[c.ri].top : R.bodyBottom, hgt = c.ri < rows.length ? rows[c.ri].height : 90;
       ghostSvg(`<rect x="${l.x}" y="${top}" width="${l.width}" height="${hgt}" fill="${ACCENT}" fill-opacity=".15" stroke="${ACCENT}" stroke-dasharray="6 4"/>`
         + (ev.shiftKey && c.ri < rows.length ? `<line x1="${R.lanes[0].x}" x2="${R.lanesRight}" y1="${top}" y2="${top}" stroke="${ACCENT}" stroke-width="4"/>` : ''));
@@ -275,7 +519,8 @@ function attach(doc, rep){
     ov()?.querySelector('#ed-ghost')?.remove();
     const [x, y] = pt(ev), h = hit(x, y, scale());
     const target = h && (h.t === 'step' || h.t === 'handle') ? stepRep(h.id) : R.steps.find((s) => inRect(x, y, s));
-    if (d.kind === 'connect'){
+    if (d.kind === 'move' && d.moved && sel?.kind === 'steps' && sel.ids.includes(d.id)) moveGroup(d, x, y);
+    else if (d.kind === 'connect'){
       if (target && target.id !== d.from) addEdge(d.from, target.id, d.side, sideAt(target, x, y)); else say('Thả lên một bước khác để nối');
     } else if (d.kind === 'reend'){
       const e = S.edges[d.index], other = d.end === 'from' ? e.to : e.from;
@@ -289,24 +534,43 @@ function attach(doc, rep){
       if (!d.moved) return;
       const to = cellAt(x, R.headerBottom + 1).lane, from = laneIdx(d.id);
       if (from !== to) mutate(() => { const [l] = S.lanes.splice(from, 1); S.lanes.splice(to, 0, l); });
+    } else if (d.kind === 'resize'){
+      const rg = resizeRange(d, x, ev.shiftKey), st = S.steps.find((q) => q.id === d.id);
+      if (Math.abs(rg.start - d.start0) < EPS && Math.abs(rg.end - d.end0) < EPS) return;
+      const b = blocker(d.id, st.row, rg.start, rg.end);
+      if (b){ say('Ô bên cạnh đã có bước "' + b.label + '", không kéo rộng được', true); return; }
+      mutate(() => { const t = S.steps.find((q) => q.id === d.id), l0 = Math.floor(rg.start + EPS), off = Math.round((rg.start - l0) * 1000) / 1000, sp = Math.round((rg.end - rg.start) * 1000) / 1000;
+        t.lane = S.lanes[l0].id; if (off > 0) t.offset = off; else delete t.offset; if (sp > 1) t.span = sp; else delete t.span; });
     } else if (d.kind === 'move' && d.moved){
-      const c = cellAt(x, y), lane = R.lanes[c.lane].id, rows = R.rows;
+      const mv0 = S.steps.find((q) => q.id === d.id), need = Math.ceil(offOf(mv0) + spanOf(mv0) - EPS), c = cellAt(x, y), lane = R.lanes[Math.min(c.lane, R.lanes.length - need)].id, rows = R.rows;
       mutate(() => {
         const s = S.steps.find((q) => q.id === d.id); let row;
         if (ev.shiftKey && c.ri < rows.length){ row = rows[c.ri].row; S.steps.forEach((q) => { if (q.row >= row) q.row += 1; }); }
         else if (c.ri >= rows.length) row = Math.max(...rows.map((r) => r.row), 0) + 1;
         else row = rows[c.ri].row;
-        const other = S.steps.find((q) => q !== s && q.lane === lane && q.row === row);
-        if (other){ other.lane = s.lane; other.row = s.row; }
+        const ln = S.lanes.findIndex((l) => l.id === lane), other = blocker(s.id, row, ln + offOf(s), ln + offOf(s) + spanOf(s));
+        const plain = (q) => spanOf(q) === 1 && !offOf(q);
+        if (other && plain(other) && plain(s)){ other.lane = s.lane; other.row = s.row; }
+        else if (other){ say('Ô đích đã có bước "' + other.label + '", không dời được', true); return; }
         s.lane = lane; s.row = row;
       });
     }
   }, true);
 }
+function resizeRange(d, x, whole){ // the edge under the pointer follows it in eighths of a lane (whole lanes with Shift); a step is never narrower than one lane
+  const n = S.lanes.length, lw = R.lanes[0].width, u = (px) => (px - R.lanes[0].x) / lw, snap = (v) => whole ? Math.round(v) : Math.round(v / SNAP) * SNAP;
+  if (d.side === 'r') return { start: d.start0, end: Math.min(n, Math.max(d.start0 + 1, snap(u(x + PADL)))) };
+  return { start: Math.max(0, Math.min(d.end0 - 1, snap(u(x - PADL)))), end: d.end0 };
+}
 $('pv').addEventListener('load', () => { if (R) attach($('pv').contentDocument, R); });
 function onKey(ev){
-  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || mode !== 'edit') return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || mode !== 'edit' || tab !== 'flow') return;
+  const mod = ev.ctrlKey || ev.metaKey, key = ev.key.toLowerCase();
   if (ev.key === 'Delete' || ev.key === 'Backspace'){ ev.preventDefault(); delSel(); }
+  else if (mod && key === 'a'){ ev.preventDefault(); selectSteps(S.steps.map((s) => s.id)); }
+  else if (mod && key === 'c'){ ev.preventDefault(); copySteps(); }
+  else if (mod && key === 'v'){ ev.preventDefault(); pasteSteps(); }
+  else if (mod && key === 'd'){ ev.preventDefault(); copySteps(); pasteSteps(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z'){ ev.preventDefault(); ev.shiftKey ? redo() : undo(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'y'){ ev.preventDefault(); redo(); }
   else if (ev.key === 'Escape'){ connectMode = false; connectFrom = null; sel = null; drawOverlay(); panel(); buttons(); }
@@ -316,19 +580,27 @@ document.addEventListener('keydown', onKey);
 // ---------- model operations ----------
 function onDouble(h){
   if (h.t === 'desc'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); editDesc(h.id); }
+  else if (h.t === 'cell'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); editDesc(h.id, h.col); }
+  else if (h.t === 'span'){ editDesc(h.from, h.col, h.to); }
   else if (h.t === 'step'){ const s = S.steps.find((q) => q.id === h.id); const v = prompt('Nhãn bước:', s.label); if (v) mutate(() => { S.steps.find((q) => q.id === h.id).label = v; }); }
   else if (h.t === 'edge'){ const e = S.edges[h.index]; const v = prompt('Nhãn mũi tên (để trống = không nhãn):', e.label || ''); if (v != null) mutate(() => { const q = S.edges[h.index]; if (v) q.label = v; else delete q.label; }); }
   else if (h.t === 'lhead'){ const l = S.lanes.find((q) => q.id === h.id); const v = prompt('Tên làn:', l.label); if (v) mutate(() => { S.lanes.find((q) => q.id === h.id).label = v; }); }
 }
-function editDesc(id){
-  const s = S.steps.find((q) => q.id === id), d = R.descriptions.find((q) => q.id === id); if (!s || !d || !view) return;
+function emptyCellRect(s, col){ // an empty extra-column cell is not in the report: take the column's width and the step's row
+  const c = (R.columns || []).find((q) => q.id === col), r = R.rows.find((q) => q.row === s.row); if (!c || !r) return null;
+  return { x: c.x + 6, y: r.top + 8, width: c.width - 12, height: Math.max(24, r.height - 16) };
+}
+function editDesc(id, col, spanTo){ // col given: edit that extra-column cell of the step; otherwise the description
+  const s = S.steps.find((q) => q.id === id), d = spanTo ? (R.cells || []).find((q) => q.span?.[0] === id && q.span[1] === spanTo && q.column === col) : col ? ((R.cells || []).find((q) => q.step === id && q.column === col) || emptyCellRect(s, col)) : R.descriptions.find((q) => q.id === id); if (!s || !d) return;
+  const spanOfCol = () => S.layout?.columns?.find((c) => c.id === col)?.spans?.find((q) => q.from === id && q.to === spanTo);
+  const cur = () => (spanTo ? spanOfCol()?.text : col ? S.steps.find((q) => q.id === id)?.cells?.[col] : S.steps.find((q) => q.id === id)?.description) || '';
   document.querySelector('.descbox')?.remove();
   const m = view.svg.getScreenCTM(), fr = $('pv').getBoundingClientRect(), st = $('stage').getBoundingClientRect();
-  const ta = document.createElement('textarea'); ta.className = 'descbox'; ta.value = s.description || '';
+  const ta = document.createElement('textarea'); ta.className = 'descbox'; ta.value = cur();
   Object.assign(ta.style, { left: fr.left - st.left + m.e + d.x * m.a - 6 + 'px', top: fr.top - st.top + m.f + d.y * m.d - 6 + 'px', width: Math.max(d.width * m.a + 12, 260) + 'px', height: Math.max(d.height * m.d + 60, 110) + 'px' });
   $('stage').appendChild(ta); ta.focus();
   let done = false;
-  const fin = (ok) => { if (done) return; done = true; const v = ta.value; ta.remove(); if (ok && v !== (s.description || '')) mutate(() => { S.steps.find((q) => q.id === id).description = v; }); };
+  const fin = (ok) => { if (done) return; done = true; const v = ta.value, old = cur(); ta.remove(); if (ok && v !== old) mutate(() => { if (spanTo){ const c = S.layout.columns.find((q) => q.id === col); if (v.trim()) c.spans.find((q) => q.from === id && q.to === spanTo).text = v; else { c.spans = c.spans.filter((q) => !(q.from === id && q.to === spanTo)); if (!c.spans.length) delete c.spans; } return; } const t = S.steps.find((q) => q.id === id); if (col){ t.cells ||= {}; if (v.trim()) t.cells[col] = v; else delete t.cells[col]; if (!Object.keys(t.cells).length) delete t.cells; } else t.description = v; }); };
   ta.onblur = () => fin(true);
   ta.onkeydown = (e) => { if (e.key === 'Escape'){ e.preventDefault(); fin(false); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); fin(true); } };
 }
@@ -359,7 +631,8 @@ function delLane(id){
 function delSel(){
   if (!sel) return;
   const k = sel; sel = null;
-  if (k.kind === 'step') mutate(() => { S.steps = S.steps.filter((s) => s.id !== k.id); S.edges = S.edges.filter((e) => e.from !== k.id && e.to !== k.id); });
+  if (k.kind === 'steps') mutate(() => { const set = new Set(k.ids); S.steps = S.steps.filter((s) => !set.has(s.id)); S.edges = S.edges.filter((e) => !set.has(e.from) && !set.has(e.to)); });
+  else if (k.kind === 'step') mutate(() => { S.steps = S.steps.filter((s) => s.id !== k.id); S.edges = S.edges.filter((e) => e.from !== k.id && e.to !== k.id); });
   else if (k.kind === 'edge') mutate(() => { S.edges.splice(k.index, 1); });
   else if (k.kind === 'lane'){ sel = k; delLane(k.id); return; }
   drawOverlay(); panel();
@@ -379,6 +652,75 @@ function renumber(){
 
 // ---------- side panel ----------
 const EDGE_VARIANTS = [['', 'Liền'], ['dashed', 'Đứt nét'], ['emphasis', 'Nhấn mạnh'], ['security', 'Cảnh báo']];
+// ---------- link between a step and the tables it uses ----------
+// The ids live in the step (steps[].tables) and name entities of the table diagram.
+const tableList = () => { try { return E.entities; } catch { return []; } };   // E is declared by the table pane, after this script runs
+function tablesField(s){
+  const known = tableList(), ids = new Set(known.map((t) => t.id)), mine = s.tables || [];
+  const rows = known.map((t) => `<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" data-tbl="${esc(t.id)}" style="width:auto"${mine.includes(t.id) ? ' checked' : ''}> ${esc(t.label)}</label>`);
+  const lost = mine.filter((id) => !ids.has(id)).map((id) => `<label class="err" style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" data-tbl="${esc(id)}" style="width:auto" checked> ${esc(id)}: không còn trong sơ đồ bảng (bỏ chọn để gỡ)</label>`);
+  const jumps = mine.filter((id) => ids.has(id)).map((id) => `<a href="#" data-goto="${esc(id)}">Mở bảng ${esc(known.find((t) => t.id === id).label)} →</a>`);
+  return `<label>Bảng CSDL bước này đọc hoặc ghi</label>${known.length ? rows.join('') : '<div class="hint">Chưa có bảng nào ở tab Bảng CSDL.</div>'}${lost.join('')}${jumps.length ? `<div class="hint">${jumps.join('<br>')}</div>` : ''}`;
+}
+function bindTables(p, stepId){
+  p.querySelectorAll('[data-tbl]').forEach((el) => el.addEventListener('change', () => {
+    const list = [...p.querySelectorAll('[data-tbl]')].filter((x) => x.checked).map((x) => x.dataset.tbl);
+    mutate(() => { const t = S.steps.find((x) => x.id === stepId); if (list.length) t.tables = list; else delete t.tables; });
+  }));
+  p.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); gotoTable(a.dataset.goto); }));
+}
+function gotoTable(id){ setTab('erd'); eSel = { kind: 'table', id }; erdDraw(); erdPanel(); erdButtons(); }
+function gotoStep(id){ setTab('flow'); sel = { kind: 'step', id }; drawOverlay(); panel(); buttons(); }
+
+// ---------- several steps at once ----------
+const selSteps = () => (sel?.kind === 'step' ? [sel.id] : sel?.kind === 'steps' ? sel.ids : []);
+function selectSteps(ids){
+  ids = [...new Set(ids)].filter((id) => S.steps.some((s) => s.id === id));
+  sel = !ids.length ? null : ids.length === 1 ? { kind: 'step', id: ids[0] } : { kind: 'steps', ids };
+  drawOverlay(); panel();
+}
+let sClip = null;
+function copySteps(){
+  const ids = selSteps(), set = new Set(ids);
+  if (!ids.length){ say('Chưa chọn bước nào để sao chép', true); return; }
+  sClip = { steps: S.steps.filter((s) => set.has(s.id)).map((s) => JSON.parse(JSON.stringify(s))), edges: S.edges.filter((e) => set.has(e.from) && set.has(e.to)).map((e) => JSON.parse(JSON.stringify(e))) };
+  say('Đã sao chép ' + ids.length + ' bước');
+}
+function pasteSteps(){
+  if (!sClip){ say('Chưa sao chép bước nào', true); return; }
+  const map = {}; for (const s of sClip.steps) map[s.id] = nid();
+  const first = Math.min(...sClip.steps.map((s) => s.row)), last = Math.max(0, ...S.steps.map((s) => s.row));
+  const made = sClip.steps.map((s) => ({ ...JSON.parse(JSON.stringify(s)), id: map[s.id], row: last + 1 + (s.row - first), label: s.label + ' (bản sao)' }));
+  if (mutate(() => { S.steps.push(...made); for (const e of sClip.edges) S.edges.push({ ...JSON.parse(JSON.stringify(e)), from: map[e.from], to: map[e.to] }); })){
+    selectSteps(made.map((s) => s.id)); say('Đã dán ' + made.length + ' bước ở cuối quy trình, kéo về chỗ cần');
+  }
+}
+function mergeCells(colId){ // one box of the extra column over the rows of every selected step
+  const ids = selSteps(), list = ids.map((i) => S.steps.find((q) => q.id === i)).filter(Boolean).sort((a, b) => a.row - b.row);
+  const top = list[0], bot = list[list.length - 1];
+  if (!top || top.row === bot.row){ say('Chọn các bước ở ít nhất hai hàng khác nhau', true); return; }
+  const text = prompt('Nội dung ô gộp (cột này):', list.map((q) => q.cells?.[colId]).filter(Boolean).join('; ')); if (!text || !text.trim()) return;
+  mutate(() => {
+    const col = S.layout.columns.find((c) => c.id === colId); col.spans ||= [];
+    for (const q of S.steps) if (q.row >= top.row && q.row <= bot.row && q.cells?.[colId] !== undefined){ delete q.cells[colId]; if (!Object.keys(q.cells).length) delete q.cells; }
+    col.spans.push({ from: top.id, to: bot.id, text });
+  });
+}
+function moveGroup(d, x, y){ // the whole selection moves by the same lanes and rows as the step that was dragged
+  const ids = sel.ids, c = cellAt(x, y), prim = S.steps.find((s) => s.id === d.id), rows = R.rows;
+  const targetRow = c.ri < rows.length ? rows[c.ri].row : Math.max(0, ...rows.map((r) => r.row)) + 1;
+  const dl = c.lane - laneIdx(prim.lane), dr = targetRow - prim.row;
+  if (!dl && !dr) return;
+  const set = new Set(ids), occupied = new Set(S.steps.filter((s) => !set.has(s.id)).map((s) => s.lane + ':' + s.row)), moves = [];
+  for (const id of ids){
+    const s = S.steps.find((q) => q.id === id), li = laneIdx(s.lane) + dl, row = s.row + dr;
+    if (li < 0 || li >= S.lanes.length || row < 1){ say('Nhóm bước ra ngoài khuôn làn hoặc hàng, không dời được', true); return; }
+    if (occupied.has(S.lanes[li].id + ':' + row)){ say('Ô đích đã có bước khác, không dời được', true); return; }
+    moves.push([id, S.lanes[li].id, row]);
+  }
+  mutate(() => { for (const [id, lane, row] of moves){ const s = S.steps.find((q) => q.id === id); s.lane = lane; s.row = row; } });
+}
+
 function bindFields(p, target, after){
   p.querySelectorAll('[data-f]').forEach((el) => {
     el.addEventListener('change', () => {
@@ -391,19 +733,44 @@ function bindFields(p, target, after){
 }
 function panel(){
   const p = $('side');
-  const hint = `<div class="hint"><b>Kéo</b> bước sang ô khác (giữ <b>Shift</b> để chèn hàng mới). <b>Kéo chấm xanh</b> quanh bước để nối mũi tên; chọn mũi tên rồi kéo hai đầu để đổi chỗ nối. <b>Kéo tên làn</b> để đổi vị trí. <b>Nhấp đúp</b> vào bước, mô tả, làn hay mũi tên để sửa nhanh. <b>Delete</b> xóa phần đang chọn. Nút "Đang: Chỉnh sửa" chuyển sang chế độ xem của archify.</div>`;
-  if (sel?.kind === 'step'){
+  const hint = `<div class="hint"><b>Kéo</b> bước sang ô khác (giữ <b>Shift</b> để chèn hàng mới). <b>Kéo ô vuông ở hai góc dưới</b> của bước đang chọn để giãn bước theo từng nấc nhỏ (1/8 làn, giữ <b>Shift</b> để nhảy cả làn), cho nhiều bộ phận cùng làm. <b>Kéo chấm xanh</b> quanh bước để nối mũi tên; chọn mũi tên rồi kéo hai đầu để đổi chỗ nối. <b>Kéo tên làn</b> để đổi vị trí. <b>Nhấp đúp</b> vào bước, mô tả, làn hay mũi tên để sửa nhanh. <b>Delete</b> xóa phần đang chọn. Nút "Đang: Chỉnh sửa" chuyển sang chế độ xem của archify.</div>`;
+  if (sel?.kind === 'steps'){
+    const names = sel.ids.map((id) => S.steps.find((s) => s.id === id)?.label).filter(Boolean);
+    p.innerHTML = `<h3>Đã chọn ${sel.ids.length} bước</h3><div class="hint">${names.map(esc).join('; ')}</div>
+      <div class="row"><button id="sCopy">Sao chép</button><button id="sDup">Nhân đôi</button><button id="sDel">Xóa các bước</button></div>
+      ${(S.layout?.columns || []).map((c) => `<div class="row"><button data-merge="${esc(c.id)}" title="Một ô duy nhất của cột này phủ từ bước trên cùng đến bước dưới cùng đang chọn, cho một nội dung chung của nhiều bước">Gộp ô cột "${esc(c.title)}"</button></div>`).join('')}
+      <div class="hint"><b>Shift + bấm</b> để thêm hoặc bớt một bước, <b>Ctrl/Cmd + A</b> chọn tất cả. Kéo một bước trong nhóm để dời cả nhóm sang làn hoặc hàng khác (các ô đích phải trống). <b>Ctrl/Cmd + C, V, D</b> sao chép, dán, nhân đôi: bản sao nằm ở cuối quy trình, kèm các mũi tên giữa các bước được chọn.</div>`;
+    p.querySelectorAll('[data-merge]').forEach((b) => b.onclick = () => mergeCells(b.dataset.merge));
+    $('sCopy').onclick = copySteps; $('sDup').onclick = () => { copySteps(); pasteSteps(); }; $('sDel').onclick = delSel;
+  } else if (sel?.kind === 'step'){
     const s = S.steps.find((x) => x.id === sel.id); if (!s){ sel = null; return panel(); }
     p.innerHTML = `<h3>Bước ${esc(s.id)}</h3>
       <label>Nhãn (ví dụ "3. Kiểm tra tồn")</label><input data-f="label" value="${esc(s.label)}">
       <label>Mô tả chi tiết</label><textarea data-f="description">${esc(s.description || '')}</textarea>
       <label>Hệ thống / chứng từ</label><input data-f="system" value="${esc(s.system || '')}">
       <label>Ghi chú nhỏ phía trên (tag)</label><input data-f="tag" value="${esc(s.tag || '')}">
-      <label>Hình dạng</label><select data-f="shape"><option value="step"${s.shape === 'step' ? ' selected' : ''}>Bước (chữ nhật)</option><option value="decision"${s.shape === 'decision' ? ' selected' : ''}>Quyết định (hình thoi)</option></select>
+      <label>Hình dạng</label><select data-f="shape"><option value="step"${s.shape === 'step' ? ' selected' : ''}>Bước (chữ nhật)</option><option value="decision"${s.shape === 'decision' ? ' selected' : ''}>Quyết định (hình thoi)</option><option value="terminator"${s.shape === 'terminator' ? ' selected' : ''}>Bắt đầu hoặc kết thúc (hình bầu dục)</option><option value="subprocess"${s.shape === 'subprocess' ? ' selected' : ''}>Quy trình con (hai vạch bên)</option></select>
       <label>Màu</label><select data-f="type">${Object.keys(TONE_LABEL).map((t) => `<option value="${t}"${s.type === t ? ' selected' : ''}>${TONE_LABEL[t]}</option>`).join('')}</select>
+      ${tablesField(s)}
+      <label>Khi bấm bước này thì mở tab (quy trình khác)</label><div class="row"><select id="sLink" style="flex:1">${linkOptions(S.links?.[s.id])}</select><button id="sGo" title="Đi tới tab đã chọn"${S.links?.[s.id] ? '' : ' disabled'}>Đi tới</button></div>
+      ${(S.layout?.columns || []).map((c) => `<label>${esc(c.title)} (cột phụ)</label><input data-cell="${esc(c.id)}" value="${esc(s.cells?.[c.id] || '')}">`).join('')}
       <label>Làn</label><select data-f="lane">${S.lanes.map((l) => `<option value="${esc(l.id)}"${s.lane === l.id ? ' selected' : ''}>${esc(l.label)}</option>`).join('')}</select>
+      <label>Độ rộng (số làn, nhiều bộ phận cùng làm; có thể lẻ như 1.5)</label><input id="sSpan" type="number" min="1" max="${S.lanes.length}" step="0.125" value="${spanOf(s)}">
+      <label>Dịch sang phải (số làn, 0 đến 1)</label><input id="sOff" type="number" min="0" max="1" step="0.125" value="${offOf(s)}">
       <div class="row"><button id="pDup">Nhân đôi</button><button id="pDel">Xóa bước</button></div>${hint}`;
     bindFields(p, () => S.steps.find((x) => x.id === sel.id), () => { drawOverlay(); });
+    const setBox = () => { const sp = Math.max(1, +$('sSpan').value || 1), off = Math.min(1, Math.max(0, +$('sOff').value || 0)), st = laneIdx(s.lane) + off;
+      if (st + sp > S.lanes.length + EPS){ say('Bước tràn ra ngoài làn cuối', true); $('sSpan').value = spanOf(s); $('sOff').value = offOf(s); return; }
+      const b = blocker(s.id, s.row, st, st + sp); if (b){ say('Ô bên cạnh đã có bước "' + b.label + '", không đổi được', true); $('sSpan').value = spanOf(s); $('sOff').value = offOf(s); return; }
+      mutate(() => { const t = S.steps.find((q) => q.id === s.id); if (sp > 1) t.span = sp; else delete t.span; if (off > 0) t.offset = off; else delete t.offset; }); };
+    $('sSpan').onchange = setBox; $('sOff').onchange = setBox;
+    bindTables(p, s.id);
+    $('sLink').onchange = () => { const v = $('sLink').value, id = s.id; mutate(() => { S.links ||= {}; if (v) S.links[id] = v; else delete S.links[id]; if (!Object.keys(S.links).length) delete S.links; }); };
+    $('sGo').onclick = () => gotoSheetByTitle(S.links?.[s.id]);
+    p.querySelectorAll('[data-cell]').forEach((el) => el.addEventListener('change', () => {
+      const id = el.dataset.cell, v = el.value.trim();
+      mutate(() => { const t = S.steps.find((x) => x.id === sel.id); t.cells ||= {}; if (v) t.cells[id] = v; else delete t.cells[id]; if (!Object.keys(t.cells).length) delete t.cells; });
+    }));
     $('pDel').onclick = delSel;
     $('pDup').onclick = () => { const n = { ...s, id: nid(), row: s.row + 0.5, label: s.label + ' (bản sao)' }; if (mutate(() => { S.steps.push(n); })){ sel = { kind: 'step', id: n.id }; drawOverlay(); panel(); } };
   } else if (sel?.kind === 'edge'){
@@ -429,7 +796,18 @@ function panel(){
     p.innerHTML = `<h3>${esc(S.meta?.title || 'Quy trình')}</h3>
       <label>Tiêu đề quy trình</label><input id="mTitle" value="${esc(S.meta?.title || '')}">
       <label>Tiêu đề cột mô tả</label><input id="mDesc" value="${esc(S.layout?.descriptionTitle || '')}" placeholder="Mô tả chi tiết">
-      <div class="hint">Chọn một bước, mũi tên hoặc tên làn để sửa chi tiết ở đây.</div>${hint}`;
+      <label>Cột phụ 1 (ví dụ "Thời gian"; để trống nếu không dùng)</label><input id="mCol0" value="${esc(S.layout?.columns?.[0]?.title || '')}">
+      <label>Cột phụ 2 (ví dụ "Biểu mẫu")</label><input id="mCol1" value="${esc(S.layout?.columns?.[1]?.title || '')}">
+      <div class="hint">Chọn một bước, mũi tên hoặc tên làn để sửa chi tiết ở đây. Mỗi bước có ô nhập cho từng cột phụ. Ô gộp nhiều bước (<code>spans</code>) hiện chỉ khai báo được trong file JSON.</div>${hint}`;
+    for (const i of [0, 1]) $('mCol' + i).onchange = (ev) => mutate(() => {
+      S.layout ||= {};
+      const cols = [0, 1].map((k) => (S.layout.columns || [])[k]);
+      const title = ev.target.value.trim();
+      if (title) cols[i] = { ...(cols[i] || { id: 'c' + (i + 1), width: i ? 150 : 100 }), title };
+      else if (cols[i]) { for (const st of S.steps) if (st.cells) { delete st.cells[cols[i].id]; if (!Object.keys(st.cells).length) delete st.cells; } cols[i] = null; }
+      const keep = cols.filter(Boolean);
+      if (keep.length) S.layout.columns = keep; else delete S.layout.columns;
+    });
     $('mTitle').onchange = (ev) => mutate(() => { (S.meta ||= {}).title = ev.target.value || 'Quy trình'; });
     $('mDesc').onchange = (ev) => mutate(() => { (S.layout ||= {}); if (ev.target.value) S.layout.descriptionTitle = ev.target.value; else delete S.layout.descriptionTitle; });
   }
@@ -441,30 +819,99 @@ $('bAdd').onclick = () => addStep('step');
 $('bDec').onclick = () => addStep('decision');
 $('bLane').onclick = () => addLane();
 $('bConn').onclick = () => { connectMode = !connectMode; connectFrom = null; say(connectMode ? 'Bấm bước nguồn rồi bước đích (Esc để thoát)' : ''); buttons(); };
-$('bDel').onclick = delSel; $('bUndo').onclick = undo; $('bRedo').onclick = redo; $('bNum').onclick = renumber;
-function save(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+$('bDel').onclick = delSel; $('bUndo').onclick = () => (tab === 'erd' ? erdUndo() : tab === 'free' ? freeUndo() : undo()); $('bRedo').onclick = () => (tab === 'erd' ? erdRedo() : tab === 'free' ? freeRedo() : redo()); $('bNum').onclick = renumber;
+function save(name, text, type){ try { window.__mark = JSON.stringify([S, E, F]); } catch (e) {} const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 const fname = () => ((S.meta?.title || 'quy-trinh').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'quy-trinh');
-$('bJson').onclick = () => { save(fname() + '.swimlane.json', JSON.stringify(out(), null, 2), 'application/json'); say('Đã xuất JSON, dùng được với archify finalize swimlane'); };
-$('bPage').onclick = () => { save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
+$('bJson').onclick = () => { if (tab === 'free') return freeExportJson(); if (tab === 'erd') return erdExportJson(); save(fname() + '.swimlane.json', JSON.stringify(out(), null, 2), 'application/json'); say('Đã xuất JSON, dùng được với archify finalize swimlane'); };
+// ---------- one page with both diagrams ----------
+function combinedPage({ title, flow, erdHtml, links, labels }){
+  const byStep = {}, byTable = {};
+  for (const l of links){ byStep[l.id] = l.tables; for (const t of l.tables) (byTable[t] ||= []).push(l.id); }
+  const data = JSON.stringify({ byStep, byTable }).replace(/</g, '\\u003c');
+  const rows = links.map((l) => `<tr data-step="${esc(l.id)}"><td>${esc(l.label)}</td><td>${l.tables.map((t) => l.missing.includes(t) ? `<span class="chip bad" title="Bảng này không còn trong sơ đồ bảng">⚠ ${esc(t)}</span>` : `<span class="chip">${esc(labels[t] || t)}</span>`).join(' ')}</td></tr>`).join('');
+  const css = 'body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7f9;color:#1d2430}@media(prefers-color-scheme:dark){body{background:#12161c;color:#e6eaf0}iframe,table{border-color:#3b4658!important}.chip{background:#1a2029!important}}header{padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:18px;margin:0}h2{font-size:14px;margin:0 0 6px}main{padding:0 16px 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:1000px){.grid{grid-template-columns:1fr}}iframe{width:100%;height:72vh;border:1px solid #c5ccd8;border-radius:8px;background:#fff}table{border-collapse:collapse;width:100%;margin-top:14px;border:1px solid #c5ccd8}td,th{padding:6px 10px;border-bottom:1px solid #c5ccd8;text-align:left;vertical-align:top}tbody tr{cursor:pointer}tr.on{background:rgba(37,99,235,.14)}.chip{display:inline-block;padding:1px 8px;border:1px solid #c5ccd8;border-radius:10px;background:#fff;font-size:12px}.chip.bad{color:#d92d20;border-color:#d92d20}button{font:inherit;padding:4px 10px;border:1px solid #c5ccd8;border-radius:6px;background:transparent;color:inherit;cursor:pointer}.hint{color:#667085;font-size:12px}';
+  const script = `(function(){var L=JSON.parse(document.getElementById('lk').textContent),f1=document.getElementById('f1'),f2=document.getElementById('f2');
+var css='.lk-on rect,.lk-on polygon,.lk-on path.er-table-header{stroke:#2563eb!important;stroke-width:3.2!important}.lk-on{filter:drop-shadow(0 0 5px rgba(37,99,235,.6))}';
+function prep(fr){var d=fr.contentDocument;if(d&&!d.getElementById('lk-style')){var st=d.createElement('style');st.id='lk-style';st.textContent=css;d.head.appendChild(st);}return d;}
+function node(fr,id){var d=fr.contentDocument;return d&&d.getElementById('node-'+id);}
+function clear(){[f1,f2].forEach(function(fr){var d=fr.contentDocument;if(d)d.querySelectorAll('.lk-on').forEach(function(e){e.classList.remove('lk-on');});});document.querySelectorAll('tr.on').forEach(function(r){r.classList.remove('on');});}
+function show(steps,tables){clear();var first=[];steps.forEach(function(id){var n=node(f1,id);if(n){n.classList.add('lk-on');first.push([f1,n]);}document.querySelectorAll('tr[data-step="'+id+'"]').forEach(function(r){r.classList.add('on');});});
+tables.forEach(function(id){var n=node(f2,id);if(n){n.classList.add('lk-on');first.push([f2,n]);}});
+var seen={};first.forEach(function(p){var k=p[0].id;if(seen[k])return;seen[k]=1;try{p[1].scrollIntoView({block:'center',inline:'center'});}catch(e){}});}
+function wire(fr,kind){var d=prep(fr);if(!d||d.__lk)return;d.__lk=1;d.addEventListener('click',function(ev){var g=ev.target.closest&&ev.target.closest('[data-node-id]');if(!g)return;var id=g.getAttribute('data-node-id');
+if(kind==='flow')show([id],L.byStep[id]||[]);else show(L.byTable[id]||[],[id]);},true);}
+f1.addEventListener('load',function(){wire(f1,'flow');});f2.addEventListener('load',function(){wire(f2,'erd');});
+if(f1.contentDocument&&f1.contentDocument.readyState==='complete')wire(f1,'flow');if(f2.contentDocument&&f2.contentDocument.readyState==='complete')wire(f2,'erd');
+document.querySelectorAll('tbody tr').forEach(function(r){r.addEventListener('click',function(){var id=r.dataset.step;show([id],L.byStep[id]||[]);});});
+document.getElementById('off').addEventListener('click',clear);document.addEventListener('keydown',function(e){if(e.key==='Escape')clear();});})();`;
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${css}</style></head><body>
+<header><h1>${esc(title)}</h1><button id="off" type="button">Bỏ làm nổi bật</button><span class="hint">Bấm một bước, một bảng hoặc một dòng ở bảng đối chiếu để thấy phần liên quan ở bên kia. Esc để bỏ.</span></header>
+<main><div class="grid"><section><h2>Lưu đồ</h2><iframe id="f1" title="Lưu đồ" srcdoc="${esc(flow)}"></iframe></section><section><h2>Bảng cơ sở dữ liệu</h2><iframe id="f2" title="Bảng cơ sở dữ liệu" srcdoc="${esc(erdHtml)}"></iframe></section></div>
+<table><thead><tr><th>Bước</th><th>Bảng CSDL liên quan</th></tr></thead><tbody>${rows || '<tr><td colspan="2">Chưa có bước nào gắn với bảng.</td></tr>'}</tbody></table></main>
+<script type="application/json" id="lk">${data}<\/script><script>${script}<\/script></body></html>`;
+}
+function exportCombined(){
+  if (!lastHtml){ say('Chưa có trang lưu đồ để ghép', true); return; }
+  const bad = erdIssues(); if (bad.length){ say('Chưa xuất được trang chung: sơ đồ bảng còn lỗi: ' + bad[0], true); return; }
+  let erdHtml; try { erdHtml = ArchifyBrowser.buildErdPage(erdOut()).html; } catch (e){ say('Chưa xuất được trang chung: archify không vẽ được sơ đồ bảng (' + ArchifyBrowser.diagnosticsOf(e).join(' | ') + ')', true); return; }
+  const ids = new Set(E.entities.map((t) => t.id)), labels = Object.fromEntries(E.entities.map((t) => [t.id, t.label]));
+  const links = S.steps.filter((s) => (s.tables || []).length).map((s) => ({ id: s.id, label: s.label, tables: s.tables, missing: s.tables.filter((t) => !ids.has(t)) }));
+  const title = (S.meta?.title || 'Quy trình') + ' và ' + (E.meta?.title || 'sơ đồ bảng');
+  save(fname() + '.chung.html', combinedPage({ title, flow: lastHtml, erdHtml, links, labels }), 'text/html');
+  const lost = links.reduce((n, l) => n + l.missing.length, 0);
+  say('Đã tải trang chung' + (lost ? ' (có ' + lost + ' liên kết tới bảng không còn, đã đánh dấu ⚠ trong bảng đối chiếu)' : ''), !!lost);
+}
+$('bCombo').onclick = exportCombined;
+$('bPdf').onclick = () => {
+  if (tab === 'free'){ freePrint(); say('Trong hộp thoại in, chọn "Lưu dưới dạng PDF" để có tệp PDF'); return; }
+  const frame = tab === 'erd' ? $('erdPv') : $('pv');
+  if (tab === 'erd' && erdMode !== 'archify'){ say('Bản nháp chưa in được: sửa cho archify vẽ được sơ đồ rồi in', true); return; }
+  // Print the diagram alone: the viewer's "how to read" notes would add a second page.
+  // The diagram box gets a fixed height that leaves room for the title on one landscape sheet and the svg scales into it (viewBox, "meet"), so a tall diagram still fits on one sheet.
+  const onlyDiagram = '@media print{.reader-rail,.cards,.toolbar,.archify-toast{display:none!important}@page{size:landscape;margin:10mm}html,body{height:auto!important;min-height:0!important;padding:0!important;overflow:visible!important}.container{height:auto!important;max-width:none!important}.diagram-container{height:122mm!important;width:100%!important;overflow:visible!important;transform:none!important}.diagram-container>svg{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important}}';
+  const native = window.webkit?.messageHandlers?.spcPrint;   // the desktop app prints the archify page itself
+  if (native){ native.postMessage((tab === 'erd' ? erdPage : lastHtml).replace('</head>', '<style>' + onlyDiagram + '</style></head>')); return; }
+  try { const st = frame.contentDocument.createElement('style'); st.textContent = onlyDiagram; frame.contentDocument.head.appendChild(st); frame.contentWindow.focus(); frame.contentWindow.print(); say('Trong hộp thoại in, chọn "Lưu dưới dạng PDF" để có tệp PDF'); }
+  catch (e){ say('Không mở được hộp thoại in: ' + e.message, true); }
+};
+$('bPage').onclick = () => { if (tab === 'free') return freeExportSvg(); if (tab === 'erd') return erdExportPage(); save(fname() + '.html', lastHtml, 'text/html'); say('Đã tải trang archify'); };
 $('bHtml').onclick = () => {
-  const json = JSON.stringify(out()).replace(/</g, '\\u003c');
-  save(fname() + '.editor.html', SRC.replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b), 'text/html');
-  say('Đã lưu file làm việc, mở lại để sửa tiếp');
+  const json = JSON.stringify(out()).replace(/</g, '\\u003c'), ej = JSON.stringify(erdOut()).replace(/</g, '\\u003c');
+  const html = SRC
+    .replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b)
+    .replace(/<script id="seedErd" type="application\/json"[^>]*>[\s\S]*?<\/script>/, () => '<script id="seedErd" type="application/json" data-tab="' + tab + '">' + ej + '<\/script>')
+    .replace(/<script id="seedFree" type="application\/json">[\s\S]*?<\/script>/, () => '<script id="seedFree" type="application/json">' + JSON.stringify(F).replace(/</g, '\\u003c') + '<\/script>');
+  save((tab === 'erd' ? erdFile() : fname()) + '.editor.html', html, 'text/html');
+  say('Đã lưu file làm việc (lưu đồ và bảng CSDL), mở lại để sửa tiếp');
 };
 $('bLoad').onclick = () => $('fLoad').click();
-$('fLoad').onchange = async (ev) => {
-  const f = ev.target.files[0]; if (!f) return;
+$('fLoad').onchange = async (ev) => { const f = ev.target.files[0]; if (f) await openJsonText(f.name, await f.text()); ev.target.value = ''; };
+async function openJsonText(name, text){   // also called by the desktop app when a file is opened from Finder or the File menu
+  const f = { name };
+  if (typeof hideStart === 'function') hideStart();   // a file opened from Finder must not stay under the start screen
   try {
-    const j = JSON.parse(await f.text()); if (j.diagram_type !== 'swimlane') throw new Error('Không phải file swimlane');
+    if (/^\s*</.test(text)){ await freeImportDrawio(text, name); say('Đã mở ' + name + ' (draw.io)'); return; }
+    const j = JSON.parse(text);
+    if (j.diagram_type === 'spc-freeform'){ freeLoad(j); say('Đã mở ' + f.name); return; }
+    if (j.diagram_type === 'erd'){ erdLoad(j); say('Đã mở ' + f.name); return; }
+    if (j.diagram_type !== 'swimlane') throw new Error('Chỉ mở được file swimlane hoặc erd');
     const before = snap(); S = j; norm(); norm2(); const err = render();
     if (err){ S = JSON.parse(before); render(); throw new Error(err); }
-    hist.push(before); fut = []; sel = null; panel(); buttons(); say('Đã mở ' + f.name);
+    hist.push(before); fut = []; sel = null; if (tab !== 'flow') setTab('flow'); panel(); buttons(); say('Đã mở ' + f.name);
   } catch (e) { say('Không mở được: ' + e.message, true); }
-};
+}
+window.spcOpenJson = openJsonText;
+// true when either diagram changed since it was last exported or saved; the desktop app asks before closing
+window.spcDirty = () => { try { return JSON.stringify([S, E, F]) !== window.__mark; } catch (e) { return false; } };
 
 window.__editor = { get S(){ return S; }, get R(){ return R; }, out, mutate, addStep, addEdge };
 const err0 = render(); if (err0) say(err0, true);
 panel(); buttons();
+/*__ERD_PANE__*/
+/*__CANVAS_PANE__*/
+/*__PROJECT_PANE__*/
+/*__LIBRARY_PANE__*/
+/*__HOME_PANE__*/
 </script>
 </body>
 </html>

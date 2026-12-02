@@ -83,6 +83,9 @@
                 },
                 "optional": {
                   "$ref": "common.schema.json#/$defs/legendEntry"
+                },
+                "manual": {
+                  "$ref": "common.schema.json#/$defs/legendEntry"
                 }
               }
             }
@@ -120,6 +123,18 @@
         },
         "origin": {
           "$ref": "common.schema.json#/$defs/point"
+        },
+        "cardinalityStyle": {
+          "enum": [
+            "text"
+          ],
+          "description": "text: each end of a relationship carries a small 1 or N (0..1, 0..N when optional) instead of the crow's foot."
+        },
+        "anchor": {
+          "enum": [
+            "column"
+          ],
+          "description": "column: a relationship ends on the row of the column it joins (the foreign key and the column it references) instead of the middle of the table edge."
         },
         "gapX": {
           "type": "number",
@@ -226,6 +241,40 @@
                   "type": "string",
                   "minLength": 3,
                   "pattern": "^[^.]+\\.[^.]+$"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "details": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "description": "Labelled facts about the column, shown as a small card when its row is hovered or focused."
+                },
+                "style": {
+                  "enum": [
+                    "muted",
+                    "manual"
+                  ],
+                  "description": "muted: the column is drawn faint (not used). manual: typed by hand and not joined, drawn in the warning ink with a pencil."
                 }
               },
               "if": {
@@ -347,6 +396,17 @@
           },
           "width": {
             "$ref": "common.schema.json#/$defs/relationshipWidth"
+          },
+          "hue": {
+            "enum": [
+              "database",
+              "frontend",
+              "backend",
+              "cloud",
+              "messagebus",
+              "security"
+            ],
+            "description": "One of the theme's hues. The line, its end symbols, its label and the row bar beside each joined column take this hue instead of the variant's ink."
           }
         },
         "allOf": [

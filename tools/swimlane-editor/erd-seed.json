@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": { "title": "Mô hình Dim - Fact đơn sàn" },
+  "entities": [
+    {
+      "id": "Dim_San_Pham", "label": "Dim_San_Pham", "tag": "DIM", "pos": [40, 60],
+      "sublabel": "Nguồn: File 1, sheet Nhanh_Full SP. 1 dòng = 1 sản phẩm nhanh.vn",
+      "attributes": [
+        { "name": "ID_Nhanh", "type": "ID sản phẩm", "key": "pk" },
+        { "name": "Ma_Vach", "type": "Mã vạch = SKU Amilo", "key": "uk" },
+        { "name": "Ma_Nhanh", "type": "Mã sản phẩm" },
+        { "name": "Loai_SP", "type": "Combo / Sản phẩm" },
+        { "name": "Gia_Von", "type": "Giá vốn" }
+      ]
+    },
+    {
+      "id": "Dim_Gian_Hang", "label": "Dim_Gian_Hang", "tag": "DIM", "pos": [40, 330],
+      "sublabel": "Nguồn: tên sheet File 2, cột Gian hàng File 3. 1 dòng = 1 gian hàng",
+      "attributes": [
+        { "name": "Gian_Hang", "type": "Shopee DA1, Shopee Mall...", "key": "pk" },
+        { "name": "San_Du_An", "type": "Shopee / TikTok · DA1/DA2" },
+        { "name": "Ma_Cua_Hang", "type": "SHOSHP897, TIKSHP505..." }
+      ]
+    },
+    {
+      "id": "Dim_Don_Goc", "label": "Dim_Don_Goc", "tag": "DIM", "pos": [760, 60],
+      "sublabel": "Nguồn: nhanh.vn, đơn đầu tiên của chuỗi. 1 dòng = 1 đơn gốc",
+      "attributes": [
+        { "name": "ID_Don_Goc", "type": "ID nhanh của đơn đầu tiên", "key": "pk" },
+        { "name": "Ma_Don_San", "type": "Mã đơn sàn" },
+        { "name": "Ngay_Dat", "type": "Ngày đặt" }
+      ]
+    },
+    {
+      "id": "Fact_Don_San", "label": "Fact_Don_San", "tag": "FACT", "pos": [400, 60],
+      "sublabel": "Nguồn: Shopee Order.all, TikTok file đơn. 1 dòng = 1 dòng hàng trong đơn sàn",
+      "attributes": [
+        { "name": "ID_Don_Goc", "type": "tra qua Map_Ma_Don", "key": "fk", "references": "Dim_Don_Goc.ID_Don_Goc" },
+        { "name": "ID_Nhanh", "type": "mã sản phẩm", "key": "fk", "references": "Dim_San_Pham.ID_Nhanh" },
+        { "name": "Gian_Hang", "type": "kênh bán", "key": "fk", "references": "Dim_Gian_Hang.Gian_Hang" },
+        { "name": "Ma_Don_San", "type": "Mã đơn hàng / Order ID" },
+        { "name": "SL", "type": "Số lượng" },
+        { "name": "Gia", "type": "Giá bán" },
+        { "name": "Trang_Thai", "type": "Trạng thái đơn" }
+      ]
+    }
+  ],
+  "relationships": [
+    { "from": "Fact_Don_San", "to": "Dim_Don_Goc", "fromCardinality": "many", "toCardinality": "one" },
+    { "from": "Fact_Don_San", "to": "Dim_San_Pham", "fromCardinality": "many", "toCardinality": "one" },
+    { "from": "Fact_Don_San", "to": "Dim_Gian_Hang", "fromCardinality": "many", "toCardinality": "one" }
+  ]
+}

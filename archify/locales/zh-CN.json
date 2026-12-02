@@ -444,6 +444,7 @@
   "legend.erd.one": "一",
   "legend.erd.many": "多",
   "legend.erd.optional": "可选",
+  "legend.erd.manual": "手工录入（不关联）",
   "diagram.description.tree": "由 Archify 生成的层级结构图。",
   "node.context.tree.root": "根节点",
   "node.context.tree.branch": "分支",

@@ -155,6 +155,59 @@
           "type": "string",
           "minLength": 1,
           "description": "Heading of the description column."
+        },
+        "columns": {
+          "type": "array",
+          "maxItems": 2,
+          "description": "Up to two extra columns after the description, for a time, a form or any short fact per step. A step fills its cell with cells[columnId].",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "width": {
+                "type": "number",
+                "minimum": 70,
+                "maximum": 300,
+                "description": "Width of the column in px (default 120)."
+              },
+              "spans": {
+                "type": "array",
+                "description": "One tall cell that covers every row from the step `from` to the step `to`, for a fact that belongs to several steps.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from",
+                    "to",
+                    "text"
+                  ],
+                  "properties": {
+                    "from": {
+                      "$ref": "common.schema.json#/$defs/id"
+                    },
+                    "to": {
+                      "$ref": "common.schema.json#/$defs/id"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -181,14 +234,42 @@
             "minimum": 1,
             "description": "Row from the top. Defaults to one below the previous step; set the same row on two steps to place them side by side."
           },
+          "span": {
+            "type": "number",
+            "minimum": 1,
+            "description": "How many lanes wide the step is, starting at its own lane and going right; fractions are allowed (1.5 is a lane and a half). Defaults to 1. Use it for a step that several departments carry out together."
+          },
+          "offset": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How far to the right of its lane's left edge the step starts, in lanes (0.5 is half a lane). Defaults to 0."
+          },
           "type": {
             "$ref": "common.schema.json#/$defs/componentType"
           },
           "shape": {
             "enum": [
               "step",
-              "decision"
-            ]
+              "decision",
+              "terminator",
+              "subprocess"
+            ],
+            "description": "step: rounded box. decision: diamond. terminator: oval, for a first or last step. subprocess: box with a bar on each side, for a step that is itself a process."
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "description": "Ids of the database tables (entities of an erd diagram) this step reads or writes. The ids live in another file, so they are not checked here; the editor and the combined page check them."
+          },
+          "cells": {
+            "type": "object",
+            "description": "Text for the step in each extra column, keyed by layout.columns[].id.",
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "label": {
             "type": "string",

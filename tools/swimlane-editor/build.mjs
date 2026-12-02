@@ -49,8 +49,21 @@ const result = await esbuild.build({
 const bundle = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const source = fs.readFileSync(path.join(editorDir, 'swimlane-editor.src.html'), 'utf8');
 const seed = fs.readFileSync(path.join(root, 'examples/order-fulfilment.swimlane.json'), 'utf8');
+const erdPane = fs.readFileSync(path.join(editorDir, 'erd-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+const canvasPane = fs.readFileSync(path.join(editorDir, 'canvas-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+const projectPane = fs.readFileSync(path.join(editorDir, 'project-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+const libraryPane = fs.readFileSync(path.join(editorDir, 'library-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+const homePane = fs.readFileSync(path.join(editorDir, 'home-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+const erdSeed = fs.readFileSync(path.join(editorDir, 'erd-seed.json'), 'utf8');
 const out = source
   .replace('/*__ARCHIFY_BUNDLE__*/', () => bundle)
+  .replace('/*__ERD_PANE__*/', () => erdPane)
+  .replace('/*__CANVAS_PANE__*/', () => canvasPane)
+  .replace('/*__PROJECT_PANE__*/', () => projectPane)
+  .replace('/*__LIBRARY_PANE__*/', () => libraryPane)
+  .replace('/*__HOME_PANE__*/', () => homePane)
+  .replace('__VERSION__', () => { try { return fs.readFileSync(path.join(editorDir, 'mac-app', 'VERSION'), 'utf8').trim(); } catch { return 'dev'; } })
+  .replace('__SEED_ERD__', () => JSON.stringify(JSON.parse(erdSeed)).replace(/</g, '\\u003c'))
   .replace('__SEED__', () => JSON.stringify(JSON.parse(seed)).replace(/</g, '\\u003c'));
 fs.writeFileSync(path.join(editorDir, 'swimlane-editor.html'), out);
 console.log(`swimlane-editor.html ${(out.length / 1024).toFixed(0)} KB`);
