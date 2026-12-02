@@ -77,7 +77,29 @@ function closeSheet(i) {
   if (wasActive) loadSheet(P.sheets[P.active]);
   drawDocTabs(); projectAutosave(true);
 }
-function renameSheet(i) { const v = prompt('Tên tab:', P.sheets[i].title); if (v && v.trim()) { P.sheets[i].title = v.trim(); drawDocTabs(); projectAutosave(true); } }
+// ----- links between tabs: a step (or table, or shape) can open another tab; the target is kept by tab title -----
+const sameTitle = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+function gotoSheetByTitle(t) {
+  if (!P) return false; const i = P.sheets.findIndex((s) => sameTitle(s.title, t));
+  if (i < 0) { say('Không thấy tab "' + t + '" (tab đã đổi tên hoặc bị xóa).', true); return false; }
+  if (i === P.active) { say('Đang ở tab này rồi.'); return true; }
+  activateSheet(i); return true;
+}
+function linkOptions(cur) {   // <option> list of the other tabs, keeping a dangling target visible so it can be seen and cleared
+  const others = P ? P.sheets.filter((_, i) => i !== P.active) : [], known = others.some((s) => sameTitle(s.title, cur));
+  return '<option value="">(không liên kết)</option>' + others.map((s) => `<option value="${esc(s.title)}"${sameTitle(s.title, cur) ? ' selected' : ''}>${esc(s.title)}</option>`).join('') + (cur && !known ? `<option value="${esc(cur)}" selected>${esc(cur)} (không còn)</option>` : '');
+}
+function retitleLinks(oldT, newT) {   // after a tab is renamed, links that pointed at it follow
+  storeSheet();
+  for (const sh of P.sheets) {
+    const d = sh.data || {};
+    if (d.links) for (const k of Object.keys(d.links)) if (sameTitle(d.links[k], oldT)) d.links[k] = newT;
+    for (const pg of d.pages || []) for (const q of pg.shapes || []) if (q.link && sameTitle(q.link, oldT)) q.link = newT;
+    for (const q of d.shapes || []) if (q.link && sameTitle(q.link, oldT)) q.link = newT;
+  }
+  loadSheet(P.sheets[P.active]);
+}
+function renameSheet(i) { const v = prompt('Tên tab:', P.sheets[i].title); if (v && v.trim()) { const old = P.sheets[i].title; P.sheets[i].title = v.trim(); if (!sameTitle(old, v)) retitleLinks(old, v.trim()); drawDocTabs(); projectAutosave(true); } }
 function moveSheet(from, to) {
   if (from === to) return; storeSheet(); const cur = P.sheets[P.active], [m] = P.sheets.splice(from, 1); P.sheets.splice(to, 0, m); P.active = P.sheets.indexOf(cur); drawDocTabs(); projectAutosave(true);
 }
@@ -240,7 +262,7 @@ function gatherSheets(idxs) {
   try {
     for (const i of idxs) {
       const sh = P.sheets[i]; P.active = i; loadSheet(sh);
-      if (sh.kind === 'flow') items.push({ title: sh.title, kind: 'flow', html: lastHtml });
+      if (sh.kind === 'flow') items.push({ title: sh.title, kind: 'flow', html: lastHtml, links: S.links || null });
       else if (sh.kind === 'erd') { if (erdMode === 'archify' && erdPage) items.push({ title: sh.title, kind: 'erd', html: erdPage }); else warn.push('Tab "' + sh.title + '": sơ đồ bảng chưa vẽ được bằng archify nên không xuất.'); }
       else items.push({ title: sh.title, kind: 'free', pages: freePageSvgs() });
     }
@@ -269,8 +291,13 @@ function htmlBundle(items) {
   const toHtml = (it) => it.kind === 'free' ? `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}svg{width:100%;height:auto;display:block}</style></head><body>${it.pages.map((p) => `<svg viewBox="${p.vb}" xmlns="http://www.w3.org/2000/svg" font-family="${escAttr(p.font)}">${p.inner}</svg>`).join('')}</body></html>` : it.html;
   if (items.length === 1) return toHtml(items[0]);
   const tabs = items.map((it, i) => `<button data-i="${i}"${i ? '' : ' class="on"'}>${esc(it.title)}</button>`).join('');
-  const frames = items.map((it, i) => `<iframe${i ? ' hidden' : ''} srcdoc="${escAttr(toHtml(it))}"></iframe>`).join('');
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(P.name)}</title><style>html,body{margin:0;height:100%;font:13px -apple-system,Segoe UI,sans-serif;background:#ececf0}.top{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:0}.top b{margin-right:10px}.top button{border:0;background:#eee;padding:6px 12px;border-radius:8px;cursor:pointer}.top button.on{background:#007aff;color:#fff}iframe{width:100%;height:calc(100% - 46px);border:0;display:block}iframe[hidden]{display:none}</style></head><body><div class="top"><b>${esc(P.name)}</b>${tabs}</div>${frames}<script>document.querySelectorAll('.top button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.top button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('iframe').forEach(function(f,i){f.hidden=i!==+b.dataset.i})}})<\/script></body></html>`;
+  const withLinks = (it) => {   // a clickable step jumps to its tab in the bundle's own tab bar
+    const html = toHtml(it); if (!it.links || it.kind !== 'flow') return html;
+    const js = `(function(L){document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-node-id]');if(!g)return;var t=L[g.getAttribute('data-node-id')];if(t)parent.postMessage({spcGoto:t},'*')});Object.keys(L).forEach(function(id){var n=document.querySelector('[data-node-id="'+id+'"]');if(n)n.style.cursor='pointer'})})(${JSON.stringify(it.links).replace(/</g, '\\u003c')})`;
+    const k = html.toLowerCase().lastIndexOf('</body>'); return k < 0 ? html : html.slice(0, k) + '<script>' + js + '<\/script>' + html.slice(k);
+  };
+  const frames = items.map((it, i) => `<iframe${i ? ' hidden' : ''} srcdoc="${escAttr(withLinks(it))}"></iframe>`).join('');
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(P.name)}</title><style>html,body{margin:0;height:100%;font:13px -apple-system,Segoe UI,sans-serif;background:#ececf0}.top{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:0}.top b{margin-right:10px}.top button{border:0;background:#eee;padding:6px 12px;border-radius:8px;cursor:pointer}.top button.on{background:#007aff;color:#fff}iframe{width:100%;height:calc(100% - 46px);border:0;display:block}iframe[hidden]{display:none}</style></head><body><div class="top"><b>${esc(P.name)}</b>${tabs}</div>${frames}<script>document.querySelectorAll('.top button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.top button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('iframe').forEach(function(f,i){f.hidden=i!==+b.dataset.i})}});window.addEventListener('message',function(e){var t=e.data&&e.data.spcGoto;if(!t)return;var bs=document.querySelectorAll('.top button');for(var i=0;i<bs.length;i++){if(bs[i].textContent.trim().toLowerCase()===String(t).trim().toLowerCase()){bs[i].click();return}}})<\/script></body></html>`;
 }
 // Minimal ZIP (stored, no compression) for exporting several PNG or SVG files at once.
 function crc32(u8) { let c, crc = -1; if (!crc32.t) { crc32.t = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crc32.t[n] = c; } } for (let i = 0; i < u8.length; i++) crc = crc32.t[(crc ^ u8[i]) & 255] ^ (crc >>> 8); return (crc ^ -1) >>> 0; }

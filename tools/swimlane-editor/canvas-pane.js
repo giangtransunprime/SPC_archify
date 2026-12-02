@@ -311,6 +311,7 @@ function freeContent(withUi) {
 }
 function freeOverlay() {
   let o = '';
+  for (const q of F.shapes) if (q.link && fVisible(q)) o += `<circle cx="${q.x + q.w - 2}" cy="${q.y + 2}" r="9" fill="#007aff" stroke="#fff" stroke-width="2" pointer-events="none"/><text x="${q.x + q.w - 2}" y="${q.y + 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" pointer-events="none">↗</text>`;   // this shape opens another tab
   const sel = [...fSel].map(fShape).filter((q) => q && fVisible(q));
   for (const s of sel) o += `<rect x="${s.x - 3}" y="${s.y - 3}" width="${s.w + 6}" height="${s.h + 6 + (s.type === 'actor' ? 20 : 0)}" rx="4" fill="none" stroke="#007aff" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"${s.rot ? ` transform="rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})"` : ''}/>`;
   if (sel.length === 1 && !fDrag?.kind?.startsWith('e')) {
@@ -549,6 +550,7 @@ function freeSelect(ids, add) { fSel = add ? new Set([...fSel, ...ids]) : new Se
     const [x, y] = fworld(ev), h = ev.button === 1 || fSpace ? null : fhit(x, y);
     svg.setPointerCapture(ev.pointerId);
     if (ev.button === 1 || fSpace) { fDrag = { kind: 'pan', sx: ev.clientX, sy: ev.clientY, vx: fvp.x, vy: fvp.y }; return; }
+    if (h?.t === 'shape' && (ev.metaKey || ev.ctrlKey) && fShape(h.id)?.link) { gotoSheetByTitle(fShape(h.id).link); return; }   // follow the link to another tab
     if (!h) { fPin = null; if (!ev.shiftKey && fSel.size) { fSel = new Set(); freePanel(); } fDrag = { kind: 'band', x0: x, y0: y, x, y, base: ev.shiftKey ? [...fSel] : [] }; freeDraw(); return; }
     if (h.t === 'eend') { fDrag = { kind: 'eend', id: h.id, k: h.k, before: fSnap(), moved: false }; return; }
     if (h.t === 'rotate') { fDrag = { kind: 'rotate', id: h.id, before: fSnap(), moved: false }; return; }
@@ -921,6 +923,7 @@ function freePanel0() {
     const s = shapes[0];
     p.innerHTML = `<h3>Hình</h3>
       <label>Chữ trong hình</label><textarea data-f="text" style="min-height:60px">${esc(s.text || '')}</textarea>
+      <label>Cmd hoặc Ctrl + bấm hình này thì mở tab</label><div class="row"><select data-f="link" style="flex:1">${linkOptions(s.link)}</select><button id="fGo"${s.link ? '' : ' disabled'}>Đi tới</button></div>
       <label>Loại hình</label><select data-f="type">${SHAPE_KINDS.map((k) => `<option value="${k[0]}"${s.type === k[0] ? ' selected' : ''}>${k[1]}</option>`).join('')}</select>
       ${colorField('Màu nền', 'fill', s.fill, [...SWATCHES, 'transparent'])}
       ${colorField('Màu viền', 'stroke', s.stroke, [...FSTROKES, 'transparent'])}
@@ -968,7 +971,7 @@ function freePanel0() {
   }
 }
 function bindFree(p, id) {
-  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label' || f === 'ca' || f === 'cb' || f === 'dstyle' || f === 'fdir')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; if (v === 'elbow') delete o.wp; } });
+  const set = (f, v) => fmut(() => { const o = fShape(id) || fEdge(id); if (!o) return; if ((v === '' && (f === 'align' || f === 'label' || f === 'ca' || f === 'cb' || f === 'dstyle' || f === 'fdir' || f === 'link')) || (f === 'rot' && !(v % 360)) || (v === false && ['bold', 'italic', 'underline'].includes(f))) delete o[f]; else o[f] = f === 'rot' ? ((v % 360) + 360) % 360 : v; if (f === 'kind') { delete o.bend; delete o.cp; if (v === 'elbow') delete o.wp; } });
   p.querySelectorAll('[data-f]').forEach((el) => {
     const f = el.dataset.f;
     if (el.classList.contains('sw')) { el.onclick = () => set(f, el.dataset.v); return; }
@@ -978,6 +981,7 @@ function bindFree(p, id) {
       set(f, v);
     });
   });
+  $('fGo') && ($('fGo').onclick = () => { const o = fShape(id); if (o?.link) gotoSheetByTitle(o.link); });
   $('fDel') && ($('fDel').onclick = delFree);
   $('fDup') && ($('fDup').onclick = () => { freeCopy(); freePaste(); });
   $('fFront') && ($('fFront').onclick = () => freeOrder('front'));

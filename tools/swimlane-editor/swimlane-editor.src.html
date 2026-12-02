@@ -295,7 +295,7 @@ const laneIdx = (id) => S.lanes.findIndex((l) => l.id === id);
 // ---------- diagram out / render ----------
 function clean(o){ const c = { ...o }; for (const k of Object.keys(c)) if (c[k] === '' || c[k] == null) delete c[k]; return c; }
 function out(){
-  const o = { ...S, schema_version: 1, diagram_type: 'swimlane' };
+  const o = { ...S, schema_version: 1, diagram_type: 'swimlane' }; delete o.links;   // tab links are ours, archify's schema does not know them
   o.meta = { ...(S.meta || {}) }; if (!o.meta.title) o.meta.title = 'Quy trình';
   o.steps = [...S.steps].sort((a, b) => a.row - b.row || laneIdx(a.lane) - laneIdx(b.lane)).map((s) => { const c = clean(s); if (!c.label) c.label = 'Bước'; if (c.shape === 'step') delete c.shape; return c; });
   o.edges = S.edges.map(clean);
@@ -383,7 +383,13 @@ function ov(){ return view?.svg.querySelector('#ed-ov'); }
 function mk(tag, attrs){ const e = view.doc.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
 function drawOverlay(){
   if (!view) return;
-  view.svg.querySelector('#ed-ov')?.remove();
+  view.svg.querySelector('#ed-ov')?.remove(); view.svg.querySelector('#ed-ln')?.remove();
+  if (S.links && R?.steps){   // a small arrow on every step that opens another tab (edit and view mode)
+    const ln = mk('g', { id: 'ed-ln', 'pointer-events': 'none', 'font-family': 'system-ui,sans-serif' }); view.svg.appendChild(ln);
+    for (const s of R.steps){ if (!S.links[s.id]) continue; const cx = s.x + s.width - 2, cy = s.y + 2;
+      ln.appendChild(mk('circle', { cx, cy, r: 9, fill: ACCENT, stroke: '#fff', 'stroke-width': 2 }));
+      const t = mk('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff' }); t.textContent = '↗'; ln.appendChild(t); }
+  }
   if (mode !== 'edit') return;
   const g = mk('g', { id: 'ed-ov', 'font-family': 'system-ui,sans-serif' }); view.svg.appendChild(g);
   const circle = (cx, cy, r, fill, stroke) => g.appendChild(mk('circle', { cx, cy, r, fill, stroke, 'stroke-width': 2 }));
@@ -421,10 +427,15 @@ function attach(doc, rep){
   const stop = (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); };
   for (const type of ['mousedown', 'click', 'dblclick']) doc.addEventListener(type, (ev) => { if (mode === 'edit' && swallow) stop(ev); if (type === 'click') swallow = false; }, true);
   doc.addEventListener('keydown', onKey, true);
+  doc.addEventListener('click', (ev) => {   // in view mode a plain click on a linked step opens its tab
+    if (mode !== 'view' || !S.links) return; const [x, y] = pt(ev), h = hit(x, y, scale());
+    if (h?.t === 'step' && S.links[h.id]) gotoSheetByTitle(S.links[h.id]);
+  });
 
   doc.addEventListener('pointerdown', (ev) => {
     if (mode !== 'edit' || ev.button !== 0) return;
     const [x, y] = pt(ev), h = hit(x, y, scale());
+    if (h?.t === 'step' && (ev.metaKey || ev.ctrlKey) && S.links?.[h.id]){ swallow = true; stop(ev); gotoSheetByTitle(S.links[h.id]); return; }   // Cmd or Ctrl + click follows the link while editing
     swallow = !!h;
     if (!h){ if (sel){ sel = null; connectFrom = null; drawOverlay(); panel(); } return; }
     stop(ev);
@@ -679,11 +690,14 @@ function panel(){
       <label>Hình dạng</label><select data-f="shape"><option value="step"${s.shape === 'step' ? ' selected' : ''}>Bước (chữ nhật)</option><option value="decision"${s.shape === 'decision' ? ' selected' : ''}>Quyết định (hình thoi)</option><option value="terminator"${s.shape === 'terminator' ? ' selected' : ''}>Bắt đầu hoặc kết thúc (hình bầu dục)</option><option value="subprocess"${s.shape === 'subprocess' ? ' selected' : ''}>Quy trình con (hai vạch bên)</option></select>
       <label>Màu</label><select data-f="type">${Object.keys(TONE_LABEL).map((t) => `<option value="${t}"${s.type === t ? ' selected' : ''}>${TONE_LABEL[t]}</option>`).join('')}</select>
       ${tablesField(s)}
+      <label>Khi bấm bước này thì mở tab (quy trình khác)</label><div class="row"><select id="sLink" style="flex:1">${linkOptions(S.links?.[s.id])}</select><button id="sGo" title="Đi tới tab đã chọn"${S.links?.[s.id] ? '' : ' disabled'}>Đi tới</button></div>
       ${(S.layout?.columns || []).map((c) => `<label>${esc(c.title)} (cột phụ)</label><input data-cell="${esc(c.id)}" value="${esc(s.cells?.[c.id] || '')}">`).join('')}
       <label>Làn</label><select data-f="lane">${S.lanes.map((l) => `<option value="${esc(l.id)}"${s.lane === l.id ? ' selected' : ''}>${esc(l.label)}</option>`).join('')}</select>
       <div class="row"><button id="pDup">Nhân đôi</button><button id="pDel">Xóa bước</button></div>${hint}`;
     bindFields(p, () => S.steps.find((x) => x.id === sel.id), () => { drawOverlay(); });
     bindTables(p, s.id);
+    $('sLink').onchange = () => { const v = $('sLink').value, id = s.id; mutate(() => { S.links ||= {}; if (v) S.links[id] = v; else delete S.links[id]; if (!Object.keys(S.links).length) delete S.links; }); };
+    $('sGo').onclick = () => gotoSheetByTitle(S.links?.[s.id]);
     p.querySelectorAll('[data-cell]').forEach((el) => el.addEventListener('change', () => {
       const id = el.dataset.cell, v = el.value.trim();
       mutate(() => { const t = S.steps.find((x) => x.id === sel.id); t.cells ||= {}; if (v) t.cells[id] = v; else delete t.cells[id]; if (!Object.keys(t.cells).length) delete t.cells; });

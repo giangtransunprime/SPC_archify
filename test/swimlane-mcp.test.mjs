@@ -92,3 +92,41 @@ test('MCP builds a free-canvas database diagram: tables, field-to-field relation
     assert.ok((await c.call('spc_free_erd', { path: f, relations: [{ from: 'Fact_Don_San.khong_co', to: 'Dim_Gian_Hang.Gian_Hang' }] })).isError);
   } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('MCP links tabs together: a step opens another tab, and the project still validates', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-link-')), f = path.join(dir, 'p.spcproj.json'), c = client();
+  try {
+    await c.rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
+    assert.ok((await c.rpc('tools/list', {})).result.tools.some((t) => t.name === 'spc_link'));
+    await c.call('spc_project_create', { path: f, sheets: [{ kind: 'flow', title: 'Mua hàng' }, { kind: 'flow', title: 'Nhập kho' }, { kind: 'erd', title: 'CSDL' }] });
+    await c.call('spc_flow_add_steps', { path: f, tab: 0, chain: true, steps: [{ lane: 'Mua', label: '1. Đặt hàng', shape: 'terminator' }, { lane: 'Mua', label: '2. Giao về' }] });
+    await c.call('spc_flow_add_steps', { path: f, tab: 1, chain: true, steps: [{ lane: 'Kho', label: '1. Nhận hàng', shape: 'terminator' }] });
+    const id = JSON.parse(fs.readFileSync(f, 'utf8')).sheets[0].data.steps[1].id;
+    const r = await c.call('spc_link', { path: f, links: [{ tab: 'Mua hàng', id, to: 'Nhập kho' }] });
+    assert.ok(!r.isError, r.content[0].text);
+    assert.equal(JSON.parse(fs.readFileSync(f, 'utf8')).sheets[0].data.links[id], 'Nhập kho');
+    const v = await c.call('spc_validate', { path: f });
+    assert.ok(!v.isError, v.content[0].text);   // archify must not see the links key
+    assert.ok((await c.call('spc_link', { path: f, links: [{ tab: 'Mua hàng', id, to: 'Không có tab' }] })).isError);
+    assert.ok((await c.call('spc_link', { path: f, links: [{ tab: 'CSDL', id: 'x', to: 'Nhập kho' }] })).isError);
+    assert.ok(!(await c.call('spc_link', { path: f, links: [{ tab: 'Mua hàng', id, to: '' }] })).isError);
+    assert.equal(JSON.parse(fs.readFileSync(f, 'utf8')).sheets[0].data.links, undefined);
+  } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('MCP html export keeps tab links clickable in the bundle', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-link-exp-')), f = path.join(dir, 'p.spcproj.json'), c = client();
+  try {
+    await c.rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
+    await c.call('spc_project_create', { path: f, name: 'Lk', sheets: [{ kind: 'flow', title: 'Một' }, { kind: 'flow', title: 'Hai' }] });
+    await c.call('spc_flow_add_steps', { path: f, tab: 0, chain: true, steps: [{ lane: 'A', label: '1. Đi', shape: 'terminator' }, { lane: 'A', label: '2. Sang tab hai' }] });
+    await c.call('spc_flow_add_steps', { path: f, tab: 1, chain: true, steps: [{ lane: 'B', label: '1. Đến', shape: 'terminator' }] });
+    const id = JSON.parse(fs.readFileSync(f, 'utf8')).sheets[0].data.steps[1].id;
+    await c.call('spc_link', { path: f, links: [{ tab: 0, id, to: 'Hai' }] });
+    const ex = await c.call('spc_export', { path: f, format: 'html', out_dir: dir });
+    assert.ok(!ex.isError, ex.content[0].text);
+    const html = fs.readFileSync(path.join(dir, 'lk.html'), 'utf8');
+    assert.match(html, /spcGoto/);
+    assert.match(html, new RegExp(`&quot;${id}&quot;:&quot;Hai&quot;|"${id}":"Hai"`));
+  } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});

@@ -29,7 +29,8 @@ async function renderers() {
 const diagnostics = (e) => { const l = e?.archifyDiagnostics || e?.diagnostics; return Array.isArray(l) && l.length ? l.map((d) => d.message || String(d)) : [String(e?.message || e)]; };
 async function page(kind, data) {
   const r = await renderers();
-  const d = kind === 'flow' ? { ...data, schema_version: 1, diagram_type: 'swimlane' } : { ...data, schema_version: 1, diagram_type: 'erd' };
+  const { links: _links, ...plain } = data || {};   // tab links belong to SPC Flowchart, not to archify's schema
+  const d = kind === 'flow' ? { ...plain, schema_version: 1, diagram_type: 'swimlane' } : { ...plain, schema_version: 1, diagram_type: 'erd' };
   const { svg, report } = kind === 'flow' ? r.renderSwimlane(d) : r.renderErd(d), meta = d.meta || {};
   const html = r.utils.applyTemplate(r.template, { title: meta.title, subtitle: meta.subtitle, svg, cards: r.utils.renderCards(d.cards), locale: meta.locale, visualPreset: meta.visual_preset || 'classic', sourceEvidence: null });
   return { html, report };
@@ -109,7 +110,8 @@ Tab chọn bằng số thứ tự (0, 1...) hoặc tên; bỏ trống là tab đ
   flow: `flow (swimlane): lanes[{id,label}], steps[{id,lane,row,label,shape?,description?,cells?,tables?}], edges[{from,to,label?}].
 shape: step (mặc định) | decision | terminator (bước đầu và cuối) | subprocess. row là số hàng, tăng dần từ 1. Mỗi bước nằm đúng 1 làn.
 Cột phụ (thời gian, biểu mẫu): layout.columns[{id,title,width,spans?}], rồi mỗi bước điền cells:{<id cột>:"chữ"}. steps[].tables: id bảng CSDL bước đó đọc ghi.
-Dùng spc_flow_add_steps (tự đặt id, hàng, nối mũi tên tuần tự nếu chain=true) và spc_flow_connect cho nhánh rẽ.`,
+Dùng spc_flow_add_steps (tự đặt id, hàng, nối mũi tên tuần tự nếu chain=true) và spc_flow_connect cho nhánh rẽ.
+Nối sang quy trình khác: spc_link {tab, id bước, to: tên tab đích}; trong app bấm bước (chế độ xem) hoặc Cmd/Ctrl + bấm (đang sửa) để chuyển tab.`,
   erd: `erd: entities[{id,label,pos:[x,y] hoặc row/col,sublabel?,attributes[{name,type?,key?(pk|fk|uk),references?("Bang.cot"),description?,style?(muted|manual),details?}]}], relationships[{from,to,fromCardinality,toCardinality,hue?}].
 sublabel ghi nguồn bảng, dùng **đậm**. Cột có references thì spc_erd_add_tables tự thêm quan hệ many -> one. layout:{mode:"grid",anchor:"column",cardinalityStyle:"text"} để đường nối chạy tới đúng cột và hiện 1, N.`,
   free: `free (vẽ tự do): shapes[{id,type,x,y,w,h,text,fill,stroke}], edges[{id,a:{shape,port}|{x,y},b:...,kind:straight|elbow|curved,arrow}]. Có 45 hình (rect, round, diamond, ellipse, cylinder, cloud...). Dùng spc_free_add để thêm hình và đường nối; xem và xuất trong app.`,
@@ -122,6 +124,12 @@ const PAPERS = { A5: [148, 210], A4: [210, 297], A3: [297, 420], A2: [420, 594],
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slug = (t) => String(t || 'du-an').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'du-an';
 function printCss(chMm) { return `@media print{.reader-rail,.cards,.toolbar,.archify-toast{display:none!important}html,body{height:auto!important;min-height:0!important;padding:0!important;overflow:visible!important}.container{height:auto!important;max-width:none!important}.diagram-container{height:${chMm}mm!important;width:100%!important;overflow:visible!important;transform:none!important}.diagram-container>svg{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important}}`; }
+// A linked step jumps to its tab inside the one-file bundle (the page posts a message to the bundle's tab bar).
+function injectLinks(html, links) {
+  if (!links || !Object.keys(links).length) return html;
+  const js = `(function(L){document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-node-id]');if(!g)return;var t=L[g.getAttribute('data-node-id')];if(t)parent.postMessage({spcGoto:t},'*')});Object.keys(L).forEach(function(id){var n=document.querySelector('[data-node-id="'+id+'"]');if(n)n.style.cursor='pointer'})})(${JSON.stringify(links).replace(/</g, '\\u003c')})`;
+  const i = html.toLowerCase().lastIndexOf('</body>'); return i < 0 ? html : html.slice(0, i) + '<script>' + js + '<\/script>' + html.slice(i);
+}
 function chromePath() {
   const c = [process.env.ARCHIFY_CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].filter(Boolean);
   return c.find((p) => fs.existsSync(p));
@@ -131,14 +139,14 @@ async function doExport(a) {
   const want = a.tabs && a.tabs.length ? a.tabs.map((t) => pickSheet(j, t)) : j.sheets, items = [], notes = [];
   for (const s of want) {
     if (s.kind === 'free') { notes.push(`Bỏ qua tab "${s.title}" (vẽ tự do chỉ xuất được trong app).`); continue; }
-    try { items.push({ title: s.title, html: (await page(s.kind, s.data)).html }); } catch (e) { notes.push(`Tab "${s.title}" lỗi: ${diagnostics(e).slice(0, 3).join(' | ')}`); }
+    try { items.push({ title: s.title, html: injectLinks((await page(s.kind, s.data)).html, s.kind === 'flow' ? s.data.links : null) }); } catch (e) { notes.push(`Tab "${s.title}" lỗi: ${diagnostics(e).slice(0, 3).join(' | ')}`); }
   }
   if (!items.length) return { text: 'Không có tab nào xuất được. ' + notes.join(' '), isError: true };
   const base = path.join(outDir, slug(j.name));
   if (fmt === 'html') {
     let html;
     if (items.length === 1) html = items[0].html;
-    else html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${esc(j.name)}</title><style>html,body{margin:0;height:100%;font:13px -apple-system,Segoe UI,sans-serif;background:#ececf0}.top{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd}.top button{border:0;background:#eee;padding:6px 12px;border-radius:8px;cursor:pointer}.top button.on{background:#007aff;color:#fff}iframe{width:100%;height:calc(100% - 46px);border:0}iframe[hidden]{display:none}</style></head><body><div class="top"><b>${esc(j.name)}</b>${items.map((it, i) => `<button data-i="${i}"${i ? '' : ' class="on"'}>${esc(it.title)}</button>`).join('')}</div>${items.map((it, i) => `<iframe${i ? ' hidden' : ''} srcdoc="${esc(it.html)}"></iframe>`).join('')}<script>document.querySelectorAll('.top button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.top button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('iframe').forEach(function(f,i){f.hidden=i!==+b.dataset.i})}})<\/script></body></html>`;
+    else html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${esc(j.name)}</title><style>html,body{margin:0;height:100%;font:13px -apple-system,Segoe UI,sans-serif;background:#ececf0}.top{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd}.top button{border:0;background:#eee;padding:6px 12px;border-radius:8px;cursor:pointer}.top button.on{background:#007aff;color:#fff}iframe{width:100%;height:calc(100% - 46px);border:0}iframe[hidden]{display:none}</style></head><body><div class="top"><b>${esc(j.name)}</b>${items.map((it, i) => `<button data-i="${i}"${i ? '' : ' class="on"'}>${esc(it.title)}</button>`).join('')}</div>${items.map((it, i) => `<iframe${i ? ' hidden' : ''} srcdoc="${esc(it.html)}"></iframe>`).join('')}<script>document.querySelectorAll('.top button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.top button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('iframe').forEach(function(f,i){f.hidden=i!==+b.dataset.i})}});window.addEventListener('message',function(e){var t=e.data&&e.data.spcGoto;if(!t)return;var bs=document.querySelectorAll('.top button');for(var i=0;i<bs.length;i++){if(bs[i].textContent.trim().toLowerCase()===String(t).trim().toLowerCase()){bs[i].click();return}}})<\/script></body></html>`;
     fs.writeFileSync(base + '.html', html); return { text: `Đã xuất ${base}.html (${items.length} tab). ${notes.join(' ')}`.trim() };
   }
   if (fmt === 'pdf') {
@@ -264,6 +272,25 @@ const TOOLS = [
         done++;
       }
       d_sync(s.data, pg); writeProject(f, j); return { text: `Đã ghi chú ${done} trường trong "${s.title}".` };
+    } },
+  { name: 'spc_link', description: 'Nối các tab của một dự án với nhau: bấm một bước (lưu đồ) hoặc một hình (vẽ tự do) ở tab này thì mở tab khác, ví dụ hết quy trình 1 thì "bắt đầu quy trình 2". links: [{tab, id, to}] với tab = tab chứa bước, id = id bước (vẽ tự do: id hoặc chữ trong hình), to = tên tab đích (để trống "" để gỡ liên kết). Trong app: chế độ xem bấm bước, hoặc Cmd/Ctrl + bấm khi đang sửa; trang HTML xuất ra cũng bấm được.', inputSchema: { type: 'object', required: ['path', 'links'], properties: { path: pathProp, links: { type: 'array', items: { type: 'object', required: ['tab', 'id', 'to'], properties: { tab: { type: 'string' }, id: { type: 'string' }, to: { type: 'string' } } } } } },
+    run: async (a) => {
+      const { f, j } = readProject(a.path); let n = 0;
+      for (const l of a.links) {
+        const s = pickSheet(j, l.tab), d = s.data;
+        if (l.to) pickSheet(j, l.to);   // the target tab must exist
+        if (s.kind === 'free') {
+          const pages = d.pages || [{ shapes: d.shapes || [] }], sh = pages.flatMap((p) => p.shapes || []).find((q) => q.id === l.id || q.text === l.id);
+          if (!sh) throw new Error('Không thấy hình "' + l.id + '" trong tab "' + s.title + '"');
+          if (l.to) sh.link = pickSheet(j, l.to).title; else delete sh.link;
+        } else {
+          if (s.kind !== 'flow') throw new Error('Tab "' + s.title + '" là sơ đồ bảng CSDL; hiện chỉ nối được từ bước của lưu đồ hoặc hình ở tab vẽ tự do.');
+          if (!(d.steps || []).some((q) => q.id === l.id)) throw new Error('Không thấy bước "' + l.id + '" trong tab "' + s.title + '"');
+          d.links ||= {}; if (l.to) d.links[l.id] = pickSheet(j, l.to).title; else delete d.links[l.id]; if (!Object.keys(d.links).length) delete d.links;
+        }
+        n++;
+      }
+      writeProject(f, j); return { text: `Đã đặt ${n} liên kết giữa các tab.` };
     } },
   { name: 'spc_validate', description: 'Kiểm tra dự án bằng bộ vẽ archify thật. Trả về từng tab đạt hay lỗi (kèm lý do ngắn). Nhanh, không cần Chrome.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp } },
     run: async (a) => { const { j } = readProject(a.path), list = a.tab === undefined ? j.sheets : [pickSheet(j, a.tab)], out = []; let bad = false; for (const s of list) { const e = await check(s); if (e.length) bad = true; out.push(`${s.title} [${s.kind}]: ${e.length ? 'LỖI ' + e.slice(0, 5).join(' | ') : 'đạt'}`); } return { text: out.join('\n'), isError: bad }; } },

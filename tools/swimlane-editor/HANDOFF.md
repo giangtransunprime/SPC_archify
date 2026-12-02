@@ -158,3 +158,10 @@ Không sửa tay file `.html` đã dựng.
 ## 3.2.4 (không để mất phần trên của cửa sổ)
 - Nguyên nhân: cửa sổ lớn hơn hoặc trải qua hai màn hình (khi bố trí màn hình đổi) nên phần trên, gồm thanh công cụ, nằm ngoài vùng hiển thị; không liên quan đến thu phóng giao diện.
 - `main.swift`: `clampToOneScreen()` ép khung cửa sổ nằm trọn trong vùng hiển thị của một màn hình mỗi lần mở; `windowWillUseStandardFrame` để nút phóng to xanh chỉ lấp đầy màn hình đang chứa cửa sổ.
+
+## 3.3.0 (liên kết giữa các tab: bấm bước thì mở quy trình khác)
+- Dữ liệu: lưu đồ giữ `S.links = {idBước: "Tên tab đích"}` (archify không biết khóa này nên `out()` xóa nó, và `page()` của MCP bỏ nó trước khi kiểm). Vẽ tự do: `shape.link = "Tên tab đích"`. Đích tìm theo tên tab (không phân biệt hoa thường); đổi tên tab thì `retitleLinks()` cập nhật mọi liên kết trỏ tới; đích không còn thì báo "không còn" trong danh sách chọn.
+- Giao diện: bảng thuộc tính của bước/hình có ô "mở tab" + nút "Đi tới"; dấu ↗ xanh ở góc bước/hình có liên kết. Lưu đồ: chế độ xem bấm bước là chuyển tab, đang sửa thì Cmd/Ctrl + bấm. Vẽ tự do: Cmd/Ctrl + bấm. Chưa làm cho sơ đồ bảng CSDL.
+- Xuất HTML nhiều tab (app và `spc_export`): bước có liên kết bấm được, trang trong iframe gửi `postMessage({spcGoto})` cho thanh tab. Đã thử trong trình duyệt thật.
+- MCP: công cụ `spc_link {links:[{tab,id,to}]}`; `to:""` gỡ liên kết. Test trong `test/swimlane-mcp.test.mjs`.
+- ⚠ `projectFileText` và `pSnapshot` chỉ chép `data` của tab: liên kết nằm trong `data.links` nên được lưu cùng.
