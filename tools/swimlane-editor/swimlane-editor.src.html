@@ -351,9 +351,14 @@ function cellAt(x, y){
   for (let i = 0; i < rows.length; i++) if (y < rows[i].top + rows[i].height){ ri = i; break; }
   return { lane, ri };
 }
-const spanOf = (s) => Math.max(1, Math.min(s.span || 1, S.lanes.length - laneIdx(s.lane)));
-function blocker(id, row, lane0, span){ // the step that already sits in one of the lanes lane0 .. lane0+span-1 of this row
-  return S.steps.find((q) => q.id !== id && q.row === row && laneIdx(q.lane) < lane0 + span && laneIdx(q.lane) + spanOf(q) > lane0);
+const EPS = 1e-6, SNAP = 0.125, PADL = 17;   // widths and positions move in eighths of a lane; PADL is the gap between a box and its lane edge
+const offOf = (s) => Math.min(Math.max(+s.offset || 0, 0), 1);
+const spanOf = (s) => Math.max(1, Math.min(+s.span || 1, S.lanes.length - laneIdx(s.lane) - offOf(s)));   // width in lanes (may be fractional)
+const startOf = (s) => laneIdx(s.lane) + offOf(s), endOf = (s) => startOf(s) + spanOf(s);
+const cellRange = (start, end) => [Math.floor(start + EPS), Math.ceil(end - EPS) - 1];
+function blocker(id, row, start, end){ // the step that already sits in one of the lane cells the range start..end touches on this row
+  const [a, b] = cellRange(start, end);
+  return S.steps.find((q) => { if (q.id === id || q.row !== row) return false; const [c, d] = cellRange(startOf(q), endOf(q)); return c <= b && d >= a; });
 }
 const grips = (s) => [{ side: 'l', x: s.x, y: s.y + s.height }, { side: 'r', x: s.x + s.width, y: s.y + s.height }];
 function hit(x, y, scale){
@@ -460,7 +465,7 @@ function attach(doc, rep){
     if (h.t === 'laneadd'){ addLane(h.i); return; }
     svg.setPointerCapture?.(ev.pointerId);
     if (h.t === 'ehandle'){ drag = { kind: 'reend', index: h.index, end: h.end }; return; }
-    if (h.t === 'rz'){ const st = S.steps.find((q) => q.id === h.id); drag = { kind: 'resize', id: h.id, side: h.side, lane0: laneIdx(st.lane), span0: spanOf(st) }; return; }
+    if (h.t === 'rz'){ const st = S.steps.find((q) => q.id === h.id); drag = { kind: 'resize', id: h.id, side: h.side, start0: startOf(st), end0: endOf(st) }; return; }
     if (h.t === 'handle'){ drag = { kind: 'connect', from: h.id, side: h.side }; return; }
     if (h.t === 'lhead'){ sel = { kind: 'lane', id: h.id }; drag = { kind: 'lane', id: h.id, x0: x, moved: false }; drawOverlay(); panel(); return; }
     if (h.t === 'edge'){ sel = { kind: 'edge', index: h.index }; drawOverlay(); panel(); return; }
@@ -482,15 +487,15 @@ function attach(doc, rep){
     if (!drag || mode !== 'edit') return;
     const [x, y] = pt(ev);
     if (drag.kind === 'resize'){
-      const rg = resizeRange(drag, x), rep0 = stepRep(drag.id), a = R.lanes[rg.lane0], b = R.lanes[rg.lane0 + rg.span - 1];
-      ghostSvg(`<rect x="${a.x}" y="${rep0.y - 6}" width="${b.x + b.width - a.x}" height="${rep0.height + 12}" fill="${ACCENT}" fill-opacity=".15" stroke="${ACCENT}" stroke-dasharray="6 4"/>`);
+      const rg = resizeRange(drag, x, ev.shiftKey), rep0 = stepRep(drag.id), lw = R.lanes[0].width, x0 = R.lanes[0].x + rg.start * lw + PADL, x1 = R.lanes[0].x + rg.end * lw - PADL;
+      ghostSvg(`<rect x="${x0}" y="${rep0.y - 6}" width="${x1 - x0}" height="${rep0.height + 12}" fill="${ACCENT}" fill-opacity=".15" stroke="${ACCENT}" stroke-dasharray="6 4"/>`);
       return;
     }
     if (drag.kind === 'move'){
       if (!drag.moved && Math.hypot(x - drag.x0, y - drag.y0) < 6) return;
       drag.moved = true;
-      const c = cellAt(x, y), rows = R.rows, ms = S.steps.find((q) => q.id === drag.id), msp = ms ? spanOf(ms) : 1;
-      const l0 = R.lanes[Math.min(c.lane, R.lanes.length - msp)], l1 = R.lanes[Math.min(c.lane, R.lanes.length - msp) + msp - 1], l = { x: l0.x, width: l1.x + l1.width - l0.x };
+      const c = cellAt(x, y), rows = R.rows, ms = S.steps.find((q) => q.id === drag.id), need = ms ? Math.ceil(offOf(ms) + spanOf(ms) - EPS) : 1;
+      const l0 = R.lanes[Math.min(c.lane, R.lanes.length - need)], l1 = R.lanes[Math.min(c.lane, R.lanes.length - need) + need - 1], l = { x: l0.x, width: l1.x + l1.width - l0.x };
       const top = c.ri < rows.length ? rows[c.ri].top : R.bodyBottom, hgt = c.ri < rows.length ? rows[c.ri].height : 90;
       ghostSvg(`<rect x="${l.x}" y="${top}" width="${l.width}" height="${hgt}" fill="${ACCENT}" fill-opacity=".15" stroke="${ACCENT}" stroke-dasharray="6 4"/>`
         + (ev.shiftKey && c.ri < rows.length ? `<line x1="${R.lanes[0].x}" x2="${R.lanesRight}" y1="${top}" y2="${top}" stroke="${ACCENT}" stroke-width="4"/>` : ''));
@@ -530,30 +535,32 @@ function attach(doc, rep){
       const to = cellAt(x, R.headerBottom + 1).lane, from = laneIdx(d.id);
       if (from !== to) mutate(() => { const [l] = S.lanes.splice(from, 1); S.lanes.splice(to, 0, l); });
     } else if (d.kind === 'resize'){
-      const rg = resizeRange(d, x), st = S.steps.find((q) => q.id === d.id);
-      if (rg.lane0 === d.lane0 && rg.span === d.span0) return;
-      const b = blocker(d.id, st.row, rg.lane0, rg.span);
+      const rg = resizeRange(d, x, ev.shiftKey), st = S.steps.find((q) => q.id === d.id);
+      if (Math.abs(rg.start - d.start0) < EPS && Math.abs(rg.end - d.end0) < EPS) return;
+      const b = blocker(d.id, st.row, rg.start, rg.end);
       if (b){ say('Ô bên cạnh đã có bước "' + b.label + '", không kéo rộng được', true); return; }
-      mutate(() => { const t = S.steps.find((q) => q.id === d.id); t.lane = S.lanes[rg.lane0].id; if (rg.span > 1) t.span = rg.span; else delete t.span; });
+      mutate(() => { const t = S.steps.find((q) => q.id === d.id), l0 = Math.floor(rg.start + EPS), off = Math.round((rg.start - l0) * 1000) / 1000, sp = Math.round((rg.end - rg.start) * 1000) / 1000;
+        t.lane = S.lanes[l0].id; if (off > 0) t.offset = off; else delete t.offset; if (sp > 1) t.span = sp; else delete t.span; });
     } else if (d.kind === 'move' && d.moved){
-      const sp0 = spanOf(S.steps.find((q) => q.id === d.id)), c = cellAt(x, y), lane = R.lanes[Math.min(c.lane, R.lanes.length - sp0)].id, rows = R.rows;
+      const mv0 = S.steps.find((q) => q.id === d.id), need = Math.ceil(offOf(mv0) + spanOf(mv0) - EPS), c = cellAt(x, y), lane = R.lanes[Math.min(c.lane, R.lanes.length - need)].id, rows = R.rows;
       mutate(() => {
         const s = S.steps.find((q) => q.id === d.id); let row;
         if (ev.shiftKey && c.ri < rows.length){ row = rows[c.ri].row; S.steps.forEach((q) => { if (q.row >= row) q.row += 1; }); }
         else if (c.ri >= rows.length) row = Math.max(...rows.map((r) => r.row), 0) + 1;
         else row = rows[c.ri].row;
-        const other = blocker(s.id, row, laneIdx(lane), spanOf(s));
-        if (other && spanOf(other) === 1 && spanOf(s) === 1){ other.lane = s.lane; other.row = s.row; }
+        const ln = S.lanes.findIndex((l) => l.id === lane), other = blocker(s.id, row, ln + offOf(s), ln + offOf(s) + spanOf(s));
+        const plain = (q) => spanOf(q) === 1 && !offOf(q);
+        if (other && plain(other) && plain(s)){ other.lane = s.lane; other.row = s.row; }
         else if (other){ say('Ô đích đã có bước "' + other.label + '", không dời được', true); return; }
         s.lane = lane; s.row = row;
       });
     }
   }, true);
 }
-function resizeRange(d, x){ // the lanes a grip drag would cover: the right grip moves the right edge, the left grip the left edge
-  const n = S.lanes.length, c = cellAt(x, R.headerBottom + 1).lane, right0 = d.lane0 + d.span0 - 1;
-  if (d.side === 'r'){ const r = Math.max(d.lane0, Math.min(c, n - 1)); return { lane0: d.lane0, span: r - d.lane0 + 1 }; }
-  const l = Math.min(right0, Math.max(c, 0)); return { lane0: l, span: right0 - l + 1 };
+function resizeRange(d, x, whole){ // the edge under the pointer follows it in eighths of a lane (whole lanes with Shift); a step is never narrower than one lane
+  const n = S.lanes.length, lw = R.lanes[0].width, u = (px) => (px - R.lanes[0].x) / lw, snap = (v) => whole ? Math.round(v) : Math.round(v / SNAP) * SNAP;
+  if (d.side === 'r') return { start: d.start0, end: Math.min(n, Math.max(d.start0 + 1, snap(u(x + PADL)))) };
+  return { start: Math.max(0, Math.min(d.end0 - 1, snap(u(x - PADL)))), end: d.end0 };
 }
 $('pv').addEventListener('load', () => { if (R) attach($('pv').contentDocument, R); });
 function onKey(ev){
@@ -726,7 +733,7 @@ function bindFields(p, target, after){
 }
 function panel(){
   const p = $('side');
-  const hint = `<div class="hint"><b>Kéo</b> bước sang ô khác (giữ <b>Shift</b> để chèn hàng mới). <b>Kéo ô vuông ở hai góc dưới</b> của bước đang chọn để trải bước ra nhiều làn (nhiều bộ phận cùng làm). <b>Kéo chấm xanh</b> quanh bước để nối mũi tên; chọn mũi tên rồi kéo hai đầu để đổi chỗ nối. <b>Kéo tên làn</b> để đổi vị trí. <b>Nhấp đúp</b> vào bước, mô tả, làn hay mũi tên để sửa nhanh. <b>Delete</b> xóa phần đang chọn. Nút "Đang: Chỉnh sửa" chuyển sang chế độ xem của archify.</div>`;
+  const hint = `<div class="hint"><b>Kéo</b> bước sang ô khác (giữ <b>Shift</b> để chèn hàng mới). <b>Kéo ô vuông ở hai góc dưới</b> của bước đang chọn để giãn bước theo từng nấc nhỏ (1/8 làn, giữ <b>Shift</b> để nhảy cả làn), cho nhiều bộ phận cùng làm. <b>Kéo chấm xanh</b> quanh bước để nối mũi tên; chọn mũi tên rồi kéo hai đầu để đổi chỗ nối. <b>Kéo tên làn</b> để đổi vị trí. <b>Nhấp đúp</b> vào bước, mô tả, làn hay mũi tên để sửa nhanh. <b>Delete</b> xóa phần đang chọn. Nút "Đang: Chỉnh sửa" chuyển sang chế độ xem của archify.</div>`;
   if (sel?.kind === 'steps'){
     const names = sel.ids.map((id) => S.steps.find((s) => s.id === id)?.label).filter(Boolean);
     p.innerHTML = `<h3>Đã chọn ${sel.ids.length} bước</h3><div class="hint">${names.map(esc).join('; ')}</div>
@@ -748,10 +755,15 @@ function panel(){
       <label>Khi bấm bước này thì mở tab (quy trình khác)</label><div class="row"><select id="sLink" style="flex:1">${linkOptions(S.links?.[s.id])}</select><button id="sGo" title="Đi tới tab đã chọn"${S.links?.[s.id] ? '' : ' disabled'}>Đi tới</button></div>
       ${(S.layout?.columns || []).map((c) => `<label>${esc(c.title)} (cột phụ)</label><input data-cell="${esc(c.id)}" value="${esc(s.cells?.[c.id] || '')}">`).join('')}
       <label>Làn</label><select data-f="lane">${S.lanes.map((l) => `<option value="${esc(l.id)}"${s.lane === l.id ? ' selected' : ''}>${esc(l.label)}</option>`).join('')}</select>
-      <label>Trải ra bao nhiêu làn (nhiều bộ phận cùng làm)</label><select id="sSpan">${Array.from({ length: S.lanes.length - laneIdx(s.lane) }, (_, i) => `<option value="${i + 1}"${spanOf(s) === i + 1 ? ' selected' : ''}>${i + 1} làn${i ? ' (sang phải)' : ''}</option>`).join('')}</select>
+      <label>Độ rộng (số làn, nhiều bộ phận cùng làm; có thể lẻ như 1.5)</label><input id="sSpan" type="number" min="1" max="${S.lanes.length}" step="0.125" value="${spanOf(s)}">
+      <label>Dịch sang phải (số làn, 0 đến 1)</label><input id="sOff" type="number" min="0" max="1" step="0.125" value="${offOf(s)}">
       <div class="row"><button id="pDup">Nhân đôi</button><button id="pDel">Xóa bước</button></div>${hint}`;
     bindFields(p, () => S.steps.find((x) => x.id === sel.id), () => { drawOverlay(); });
-    $('sSpan').onchange = () => { const n = +$('sSpan').value, b = blocker(s.id, s.row, laneIdx(s.lane), n); if (b){ say('Ô bên cạnh đã có bước "' + b.label + '", không trải rộng được', true); $('sSpan').value = spanOf(s); return; } mutate(() => { const t = S.steps.find((q) => q.id === s.id); if (n > 1) t.span = n; else delete t.span; }); };
+    const setBox = () => { const sp = Math.max(1, +$('sSpan').value || 1), off = Math.min(1, Math.max(0, +$('sOff').value || 0)), st = laneIdx(s.lane) + off;
+      if (st + sp > S.lanes.length + EPS){ say('Bước tràn ra ngoài làn cuối', true); $('sSpan').value = spanOf(s); $('sOff').value = offOf(s); return; }
+      const b = blocker(s.id, s.row, st, st + sp); if (b){ say('Ô bên cạnh đã có bước "' + b.label + '", không đổi được', true); $('sSpan').value = spanOf(s); $('sOff').value = offOf(s); return; }
+      mutate(() => { const t = S.steps.find((q) => q.id === s.id); if (sp > 1) t.span = sp; else delete t.span; if (off > 0) t.offset = off; else delete t.offset; }); };
+    $('sSpan').onchange = setBox; $('sOff').onchange = setBox;
     bindTables(p, s.id);
     $('sLink').onchange = () => { const v = $('sLink').value, id = s.id; mutate(() => { S.links ||= {}; if (v) S.links[id] = v; else delete S.links[id]; if (!Object.keys(S.links).length) delete S.links; }); };
     $('sGo').onclick = () => gotoSheetByTitle(S.links?.[s.id]);

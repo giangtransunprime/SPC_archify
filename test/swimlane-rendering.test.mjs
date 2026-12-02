@@ -100,3 +100,20 @@ test('swimlane: a step with span stretches over several lanes and blocks the cel
   assert.notEqual(bad.result.status, 0);
   assert.match(bad.result.stderr, /cell-conflict|share lane/);
 });
+
+test('swimlane: span and offset take fractions of a lane, and the cells they touch are blocked', (t) => {
+  const d = clone();
+  const first = d.steps[0];
+  d.steps = [{ ...first, id: 'half', lane: d.lanes[0].id, row: 1, span: 1.5, offset: 0.25 }, { id: 'next', lane: d.lanes[2].id, row: 1, label: 'Kề bên' }];
+  d.edges = [];
+  const ok = run(d);
+  t.after(ok.cleanup);
+  assert.equal(ok.result.status, 0, ok.result.stderr);
+  const clash = clone();
+  clash.steps = [{ ...first, id: 'half', lane: clash.lanes[0].id, row: 1, span: 1.5, offset: 0.25 }, { id: 'inside', lane: clash.lanes[1].id, row: 1, label: 'Chồng' }];
+  clash.edges = [];
+  const bad = run(clash);
+  t.after(bad.cleanup);
+  assert.notEqual(bad.result.status, 0);
+  assert.match(bad.result.stderr, /cell-conflict|share lane/);
+});

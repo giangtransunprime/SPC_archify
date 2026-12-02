@@ -67,3 +67,4 @@ Chữ tiếng Việt trong sơ đồ, giao diện và tài liệu dùng văn pho
 Bước do nhiều bộ phận cùng làm: đặt `span` (số làn trải ra, tính từ làn của bước sang phải) khi thêm bước bằng `spc_flow_add_steps`; các ô nó phủ không được có bước khác.
 
 Bảng CSDL cũng nối được sang tab khác bằng spc_link (id = id bảng).
+Độ rộng bước có thể lẻ (`span` 1.5) và dịch phải bằng `offset` (0..1).

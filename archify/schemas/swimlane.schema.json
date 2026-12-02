@@ -235,9 +235,15 @@
             "description": "Row from the top. Defaults to one below the previous step; set the same row on two steps to place them side by side."
           },
           "span": {
-            "type": "integer",
+            "type": "number",
             "minimum": 1,
-            "description": "How many lanes the step stretches across, starting at its own lane and going right. Defaults to 1. Use it for a step that several departments carry out together."
+            "description": "How many lanes wide the step is, starting at its own lane and going right; fractions are allowed (1.5 is a lane and a half). Defaults to 1. Use it for a step that several departments carry out together."
+          },
+          "offset": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How far to the right of its lane's left edge the step starts, in lanes (0.5 is half a lane). Defaults to 0."
           },
           "type": {
             "$ref": "common.schema.json#/$defs/componentType"

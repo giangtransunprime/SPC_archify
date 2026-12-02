@@ -69,16 +69,21 @@ export function renderSwimlane(sl) {
   });
   for (const step of steps) {
     // A step may stretch over several lanes; it never runs past the last lane.
-    step.span = Math.max(1, Math.min(Number.isInteger(step.span) ? step.span : 1, lanes.length - step.lane));
+    const want = Number.isFinite(step.span) ? step.span : 1;
+    const off = Number.isFinite(step.offset) ? Math.min(Math.max(step.offset, 0), 1) : 0;
+    step.offset = Math.min(off, Math.max(0, lanes.length - step.lane - 1));
+    step.span = Math.max(1, Math.min(want, lanes.length - step.lane - step.offset));
+    step.laneFirst = step.lane + Math.floor(step.offset + 1e-9);                       // first and last lane cell the box touches
+    step.laneLast = step.lane + Math.ceil(step.offset + step.span - 1e-9) - 1;
   }
   {
     const cells = new Map();
     for (const step of steps) {
-      for (let k = 0; k < step.span; k += 1) {
-        const key = `${step.lane + k}:${step.row}`;
+      for (let k = 0; k <= step.laneLast - step.laneFirst; k += 1) {
+        const key = `${step.laneFirst + k}:${step.row}`;
         if (cells.has(key)) {
-          fail('swimlane/cell-conflict', `Steps "${cells.get(key)}" and "${step.id}" share lane "${lanes[step.lane + k]?.id}" and row ${step.row}.`,
-            { path: `/steps/${step.index}/row`, nodeId: step.id }, { lane: lanes[step.lane + k]?.id, row: step.row }, ['Give one step another row.', 'Move one step to another lane.', 'Shorten the span of the wide step.']);
+          fail('swimlane/cell-conflict', `Steps "${cells.get(key)}" and "${step.id}" share lane "${lanes[step.laneFirst + k]?.id}" and row ${step.row}.`,
+            { path: `/steps/${step.index}/row`, nodeId: step.id }, { lane: lanes[step.laneFirst + k]?.id, row: step.row }, ['Give one step another row.', 'Move one step to another lane.', 'Shorten the span of the wide step.']);
         }
         cells.set(key, step.id);
       }
@@ -222,7 +227,7 @@ export function renderSwimlane(sl) {
   let columnRight = descX + layout.descW;
   for (const column of extraColumns) { column.x = columnRight; columnRight += column.width; }
   for (const step of steps) {
-    step.cx = layout.margin + step.lane * layout.laneW + (step.span * layout.laneW) / 2;
+    step.cx = layout.margin + (step.lane + step.offset) * layout.laneW + (step.span * layout.laneW) / 2;
     step.cy = rowTop.get(step.row) + rowH.get(step.row) / 2;
     step.x = step.cx - step.w / 2;
     step.y = step.cy - step.h / 2;
@@ -505,7 +510,7 @@ export function renderSwimlane(sl) {
   }
   function renderStep(step, order) {
     const fill = componentFill[step.type] || 'c-external';
-    const lanesLabel = lanes.slice(step.lane, step.lane + step.span).map((l) => l.label).join(' · ');
+    const lanesLabel = lanes.slice(step.laneFirst, step.laneLast + 1).map((l) => l.label).join(' · ');
     const passport = { kind: step.type, sublabel: step.system || undefined, tag: step.tag, context: lanesLabel };
     const round = step.shape === 'terminator' ? step.h / 2 : 9;
     const shape = step.shape === 'decision'
@@ -589,7 +594,7 @@ ${renderExtraColumns()}` : ''}
     descriptionX: descX,
     ...(extraColumns.length ? { columns: extraColumns.map((column) => ({ id: column.id, x: column.x, width: column.width })), cells: cellReport } : {}),
     descriptions: descBoxes,
-    steps: steps.map((s) => ({ id: s.id, lane: lanes[s.lane].id, ...(s.span > 1 ? { span: s.span } : {}), row: s.row, shape: s.shape, x: s.x, y: s.y, width: s.w, height: s.h, ...(asArray(s.tables).length ? { tables: s.tables } : {}) })),
+    steps: steps.map((s) => ({ id: s.id, lane: lanes[s.lane].id, ...(s.span > 1 ? { span: s.span } : {}), ...(s.offset > 0 ? { offset: s.offset } : {}), row: s.row, shape: s.shape, x: s.x, y: s.y, width: s.w, height: s.h, ...(asArray(s.tables).length ? { tables: s.tables } : {}) })),
       edges: routed.map((r) => ({ index: r.edge.index, from: r.from.id, to: r.to.id, route: r.name, points: r.points })),
     };
   }

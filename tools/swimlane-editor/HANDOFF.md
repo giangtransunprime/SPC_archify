@@ -179,3 +179,7 @@ Không sửa tay file `.html` đã dựng.
 - Cột phụ: nhấp đúp ô trống để nhập (`emptyCellRect`, ô thuộc bước đầu tiên của hàng theo thứ tự làn); nhấp đúp ô gộp (`t:'span'`) để sửa, để trống thì xóa ô gộp. Chọn nhiều bước ở các hàng khác nhau rồi bấm "Gộp ô cột …" (`mergeCells`) để tạo ô gộp; archify báo lỗi nếu chồng nhau và editor tự hoàn tác. Đánh đổi: vùng cột phụ khi có cột phụ nay bắt chuột (kéo nền để cuộn trang không còn ăn ở đó).
 - Bảng CSDL: `E.links` {idBảng: tênTab}; bảng thuộc tính có ô chọn tab, Cmd/Ctrl+bấm bảng để đi, huy hiệu ↗ ở chế độ archify, `erdOut` bỏ `links`, HTML xuất bấm chuyển tab được, MCP `spc_link` nhận cả tab bảng CSDL.
 - Kiểm bằng ba agent Haiku (ô trống/ô gộp/liên kết) trên trình duyệt, báo cáo đạt hết sau một vòng sửa lỗi ô trống.
+
+
+## 3.6.0 Kéo giãn theo nấc nhỏ
+- `span` thành số lẻ (≥1, độ rộng tính bằng làn) và thêm `offset` (0..1, dịch phải trong làn). Trình sửa: kéo ô vuông hai góc dưới theo nấc 1/8 làn, Shift nhảy cả làn; ô nhập "Độ rộng" và "Dịch sang phải" trong bảng thuộc tính; chặn khi chạm ô có bước khác (`blocker` theo khoảng, `cellRange`). Archify: `laneFirst/laneLast` là các ô làn hộp chạm tới.
