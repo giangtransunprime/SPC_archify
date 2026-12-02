@@ -138,3 +138,7 @@ Không sửa tay file `.html` đã dựng.
 ## 3.2.0 (co dãn cửa sổ tự do)
 - `main.swift`: `window.minSize` hạ từ 980×620 xuống 360×300.
 - CSS: dưới 820px bảng thuộc tính, bảng hình và thanh bên trang chủ tự ẩn (nút bật/tắt vẫn dùng được ở cỡ lớn hơn); dưới 560px thanh dự án xuống dòng.
+
+## 3.2.1 (cửa sổ luôn mở ở Space và màn hình đang dùng)
+- `main.swift`: `collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]` (mở ở Space hiện tại, kể cả khi Space đó là app toàn màn hình như cửa sổ Claude), và nếu khung đã lưu nằm ngoài màn hình có con trỏ thì căn lại giữa màn hình đó.
+- `build.sh --install`: chờ app cũ thoát hẳn, `pkill` nếu còn, rồi mới thay và mở lại, nên cài lại luôn thấy bản mới.

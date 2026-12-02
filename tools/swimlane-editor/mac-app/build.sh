@@ -42,7 +42,9 @@ esac
 case " $* " in *" --install "*)
   DEST="/Applications/SPC Flowchart.app"
   osascript -e 'tell application "SPC Flowchart" to quit' >/dev/null 2>&1 || true
-  sleep 1
+  for _ in 1 2 3 4 5 6; do pgrep -x "SPC Flowchart" >/dev/null || break; sleep 0.5; done
+  pkill -x "SPC Flowchart" >/dev/null 2>&1 || true   # a copy that is still running would keep showing the old build
+  sleep 0.5
   rm -rf "$DEST"
   ditto "$APP" "$DEST"
   xattr -cr "$DEST" || true

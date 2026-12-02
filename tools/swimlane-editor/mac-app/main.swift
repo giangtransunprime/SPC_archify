@@ -118,7 +118,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.contentView = web
         window.minSize = NSSize(width: 360, height: 300)
         window.setFrameAutosaveName("SPCFlowchartMain")
+        // open on the Space and screen the user is working on (also over a full-screen app such as the Claude window), never on another Space
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         if !window.setFrameUsingName("SPCFlowchartMain") { window.center() }
+        let here = NSScreen.screens.first(where: { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }) ?? NSScreen.main
+        if let vf = here?.visibleFrame, !window.frame.intersects(vf) || window.frame.intersection(vf).width < 200 {
+            var f = window.frame
+            f.size.width = min(f.size.width, vf.width - 40); f.size.height = min(f.size.height, vf.height - 40)
+            f.origin = NSPoint(x: vf.midX - f.width / 2, y: vf.midY - f.height / 2)
+            window.setFrame(f, display: false)
+        }
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         if let url = Bundle.main.url(forResource: "editor", withExtension: "html") {
