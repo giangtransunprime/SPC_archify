@@ -78,3 +78,8 @@ other routes.
 `tools/swimlane-editor/` (outside the skill package) holds an offline browser editor for this JSON.
 It bundles this renderer and the Archify viewer template, so the preview is the real Archify page
 (`renderSwimlane` in `swimlane-core.mjs` is shared by the CLI and the editor). See its README.
+
+
+## Steps across several lanes
+
+A step may carry `span` (an integer, default 1): it starts in its own `lane` and stretches over that many lanes to the right, for a step several departments carry out together. The box is centred across the lanes, the cells it covers count as taken (another step in them is a `swimlane/cell-conflict`), and a span that runs past the last lane is cut to fit.

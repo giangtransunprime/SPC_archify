@@ -80,3 +80,23 @@ test('swimlane: an edge that cannot avoid a step is refused instead of drawn thr
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /swimlane\/route-blocked|cannot avoid crossing/);
 });
+
+test('swimlane: a step with span stretches over several lanes and blocks the cells it covers', (t) => {
+  const d = clone();
+  const first = d.steps[0];
+  d.steps = [{ ...first, id: 'wide', lane: d.lanes[0].id, row: 1, span: 3 }, { id: 'under', lane: d.lanes[2].id, row: 2, label: 'Dưới' }];
+  d.edges = [{ from: 'wide', to: 'under' }];
+  const { result, output, cleanup } = run(d);
+  t.after(cleanup);
+  assert.equal(result.status, 0, result.stderr);
+  const html = fs.readFileSync(output, 'utf8');
+  assert.match(html, /data-swimlane-ui/);
+
+  const clash = clone();
+  clash.steps = [{ ...first, id: 'wide', lane: clash.lanes[0].id, row: 1, span: 3 }, { id: 'inside', lane: clash.lanes[1].id, row: 1, label: 'Chồng' }];
+  clash.edges = [];
+  const bad = run(clash);
+  t.after(bad.cleanup);
+  assert.notEqual(bad.result.status, 0);
+  assert.match(bad.result.stderr, /cell-conflict|share lane/);
+});

@@ -107,7 +107,7 @@ const GUIDE = {
   all: `SPC Flowchart: dự án = tệp .spcproj.json gồm nhiều tab. Mỗi tab có kind: flow (lưu đồ làn dọc), erd (bảng CSDL), free (vẽ tự do, chỉ chỉnh được trong app).
 Kho mẫu (nhóm cấp 1-2-3, dùng chung với app): spc_library_list để tìm, spc_library_use để dùng, spc_library_save để lưu thành mẫu.\nQuy trình làm việc nhanh: spc_project_create -> spc_flow_add_steps / spc_flow_connect hoặc spc_erd_add_tables -> spc_validate -> spc_export -> spc_open.
 Tab chọn bằng số thứ tự (0, 1...) hoặc tên; bỏ trống là tab đang xem. Hỏi spc_guide topic=flow|erd|free|export để xem chi tiết từng loại.`,
-  flow: `flow (swimlane): lanes[{id,label}], steps[{id,lane,row,label,shape?,description?,cells?,tables?}], edges[{from,to,label?}].
+  flow: `flow (swimlane): lanes[{id,label}], steps[{id,lane,row,span? (trải nhiều làn),label,shape?,description?,cells?,tables?}], edges[{from,to,label?}].
 shape: step (mặc định) | decision | terminator (bước đầu và cuối) | subprocess. row là số hàng, tăng dần từ 1. Mỗi bước nằm đúng 1 làn.
 Cột phụ (thời gian, biểu mẫu): layout.columns[{id,title,width,spans?}], rồi mỗi bước điền cells:{<id cột>:"chữ"}. steps[].tables: id bảng CSDL bước đó đọc ghi.
 Dùng spc_flow_add_steps (tự đặt id, hàng, nối mũi tên tuần tự nếu chain=true) và spc_flow_connect cho nhánh rẽ.
@@ -199,7 +199,7 @@ const TOOLS = [
       }
       return saveSheet(f, j, s, `Đã áp ${a.ops.length} thao tác.`);
     } },
-  { name: 'spc_flow_add_steps', description: 'Thêm làn và bước vào tab lưu đồ. steps: [{lane (id hoặc tên làn), label, shape?, description?, cells?, tables?}]. Tự đặt id và hàng; chain=true nối mũi tên từ bước trước.', inputSchema: { type: 'object', required: ['path', 'steps'], properties: { path: pathProp, tab: tabProp, lanes: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, label: { type: 'string' } } } }, steps: { type: 'array', items: { type: 'object', required: ['lane', 'label'], properties: { id: { type: 'string' }, lane: { type: 'string' }, label: { type: 'string' }, shape: { type: 'string', enum: ['step', 'decision', 'terminator', 'subprocess'] }, description: { type: 'string' }, row: { type: 'number' }, cells: { type: 'object' }, tables: { type: 'array', items: { type: 'string' } } } } }, chain: { type: 'boolean' } } },
+  { name: 'spc_flow_add_steps', description: 'Thêm làn và bước vào tab lưu đồ. steps: [{lane (id hoặc tên làn), label, span? (số làn trải ra), shape?, description?, cells?, tables?}]. Tự đặt id và hàng; chain=true nối mũi tên từ bước trước.', inputSchema: { type: 'object', required: ['path', 'steps'], properties: { path: pathProp, tab: tabProp, lanes: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, label: { type: 'string' } } } }, steps: { type: 'array', items: { type: 'object', required: ['lane', 'label'], properties: { id: { type: 'string' }, lane: { type: 'string' }, label: { type: 'string' }, span: { type: 'integer', minimum: 1, description: 'Số làn bước trải ra, tính từ làn của nó sang phải (nhiều bộ phận cùng làm một bước)' }, shape: { type: 'string', enum: ['step', 'decision', 'terminator', 'subprocess'] }, description: { type: 'string' }, row: { type: 'number' }, cells: { type: 'object' }, tables: { type: 'array', items: { type: 'string' } } } } }, chain: { type: 'boolean' } } },
     run: async (a) => {
       const { f, j } = readProject(a.path), s = pickSheet(j, a.tab); if (s.kind !== 'flow') throw new Error('Tab này không phải lưu đồ');
       const d = s.data; d.lanes ||= []; d.steps ||= []; d.edges ||= [];
@@ -208,7 +208,7 @@ const TOOLS = [
       let prev = d.steps.length ? d.steps[d.steps.length - 1] : null, row = d.steps.reduce((m, x) => Math.max(m, x.row || 0), 0);
       for (const st of a.steps) {
         const n = { id: st.id || 's' + (d.steps.length + 1), lane: laneId(st.lane), row: st.row || ++row, label: st.label };
-        if (st.row) row = Math.max(row, st.row); if (st.shape && st.shape !== 'step') n.shape = st.shape; if (st.description) n.description = st.description; if (st.cells) n.cells = st.cells; if (st.tables) n.tables = st.tables;
+        if (st.row) row = Math.max(row, st.row); if (st.span > 1) n.span = st.span; if (st.shape && st.shape !== 'step') n.shape = st.shape; if (st.description) n.description = st.description; if (st.cells) n.cells = st.cells; if (st.tables) n.tables = st.tables;
         d.steps.push(n); if (a.chain && prev) d.edges.push({ from: prev.id, to: n.id }); prev = n;
       }
       return saveSheet(f, j, s, `Đã thêm ${a.steps.length} bước.`);

@@ -351,6 +351,11 @@ function cellAt(x, y){
   for (let i = 0; i < rows.length; i++) if (y < rows[i].top + rows[i].height){ ri = i; break; }
   return { lane, ri };
 }
+const spanOf = (s) => Math.max(1, Math.min(s.span || 1, S.lanes.length - laneIdx(s.lane)));
+function blocker(id, row, lane0, span){ // the step that already sits in one of the lanes lane0 .. lane0+span-1 of this row
+  return S.steps.find((q) => q.id !== id && q.row === row && laneIdx(q.lane) < lane0 + span && laneIdx(q.lane) + spanOf(q) > lane0);
+}
+const grips = (s) => [{ side: 'l', x: s.x, y: s.y + s.height }, { side: 'r', x: s.x + s.width, y: s.y + s.height }];
 function hit(x, y, scale){
   const k = 1 / scale;
   for (const l of R.lanes.map((l, i) => ({ l, i }))){
@@ -366,10 +371,12 @@ function hit(x, y, scale){
   }
   if (sel?.kind === 'step'){
     const s = stepRep(sel.id);
+    if (s) for (const g of grips(s)) if (Math.abs(x - g.x) < 9 * k && Math.abs(y - g.y) < 9 * k) return { t: 'rz', id: s.id, side: g.side };
     if (s) for (const sd of SIDES){ const [hx, hy] = anchor(s, sd); if (Math.hypot(x - hx, y - hy) < 11 * k) return { t: 'handle', id: s.id, side: sd }; }
   }
   for (const s of R.steps) if (inRect(x, y, s)) return { t: 'step', id: s.id };
   for (const d of R.descriptions) if (inRect(x, y, d)) return { t: 'desc', id: d.id };
+  for (const c of R.cells || []) if (c.step && inRect(x, y, c)) return { t: 'cell', id: c.step, col: c.column };
   if (y >= R.top && y <= R.headerBottom){
     const l = R.lanes.find((q) => x >= q.x && x < q.x + q.width); if (l) return { t: 'lhead', id: l.id };
   }
@@ -402,7 +409,8 @@ function drawOverlay(){
   if (sel?.kind === 'step'){
     const s = stepRep(sel.id);
     if (s){ g.appendChild(mk('rect', { x: s.x - 4, y: s.y - 4, width: s.width + 8, height: s.height + 8, rx: 10, fill: 'none', stroke: ACCENT, 'stroke-width': 2.5, 'stroke-dasharray': '6 3' }));
-      for (const sd of SIDES){ const [hx, hy] = anchor(s, sd); circle(hx, hy, 6, ACCENT, '#fff'); } }
+      for (const sd of SIDES){ const [hx, hy] = anchor(s, sd); circle(hx, hy, 6, ACCENT, '#fff'); }
+      for (const gr of grips(s)) g.appendChild(mk('rect', { x: gr.x - 6, y: gr.y - 6, width: 12, height: 12, rx: 2, fill: '#fff', stroke: ACCENT, 'stroke-width': 2, cursor: 'ew-resize' })); }
     const d = R.descriptions.find((q) => q.id === sel.id);
     if (d) g.appendChild(mk('rect', { x: d.x - 4, y: d.y - 2, width: d.width + 8, height: d.height + 4, rx: 4, fill: ACCENT, 'fill-opacity': .08, stroke: ACCENT, 'stroke-width': 1.5 }));
   }
@@ -440,16 +448,17 @@ function attach(doc, rep){
     if (!h){ if (sel){ sel = null; connectFrom = null; drawOverlay(); panel(); } return; }
     stop(ev);
     const key = h.t + ':' + (h.id ?? h.index ?? h.i), now = Date.now();
-    if (['step', 'desc', 'edge', 'lhead'].includes(h.t) && lastDown.key === key && now - lastDown.t < 450 && !connectMode){ lastDown = { key: '', t: 0 }; onDouble(h); return; }
+    if (['step', 'desc', 'cell', 'edge', 'lhead'].includes(h.t) && lastDown.key === key && now - lastDown.t < 450 && !connectMode){ lastDown = { key: '', t: 0 }; onDouble(h); return; }
     lastDown = { key, t: now };
     if (h.t === 'lanedel'){ delLane(h.id); return; }
     if (h.t === 'laneadd'){ addLane(h.i); return; }
     svg.setPointerCapture?.(ev.pointerId);
     if (h.t === 'ehandle'){ drag = { kind: 'reend', index: h.index, end: h.end }; return; }
+    if (h.t === 'rz'){ const st = S.steps.find((q) => q.id === h.id); drag = { kind: 'resize', id: h.id, side: h.side, lane0: laneIdx(st.lane), span0: spanOf(st) }; return; }
     if (h.t === 'handle'){ drag = { kind: 'connect', from: h.id, side: h.side }; return; }
     if (h.t === 'lhead'){ sel = { kind: 'lane', id: h.id }; drag = { kind: 'lane', id: h.id, x0: x, moved: false }; drawOverlay(); panel(); return; }
     if (h.t === 'edge'){ sel = { kind: 'edge', index: h.index }; drawOverlay(); panel(); return; }
-    if (h.t === 'desc'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); return; }
+    if (h.t === 'desc' || h.t === 'cell'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); return; }
     if (h.t === 'step'){
       if (connectMode){
         if (!connectFrom){ connectFrom = h.id; sel = { kind: 'step', id: h.id }; say('Bấm bước đích'); drawOverlay(); panel(); }
@@ -465,10 +474,16 @@ function attach(doc, rep){
   doc.addEventListener('pointermove', (ev) => {
     if (!drag || mode !== 'edit') return;
     const [x, y] = pt(ev);
+    if (drag.kind === 'resize'){
+      const rg = resizeRange(drag, x), rep0 = stepRep(drag.id), a = R.lanes[rg.lane0], b = R.lanes[rg.lane0 + rg.span - 1];
+      ghostSvg(`<rect x="${a.x}" y="${rep0.y - 6}" width="${b.x + b.width - a.x}" height="${rep0.height + 12}" fill="${ACCENT}" fill-opacity=".15" stroke="${ACCENT}" stroke-dasharray="6 4"/>`);
+      return;
+    }
     if (drag.kind === 'move'){
       if (!drag.moved && Math.hypot(x - drag.x0, y - drag.y0) < 6) return;
       drag.moved = true;
-      const c = cellAt(x, y), l = R.lanes[c.lane], rows = R.rows;
+      const c = cellAt(x, y), rows = R.rows, ms = S.steps.find((q) => q.id === drag.id), msp = ms ? spanOf(ms) : 1;
+      const l0 = R.lanes[Math.min(c.lane, R.lanes.length - msp)], l1 = R.lanes[Math.min(c.lane, R.lanes.length - msp) + msp - 1], l = { x: l0.x, width: l1.x + l1.width - l0.x };
       const top = c.ri < rows.length ? rows[c.ri].top : R.bodyBottom, hgt = c.ri < rows.length ? rows[c.ri].height : 90;
       ghostSvg(`<rect x="${l.x}" y="${top}" width="${l.width}" height="${hgt}" fill="${ACCENT}" fill-opacity=".15" stroke="${ACCENT}" stroke-dasharray="6 4"/>`
         + (ev.shiftKey && c.ri < rows.length ? `<line x1="${R.lanes[0].x}" x2="${R.lanesRight}" y1="${top}" y2="${top}" stroke="${ACCENT}" stroke-width="4"/>` : ''));
@@ -507,19 +522,31 @@ function attach(doc, rep){
       if (!d.moved) return;
       const to = cellAt(x, R.headerBottom + 1).lane, from = laneIdx(d.id);
       if (from !== to) mutate(() => { const [l] = S.lanes.splice(from, 1); S.lanes.splice(to, 0, l); });
+    } else if (d.kind === 'resize'){
+      const rg = resizeRange(d, x), st = S.steps.find((q) => q.id === d.id);
+      if (rg.lane0 === d.lane0 && rg.span === d.span0) return;
+      const b = blocker(d.id, st.row, rg.lane0, rg.span);
+      if (b){ say('Ô bên cạnh đã có bước "' + b.label + '", không kéo rộng được', true); return; }
+      mutate(() => { const t = S.steps.find((q) => q.id === d.id); t.lane = S.lanes[rg.lane0].id; if (rg.span > 1) t.span = rg.span; else delete t.span; });
     } else if (d.kind === 'move' && d.moved){
-      const c = cellAt(x, y), lane = R.lanes[c.lane].id, rows = R.rows;
+      const sp0 = spanOf(S.steps.find((q) => q.id === d.id)), c = cellAt(x, y), lane = R.lanes[Math.min(c.lane, R.lanes.length - sp0)].id, rows = R.rows;
       mutate(() => {
         const s = S.steps.find((q) => q.id === d.id); let row;
         if (ev.shiftKey && c.ri < rows.length){ row = rows[c.ri].row; S.steps.forEach((q) => { if (q.row >= row) q.row += 1; }); }
         else if (c.ri >= rows.length) row = Math.max(...rows.map((r) => r.row), 0) + 1;
         else row = rows[c.ri].row;
-        const other = S.steps.find((q) => q !== s && q.lane === lane && q.row === row);
-        if (other){ other.lane = s.lane; other.row = s.row; }
+        const other = blocker(s.id, row, laneIdx(lane), spanOf(s));
+        if (other && spanOf(other) === 1 && spanOf(s) === 1){ other.lane = s.lane; other.row = s.row; }
+        else if (other){ say('Ô đích đã có bước "' + other.label + '", không dời được', true); return; }
         s.lane = lane; s.row = row;
       });
     }
   }, true);
+}
+function resizeRange(d, x){ // the lanes a grip drag would cover: the right grip moves the right edge, the left grip the left edge
+  const n = S.lanes.length, c = cellAt(x, R.headerBottom + 1).lane, right0 = d.lane0 + d.span0 - 1;
+  if (d.side === 'r'){ const r = Math.max(d.lane0, Math.min(c, n - 1)); return { lane0: d.lane0, span: r - d.lane0 + 1 }; }
+  const l = Math.min(right0, Math.max(c, 0)); return { lane0: l, span: right0 - l + 1 };
 }
 $('pv').addEventListener('load', () => { if (R) attach($('pv').contentDocument, R); });
 function onKey(ev){
@@ -539,19 +566,21 @@ document.addEventListener('keydown', onKey);
 // ---------- model operations ----------
 function onDouble(h){
   if (h.t === 'desc'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); editDesc(h.id); }
+  else if (h.t === 'cell'){ sel = { kind: 'step', id: h.id }; drawOverlay(); panel(); editDesc(h.id, h.col); }
   else if (h.t === 'step'){ const s = S.steps.find((q) => q.id === h.id); const v = prompt('Nhãn bước:', s.label); if (v) mutate(() => { S.steps.find((q) => q.id === h.id).label = v; }); }
   else if (h.t === 'edge'){ const e = S.edges[h.index]; const v = prompt('Nhãn mũi tên (để trống = không nhãn):', e.label || ''); if (v != null) mutate(() => { const q = S.edges[h.index]; if (v) q.label = v; else delete q.label; }); }
   else if (h.t === 'lhead'){ const l = S.lanes.find((q) => q.id === h.id); const v = prompt('Tên làn:', l.label); if (v) mutate(() => { S.lanes.find((q) => q.id === h.id).label = v; }); }
 }
-function editDesc(id){
-  const s = S.steps.find((q) => q.id === id), d = R.descriptions.find((q) => q.id === id); if (!s || !d || !view) return;
+function editDesc(id, col){ // col given: edit that extra-column cell of the step; otherwise the description
+  const s = S.steps.find((q) => q.id === id), d = col ? (R.cells || []).find((q) => q.step === id && q.column === col) : R.descriptions.find((q) => q.id === id); if (!s || !d || !view) return;
+  const cur = () => (col ? S.steps.find((q) => q.id === id)?.cells?.[col] : S.steps.find((q) => q.id === id)?.description) || '';
   document.querySelector('.descbox')?.remove();
   const m = view.svg.getScreenCTM(), fr = $('pv').getBoundingClientRect(), st = $('stage').getBoundingClientRect();
-  const ta = document.createElement('textarea'); ta.className = 'descbox'; ta.value = s.description || '';
+  const ta = document.createElement('textarea'); ta.className = 'descbox'; ta.value = cur();
   Object.assign(ta.style, { left: fr.left - st.left + m.e + d.x * m.a - 6 + 'px', top: fr.top - st.top + m.f + d.y * m.d - 6 + 'px', width: Math.max(d.width * m.a + 12, 260) + 'px', height: Math.max(d.height * m.d + 60, 110) + 'px' });
   $('stage').appendChild(ta); ta.focus();
   let done = false;
-  const fin = (ok) => { if (done) return; done = true; const v = ta.value; ta.remove(); if (ok && v !== (s.description || '')) mutate(() => { S.steps.find((q) => q.id === id).description = v; }); };
+  const fin = (ok) => { if (done) return; done = true; const v = ta.value, old = cur(); ta.remove(); if (ok && v !== old) mutate(() => { const t = S.steps.find((q) => q.id === id); if (col){ t.cells ||= {}; if (v.trim()) t.cells[col] = v; else delete t.cells[col]; if (!Object.keys(t.cells).length) delete t.cells; } else t.description = v; }); };
   ta.onblur = () => fin(true);
   ta.onkeydown = (e) => { if (e.key === 'Escape'){ e.preventDefault(); fin(false); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); fin(true); } };
 }
@@ -673,7 +702,7 @@ function bindFields(p, target, after){
 }
 function panel(){
   const p = $('side');
-  const hint = `<div class="hint"><b>Kéo</b> bước sang ô khác (giữ <b>Shift</b> để chèn hàng mới). <b>Kéo chấm xanh</b> quanh bước để nối mũi tên; chọn mũi tên rồi kéo hai đầu để đổi chỗ nối. <b>Kéo tên làn</b> để đổi vị trí. <b>Nhấp đúp</b> vào bước, mô tả, làn hay mũi tên để sửa nhanh. <b>Delete</b> xóa phần đang chọn. Nút "Đang: Chỉnh sửa" chuyển sang chế độ xem của archify.</div>`;
+  const hint = `<div class="hint"><b>Kéo</b> bước sang ô khác (giữ <b>Shift</b> để chèn hàng mới). <b>Kéo ô vuông ở hai góc dưới</b> của bước đang chọn để trải bước ra nhiều làn (nhiều bộ phận cùng làm). <b>Kéo chấm xanh</b> quanh bước để nối mũi tên; chọn mũi tên rồi kéo hai đầu để đổi chỗ nối. <b>Kéo tên làn</b> để đổi vị trí. <b>Nhấp đúp</b> vào bước, mô tả, làn hay mũi tên để sửa nhanh. <b>Delete</b> xóa phần đang chọn. Nút "Đang: Chỉnh sửa" chuyển sang chế độ xem của archify.</div>`;
   if (sel?.kind === 'steps'){
     const names = sel.ids.map((id) => S.steps.find((s) => s.id === id)?.label).filter(Boolean);
     p.innerHTML = `<h3>Đã chọn ${sel.ids.length} bước</h3><div class="hint">${names.map(esc).join('; ')}</div>
@@ -693,8 +722,10 @@ function panel(){
       <label>Khi bấm bước này thì mở tab (quy trình khác)</label><div class="row"><select id="sLink" style="flex:1">${linkOptions(S.links?.[s.id])}</select><button id="sGo" title="Đi tới tab đã chọn"${S.links?.[s.id] ? '' : ' disabled'}>Đi tới</button></div>
       ${(S.layout?.columns || []).map((c) => `<label>${esc(c.title)} (cột phụ)</label><input data-cell="${esc(c.id)}" value="${esc(s.cells?.[c.id] || '')}">`).join('')}
       <label>Làn</label><select data-f="lane">${S.lanes.map((l) => `<option value="${esc(l.id)}"${s.lane === l.id ? ' selected' : ''}>${esc(l.label)}</option>`).join('')}</select>
+      <label>Trải ra bao nhiêu làn (nhiều bộ phận cùng làm)</label><select id="sSpan">${Array.from({ length: S.lanes.length - laneIdx(s.lane) }, (_, i) => `<option value="${i + 1}"${spanOf(s) === i + 1 ? ' selected' : ''}>${i + 1} làn${i ? ' (sang phải)' : ''}</option>`).join('')}</select>
       <div class="row"><button id="pDup">Nhân đôi</button><button id="pDel">Xóa bước</button></div>${hint}`;
     bindFields(p, () => S.steps.find((x) => x.id === sel.id), () => { drawOverlay(); });
+    $('sSpan').onchange = () => { const n = +$('sSpan').value, b = blocker(s.id, s.row, laneIdx(s.lane), n); if (b){ say('Ô bên cạnh đã có bước "' + b.label + '", không trải rộng được', true); $('sSpan').value = spanOf(s); return; } mutate(() => { const t = S.steps.find((q) => q.id === s.id); if (n > 1) t.span = n; else delete t.span; }); };
     bindTables(p, s.id);
     $('sLink').onchange = () => { const v = $('sLink').value, id = s.id; mutate(() => { S.links ||= {}; if (v) S.links[id] = v; else delete S.links[id]; if (!Object.keys(S.links).length) delete S.links; }); };
     $('sGo').onclick = () => gotoSheetByTitle(S.links?.[s.id]);

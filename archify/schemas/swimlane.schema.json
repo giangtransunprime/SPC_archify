@@ -234,6 +234,11 @@
             "minimum": 1,
             "description": "Row from the top. Defaults to one below the previous step; set the same row on two steps to place them side by side."
           },
+          "span": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many lanes the step stretches across, starting at its own lane and going right. Defaults to 1. Use it for a step that several departments carry out together."
+          },
           "type": {
             "$ref": "common.schema.json#/$defs/componentType"
           },

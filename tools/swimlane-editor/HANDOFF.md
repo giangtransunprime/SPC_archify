@@ -165,3 +165,12 @@ Không sửa tay file `.html` đã dựng.
 - Xuất HTML nhiều tab (app và `spc_export`): bước có liên kết bấm được, trang trong iframe gửi `postMessage({spcGoto})` cho thanh tab. Đã thử trong trình duyệt thật.
 - MCP: công cụ `spc_link {links:[{tab,id,to}]}`; `to:""` gỡ liên kết. Test trong `test/swimlane-mcp.test.mjs`.
 - ⚠ `projectFileText` và `pSnapshot` chỉ chép `data` của tab: liên kết nằm trong `data.links` nên được lưu cùng.
+
+
+## 3.4.0 Bước trải nhiều làn (span)
+
+- Schema `swimlane.schema.json` thêm `span` (số nguyên ≥1) cho bước; `swimlane-core.mjs` tính bề rộng `nodeW + (span-1)*laneW`, tâm giữa các làn, chiếm nhiều ô khi kiểm xung đột; validators sinh lại bằng `npm --prefix archify run generate:validators`.
+- Trình sửa: bước đang chọn có 2 ô vuông ở góc dưới (kéo để trải sang trái hoặc phải, `resizeRange`, `blocker`), ô "Trải ra bao nhiêu làn" trong bảng thuộc tính; kéo bước rộng thì chặn trong khuôn làn, không hoán đổi với bước khác.
+- MCP: `spc_flow_add_steps` nhận `span`.
+- Lưu ý: trong `mutate()` bản dữ liệu `S` bị thay, nên hàm sửa phải tra lại bước theo id bên trong, không giữ tham chiếu cũ.
+- Nhấp đúp ô cột phụ (ví dụ Biểu mẫu) để sửa tại chỗ (`editDesc(id, col)`); ô trống và ô gộp nhiều bước (spans) vẫn sửa qua bảng thuộc tính hoặc JSON.
