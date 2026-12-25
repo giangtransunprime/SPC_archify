@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const dir = new URL('../tools/swimlane-editor/', import.meta.url);
@@ -159,4 +163,35 @@ test('free canvas inserts pictures and styles text, and the app registers .drawi
   assert.match(built, /fontStyle=/);
   const plist = fs.readFileSync(new URL('mac-app/Info.plist', dir), 'utf8');
   assert.match(plist, /<string>drawio<\/string>/);
+});
+
+test('built editor draws the other archify types exactly as their command-line renderers do', async () => {
+  const [bundle] = [...built.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const sandbox = { URL, URLSearchParams, TextEncoder, TextDecoder, console };
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(`${bundle}\nglobalThis.ArchifyBrowser = ArchifyBrowser;`, sandbox);
+  const browser = sandbox.ArchifyBrowser;
+  const archify = fileURLToPath(new URL('../../archify/', dir));
+  const examples = {
+    architecture: 'web-app.architecture.json', workflow: 'holiday-planning.workflow.json', sequence: 'cache-miss-request.sequence.json',
+    dataflow: 'product-analytics.dataflow.json', lifecycle: 'agent-run.lifecycle.json', class: 'payments.class.json',
+    tree: 'payment-platform.tree.json', timeline: 'payment-incident.timeline.json', waterfall: 'checkout-request.waterfall.json',
+  };
+  assert.deepEqual([...browser.diagramTypes].sort(), Object.keys(examples).sort());
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-editor-types-'));
+  for (const [type, file] of Object.entries(examples)) {
+    const input = path.join(archify, 'examples', file), target = path.join(out, `${type}.html`);
+    const cli = spawnSync(process.execPath, [path.join(archify, 'renderers', type, `render-${type}.mjs`), input, target], { cwd: out, encoding: 'utf8' });
+    assert.equal(cli.status, 0, `${type}: ${cli.stderr}`);
+    const diagram = JSON.parse(fs.readFileSync(input, 'utf8'));
+    const page = await browser.buildDiagramPage(type, diagram);
+    assert.equal(page.html, fs.readFileSync(target, 'utf8'), `${type}: the editor preview differs from the command-line page`);
+    assert.match(page.svg, /data-node-id="/, `${type}: nodes can be picked in the preview`);
+    assert.ok(browser.schemas[type] && browser.schemas[type].properties, `${type}: the schema is bundled`);
+  }
+  // a broken diagram is refused with the renderer's own message, and the next render still works
+  const tree = JSON.parse(fs.readFileSync(path.join(archify, 'examples', examples.tree), 'utf8'));
+  await assert.rejects(browser.buildDiagramPage('tree', { ...tree, nodes: [...tree.nodes, { id: 'lost', label: 'Lost', parent: 'nobody' }] }), /nobody/);
+  assert.match((await browser.buildDiagramPage('tree', tree)).svg, /<svg/);
 });
