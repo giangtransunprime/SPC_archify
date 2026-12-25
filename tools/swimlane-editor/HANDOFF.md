@@ -183,3 +183,27 @@ Không sửa tay file `.html` đã dựng.
 
 ## 3.6.0 Kéo giãn theo nấc nhỏ
 - `span` thành số lẻ (≥1, độ rộng tính bằng làn) và thêm `offset` (0..1, dịch phải trong làn). Trình sửa: kéo ô vuông hai góc dưới theo nấc 1/8 làn, Shift nhảy cả làn; ô nhập "Độ rộng" và "Dịch sang phải" trong bảng thuộc tính; chặn khi chạm ô có bước khác (`blocker` theo khoảng, `cellRange`). Archify: `laneFirst/laneLast` là các ô làn hộp chạm tới.
+
+## Đang làm dở: mở rộng nhiều loại biểu đồ (tạm dừng 14:58 ngày 25/12/2026)
+
+Yêu cầu của người dùng: rà soát và cải tiến giao diện, quy trình, logic sử dụng, thêm nhiều chức năng để dùng được rất nhiều loại biểu đồ.
+
+Trạng thái: mới khảo sát xong, CHƯA sửa mã nào, chưa chạy workflow nào. Mã vẫn là bản 3.6.0 (commit fff7b57d).
+
+Kết quả khảo sát:
+- Archify có 12 loại: architecture, workflow, sequence, dataflow, lifecycle, class, tree, timeline, waterfall, swimlane, erd, explainer. Trình sửa mới nhúng 2 bộ vẽ (`swimlane-core`, `render-erd-core`) qua `browser-entry.mjs`.
+- 9 bộ vẽ còn lại là script CLI chạy ở mức module: đầu tệp gọi `loadDiagram` hoặc `await loadDiagramWithBrandMarks`, cuối tệp gọi `writeDiagram`. Chế độ `--layout-json` in báo cáo rồi `process.exit` (class, timeline, tree, waterfall); architecture dùng `process.exitCode`; workflow và dataflow là tệp mỏng gọi `compileWorkflow`, `compileDataflow`. Không tệp nào có `export` ở mức trên.
+- SVG do archify vẽ có `data-node-id`, `data-node-label`, `data-edge-from`, `data-edge-to`, nên chọn phần tử bằng DOM được, không cần báo cáo bố cục.
+- `loadDiagram` làm: `validateSchema`, `applyLocaleTranslations`, `validateCrossCollectionContracts`, `validateEngineeringProfile`, `verifyRepositoryEvidence`, rồi đọc template.
+- Loại tab đang gắn cứng ở nhiều nơi (số lần xuất hiện chuỗi 'flow', 'erd', 'free'): src.html 17, erd-pane 19, canvas-pane 35, project-pane 22, home-pane 25, library-pane 2, mcp/server 29. `KINDS`, `blankData`, `dataOf`, `storeSheet`, `loadSheet` nằm đầu `project-pane.js`.
+- `esbuild` đã có trong `node_modules`; `acorn` không có.
+
+Phương án dự kiến (chưa chốt với người dùng):
+1. Nhúng 9 bộ vẽ còn lại mà không sửa thư mục `archify/`: trong `build.mjs`, plugin esbuild bọc thân mỗi tệp `render-*.mjs` thành một hàm chạy lại được (giữ các dòng import; thay `loadDiagram`, `loadDiagramWithBrandMarks`, `writeDiagram` bằng bản cho trình duyệt; che `process` và `console` bằng biến cục bộ; thêm bản `node:path` tối thiểu). Không đổi `archify/` thì không phải dựng lại `archify.zip`.
+2. Loại tab mới "sơ đồ archify" (kind riêng, `data.diagram_type`): xem trước bằng đúng bộ vẽ, sửa bằng bảng theo từng tập hợp (nút, cạnh, thông điệp...) sinh từ schema, kèm ô JSON, bấm phần tử để chọn dòng, mẫu khởi đầu lấy từ `archify/examples`.
+3. Sổ đăng ký loại tab (một chỗ khai tên, biểu tượng, dữ liệu trống, nạp, cất, xuất, ảnh thu nhỏ, so sánh) để thêm loại mới không phải sửa rải rác.
+4. Trang vẽ tự do: thêm bộ hình (BPMN, UML, mạng, sơ đồ tổ chức, sơ đồ tư duy, khung giao diện), bảng chọn hình có tìm kiếm, mẫu khởi đầu cho nhiều loại sơ đồ, hình biểu đồ số liệu (cột, đường, tròn) có bảng dữ liệu.
+5. Rà soát giao diện và luồng dùng bằng agent chạy trên http://localhost:8731/swimlane-editor.html, rồi sửa.
+6. Cập nhật MCP, skill, test, tăng VERSION, dựng, cài, commit, push.
+
+Thứ tự workflow dự kiến: rà soát (đọc mã song song, thử giao diện) → thiết kế (nhiều phương án, chấm điểm) → thi công → rà soát đối kháng và thử bằng agent Haiku → sửa tới khi sạch.
