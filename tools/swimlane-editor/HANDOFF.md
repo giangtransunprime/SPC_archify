@@ -207,3 +207,19 @@ Phương án dự kiến (chưa chốt với người dùng):
 6. Cập nhật MCP, skill, test, tăng VERSION, dựng, cài, commit, push.
 
 Thứ tự workflow dự kiến: rà soát (đọc mã song song, thử giao diện) → thiết kế (nhiều phương án, chấm điểm) → thi công → rà soát đối kháng và thử bằng agent Haiku → sửa tới khi sạch.
+
+Đã thử mục 1 ngoài kho mã (14:55): bọc `render-tree.mjs` bằng plugin esbuild chạy được, không sửa `archify/`. Kết quả: SVG 23,7 KB có 10 `data-node-id`, và báo cáo bố cục (`nodes`, `edges`, `viewBox`) khi thêm `--layout-json`. Mới thử trên Node với một loại (tree); chưa thử trong trình duyệt, chưa thử các bộ vẽ có `await` ở mức trên. Phần chính của plugin:
+
+```js
+b.onLoad({ filter: /renderers\/tree\/render-tree\.mjs$/ }, (a) => {
+  const lines = fs.readFileSync(a.path, 'utf8').split('\n'); let i = 0, inImp = false;
+  for (; i < lines.length; i++) { const l = lines[i], t = l.trimEnd();
+    if (inImp) { if (t.endsWith(';')) inImp = false; continue; }
+    if (l.startsWith('import ')) { inImp = !t.endsWith(';'); continue; }
+    if (!t || l.startsWith('//')) continue; break; }
+  const imports = lines.slice(0, i).join('\n').replace("'../shared/cli.mjs'", JSON.stringify(shim));
+  return { contents: imports + '\nexport default function run(process, console) {\n' + lines.slice(i).join('\n') + '\n}', loader: 'js', resolveDir: path.dirname(a.path) };
+});
+// shim: export * from cli.mjs; setJob(j); loadDiagram() trả { diagram: job.diagram, ... }; writeDiagram(a) ghi job.out = a
+// gọi: run({ argv: ['node','x'], env: {}, exit() { throw new Error('EXIT'); } }, console) rồi đọc job.out.svg
+```
