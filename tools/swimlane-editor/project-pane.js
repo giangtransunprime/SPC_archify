@@ -194,7 +194,6 @@ const slugT = (t) => String(t || 'tab').normalize('NFD').replace(/[̀-ͯ]/g, '')
 $('pAdd').onclick = () => openGallery('tab');
 $('pName').onchange = () => { P.name = $('pName').value.trim() || 'Dự án chưa đặt tên'; $('pName').value = P.name; autosave(true); };
 $('pName').oninput = fitName; $('pName').onkeydown = (ev) => { if (ev.key === 'Enter') $('pName').blur(); };
-document.addEventListener('keydown', (ev) => { if (isKey(ev, 's')) { ev.preventDefault(); commitField(); spcSave(); } });
 
 // ----- boot: a copy saved with its project opens that project, otherwise the example is behind the Home screen -----
 const demoSheets = () => [makeSheet('flow', JSON.parse($('seed').textContent)), makeSheet('erd', JSON.parse($('seedErd').textContent))];

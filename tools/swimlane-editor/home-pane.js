@@ -288,6 +288,7 @@ async function toEditable() {
   storeSheet(); const src = P.sheets[P.active], k = kindOf(src.kind); let g; try { g = await k.shapes(clone(src.data)); } catch (e) { say('Chưa chuyển được: ' + explain(e), true); return; } if (!g.shapes.length) { say('Sơ đồ còn trống, chưa có gì để chuyển', true); return; }
   const d = KIND.free.blank(); d.meta.title = src.title + ' · sửa tự do'; Object.assign(d.pages[0], g); addSheet('free', d, d.meta.title); freeFit(); say('Đã chuyển thành ' + g.shapes.length + ' hình sửa được. Tab gốc vẫn còn nguyên.');
 }
+$('pShow').onclick = () => startShow(); $('pFind').onclick = openFind;
 document.querySelectorAll('.bar [data-dd]').forEach((b) => { b.onclick = () => ddShow(); }); document.querySelectorAll('.bar [data-ddk]').forEach((b) => { b.onclick = () => ddShow(b.dataset.ddk); }); document.querySelectorAll('.bar [data-docinfo]').forEach((b) => { b.onclick = openDocInfo; }); document.querySelectorAll('.bar [data-stepin]').forEach((b) => { b.onclick = () => openStepImport(); });
 document.querySelectorAll('[data-tool]').forEach((b) => { b.onclick = b.dataset.tool === 'over' ? drawOver : toEditable; });
 

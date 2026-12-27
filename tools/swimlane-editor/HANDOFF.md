@@ -184,42 +184,18 @@ Không sửa tay file `.html` đã dựng.
 ## 3.6.0 Kéo giãn theo nấc nhỏ
 - `span` thành số lẻ (≥1, độ rộng tính bằng làn) và thêm `offset` (0..1, dịch phải trong làn). Trình sửa: kéo ô vuông hai góc dưới theo nấc 1/8 làn, Shift nhảy cả làn; ô nhập "Độ rộng" và "Dịch sang phải" trong bảng thuộc tính; chặn khi chạm ô có bước khác (`blocker` theo khoảng, `cellRange`). Archify: `laneFirst/laneLast` là các ô làn hộp chạm tới.
 
-## Đang làm dở: mở rộng nhiều loại biểu đồ (tạm dừng 14:58 ngày 25/12/2026)
+## Đang làm dở: mở rộng nhiều loại biểu đồ (cập nhật 27/12/2026)
 
-Yêu cầu của người dùng: rà soát và cải tiến giao diện, quy trình, logic sử dụng, thêm nhiều chức năng để dùng được rất nhiều loại biểu đồ.
+Đã xong và đã đẩy lên `feat/erd-editor` (chưa cài vào `/Applications`, `mac-app/VERSION` vẫn 3.6.0):
+- 9 loại sơ đồ archify thành loại tab (`diagram-pane.js`, `core/diagram-*.mjs`), danh mục 168 mẫu (`core/gallery.mjs`, `core/starters-*.mjs`). Hợp đồng của mỗi loại tab nằm ở đầu `kinds-pane.js`.
+- Sơ đồ lồng nhau: `core/links.mjs`, `core/peek.mjs`, `links-pane.js`. Bấm bước có liên kết thì mở cửa sổ xem nhanh, "Mở tab" để sang hẳn tab đó.
+- Bảng dữ liệu dưới hình, nhập từ Excel, xuất Word và Excel, ma trận trách nhiệm, kiểm tra lỗi, so CSDL với SQL: `grid-pane.js`, `docs-pane.js`, `core/{cells,checks,docx,xlsx,sql,report}.mjs`.
+- Tìm và thay: `core/find.mjs`, `find-pane.js` (tệp này cũng giữ phím tắt chung `globalKeys`). Nhận xét và trình chiếu: `core/notes.mjs`, `review-pane.js`. In nhiều tờ: `core/print.mjs`, `printPage` trong `export-pane.js`. Chép thành ảnh: `copyPicture`.
 
-Trạng thái: mới khảo sát xong, CHƯA sửa mã nào, chưa chạy workflow nào. Mã vẫn là bản 3.6.0 (commit fff7b57d).
+Còn lại, theo thứ tự:
+1. Test cho `find`, `notes`, `print` trong `test/`. Biên dịch và thử trong app thật hai lệnh mới của `main.swift` (`copyPng`, `fullscreen`), mới chỉ kiểm cú pháp.
+2. "Hình của tôi" trong khay hình, ảnh PNG và SVG mang theo dữ liệu để mở lại sửa, bản rút gọn của sơ đồ CSDL, nhập Mermaid.
+3. `mcp/server.mjs` chưa biết các loại tab mới, liên kết kiểu mới, bảng dữ liệu, kiểm tra, SQL. `page()` còn bỏ liên kết; `test/swimlane-mcp.test.mjs` còn kiểm `spcGoto`.
+4. `main.swift`: lệnh `open` nhận cả xlsx, csv, ảnh (trả base64); chỉ cho `read`, `write`, `stat`, `reveal` trên tệp do hộp thoại của app trả về; hỏi khi thoát mà tệp liên kết chưa lưu.
+5. Thử tự động bằng agent Haiku tới khi sạch, cập nhật SKILL.md, tăng phiên bản, `./build.sh --install`.
 
-Kết quả khảo sát:
-- Archify có 12 loại: architecture, workflow, sequence, dataflow, lifecycle, class, tree, timeline, waterfall, swimlane, erd, explainer. Trình sửa mới nhúng 2 bộ vẽ (`swimlane-core`, `render-erd-core`) qua `browser-entry.mjs`.
-- 9 bộ vẽ còn lại là script CLI chạy ở mức module: đầu tệp gọi `loadDiagram` hoặc `await loadDiagramWithBrandMarks`, cuối tệp gọi `writeDiagram`. Chế độ `--layout-json` in báo cáo rồi `process.exit` (class, timeline, tree, waterfall); architecture dùng `process.exitCode`; workflow và dataflow là tệp mỏng gọi `compileWorkflow`, `compileDataflow`. Không tệp nào có `export` ở mức trên.
-- SVG do archify vẽ có `data-node-id`, `data-node-label`, `data-edge-from`, `data-edge-to`, nên chọn phần tử bằng DOM được, không cần báo cáo bố cục.
-- `loadDiagram` làm: `validateSchema`, `applyLocaleTranslations`, `validateCrossCollectionContracts`, `validateEngineeringProfile`, `verifyRepositoryEvidence`, rồi đọc template.
-- Loại tab đang gắn cứng ở nhiều nơi (số lần xuất hiện chuỗi 'flow', 'erd', 'free'): src.html 17, erd-pane 19, canvas-pane 35, project-pane 22, home-pane 25, library-pane 2, mcp/server 29. `KINDS`, `blankData`, `dataOf`, `storeSheet`, `loadSheet` nằm đầu `project-pane.js`.
-- `esbuild` đã có trong `node_modules`; `acorn` không có.
-
-Phương án dự kiến (chưa chốt với người dùng):
-1. Nhúng 9 bộ vẽ còn lại mà không sửa thư mục `archify/`: trong `build.mjs`, plugin esbuild bọc thân mỗi tệp `render-*.mjs` thành một hàm chạy lại được (giữ các dòng import; thay `loadDiagram`, `loadDiagramWithBrandMarks`, `writeDiagram` bằng bản cho trình duyệt; che `process` và `console` bằng biến cục bộ; thêm bản `node:path` tối thiểu). Không đổi `archify/` thì không phải dựng lại `archify.zip`.
-2. Loại tab mới "sơ đồ archify" (kind riêng, `data.diagram_type`): xem trước bằng đúng bộ vẽ, sửa bằng bảng theo từng tập hợp (nút, cạnh, thông điệp...) sinh từ schema, kèm ô JSON, bấm phần tử để chọn dòng, mẫu khởi đầu lấy từ `archify/examples`.
-3. Sổ đăng ký loại tab (một chỗ khai tên, biểu tượng, dữ liệu trống, nạp, cất, xuất, ảnh thu nhỏ, so sánh) để thêm loại mới không phải sửa rải rác.
-4. Trang vẽ tự do: thêm bộ hình (BPMN, UML, mạng, sơ đồ tổ chức, sơ đồ tư duy, khung giao diện), bảng chọn hình có tìm kiếm, mẫu khởi đầu cho nhiều loại sơ đồ, hình biểu đồ số liệu (cột, đường, tròn) có bảng dữ liệu.
-5. Rà soát giao diện và luồng dùng bằng agent chạy trên http://localhost:8731/swimlane-editor.html, rồi sửa.
-6. Cập nhật MCP, skill, test, tăng VERSION, dựng, cài, commit, push.
-
-Thứ tự workflow dự kiến: rà soát (đọc mã song song, thử giao diện) → thiết kế (nhiều phương án, chấm điểm) → thi công → rà soát đối kháng và thử bằng agent Haiku → sửa tới khi sạch.
-
-Đã thử mục 1 ngoài kho mã (14:55): bọc `render-tree.mjs` bằng plugin esbuild chạy được, không sửa `archify/`. Kết quả: SVG 23,7 KB có 10 `data-node-id`, và báo cáo bố cục (`nodes`, `edges`, `viewBox`) khi thêm `--layout-json`. Mới thử trên Node với một loại (tree); chưa thử trong trình duyệt, chưa thử các bộ vẽ có `await` ở mức trên. Phần chính của plugin:
-
-```js
-b.onLoad({ filter: /renderers\/tree\/render-tree\.mjs$/ }, (a) => {
-  const lines = fs.readFileSync(a.path, 'utf8').split('\n'); let i = 0, inImp = false;
-  for (; i < lines.length; i++) { const l = lines[i], t = l.trimEnd();
-    if (inImp) { if (t.endsWith(';')) inImp = false; continue; }
-    if (l.startsWith('import ')) { inImp = !t.endsWith(';'); continue; }
-    if (!t || l.startsWith('//')) continue; break; }
-  const imports = lines.slice(0, i).join('\n').replace("'../shared/cli.mjs'", JSON.stringify(shim));
-  return { contents: imports + '\nexport default function run(process, console) {\n' + lines.slice(i).join('\n') + '\n}', loader: 'js', resolveDir: path.dirname(a.path) };
-});
-// shim: export * from cli.mjs; setJob(j); loadDiagram() trả { diagram: job.diagram, ... }; writeDiagram(a) ghi job.out = a
-// gọi: run({ argv: ['node','x'], env: {}, exit() { throw new Error('EXIT'); } }, console) rồi đọc job.out.svg
-```

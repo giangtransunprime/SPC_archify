@@ -77,10 +77,10 @@ function dataGrid(host, o) {
 
 // ---------- the drawer under the picture, the same for every kind of diagram ----------
 /* KIND[kind].drawer = { tabs(), open(host, k) }: tabs() -> [{k, label, n}]; open fills the host and returns { draw(), commit?(),
-   follow?() }: draw() after a change of the document, follow() after a pick in the picture. The list of findings is added for
-   every kind that has check(data, ctx). */
+   follow?() }: draw() after a change of the document, follow() after a pick in the picture. The list of findings and
+   the comments are added for every kind that has check(data, ctx). */
 let ddOpen = false, ddPart = null, ddSign = '', ddBusy = false, ddTimer = 0; const ddTab = {};
-const ddTabs = () => { const k = kindOf(tab), own = k.drawer ? k.drawer.tabs() : []; return k.check ? [...own, { k: '#check', label: 'Kiểm tra', n: findingsOf(P.sheets[P.active]).filter((q) => q.level < 3).length || '' }] : own; };
+const ddTabs = () => { const k = kindOf(tab), own = k.drawer ? k.drawer.tabs() : []; return k.check ? [...own, { k: '#check', label: 'Kiểm tra', n: findingsOf(P.sheets[P.active]).filter((q) => q.level < 3).length || '' }, { k: '#notes', label: 'Nhận xét', n: notesNow().filter((q) => !q.done).length || '' }] : own; };
 function ddShow(k) { if (k) { ddTab[tab] = k; ddOpen = true; } else ddOpen = !ddOpen; if (ddOpen && mode === 'view' && kindOf(tab).modes) setMode('edit'); else ddSync(); }
 function ddSync() {   // the drawer for the tab on screen: opened, redrawn or put away
   const box = $('dataBox'); if (!box || !P) return; const list = ddOpen && !(kindOf(tab).modes && mode === 'view') ? ddTabs() : [], on = list.length > 0, was = $('stage').classList.contains('dd');
@@ -89,7 +89,7 @@ function ddSync() {   // the drawer for the tab on screen: opened, redrawn or pu
   const k = (list.find((q) => q.k === ddTab[tab]) || list[0]).k, sign = [P.id, P.sheets[P.active].id, list.map((q) => q.k).join(), k].join('|'); if (sign === ddSign && ddPart) { ddDraw(); return; } ddSign = sign; ddPart = null;
   box.innerHTML = `<div class="ddr" title="Kéo để đổi chiều cao, nhấp đúp để về mặc định"></div><div class="ddh">${list.map((q) => `<button type="button" data-k="${esc(q.k)}"${q.k === k ? ' class="on"' : ''}>${esc(q.label)}<small>${esc(String(q.n ?? ''))}</small></button>`).join('')}<span></span>${kindOf(tab).tables ? '<button type="button" id="ddXls" title="Lưu các bảng của tab này thành một tệp Excel">Xuất Excel</button>' : ''}<button type="button" id="ddX" title="Đóng ngăn này" aria-label="Đóng">✕</button></div><div class="ddb"></div>`;
   box.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { ddPart?.commit?.(); ddTab[tab] = b.dataset.k; ddSync(); }; }); $('ddX').onclick = () => { ddPart?.commit?.(); ddOpen = false; ddSync(); }; if ($('ddXls')) $('ddXls').onclick = () => { ddPart?.commit?.(); exportTables([P.active]); }; ddGrip(box.querySelector('.ddr'));
-  ddPart = k === '#check' ? checkPart(box.querySelector('.ddb')) : kindOf(tab).drawer.open(box.querySelector('.ddb'), k); ddFollow();
+  ddPart = k === '#check' ? checkPart(box.querySelector('.ddb')) : k === '#notes' ? notesPart(box.querySelector('.ddb')) : kindOf(tab).drawer.open(box.querySelector('.ddb'), k); ddFollow();
 }
 function ddDraw() { if (!ddPart) return; ddPart.draw(); for (const q of ddTabs()) { const s = $('dataBox').querySelector(`[data-k="${q.k}"] small`); if (s) s.textContent = String(q.n ?? ''); } }
 const ddSoon = () => { if (!ddOpen) return; clearTimeout(ddTimer); ddTimer = setTimeout(ddSync, 40); };   // after every change of the document

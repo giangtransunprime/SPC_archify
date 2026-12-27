@@ -143,7 +143,7 @@ function diaPlaced() {
 const dFrameBox = (b, pad = 4) => dMk('rect', { x: b.x - pad, y: b.y - pad, width: b.width + 2 * pad, height: b.height + 2 * pad, rx: 9, fill: 'none', stroke: ACCENT, 'stroke-width': 2.4, 'stroke-dasharray': '6 3', 'pointer-events': 'none' });
 const sidePoint = (b, s) => (s === 'top' ? [b.x + b.width / 2, b.y] : s === 'bottom' ? [b.x + b.width / 2, b.y + b.height] : s === 'left' ? [b.x, b.y + b.height / 2] : [b.x + b.width, b.y + b.height / 2]);
 function dOverlay() {
-  if (tab !== 'dia' || !diaFrame.svg) return; diaFrame.svg.querySelector('#ed-ov')?.remove(); badgeLayer(diaFrame.svg, Core.linkMap(D), dBox); const g = dLayer('ed-ov');
+  if (tab !== 'dia' || !diaFrame.svg) return; diaFrame.svg.querySelector('#ed-ov')?.remove(); badgeLayer(diaFrame.svg, Core.linkMap(D), dBox, diaFrame.editing ? notesNow() : null); const g = dLayer('ed-ov');
   if (!diaFrame.editing) return; const type = D.diagram_type, dot = (x, y, attrs) => g.appendChild(dMk('circle', { cx: x, cy: y, r: 6, fill: ACCENT, stroke: '#fff', 'stroke-width': 2, ...attrs }));
   for (const id of dIds()) { const b = dBox(id); if (b) g.appendChild(dFrameBox(b)); } if (dFrom && dBox(dFrom)) g.appendChild(dFrameBox(dBox(dFrom), 7));
   const one = dOne(), b = one && dBox(one);
@@ -358,7 +358,7 @@ function dOutKey(ev) {   // Tab moves the lines of the selection in or out
 KIND.dia = {
   label: 'Sơ đồ archify', color: '#0891b2', nouns: ['đối tượng', 'đường nối', 'mục'], bar: 'barDia', stage: 'diaStage', modes: true,
   info(d) { const m = MODELS[d.diagram_type], t = Core.TYPES[d.diagram_type]; return m ? { label: m.label, color: m.color, about: m.about, nouns: [t.noun, m.edgeNoun || 'đường nối', 'mục'] } : {}; },
-  blank: (type = 'tree') => clone(MODELS[type].minimal), data: () => clone(D), hist: () => ({ h: dHist, f: dFut, v: diaFrame.state() }),
+  blank: (type = 'tree') => clone(MODELS[type].minimal), data: () => clone(D), hist: () => ({ h: dHist, f: dFut, v: diaFrame.state() }), frame: () => diaFrame, picked: () => (dSel?.kind === 'node' ? [...dSel.ids] : []),
   load(d, ph) { D = d; try { Core.normDiagram(D); } catch (e) { dErr = e.message; } dHist = ph?.h || []; dFut = ph?.f || []; dSel = null; dDrag = null; dConn = false; dFrom = null; dNameNext = ''; dErr = ''; dGood = null; dPart = null; dTurn++; diaFrame.clear(); diaFrame.restore(ph?.v); },
   show() { if (dPart) dShowPart(); else dDraw().then((err) => { if (err) say('archify chưa vẽ được sơ đồ này: ' + err, true); }); dNote(); dPanel(); dButtons(); },
   undo: dUndo, redo: dRedo,

@@ -20,7 +20,8 @@ const plainText = (t) => String(t ?? '').toLowerCase().normalize('NFD').replace(
    bar, stage                  ids of its toolbar group and of the element that shows it
    blank(variant)              a new document
    data(), load(data, hist)    copy the live state out, or put a document in (hist = {h, f, v}: undo, redo, view)
-   hist(), show()              the undo state to keep per tab; draw stage, panel and buttons
+   hist(), show()              the undo state to keep per tab, {h: past, f: future, v: view}, past and future as JSON texts of the document; draw stage, panel and buttons
+   frame()                     the archFrame that shows it, for kinds drawn by archify
    undo(), redo()
    accepts(json), read(json)   recognise and normalise a JSON file of this kind
    html(data), pages(data, opt)     promises for exports: {html, links} and [{name, w, h, vb, font, inner}]
@@ -30,6 +31,7 @@ const plainText = (t) => String(t ?? '').toLowerCase().normalize('NFD').replace(
    copy(), paste(clip)         used by the split view
    shapes(data)                promise of {shapes, edges} for a drawing page (kinds that can be taken apart)
    zoom                        {get(), set(k), fit()}
+   picked()                    ids of the chosen objects, for comments
    change(fn)                  fn(data) changes the live document, as one step to undo; false from fn cancels
    check(data, ctx)            what is wrong or missing: [{level: 1 wrong | 2 look at it | 3 hint, text, ids}], see core/checks.mjs
    showFinding(finding)        optional: go to a finding that is not about objects; true when done, else reveal(finding.ids)
@@ -189,7 +191,7 @@ function archFrame(el, opt) {
   el.addEventListener('load', () => {
     const doc = el.contentDocument, sheet = doc && doc.getElementById('sheet');
     if (!doc || !loading || (loading === 'edit') !== !!sheet) return;   // a page that was replaced while it loaded
-    me.doc = doc; me.editing = loading === 'edit'; loading = '';
+    me.doc = doc; me.editing = loading === 'edit'; loading = ''; doc.addEventListener('keydown', globalKeys, true);
     opt.attach(doc, me.editing);
     if (!me.editing) { me.svg = doc.querySelector('.diagram-container svg'); if (me.svg) { opt.placed(me); for (const f of soon.splice(0)) f(); } return; }
     doc.addEventListener('wheel', (ev) => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); me.zoom(me.k * Math.exp(-wheelStep(ev) * 0.01), ev.clientX, ev.clientY); }, { passive: false });

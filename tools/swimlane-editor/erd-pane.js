@@ -302,7 +302,7 @@ const eAcc = ACCENT;
 function erdOverlay() {
   const svg = erdFrame.svg; if (!svg || !ERep || tab !== 'erd') return; svg.querySelector('#ed-ov')?.remove();
   const layer = (id, m) => { const g = svg.ownerDocument.createElementNS(SVGNS, 'g'); g.id = id; g.innerHTML = m; svg.appendChild(g); };
-  badgeLayer(svg, Core.linkMap(E), rent); if (!erdFrame.editing) return; let m = '';
+  badgeLayer(svg, Core.linkMap(E), rent, erdFrame.editing ? notesNow() : null); if (!erdFrame.editing) return; let m = '';
   if (eSel?.kind === 'table') {
     const e = rent(eSel.id);
     if (e) {
@@ -427,7 +427,7 @@ function parseRow(v) {
   const ks = []; let s = v.trim(), m; while ((m = /\s(pk|fk|uk)$/i.exec(s))) { ks.push(m[1].toLowerCase()); s = s.slice(0, m.index).trim(); }
   const i = s.indexOf(':'); return { name: (i < 0 ? s : s.slice(0, i)).trim(), type: i < 0 ? '' : s.slice(i + 1).trim(), ks };
 }
-function renameCol(t, a, name) { for (const o of E.entities) for (const b of o.attributes) if (b.references === t.id + '.' + a.name) b.references = t.id + '.' + name; a.name = name; }
+const renameCol = (t, a, name) => Core.renameColumn(E, t, a, name);
 function editRow(id, i) {
   const t = tbl(id), e = rent(id); if (!t || !e) return; const a = t.attributes[i], last = e.rows[e.rows.length - 1], r = e.rows[i] || { y: last ? last.y + last.height : e.y + e.headerHeight, height: ROW_H };
   if (eSel?.kind !== 'table' || eSel.id !== id) { eSel = { kind: 'table', id }; refreshSel(); }
@@ -767,7 +767,7 @@ function erdPanel0() {
 KIND.erd = {
   label: 'Bảng CSDL', color: '#5856d6', nouns: ['bảng', 'cột', 'quan hệ'], bar: 'barErd', stage: 'erdPv', modes: true,
   blank: () => ({ meta: { title: 'Sơ đồ CSDL mới' }, entities: [{ id: 'Bang_1', label: 'Bang_1', pos: [60, 60], attributes: [{ name: 'id', type: 'bigint', key: 'pk' }] }], relationships: [] }),
-  data: () => clone(E), hist: () => ({ h: eHist, f: eFut, v: erdFrame.state() }),
+  data: () => clone(E), hist: () => ({ h: eHist, f: eFut, v: erdFrame.state() }), frame: () => erdFrame, picked: () => selIds(),
   load(d, ph) { E = d; eNorm(); eHist = ph?.h || []; eFut = ph?.f || []; eSel = null; eDrag = null; eOpen = new Set(); eLast = null; eKey = ''; erdFrame.restore(ph?.v); },
   show() { erdDraw(true); erdPanel(); erdButtons(); }, undo: erdUndo, redo: erdRedo,
   items(d) {

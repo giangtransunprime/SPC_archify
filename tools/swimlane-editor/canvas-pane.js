@@ -114,6 +114,7 @@ function freeOver() {   // selection, handles, glow, guides
     for (const k of ['a', 'b']) { const q = fShape(e[k].shape); if (q && e[k].row >= 0) o += `<rect x="${q.x + 2}" y="${erdTop(q) + e[k].row * ERD_ROW}" width="${q.w - 4}" height="${ERD_ROW}" rx="4" fill="${c}" fill-opacity=".22" pointer-events="none"/>`; }
   }
   for (const s of F.shapes) if (s.link && fVisible(s)) { const l = Core.linksOf(s.link), q = turnBy(s, ...peek.spot({ x: s.x, y: s.y, width: s.w, height: s.h }, s.type === 'diamond')); if (l.length) o += `<g transform="translate(${q.x} ${q.y}) scale(${clamp(.7 / fvp.k, 1, 3)})">${peek.badge(0, 0, peek.lead(l), ` data-bd="${s.id}"`)}</g>`; }   // leads to other tabs
+  if (F.notes) { const pid = F.pages[F.cur].id; o += Core.noteMarks(notesNow().filter((n) => !n.page || n.page === pid), (id) => { const s = fShape(id); if (!s || !fVisible(s)) return null; const q = turnBy(s, s.x, s.y); return { x: q.x, y: q.y, width: s.w, height: s.h }; }, clamp(.8 / fvp.k, 1, 3)); }
   const shapes = [...fSel].map(fShape).filter((s) => s && fVisible(s)), lines = [...fSel].map(fEdge).filter((e) => e && fVisible(e));
   for (const s of shapes) o += frameOf(s, 3, `fill="none" stroke="#007aff" stroke-width="${px(1.5)}"${shapes.length > 1 ? ` stroke-dasharray="${px(5)} ${px(3)}"` : ''}`);
   for (const e of lines) o += `<polyline points="${edgePts(e).map((q) => q.x + ',' + q.y).join(' ')}" fill="none" stroke="#007aff" stroke-width="${Core.num(e.sw, 1.6) + px(5)}" stroke-opacity=".28" stroke-linejoin="round" pointer-events="none"/>`;
@@ -217,6 +218,7 @@ $('freeSvg').addEventListener('pointerdown', (ev) => {
   const [x, y] = fworld(ev), mod = ev.metaKey || ev.ctrlKey; try { $('freeSvg').setPointerCapture(ev.pointerId); } catch (e) { /* synthetic events have no capture */ }
   if (ev.button === 1 || fSpace) { fDrag = { kind: 'pan', sx: ev.clientX, sy: ev.clientY, x: fvp.x, y: fvp.y }; $('freeSvg').style.cursor = 'grabbing'; ev.preventDefault(); return; }
   if (ev.button !== 0 || (ev.ctrlKey && /Mac/.test(navigator.platform))) return;   // Ctrl + click on a Mac opens the menu
+  const said = ev.target.closest?.('[data-nt]')?.getAttribute('data-nt'); if (said) { ev.preventDefault(); openNoted(said); return; }
   const mark = ev.target.closest?.('[data-bd]')?.getAttribute('data-bd'); if (mark && fShape(mark)) { fDrag = { kind: 'press', x0: x, y0: y, x, y, cx: ev.clientX, cy: ev.clientY, hit: { t: 'shape', id: mark, at: 'body', row: -1 }, link: Core.linksOf(fShape(mark).link), tab: goKey(ev), mark: true }; return; }
   const grip = gripAt(x, y), hit = grip ? null : fhit(x, y), key = grip ? grip.g + grip.id + (grip.i ?? '') : hit ? hit.id + ':' + hit.row : '', now = Date.now(), twice = now - fLast.t < 420 && Math.hypot(ev.clientX - fLast.x, ev.clientY - fLast.y) < 6 && (key === fLast.id || (!!grip && !!fLast.obj && grip.id === fLast.obj)); fLast = { t: twice ? 0 : now, x: ev.clientX, y: ev.clientY, id: key, obj: hit?.id || '' };
   const base = { x0: x, y0: y, x, y, cx: ev.clientX, cy: ev.clientY, moved: false, shift: ev.shiftKey, alt: ev.altKey, mod };
@@ -566,7 +568,7 @@ const freeOut = (d) => { const o = Core.normFree(d || F); return { diagram_type:
 const freeFromDrawio = (text, name) => Core.fromDrawio(text, name);
 KIND.free = {
   label: 'Vẽ tự do', color: '#ff9f0a', nouns: ['hình', 'đường nối'], bar: 'barFree', stage: 'freeStage', drawn: true,
-  blank: () => Core.blankFree(), data: () => JSON.parse(fSnap()), hist: () => ({ h: fHist, f: fFut, v: { ...fvp } }),
+  blank: () => Core.blankFree(), data: () => JSON.parse(fSnap()), hist: () => ({ h: fHist, f: fFut, v: { ...fvp } }), picked: () => [...fSel].filter(fShape),
   load(d, ph) { freeSet(d); fNow = fSnap(); fHist = ph?.h || []; fFut = ph?.f || []; fSel = new Set(); fDrag = null; fPin = null; fInside = ''; fHover = fHoverRow = fHoverEdge = null; fvp = ph?.v ? { ...ph.v } : { x: 40, y: 40, k: 1, fresh: true }; },
   show() { $('cFGrid').checked = F.grid !== false; freeTools(); if (fvp.fresh && F.shapes.length + F.edges.length + (F.backdrop ? 1 : 0)) freeFit(); else freeDraw(); freePanel(); freePages(); },
   undo: freeUndo, redo: freeRedo,

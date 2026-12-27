@@ -5,6 +5,7 @@ import { EMBED_VIEWS, embedInner, linksOf, packLinks } from './links.mjs';
 import { SHAPE, below, erdH, isBox, placed, safeShape, shapeInner } from './shapes.mjs';
 import { edgeMarkup, edgePoints, headsOf, isRelation, labelBox, rotAbout } from './edges.mjs';
 import { cleanInfo } from './info.mjs';
+import { cleanNotes } from './notes.mjs';
 
 const ID = /^[\w.:-]{1,80}$/;
 export const blankFree = (title = 'Trang vẽ tự do') => ({ meta: { title }, grid: true, layers: [{ id: 'L1', name: 'Lớp 1' }], curLayer: 'L1', cur: 0, pages: [{ id: 'p1', name: 'Trang 1', shapes: [], edges: [] }] });
@@ -29,7 +30,7 @@ export function normFree(j) {   // any saved or hand-written drawing as a valid 
   if (Array.isArray(src.shapes) || Array.isArray(src.edges)) pages = pages.map((p, i) => (i === cur ? { ...p, shapes: src.shapes || [], edges: src.edges || [] } : p));   // older files keep the page on screen beside the list
   const pids = new Set(); d.cur = cur; d.pages = pages.map((p, i) => { p = p || {}; let id = ID.test(p.id) && !pids.has(p.id) ? p.id : 'p' + (i + 1); while (pids.has(id)) id += '_'; pids.add(id); return { id, name: String(p.name || 'Trang ' + (i + 1)), ...normPage(p, d) }; });
   if (src.backdrop && typeof src.backdrop === 'object' && src.backdrop.inner) d.backdrop = { ...src.backdrop, w: num(src.backdrop.w, 800, 1, 50000), h: num(src.backdrop.h, 600, 1, 50000), inner: cleanSvg(src.backdrop.inner) };
-  if (src.jumps) d.jumps = true; const info = cleanInfo(src.info); if (info) d.info = info; return d;
+  if (src.jumps) d.jumps = true; const info = cleanInfo(src.info), notes = cleanNotes(src.notes); if (info) d.info = info; if (notes) d.notes = notes; return d;
 }
 function normPage(p, d) {
   const used = new Set(), map = new Map(), lay = new Set(d.layers.map((l) => l.id)); let seq = 1; const fresh = (pre) => { let id; do id = pre + seq++; while (used.has(id)); return id; };
@@ -86,7 +87,7 @@ export function pageBounds(page, doc, withBackdrop) {
 }
 export function freePages(doc, o = {}) {   // every page as a picture for the exports; blank pages are left out unless nothing else is left
   const list = doc.pages.map((p, i) => ({ p, i })).filter(({ p, i }) => paintList(p, doc).length || (i === 0 && doc.backdrop)), use = list.length ? list : [{ p: doc.pages[0], i: 0 }], pad = o.pad ?? 24;
-  return use.map(({ p, i }) => { const bd = i === 0 && !!doc.backdrop, [x0, y0, x1, y1] = pageBounds(p, doc, bd) || [0, 0, 400, 260], w = Math.round(x1 - x0 + pad * 2), h = Math.round(y1 - y0 + pad * 2), x = r2(x0 - pad), y = r2(y0 - pad); return { name: p.name, i, w, h, vb: `${x} ${y} ${w} ${h}`, font: FONT, inner: (o.bare ? '' : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>`) + drawPage(p, doc, { links: o.links, embed: o.embed, backdrop: bd }) }; });
+  return use.map(({ p, i }) => { const bd = i === 0 && !!doc.backdrop, [x0, y0, x1, y1] = pageBounds(p, doc, bd) || [0, 0, 400, 260], w = Math.round(x1 - x0 + pad * 2), h = Math.round(y1 - y0 + pad * 2), x = r2(x0 - pad), y = r2(y0 - pad); return { name: p.name, i, w, h, vb: `${x} ${y} ${w} ${h}`, font: FONT, inner: (o.bare ? '' : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>`) + drawPage(p, doc, { links: o.links, embed: o.embed, backdrop: bd }), geo: { boxes: paintList(p, doc).filter(([s, shape]) => shape && !isBox(s)).map(([s]) => [num(s.x, 0), num(s.y, 0), num(s.w, 0), num(s.h, 0)]) } }; });
 }
 export const svgFile = (q) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${q.vb}" width="${q.w}" height="${q.h}" font-family='${q.font}'>${q.inner}</svg>`;
 

@@ -94,6 +94,17 @@ final class FileHandler: NSObject, WKScriptMessageHandlerWithReply {
             let documents: Set<String> = ["pdf", "doc", "docx", "xls", "xlsx", "csv", "ppt", "pptx", "txt", "md", "rtf", "pages", "numbers", "key", "png", "jpg", "jpeg", "gif", "heic", "tiff", "drawio"]
             if documents.contains(file.pathExtension.lowercased()) { NSWorkspace.shared.open(file) } else { NSWorkspace.shared.activateFileViewerSelecting([file]) }
             replyHandler("ok", nil)
+        case "copyPng":   // a picture of the diagram for the clipboard
+            guard let text = d["b64"] as? String, let data = Data(base64Encoded: text), let image = NSImage(data: data) else { replyHandler(["error": "ảnh không đọc được"], nil); return }
+            let board = NSPasteboard.general
+            board.clearContents()
+            board.declareTypes([.png, .tiff], owner: nil)
+            board.setData(data, forType: .png)
+            if let tiff = image.tiffRepresentation { board.setData(tiff, forType: .tiff) }
+            replyHandler(["ok": true], nil)
+        case "fullscreen":
+            window()?.toggleFullScreen(nil)
+            replyHandler("ok", nil)
         case "reveal":
             if let path = d["path"] as? String { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
             replyHandler("ok", nil)
@@ -169,6 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         NSApp.setActivationPolicy(.regular)
         buildMenu()
         let config = WKWebViewConfiguration()
+        if #available(macOS 12.3, *) { config.preferences.isElementFullscreenEnabled = true }   // for the presentation
         config.userContentController.add(self, name: "spcPrint")
         config.userContentController.addScriptMessageHandler(libraryHandler, contentWorld: .page, name: "spcLib")
         fileHandler.window = { [weak self] in self?.window }

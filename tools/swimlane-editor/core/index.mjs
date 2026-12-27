@@ -23,5 +23,8 @@ export * from './checks.mjs';
 export * from './report.mjs';
 export * from './free-table.mjs';
 export * from './cells.mjs';
+export * from './notes.mjs';
+export * from './print.mjs';
+export * from './find.mjs';
 export * from './info.mjs';
 export * from './sql.mjs';

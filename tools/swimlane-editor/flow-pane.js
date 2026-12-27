@@ -150,7 +150,7 @@ const ov = () => view.svg?.querySelector('#ed-ov');
 function mk(tag, attrs) { const e = view.doc.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
 function drawOverlay() {
   if (!view.svg || !R || tab !== 'flow') return;
-  view.svg.querySelector('#ed-ov')?.remove(); badgeLayer(view.svg, fLinks, (id) => { const q = stepRep(id); return q && { x: q.x, y: q.y, width: q.width, height: q.height, slim: stepOf(id)?.shape === 'decision' }; });   // a round mark on every step that leads to another tab
+  view.svg.querySelector('#ed-ov')?.remove(); badgeLayer(view.svg, fLinks, (id) => { const q = stepRep(id); return q && { x: q.x, y: q.y, width: q.width, height: q.height, slim: stepOf(id)?.shape === 'decision' }; }, flowFrame.editing ? notesNow() : null);   // a round mark on every step that leads to another tab
   if (!view.editing) return;
   const g = mk('g', { id: 'ed-ov', 'font-family': 'system-ui,sans-serif' }); view.svg.appendChild(g);
   const circle = (cx, cy, r, fill, stroke) => g.appendChild(mk('circle', { cx, cy, r, fill, stroke, 'stroke-width': 2 }));
@@ -617,7 +617,7 @@ function flowShapes(d) { let R = null; try { R = flowPart(fixFlow(clone(d))).rep
 KIND.flow = {
   label: 'Lưu đồ', color: '#007aff', nouns: ['bước', 'làn', 'mũi tên'], bar: 'barFlow', stage: 'pv', modes: true,
   blank: () => ({ meta: { title: 'Quy trình mới' }, lanes: [{ id: 'l1', label: 'Vai trò 1' }, { id: 'l2', label: 'Vai trò 2' }], steps: [{ id: 's1', lane: 'l1', row: 1, shape: 'terminator', label: '1. Bắt đầu', description: '' }], edges: [] }),
-  data: () => clone(S), hist: () => ({ h: hist, f: fut, v: flowFrame.state() }),
+  data: () => clone(S), hist: () => ({ h: hist, f: fut, v: flowFrame.state() }), frame: () => flowFrame, picked: () => selSteps(),
   load(d, ph) { S = d; seq = 1; norm(); norm2(); hist = ph?.h || []; fut = ph?.f || []; sel = null; drag = null; connectMode = false; connectFrom = null; flowFrame.restore(ph?.v); },
   show() {
     const err = render(); if (err) { flowErr = err; R = null; lastHtml = ''; lastFlow = null; flowFrame.clear(); say('archify chưa vẽ được lưu đồ này: ' + err, true); }

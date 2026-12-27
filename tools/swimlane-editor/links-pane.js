@@ -36,6 +36,7 @@ const decodeSafe = (u) => { try { return /^file:/i.test(u) ? decodeURIComponent(
 // ---------- to another tab and back ----------
 let wayBack = { ids: [], at: '' };   // ids of the tabs to return to, and the tab this holds for
 function jumpTo(title, at) {
+  if (play) { if (!play.toTab(title)) say(`Không còn tab "${title}" trong dự án`, true); return true; }   // a presentation has its own way of going there
   const i = P ? P.sheets.findIndex((s) => sameTitle(s.title, title)) : -1; if (i < 0) { say(`Không còn tab "${title}" trong dự án`, true); return false; }
   const from = P.sheets[P.active], to = P.sheets[i]; if (to !== from) { wayBack = { ids: [...(wayBack.at === from.id ? wayBack.ids : []), from.id].slice(-20), at: to.id }; activateSheet(i); }
   if (at?.length && kindOf(tab).reveal) kindOf(tab).reveal(at); return true;
@@ -73,7 +74,7 @@ const shortName = (t) => String(t || '').split('\n')[0].replace(/^\s*\d+[A-Za-z]
 function newChild(ad, id) {   // a new diagram for this object: made, linked and opened, with the way back on screen
   const name = shortName(ad.name(id)); galleryFor('Tạo sơ đồ con' + (name ? ' cho "' + name + '"' : ''), 'Tạo và nối', async (doc) => { const sh = addBehind(doc.kind, doc.data, name || doc.title); await addLink(ad, id, sh.title); jumpTo(sh.title); say('Đã tạo tab "' + sh.title + '" và nối với "' + (name || 'đối tượng đang chọn') + '"'); });
 }
-const linkMenu = (ad, id) => [...(ad.map()[id] || []).slice(0, 5).map((q) => { if (q.url) { const f = peek.face(q); return ['Mở ' + f.title, () => openAddress(q.url), { icon: f.icon, color: f.color }]; } const sh = findTab(q.to); return ['Mở "' + (sh ? sh.title : q.to) + '"', () => peek.follow([q], {}), { off: !sh, icon: sh ? kindIcon(sh) : '', color: sh ? kindInfo(sh).color : '' }]; }), ['Nối với sơ đồ khác…', () => pickTabs({ title: 'Nối với sơ đồ khác', yes: 'Nối', async run(list) { for (const t of list) await addLink(ad, id, t); }, fresh: () => newChild(ad, id) })], ['Tạo sơ đồ con…', () => newChild(ad, id)], ['Gắn trang web hoặc tệp…', () => askAddress('Gắn', (q) => addLink(ad, id, q))]];
+const linkMenu = (ad, id) => [...(ad.map()[id] || []).slice(0, 5).map((q) => { if (q.url) { const f = peek.face(q); return ['Mở ' + f.title, () => openAddress(q.url), { icon: f.icon, color: f.color }]; } const sh = findTab(q.to); return ['Mở "' + (sh ? sh.title : q.to) + '"', () => peek.follow([q], {}), { off: !sh, icon: sh ? kindIcon(sh) : '', color: sh ? kindInfo(sh).color : '' }]; }), ['Nối với sơ đồ khác…', () => pickTabs({ title: 'Nối với sơ đồ khác', yes: 'Nối', async run(list) { for (const t of list) await addLink(ad, id, t); }, fresh: () => newChild(ad, id) })], ['Tạo sơ đồ con…', () => newChild(ad, id)], ['Gắn trang web hoặc tệp…', () => askAddress('Gắn', (q) => addLink(ad, id, q))], ['Thêm nhận xét…', () => noteOn(id)]];
 
 /* The other tabs as pictures. o: {title, yes, many, views, run(titles, view), fresh()} */
 function pickTabs(o) {
@@ -84,9 +85,9 @@ function pickTabs(o) {
 }
 
 // ---------- marks and drops on the pictures of archify ----------
-function badgeLayer(svg, map, boxOf) {   // boxOf(id) -> {x, y, width, height, slim}
+function badgeLayer(svg, map, boxOf, notes) {   // boxOf(id) -> {x, y, width, height, slim}; notes: comments to mark, while editing
   svg.querySelector('#ed-ln')?.remove(); const g = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'ed-ln';
-  g.innerHTML = Object.entries(map).map(([id, l]) => { const b = boxOf(id); return b && l.length ? peek.badge(...peek.spot(b, b.slim), peek.lead(l), ` data-bd="${esc(id)}"`) : ''; }).join(''); svg.appendChild(g);
+  g.innerHTML = Object.entries(map).map(([id, l]) => { const b = boxOf(id); return b && l.length ? peek.badge(...peek.spot(b, b.slim), peek.lead(l), ` data-bd="${esc(id)}"`) : ''; }).join('') + Core.noteMarks(notes, boxOf); svg.appendChild(g);
 }
 const isTab = (ev) => [...(ev.dataTransfer?.types || [])].includes('text/spc-tab'), tabOf = (ev) => P.sheets[+ev.dataTransfer.getData('text/spc-tab')];
 let dropOn = '';
@@ -95,9 +96,9 @@ async function dropLink(ad, id, sh) { dropOn = ''; if (!sh || !id) return; if (s
 /* el: the iframe, at(ev): id of the object under the pointer. Returns go(id, ev), which follows the links of an object straight to the tab. */
 function frameLinks(el, doc, editing, ad, at) {
   const follow = (id, ev, tabToo) => { const l = ad.map()[id]; if (!l?.length) return false; const f = el.getBoundingClientRect(), n = [...doc.querySelectorAll('[data-node-id]')].find((q) => q.getAttribute('data-node-id') === id), r = n?.getBoundingClientRect(); peek.follow(l, { tab: tabToo, x: f.left + ev.clientX, y: f.top + ev.clientY, near: r && { left: f.left + r.left, top: f.top + r.top, width: r.width, height: r.height } }); return true; };
-  const markOf = (ev) => ev.target.closest?.('[data-bd]')?.getAttribute('data-bd');
-  doc.addEventListener('pointerdown', (ev) => { peek.closeMenu(); if (markOf(ev) && !ev.button) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // a press on a mark neither selects nor drags the object
-  doc.addEventListener('click', (ev) => { const id = markOf(ev) || (editing ? '' : ev.target.closest?.('[data-node-id]')?.getAttribute('data-node-id')); if (id && follow(id, ev, goKey(ev))) { ev.preventDefault(); ev.stopPropagation(); } }, true);
+  const markOf = (ev) => ev.target.closest?.('[data-bd]')?.getAttribute('data-bd'), notedOf = (ev) => ev.target.closest?.('[data-nt]')?.getAttribute('data-nt');
+  doc.addEventListener('pointerdown', (ev) => { peek.closeMenu(); if ((markOf(ev) || notedOf(ev)) && !ev.button) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // a press on a mark neither selects nor drags the object
+  doc.addEventListener('click', (ev) => { const said = notedOf(ev); if (said) { ev.preventDefault(); ev.stopPropagation(); openNoted(said); return; } const id = markOf(ev) || (editing ? '' : ev.target.closest?.('[data-node-id]')?.getAttribute('data-node-id')); if (id && follow(id, ev, goKey(ev))) { ev.preventDefault(); ev.stopPropagation(); } }, true);
   doc.addEventListener('keydown', escPeek); if (!editing) return follow;
   doc.addEventListener('dragover', (ev) => { if (!isTab(ev)) return; ev.preventDefault(); const id = at(ev); ev.dataTransfer.dropEffect = id ? 'link' : 'none'; dropHint(id ? ad.name(id) : ''); }); doc.addEventListener('dragleave', (ev) => { if (!ev.relatedTarget) dropHint(''); });
   doc.addEventListener('drop', (ev) => { if (!isTab(ev)) return; ev.preventDefault(); dropLink(ad, at(ev), tabOf(ev)); }); return follow;

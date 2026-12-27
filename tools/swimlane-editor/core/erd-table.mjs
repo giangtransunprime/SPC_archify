@@ -8,6 +8,7 @@ export function putKeys(a, list) { const ks = ['pk', 'uk', 'fk'].filter((k) => l
 const KEYS = [['', ''], ['pk', 'PK'], ['fk', 'FK'], ['uk', 'UK'], ['pk,fk', 'PK, FK'], ['uk,fk', 'UK, FK']], ENDS = [['one', '1'], ['many', 'N'], ['one?', '0..1'], ['many?', '0..N']];
 const keyText = (a) => ['pk', 'uk', 'fk'].filter((k) => keysIn(a).includes(k)).join(','), at = (t, i) => t.id + '|' + i;
 const tableBy = (d, text) => { const p = plain(text).trim(); return d.entities.find((t) => t.id === text) || d.entities.find((t) => plain(t.label).trim() === p) || d.entities.find((t) => plain(t.id) === p); };
+export function renameColumn(d, t, a, name) { for (const o of d.entities) for (const b of o.attributes || []) if (b.references === t.id + '.' + a.name) b.references = t.id + '.' + name; a.name = name; }   // foreign keys that point at it follow
 export function newTableId(d, label) { let base = plain(label).replace(/[^a-z0-9]+/gi, ' ').trim().split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('_') || 'Bang'; if (!/^[A-Za-z]/.test(base)) base = 'T_' + base; let id = base, n = 2; while (d.entities.some((t) => t.id === id)) id = base + '_' + n++; return id; }
 function newTable(d, label) { const t = { id: newTableId(d, label), label, pos: [40, 40], attributes: [], isNew: true }; d.entities.push(t); return t; }
 const joined = (d, a, b) => d.entities.some((t) => (t.id === a || t.id === b) && t.attributes.some((c) => String(c.references || '').startsWith((t.id === a ? b : a) + '.')));

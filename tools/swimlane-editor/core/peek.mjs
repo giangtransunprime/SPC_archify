@@ -81,7 +81,7 @@ export function peekKit(host) {
   }
   function put(w, x, y) { w.el.style.left = lim(x, 90 - w.el.offsetWidth, innerWidth - 90) + 'px'; w.el.style.top = lim(y, 0, innerHeight - 40) + 'px'; }   // the title bar can always be reached
   function place(w, near) {   // beside the object that was clicked, not on top of it
-    const a = host.area(), W = Math.min(size ? size.w : lim(a.width * .56, 460, 860), a.width - 24), H = Math.min(size ? size.h : lim(a.height * .82, 320, 680), a.height - 24), n = wins.indexOf(w) % 6; w.el.style.width = W + 'px'; w.el.style.height = H + 'px';
+    const a = host.area(), W = Math.min(size ? size.w : lim(a.width * .56, 460, 860), a.width - 24), H = Math.min(size ? size.h : lim(a.height * .82, 320, 680), a.height - 24), n = wins.indexOf(w) % 6; w.el.style.width = W + 'px'; w.el.style.height = H + 'px'; w.H = H;
     const mid = near ? near.left + near.width / 2 : a.left, right = a.left + a.width - W - 12 - n * 26, left = a.left + 12 + n * 26, below = near ? near.top + near.height + 14 : 0;
     put(w, mid > a.left + a.width / 2 ? left : right, near && W > a.width * .7 && below + 200 < a.top + a.height ? Math.min(below, a.top + a.height - H - 12) : a.top + 12 + n * 26);
   }
@@ -129,7 +129,10 @@ export function peekKit(host) {
   function lay(w) { if (!w.vb) return; Object.assign(w.svg.style, { width: w.vb[2] * w.k + 'px', height: w.vb[3] * w.k + 'px', transform: `translate(${w.x}px,${w.y}px)` }); }
   const mid = (room, len) => (len < room ? (room - len) / 2 : 12);
   function first(w) {   // the full width if that can still be read, from the top; an object to look at comes to the middle
-    if (!w.vb) return; const { clientWidth: vw, clientHeight: vh } = w.view, [, , W, H] = w.vb; w.k = lim((vw - 24) / W, .5, 1); w.x = mid(vw, W * w.k); w.y = mid(vh, H * w.k); lay(w); const at = cur(w).at; if (at && at.length) show(w, at);
+    if (!w.vb) return; const { clientWidth: vw } = w.view, [, , W, H] = w.vb; w.k = (vw - 24) / W < .36 ? .5 : Math.min(1, (vw - 24) / W); snug(w); w.x = mid(vw, W * w.k); w.y = mid(w.view.clientHeight, H * w.k); lay(w); const at = cur(w).at; if (at && at.length) show(w, at);
+  }
+  function snug(w) {   // a window nobody has moved or sized is no taller than its picture needs
+    if (size || w.moved || w.max || !w.H) return; const frame = w.el.offsetHeight - w.view.clientHeight; w.el.style.height = lim(frame + w.vb[3] * w.k + 24, Math.min(240, w.H), w.H) + 'px';
   }
   function fit(w) { if (!w.vb) return; const { clientWidth: vw, clientHeight: vh } = w.view, [, , W, H] = w.vb; w.k = lim(Math.min((vw - 24) / W, (vh - 24) / H), .05, 1.5); w.x = (vw - W * w.k) / 2; w.y = (vh - H * w.k) / 2; lay(w); }
   function zoom(w, k, cx, cy) { if (!w.vb) return; const r = w.view.getBoundingClientRect(), x = cx === undefined ? r.width / 2 : cx - r.left, y = cy === undefined ? r.height / 2 : cy - r.top, k0 = w.k; w.k = lim(k, .05, 6); w.x = x - (x - w.x) * w.k / k0; w.y = y - (y - w.y) * w.k / k0; lay(w); }
@@ -185,8 +188,10 @@ export function svgSnapshot(svg, marks) {
     for (const a of [...dst[i].attributes]) if (/^(on|data-|aria-|tabindex)/.test(a.name)) dst[i].removeAttribute(a.name);
     if (id) { dst[i].setAttribute('data-n', id); if (marks[id]) { dst[i].setAttribute('data-tab-link', JSON.stringify(marks[id])); dst[i].setAttribute('data-lkb', src[i].querySelector(':scope > polygon') ? 'd' : '1'); } }
   }
+  const box = (n) => { try { const b = n.getBBox(), m = n.getCTM && n.parentNode.getCTM ? svg.getCTM().inverse().multiply(n.getCTM()) : { e: 0, f: 0 }; return [b.x + m.e, b.y + m.f, b.width, b.height]; } catch (e) { return null; } }, at = (q) => [...svg.querySelectorAll(q)], y1 = (n) => Number(n.getAttribute('y1')), lane = at('rect.sl-lane')[0], rule = at('line.sl-rule').find((n) => n.getAttribute('y1') === n.getAttribute('y2'));   // for printing: what may be cut and what is repeated
+  const geo = { boxes: at('[data-node-id]').map(box).filter(Boolean), rows: at('line.sl-row-rule').map(y1), ...(lane && rule ? { head: [Number(lane.getAttribute('y')) - 1, y1(rule)] } : {}) };
   copy.querySelectorAll('#ed-ov,#ed-ln,style,script,title,desc,foreignObject,[display=none],[style*="display:none"]').forEach((n) => n.remove());
-  return { w: Math.round(w), h: Math.round(h), vb: `${x || 0} ${y || 0} ${Math.round(w)} ${Math.round(h)}`, inner: copy.innerHTML };
+  return { w: Math.round(w), h: Math.round(h), vb: `${x || 0} ${y || 0} ${Math.round(w)} ${Math.round(h)}`, inner: copy.innerHTML, geo };
 }
 
 export const PEEK_CSS = `.pkw{position:fixed;left:0;top:0;width:0;height:0;z-index:70}
