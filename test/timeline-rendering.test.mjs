@@ -209,3 +209,30 @@ test('timeline: automatic breaks leave room for proportional time on a narrow ax
   const receipt = JSON.parse(spawnSync(process.execPath, [checker, result.output], { encoding: 'utf8' }).stdout);
   assert.equal(receipt.ok, true, JSON.stringify(receipt.checks.filter((entry) => !entry.ok)));
 });
+
+test('timeline: Vietnamese pages write dates day first and leave out a clock nobody stated', () => {
+  const plan = {
+    schema_version: 1, diagram_type: 'timeline',
+    meta: { title: 'Lộ trình', locale: 'vi', timezone: 'Asia/Ho_Chi_Minh', evidence: 'illustrative' },
+    lanes: [{ id: 'viec', label: 'Công việc' }],
+    events: [
+      { id: 'a', title: 'Bắt đầu', at: '2027-01-04T08:00:00+07:00', lane: 'viec' },
+      { id: 'b', title: 'Nộp báo cáo', at: '2027-03-31T08:00:00+07:00', lane: 'viec' },
+      { id: 'c', title: 'Kết thúc', at: '2027-09-15T08:00:00+07:00', lane: 'viec' },
+    ],
+  };
+  const page = (diagram) => { const result = run(diagram); assert.equal(result.status, 0, result.stderr); return fs.readFileSync(result.output, 'utf8'); };
+  const svgOf = (html) => /<svg[\s\S]*<\/svg>/.exec(html)[0];
+  const days = svgOf(page(plan));
+  for (const date of ['04/01', '31/03', '15/09']) assert.ok(days.includes(`>${date}</text>`), date);
+  assert.doesNotMatch(days, />[^<]*08:00[^<]*<\/text>/);
+  assert.match(days, />0\d\/2027<\/text>/, 'a long axis ticks on months');
+  // one event with a real time of day brings the clock back, still day first
+  const timed = clone(plan);
+  timed.events[1].at = '2027-03-31T16:30:00+07:00';
+  assert.match(svgOf(page(timed)), />31\/03 16:30<\/text>/);
+  // other languages keep their form
+  const english = clone(plan);
+  english.meta.locale = 'en';
+  assert.match(svgOf(page(english)), />01-04 08:00<\/text>/);
+});

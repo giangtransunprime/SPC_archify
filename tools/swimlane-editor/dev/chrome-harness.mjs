@@ -35,7 +35,7 @@ export async function launch({ width = 1440, height = 900, scale = 1, chrome = C
   const dir = fs.mkdtempSync(path.join(process.env.SPC_HARNESS_TMP || os.tmpdir(), 'spc-chrome-'));
   const downloadDir = path.join(dir, 'downloads'); fs.mkdirSync(downloadDir);
   const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check',
-    '--disable-extensions', '--hide-scrollbars', `--window-size=${width},${height}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    '--disable-extensions', '--disable-component-update', '--hide-scrollbars', `--window-size=${width},${height}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const port = await new Promise((res, rej) => {
     let buf = ''; const timer = setTimeout(() => rej(new Error('Chrome did not start: ' + buf.slice(-400))), 30000);
     proc.stderr.on('data', (d) => { buf += d; const m = /DevTools listening on ws:\/\/[^:]+:(\d+)\//.exec(buf); if (m) { clearTimeout(timer); res(+m[1]); } });
@@ -151,7 +151,8 @@ export async function launch({ width = 1440, height = 900, scale = 1, chrome = C
       const code = !single ? key : /[a-z]/i.test(ch) ? 'Key' + ch.toUpperCase() : /\d/.test(ch) ? 'Digit' + ch : ch === ' ' ? 'Space' : '';
       const base = { key: ch, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers: mods(o) };
       const text = single && !o.meta && !o.ctrl ? ch : key === 'Enter' ? '\r' : undefined;
-      await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...base, ...(text ? { text } : {}) });
+      const edit = o.meta && !o.alt ? { a: 'selectAll', c: 'copy', x: 'cut', v: 'paste', z: o.shift ? 'redo' : 'undo' }[ch.toLowerCase()] : '';   // macOS turns these keys into editing commands inside a text field
+      await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...base, ...(text ? { text } : {}), ...(edit ? { commands: [edit] } : {}) });
       await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
       await sleep(o.wait ?? 80);
     },
@@ -163,8 +164,10 @@ export async function launch({ width = 1440, height = 900, scale = 1, chrome = C
     },
     downloads() { return fs.readdirSync(downloadDir).filter((f) => !f.endsWith('.crdownload')); },
     async close() {
+      const gone = new Promise((r) => (proc.exitCode === null && proc.signalCode === null ? proc.once('exit', r) : r()));
       try { ws.close(); } catch (e) { /* already closed */ }
-      proc.kill(); await sleep(150);
+      proc.kill(); await Promise.race([gone, sleep(3000)]); if (proc.exitCode === null && proc.signalCode === null) { proc.kill('SIGKILL'); await Promise.race([gone, sleep(2000)]); }   // on a busy machine Chrome can ignore the polite request
+      proc.stderr.destroy(); proc.unref();
       try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* Chrome may still hold files */ }
     },
   };

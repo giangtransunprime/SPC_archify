@@ -1,467 +1,293 @@
-// ---------- Home (recent projects), files on disk, version browser, side-by-side ----------
+/* Home (recent projects), files on disk, the version browser, two windows side by side, the show and hide state of the
+   side panels, and drawing on top of a diagram. The last pane: it starts the app with projectBoot(). */
 const ICONS = { clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pin: '<path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', dot: '<circle cx="12" cy="12" r="5" fill="currentColor"/>', sbl: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', sbr: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M14.5 5v14"/>' };
 const ic = (n, c) => `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
-const fileBridge = () => window.webkit?.messageHandlers?.spcFile;
-const nativeFiles = () => !!fileBridge();
-const hashText = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h); };
 const fmtWhen = (t) => {
-  const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  if (day(d) === day(now)) return 'Hôm nay ' + hm;
-  if (day(d) === day(now) - 86400000) return 'Hôm qua ' + hm;
+  const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  if (day(d) === day(now)) return 'Hôm nay ' + hm; if (day(d) === day(now) - 86400000) return 'Hôm qua ' + hm;
   return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }) + ' ' + hm;
 };
 
-// ----- project <-> file text -----
-function projectFileText(p) {
-  p = p || P;
-  return JSON.stringify({ diagram_type: 'spc-project', version: 1, name: p.name, active: p.active, sheets: p.sheets.map((s) => ({ title: s.title, kind: s.kind, data: s.data })) }, null, 2);
-}
-const fileSlug = (p) => (slugT(p.name) || 'du-an') + '.spcproj.json';
-
-// ----- comparing two states of a project -----
-const NOUN = { flow: ['bước', 'làn', 'mũi tên'], erd: ['bảng', 'cột', 'quan hệ'], free: ['hình', 'đường nối', ''] };
-function itemsOf(sh) {   // [[group, id, text]] so two states can be compared by id
-  const d = sh.data || {}, out = [];
-  if (sh.kind === 'flow') {
-    for (const s of d.steps || []) out.push([0, s.id, (s.label || '') + '|' + s.lane + '|' + (s.shape || '') + '|' + (s.description || '')]);
-    for (const l of d.lanes || []) out.push([1, l.id, l.label || '']);
-    for (const e of d.edges || []) out.push([2, e.from + '>' + e.to, e.label || '']);
-  } else if (sh.kind === 'erd') {
-    for (const t of d.entities || []) { out.push([0, t.id, (t.label || '') + '|' + (t.sublabel || '')]); for (const a of t.attributes || []) out.push([1, t.id + '.' + a.name, (a.type || '') + '|' + (a.key || '') + '|' + (a.references || '')]); }
-    for (const r of d.relationships || []) out.push([2, r.from + '>' + r.to, '']);
-  } else {
-    const pages = d.pages && d.pages.length ? d.pages : [{ shapes: d.shapes || [], edges: d.edges || [] }];
-    for (const pg of pages) { for (const s of pg.shapes || []) out.push([0, s.id, (s.text || '') + '|' + s.type + '|' + Math.round(s.x) + ',' + Math.round(s.y) + '|' + Math.round(s.w) + ',' + Math.round(s.h) + (s.attrs ? '|' + JSON.stringify(s.attrs) : '')]); for (const e of pg.edges || []) out.push([1, e.id, JSON.stringify([e.a, e.b, e.kind])]); }
-  }
-  return out;
-}
-const labelOf = (sh, g, id) => { const d = sh.data || {}; if (sh.kind === 'flow') { if (g === 0) return (d.steps || []).find((s) => s.id === id)?.label || id; if (g === 1) return (d.lanes || []).find((l) => l.id === id)?.label || id; } return id; };
+// ---------- comparing two states of a project ----------
 function diffSheet(a, b) {   // a = older, b = newer (either may be null)
-  const ia = new Map((a ? itemsOf(a) : []).map((x) => [x[0] + ':' + x[1], x])), ib = new Map((b ? itemsOf(b) : []).map((x) => [x[0] + ':' + x[1], x]));
-  const r = { add: [], del: [], mod: [], kind: (b || a).kind };
-  for (const [k, x] of ib) { const o = ia.get(k); if (!o) r.add.push([x[0], labelOf(b, x[0], x[1])]); else if (o[2] !== x[2]) r.mod.push([x[0], labelOf(b, x[0], x[1])]); }
-  for (const [k, x] of ia) if (!ib.has(k)) r.del.push([x[0], labelOf(a, x[0], x[1])]);
+  const k = kindOf((b || a).kind), items = (s) => { try { return s ? k.items(s.data || {}) : []; } catch (e) { return []; } }, map = (s) => new Map(items(s).map((x) => [x[0] + ':' + x[1], x])), ia = map(a), ib = map(b), name = (s, x) => { try { return k.nameOf(s.data, x[0], x[1]) || x[1]; } catch (e) { return x[1]; } }, r = { add: [], del: [], mod: [], sh: b || a, nouns: kindInfo(b || a).nouns };
+  for (const [key, x] of ib) { const o = ia.get(key); if (!o) r.add.push([x[0], name(b, x)]); else if (o[2] !== x[2]) r.mod.push([x[0], name(b, x)]); }
+  for (const [key, x] of ia) if (!ib.has(key)) r.del.push([x[0], name(a, x)]);
   return r;
 }
-function diffProject(oldS, newS) {   // sheets matched by id, then by kind and title
+function diffProject(oldS, newS) {   // tabs matched by id, then by kind and title
   const used = new Set(), res = [];
-  for (const n of newS) {
-    const o = oldS.find((x) => !used.has(x) && x.id && x.id === n.id) || oldS.find((x) => !used.has(x) && x.kind === n.kind && x.title === n.title);
-    if (o) used.add(o); res.push({ title: n.title, kind: n.kind, state: o ? 'same' : 'new', ...diffSheet(o || null, n) });
-  }
-  for (const o of oldS) if (!used.has(o)) res.push({ title: o.title, kind: o.kind, state: 'gone', ...diffSheet(o, null) });
+  for (const n of newS) { const o = oldS.find((x) => !used.has(x) && x.id && x.id === n.id) || oldS.find((x) => !used.has(x) && x.kind === n.kind && x.title === n.title); if (o) used.add(o); res.push({ title: n.title, state: o ? 'same' : 'new', ...diffSheet(o || null, n) }); }
+  for (const o of oldS) if (!used.has(o)) res.push({ title: o.title, state: 'gone', ...diffSheet(o, null) });
   return res;
 }
 function diffSummary(diff) {
-  let add = [0, 0, 0], del = [0, 0, 0], mod = 0, tabs = 0;
-  for (const d of diff) { if (d.state !== 'same') tabs++; d.add.forEach((x) => add[x[0]]++); d.del.forEach((x) => del[x[0]]++); mod += d.mod.length; }
-  const parts = [], kinds = [...new Set(diff.map((d) => d.kind))], noun = (g) => (NOUN[kinds.length === 1 ? kinds[0] : 'flow'][g] || 'mục');
-  const A = add.reduce((a, b) => a + b, 0), D = del.reduce((a, b) => a + b, 0);
-  if (A) parts.push('+' + A + ' ' + (add.filter(Boolean).length === 1 ? noun(add.findIndex(Boolean)) : 'mục'));
-  if (D) parts.push('−' + D + ' ' + (del.filter(Boolean).length === 1 ? noun(del.findIndex(Boolean)) : 'mục'));
-  if (mod) parts.push('sửa ' + mod + ' mục');
-  if (tabs) parts.push((tabs === 1 ? '' : tabs + ' ') + 'tab đổi');
+  const count = (key) => { const m = new Map(); for (const d of diff) for (const x of d[key]) { const n = d.nouns[x[0]] || 'mục'; m.set(n, (m.get(n) || 0) + 1); } return m; }, text = (m) => (m.size === 1 ? [...m].map(([n, c]) => c + ' ' + n)[0] : [...m.values()].reduce((a, b) => a + b, 0) + ' mục');
+  const add = count('add'), del = count('del'), mod = diff.reduce((n, d) => n + d.mod.length, 0), tabs = diff.filter((d) => d.state !== 'same').length, parts = [];
+  if (add.size) parts.push('+' + text(add)); if (del.size) parts.push('−' + text(del)); if (mod) parts.push('sửa ' + mod + ' mục'); if (tabs) parts.push(tabs + ' tab đổi');
   return parts.length ? parts.join(', ') : 'không đổi';
 }
+const indexOf = (p) => ({ id: p.id, name: p.name, updated: p.updated, tabs: p.sheets.map((s) => [s.kind, s.title, kindInfo(s).label]), file: p.file || null, pinned: !!p.pinned, dirty: !!p.file && behindFile(p) });
 
-// ----- small previews (thumbnails and the larger preview) -----
-function miniSvg(sh, w, h, labels) {
-  const d = sh.data || {}, g = [], T = (x, y, t, fs) => labels ? `<text x="${x}" y="${y}" font-size="${fs}" text-anchor="middle" fill="currentColor" opacity=".8">${esc(String(t).slice(0, 16))}</text>` : '';
-  const S = 'stroke="currentColor" stroke-opacity=".55" fill="none" stroke-width="1"';
-  if (sh.kind === 'flow') {
-    const lanes = d.lanes || [], steps = d.steps || [], rows = Math.max(1, ...steps.map((s) => s.row || 1)), cw = w / Math.max(1, lanes.length), rh = h / (rows + 0.6), pos = {};
-    lanes.forEach((l, i) => { if (i) g.push(`<line x1="${i * cw}" y1="0" x2="${i * cw}" y2="${h}" stroke="currentColor" stroke-opacity=".12"/>`); });
-    for (const s of steps) { const li = Math.max(0, lanes.findIndex((l) => l.id === s.lane)), bw = cw * 0.74, bh = Math.min(rh * 0.62, labels ? 22 : 14), x = li * cw + (cw - bw) / 2, y = ((s.row || 1) - 0.5) * rh; pos[s.id] = [x + bw / 2, y + bh / 2, bh]; }
-    for (const e of d.edges || []) { const a = pos[e.from], b = pos[e.to]; if (a && b) g.push(`<line x1="${a[0]}" y1="${a[1] + a[2] / 2}" x2="${b[0]}" y2="${b[1] - b[2] / 2}" stroke="currentColor" stroke-opacity=".4"/>`); }
-    for (const s of steps) { const p = pos[s.id], bw = cw * 0.74, bh = p[2], x = p[0] - bw / 2, y = p[1] - bh / 2; g.push(s.shape === 'decision' ? `<polygon points="${p[0]},${y} ${x + bw},${p[1]} ${p[0]},${y + bh} ${x},${p[1]}" ${S}/>` : `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="${s.shape === 'terminator' ? bh / 2 : 2.5}" ${S}/>`, T(p[0], p[1] + 3, s.label || '', Math.min(9, bh * 0.5))); }
-  } else if (sh.kind === 'erd') {
-    const ents = d.entities || [], P2 = ents.map((t, i) => ({ t, x: (t.pos ? t.pos[0] : (t.col || 0) * 340 + 40), y: (t.pos ? t.pos[1] : (t.row || 0) * 300 + 40), w: t.width || 260, h: 40 + (t.attributes || []).length * 22 }));
-    const x0 = Math.min(0, ...P2.map((p) => p.x)), y0 = Math.min(0, ...P2.map((p) => p.y)), W = Math.max(300, ...P2.map((p) => p.x + p.w)) - x0, H = Math.max(200, ...P2.map((p) => p.y + p.h)) - y0, k = Math.min(w / W, h / H) * 0.94;
-    for (const p of P2) { g.push(`<rect x="${(p.x - x0) * k + 2}" y="${(p.y - y0) * k + 2}" width="${p.w * k}" height="${p.h * k}" rx="2" ${S}/><line x1="${(p.x - x0) * k + 2}" y1="${(p.y - y0 + 28) * k + 2}" x2="${(p.x - x0 + p.w) * k + 2}" y2="${(p.y - y0 + 28) * k + 2}" stroke="currentColor" stroke-opacity=".3"/>`, T((p.x - x0 + p.w / 2) * k + 2, (p.y - y0 + 18) * k + 2 + 3, p.t.label || p.t.id, Math.min(10, 14 * k + 3))); }
-    for (const r of d.relationships || []) { const a = P2.find((p) => p.t.id === r.from), b = P2.find((p) => p.t.id === r.to); if (a && b) g.push(`<line x1="${(a.x - x0 + a.w / 2) * k + 2}" y1="${(a.y - y0 + a.h / 2) * k + 2}" x2="${(b.x - x0 + b.w / 2) * k + 2}" y2="${(b.y - y0 + b.h / 2) * k + 2}" stroke="currentColor" stroke-opacity=".35"/>`); }
-  } else {
-    const pages = d.pages && d.pages.length ? d.pages : [{ shapes: d.shapes || [], edges: d.edges || [] }], pg = pages[Math.min(d.cur || 0, pages.length - 1)], sp = pg.shapes || [];
-    if (sp.length) {
-      const x0 = Math.min(...sp.map((s) => s.x)), y0 = Math.min(...sp.map((s) => s.y)), W = Math.max(...sp.map((s) => s.x + s.w)) - x0 || 1, H = Math.max(...sp.map((s) => s.y + s.h)) - y0 || 1, k = Math.min(w / W, h / H) * 0.94, ox = (w - W * k) / 2, oy = (h - H * k) / 2;
-      for (const s of sp) if (s.type === 'image') g.push(`<rect x="${(s.x - x0) * k + ox}" y="${(s.y - y0) * k + oy}" width="${s.w * k}" height="${s.h * k}" fill="currentColor" fill-opacity=".12"/>`); else g.push(`<rect x="${(s.x - x0) * k + ox}" y="${(s.y - y0) * k + oy}" width="${s.w * k}" height="${s.h * k}" rx="${s.type === 'round' || s.type === 'ellipse' ? Math.min(s.h * k / 2, 8) : 1.5}" ${S}/>`, T((s.x - x0 + s.w / 2) * k + ox, (s.y - y0 + s.h / 2) * k + oy + 3, s.text || '', Math.min(9, s.h * k * 0.5)));
-    }
-  }
-  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="color:var(--text-secondary)">${g.join('')}</svg>`;
-}
-
-// ----- saving to a file on disk, with a version -----
-function toastTop(msg, bad) { say(msg, !!bad); }
+// ---------- the project file on disk ----------
+/* fileHash  text of the file when it was last read or written, to notice a change made elsewhere
+   fileClean the project text at that moment, to know whether the app holds newer work (looking at another tab is not a change)
+   Both are needed: another program may write the same project with other spacing. */
+const fileBridge = () => window.webkit?.messageHandlers?.spcFile, nativeFiles = () => !!fileBridge(), fileCall = (m) => fileBridge().postMessage(m);
+const fileSlug = (p) => (slugT(p.name) || 'du-an') + '.spcproj.json', shortPath = (f) => String(f || '').split('/').pop();
+const contentHash = (p) => hashText(projectFileText({ ...p, active: 0 }));
+const behindFile = (p) => !!p.fileHash && (p.fileClean ? contentHash(p) !== p.fileClean : hashText(projectFileText(p)) !== p.fileHash);
+function fileMark() { const b = !!P && behindFile(P); $('pSave').classList.toggle('behind', b); $('pSave').title = (b ? 'Tệp ' + shortPath(P.file) + ' chưa có các thay đổi mới nhất. ' : '') + 'Lưu ra tệp (Cmd hoặc Ctrl + S), mỗi lần lưu tạo một phiên bản'; }
+const linkFile = (p, r) => Object.assign(p, r, { fileSeenHash: r.fileHash, fileMissing: false, diskText: null });
+async function keepProject() { pSaved = ''; await projectSave(); }   // also stores what the snapshot leaves out: the file link, the pin
 async function writeToDisk(saveAs, versionName, pin) {
-  storeSheet(); const text = projectFileText();
-  if (!nativeFiles()) { exportProjectFile(); await createVersion(versionName || null, false, 'save', pin); P.fileHash = hashText(text); await projectSave(); return true; }
-  let r;
-  if (!P.file || saveAs) { r = await fileBridge().postMessage({ op: 'saveAs', name: fileSlug(P), text }); if (!r) return false; P.file = r.path; P.fileMtime = r.mtime; }
-  else { const mt = await fileBridge().postMessage({ op: 'write', path: P.file, text }); P.fileMtime = mt; }
-  P.fileHash = hashText(text); P.fileSeenHash = P.fileHash;
-  const key = await createVersion(versionName || null, false, 'save', pin);
-  P.persisted = true; await projectSave(true); hideFileBanner(); drawDocTabs();
-  const info = key ? (await kv.get('vi:' + key)) : null;
-  toastTop('Đã lưu ' + P.file.split('/').pop() + (info && info.sum && info.sum !== 'không đổi' ? ' · ' + info.sum : ''));
+  commitField(); closeInline(true); storeSheet(); const p = P, text = projectFileText(p), hash = hashText(text);
+  try {
+    if (!nativeFiles()) { save(fileSlug(p), text, 'application/json'); p.fileHash = hash; p.fileClean = contentHash(p); }
+    else if (!p.file || saveAs) { const r = await fileCall({ op: 'saveAs', name: fileSlug(p), text }); if (!r) return false; linkFile(p, { file: r.path, fileMtime: r.mtime, fileHash: hash, fileClean: contentHash(p) }); }
+    else {
+      const disk = await fileCall({ op: 'read', path: p.file }), now = disk?.text ? hashText(disk.text) : '';
+      if (now && now !== p.fileHash && now !== hash && now !== p.fileSeenHash) { p.diskText = disk.text; p.fileDiskHash = now; p.fileMtime = disk.mtime; askClash(versionName, pin); return false; }
+      const mt = await fileCall({ op: 'write', path: p.file, text }); linkFile(p, { fileMtime: mt, fileHash: hash, fileClean: contentHash(p) });
+    }
+  } catch (e) { say('Chưa ghi được tệp: ' + (e?.message || e), true); return false; }
+  if (p !== P) return true;
+  const key = await createVersion(versionName || null, false, 'save', pin); p.persisted = true; await keepProject(); hideFileBanner(); fileMark();
+  const info = key ? await kv.get('vi:' + key) : null; say((p.file ? 'Đã lưu ' + shortPath(p.file) : 'Đã lưu dự án vào thư mục Tải về') + (info?.sum && info.sum !== 'không đổi' ? ' · ' + info.sum : ''));
   return true;
 }
+function askClash(versionName, pin) {   // the file was changed elsewhere since it was read: nothing is overwritten without asking
+  const box = openDialog('Tệp trên đĩa đã thay đổi', `<p style="margin:0 0 6px;line-height:1.5"><b>${esc(shortPath(P.file))}</b> vừa được sửa ở nơi khác (ví dụ Claude qua MCP) sau lần lưu trước. Chưa ghi gì vào tệp.</p><div class="xfoot"><button type="button" data-a="cmp">So sánh</button><button type="button" data-a="as">Lưu thành tệp khác…</button><button type="button" data-a="load">Lấy bản trên đĩa</button><button type="button" data-a="over" class="primary">Ghi đè bằng bản của tôi</button></div>`, 620);
+  const on = (a, fn) => { box.querySelector(`[data-a=${a}]`).onclick = fn; };
+  on('cmp', compareWithDisk); on('as', () => { box.close(); spcSaveAs(); }); on('load', () => { box.close(); reloadFromDisk(P.diskText); }); on('over', () => { box.close(); P.fileSeenHash = P.fileDiskHash; writeToDisk(false, versionName, pin); });
+}
 function saveSheetDialog(saveAs) {
-  storeSheet(); const last = (P.file || '').split('/').pop();
-  const box = openDialog(saveAs || !P.file ? 'Lưu "' + P.name + '"' : 'Lưu vào ' + last, `
-    <div class="sv"><div class="svrow"><span class="svl">Vị trí</span><span class="svv">${P.file && !saveAs ? esc(P.file) : 'Chọn ở bước tiếp theo'}</span></div>
-    <label class="svl" for="vName">Tên phiên bản (không bắt buộc)</label><input id="vName" type="text" placeholder="Ví dụ: Bản gửi anh Giang">
+  storeSheet(); const first = saveAs || !P.file;
+  const box = openDialog(first ? 'Lưu "' + P.name + '"' : 'Lưu vào ' + shortPath(P.file), `
+    <div class="sv"><div class="svrow"><span class="svl">Vị trí</span><span class="svv">${!first ? esc(P.file) : nativeFiles() ? 'Chọn ở bước tiếp theo' : 'Thư mục Tải về của trình duyệt'}</span></div>
+    <label class="svl" for="vName">Tên phiên bản (không bắt buộc)</label><input id="vName" type="text" placeholder="Ví dụ: Bản gửi khách duyệt">
     <label class="svck"><input id="vPin" type="checkbox"> Ghim phiên bản này, giữ mãi</label>
-    <p class="svnote">Mỗi lần lưu tạo một phiên bản kèm tóm tắt thay đổi. Phiên bản tự động giữ ${AUTO_KEEP} bản gần nhất, bản có tên hoặc ghim giữ mãi.</p></div>
-    <div class="xfoot"><button id="vNo">Hủy</button><button id="vGo" class="primary">Lưu</button></div>`, 440);
-  box.querySelector('#vNo').onclick = box.close; box.querySelector('#vName').focus();
-  box.querySelector('#vGo').onclick = async () => { const n = box.querySelector('#vName').value.trim(), pin = box.querySelector('#vPin').checked; box.close(); await writeToDisk(saveAs, n, pin || !!n); };
+    <p class="svnote">Mỗi lần lưu tạo một phiên bản kèm tóm tắt thay đổi. Giữ ${AUTO_KEEP} phiên bản tự động và ${SAVE_KEEP} phiên bản lưu gần nhất; phiên bản có tên hoặc được ghim giữ mãi.</p></div>
+    <div class="xfoot"><button type="button" id="vNo">Hủy</button><button type="button" id="vGo" class="primary">Lưu</button></div>`, 460), name = box.querySelector('#vName');
+  const go = async () => { const n = name.value.trim(), pin = box.querySelector('#vPin').checked; box.close(); await writeToDisk(saveAs, n, pin); };
+  box.querySelector('#vNo').onclick = box.close; box.querySelector('#vGo').onclick = go; name.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); go(); } }; name.focus();
 }
 async function spcSave() { if (!P) return; if (P.file && nativeFiles()) await writeToDisk(false); else saveSheetDialog(false); }
 async function spcSaveAs() { if (P) saveSheetDialog(true); }
-window.spcSave = spcSave; window.spcSaveAs = spcSaveAs;
 
-// ----- opening files (several at once) -----
-async function projectFromText(name, text, path) {
-  const j = JSON.parse(text);
-  if (j.diagram_type === 'spc-project') { const p = importProject(j, name); p.file = path || null; p.fileMtime = 0; p.fileHash = path ? hashText(text) : ''; return p; }
-  const before = JSON.stringify([S, E, F]); storeSheet(); const keepP = P, keepA = P.active;
-  await _openJsonText(name, text);   // the original opener fills S, E or F and sets the tab
-  const kind = tab, d = dataOf(kind), title = name.replace(/\.(swimlane|erd|spcflow)?\.?(json|xml|drawio)$/i, '') || titleFromData(kind, d);
-  P = keepP; P.active = keepA; loadSheet(P.sheets[P.active]);   // put the editor back where it was
-  return { id: puid('p'), name: title, created: Date.now(), updated: Date.now(), active: 0, persisted: false, source: path || null, sheets: [{ id: puid('s'), title, kind, data: d }] };
-}
-async function openEntries(entries) {
-  hideStart(); const made = [];
-  for (const e of entries) {
-    try {
-      let p = null;
-      if (e.path) { for (const k of await kv.keys('i:')) { const ix = await kv.get(k); if (ix && ix.file === e.path) { p = await kv.get('p:' + ix.id); if (p) { p.persisted = true; p.diskText = e.text; } break; } } }
-      if (!p) p = await projectFromText(e.name, e.text, e.path);
-      made.push(p);
-    } catch (err) { toastTop('Không mở được ' + e.name + ': ' + err.message, true); }
+// ---------- opening files, several at once ----------
+let opening = Promise.resolve();   // one batch at a time: files opened from Finder can arrive together
+const openEntries = (list, asTabs) => (opening = opening.then(() => openNow(list, asTabs)).catch((e) => say('Không mở được tệp: ' + e.message, true)));
+async function linkedProject(e) {   // the project this app already keeps for that file
+  if (!e.path) return null; if (P && P.file === e.path) await projectSave();
+  for (const k of await kv.keys('i:')) {
+    const ix = await kv.get(k); if (!ix || ix.file !== e.path) continue; const p = await kv.get('p:' + ix.id); if (!p) continue; p.persisted = true;
+    return { p, disk: hashText(e.text) === p.fileHash ? 'same' : behindFile(p) ? 'clash' : 'newer' };
   }
-  if (!made.length) return;
-  await leaveProject(); startProject(made[0], !made[0].persisted); made[0].persisted ? 0 : (P.persisted = false, await projectSave(true));
-  if (made[0].diskText) { await fileWatchTick(true); }
-  for (const p of made.slice(1)) { await kv.set('p:' + p.id, { ...p, persisted: true }); await kv.set('i:' + p.id, indexOf({ ...p, persisted: true })); }
-  if (made.length >= 2) await openSplitWith(made[1]); else toastTop('Đã mở ' + made[0].name);
+  return null;
 }
-async function spcOpenFiles() {
-  if (nativeFiles()) { const list = await fileBridge().postMessage({ op: 'open' }); if (list && list.length) await openEntries(list); return; }
-  window.__openAsProject = true; $('fLoad').click();
+async function openNow(list, asTabs) {
+  const made = [], parts = [], bad = [];
+  for (const e of list) {
+    try {
+      const have = await linkedProject(e); if (have) { made.push({ ...have, text: e.text }); continue; }
+      const r = await readFile(e.name, e.text);
+      if (r.project) { if (e.path) linkFile(r.project, { file: e.path, fileMtime: e.mtime || 0, fileHash: hashText(e.text) }); made.push({ p: r.project, disk: 'new' }); } else parts.push({ ...r, path: e.path });
+    } catch (err) { bad.push(e.name + ': ' + err.message); }
+  }
+  if (asTabs && !made.length) for (const t of parts) addSheet(t.kind, t.data, t.title); else for (const t of parts) made.push({ p: makeProject(t.title, [makeSheet(t.kind, t.data, t.title)], { source: t.path || null }), disk: 'new' });
+  if (made.length) {
+    hideStart(); const first = made[0]; await beginProject(first.p, true); if (first.disk === 'new' && P.file) { P.fileClean = contentHash(P); await keepProject(); }
+    if (first.disk === 'newer') await reloadFromDisk(first.text, true); else if (first.disk === 'clash') { P.diskText = first.text; P.fileDiskHash = hashText(first.text); showFileBanner('changed'); }
+    for (const m of made.slice(1)) if (m.disk === 'new') { m.p.persisted = true; await kv.set('p:' + m.p.id, bodyOf(m.p)); await kv.set('i:' + m.p.id, indexOf(m.p)); }
+    if (made.length > 1) await openSplitWith(made[1].p); if (made.length > 2) say('Đã mở ' + made.length + ' dự án. Hai dự án đầu ở hai khung, các dự án khác có trong Trang chủ.');
+  } else if (parts.length) { hideStart(); say(parts.length > 1 ? 'Đã mở ' + parts.length + ' tệp thành tab mới' : 'Đã mở "' + parts[0].title + '" thành tab mới'); }
+  if (bad.length) say('Không mở được ' + bad.join('; '), true);
 }
-window.spcOpenFiles = spcOpenFiles;
-window.spcOpenJson = async (name, text, path) => { await openEntries([{ name, text, path: path || null }]); };
+async function spcOpenFiles() {   // from Trang chủ a file opens as a project, inside a project a diagram file becomes a tab
+  const asTabs = $('start').hidden; if (!nativeFiles()) { $('fLoad').click(); return; }
+  try { const list = await fileCall({ op: 'open' }); if (list && list.length) await openEntries(list, asTabs); } catch (e) { say('Không mở được tệp: ' + (e?.message || e), true); }
+}
+$('fLoad').onchange = async (ev) => { const files = [...ev.target.files], asTabs = $('start').hidden; ev.target.value = ''; if (files.length) await openEntries(await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text(), path: null }))), asTabs); };
 
-// ----- the file changed outside the app -----
+// ---------- the file was changed outside the app ----------
 function hideFileBanner() { $('fileBanner').hidden = true; }
 async function fileWatchTick(force) {
-  if (!P || !P.file || !nativeFiles()) return;
+  const p = P; if (!p || !p.file || !nativeFiles()) return;
   try {
-    const mt = await fileBridge().postMessage({ op: 'stat', path: P.file });
-    if (mt < 0) { if (P.fileMissing !== true) { P.fileMissing = true; showFileBanner('missing'); } return; }
-    if (!force && mt === P.fileMtime) return;
-    const r = await fileBridge().postMessage({ op: 'read', path: P.file }); if (!r || !r.text) return;
-    P.fileMtime = r.mtime;
-    const h = hashText(r.text);
-    if (h === P.fileHash || h === P.fileSeenHash) return;
-    P.diskText = r.text; P.fileDiskHash = h; showFileBanner('changed');
-  } catch (e) { /* ignore */ }
+    const mt = await fileCall({ op: 'stat', path: p.file }); if (p !== P) return;
+    if (mt < 0) { if (!p.fileMissing) { p.fileMissing = true; showFileBanner('missing'); } return; } if (p.fileMissing) { p.fileMissing = false; hideFileBanner(); }
+    if (!force && mt === p.fileMtime) return; const r = await fileCall({ op: 'read', path: p.file }); if (!r || !r.text || p !== P) return; p.fileMtime = r.mtime;
+    const h = hashText(r.text); if (h === p.fileHash || h === p.fileSeenHash) return; storeSheet(); p.diskText = r.text; p.fileDiskHash = h;
+    if (!behindFile(p) && !typing() && !inlineBox) await reloadFromDisk(r.text, true); else showFileBanner('changed');
+  } catch (e) { /* the next tick tries again */ }
 }
+async function reloadFromDisk(text, auto) {   // tabs keep their id by name, so the view, the links and the version history follow them
+  const p = P; let q; try { q = importProject(JSON.parse(text), p.file); } catch (e) { say('Không đọc được tệp trên đĩa: ' + e.message, true); return; }
+  storeSheet(); const before = p.sheets.map((s) => ({ ...s })), cur = p.sheets[p.active]?.title; await createVersion('Trước khi tải lại từ đĩa', true); if (p !== P) return;
+  const free = [...p.sheets]; for (const s of q.sheets) { const i = free.findIndex((o) => o.kind === s.kind && sameTitle(o.title, s.title)); if (i >= 0) s.id = free.splice(i, 1)[0].id; }
+  for (const id of Object.keys(PH)) PH[id] = { h: [], f: [], v: PH[id].v }; const at = q.sheets.findIndex((s) => sameTitle(s.title, cur));
+  p.name = q.name || p.name; p.sheets = q.sheets; p.active = at >= 0 ? at : q.active; loadSheet(p.sheets[p.active]); storeSheet();
+  linkFile(p, { fileHash: hashText(text), fileClean: contentHash(p) }); drawDocTabs(); await keepProject(); hideFileBanner();
+  say(auto ? shortPath(p.file) + ' vừa được sửa ở nơi khác, đã nạp bản mới.' : 'Đã tải lại từ đĩa. Bản trước đó giữ trong Phiên bản.', false, ['Xem thay đổi', () => openCompareDialog('Trước đó', before, 'Bản mới', p.sheets)]);
+}
+const compareWithDisk = () => { try { storeSheet(); openCompareDialog('Bản trong ứng dụng', P.sheets, 'Tệp trên đĩa', importProject(JSON.parse(P.diskText), '').sheets.map((s) => ({ ...s, id: '' }))); } catch (e) { say('Không đọc được tệp trên đĩa: ' + e.message, true); } };
 function showFileBanner(kind) {
-  const b = $('fileBanner'); b.hidden = false; const name = (P.file || '').split('/').pop();
-  b.innerHTML = kind === 'missing' ? `<span><b>${esc(name)}</b> không còn ở vị trí cũ.</span><span><button id="fbSaveAs">Lưu thành…</button><button id="fbIgnore">Bỏ qua</button></span>` :
-    `<span><b>${esc(name)}</b> vừa được sửa ở nơi khác (ví dụ Claude qua MCP).${spcDirty() ? ' Bạn cũng có thay đổi chưa lưu.' : ''}</span><span><button id="fbCmp">So sánh</button><button id="fbReload" class="primary">Tải lại từ đĩa</button><button id="fbKeep">Giữ bản của tôi</button></span>`;
-  const q = (id) => b.querySelector(id);
-  if (q('#fbSaveAs')) { q('#fbSaveAs').onclick = () => { hideFileBanner(); spcSaveAs(); }; q('#fbIgnore').onclick = hideFileBanner; return; }
-  q('#fbKeep').onclick = () => { P.fileSeenHash = P.fileDiskHash; hideFileBanner(); toastTop('Giữ bản của bạn. Lần Lưu sau sẽ ghi đè tệp trên đĩa.'); };
-  q('#fbCmp').onclick = () => { try { const d = JSON.parse(P.diskText); openCompareDialog('Bản trong app', P.sheets, 'Tệp trên đĩa', (d.sheets || []).map((s) => ({ title: s.title, kind: s.kind, data: s.data }))); } catch (e) { toastTop('Không đọc được tệp trên đĩa', true); } };
-  q('#fbReload').onclick = async () => {
-    await createVersion('Trước khi tải lại từ đĩa', true, 'auto');
-    const p = importProject(JSON.parse(P.diskText), P.file); P.sheets = p.sheets; P.name = p.name || P.name; P.active = Math.min(P.active, P.sheets.length - 1);
-    for (const k of Object.keys(PH)) delete PH[k]; loadSheet(P.sheets[P.active]); P.fileHash = P.fileDiskHash; P.fileSeenHash = P.fileDiskHash; drawDocTabs(); await projectSave(true); hideFileBanner(); toastTop('Đã tải lại từ đĩa. Bản cũ giữ trong phiên bản.');
-  };
+  const b = $('fileBanner'); b.hidden = false; const name = shortPath(P.file), on = (id, fn) => { b.querySelector(id).onclick = fn; };
+  if (kind === 'missing') { b.innerHTML = `<span><b>${esc(name)}</b> không còn ở vị trí cũ. Dự án vẫn được giữ trong ứng dụng.</span><span><button type="button" id="fbAs">Lưu thành…</button><button type="button" id="fbNo">Bỏ qua</button></span>`; on('#fbAs', () => { hideFileBanner(); spcSaveAs(); }); on('#fbNo', hideFileBanner); return; }
+  b.innerHTML = `<span><b>${esc(name)}</b> vừa được sửa ở nơi khác (ví dụ Claude qua MCP).${behindFile(P) ? ' Trong ứng dụng cũng có thay đổi chưa lưu vào tệp.' : ''}</span><span><button type="button" id="fbCmp">So sánh</button><button type="button" id="fbLoad" class="primary">Lấy bản trên đĩa</button><button type="button" id="fbKeep">Giữ bản của tôi</button></span>`;
+  on('#fbCmp', compareWithDisk); on('#fbLoad', () => reloadFromDisk(P.diskText)); on('#fbKeep', () => { P.fileSeenHash = P.fileDiskHash; hideFileBanner(); keepProject(); say('Giữ bản của bạn. Lần lưu sau sẽ ghi đè tệp trên đĩa.'); });
 }
 setInterval(() => fileWatchTick(false), 3000);
 
-// ----- compare two states -----
+// ---------- comparing ----------
+const diffLines = (d, sign) => [...d.add.map((x) => ['ad', sign[0], x]), ...d.del.map((x) => ['rm', sign[1], x]), ...d.mod.map((x) => ['md', '~', x])].map(([c, s, x]) => `<div class="cl ${c}"><b>${s}</b><span>${esc(x[1])}</span><em>${esc(d.nouns[x[0]] || '')}</em></div>`);
+const diffBlock = (d, lines, badge, max) => `<div class="cg"><div class="cgt">${kindMark(d.sh)}${esc(d.title)}${badge ? ` <span class="badge">${badge}</span>` : ''}</div>${lines.length ? lines.slice(0, max).join('') + (lines.length > max ? `<div class="cl"><b></b><span>và ${lines.length - max} mục khác</span></div>` : '') : '<div class="cl none">Giống nhau</div>'}</div>`;
 function openCompareDialog(nameA, sheetsA, nameB, sheetsB) {
-  const diff = diffProject(sheetsA, sheetsB), sym = ['+', '−', '~'];
-  const rows = diff.map((d) => {
-    const lines = [...d.add.map((x) => ['ad', '+', x[1], NOUN[d.kind][x[0]]]), ...d.del.map((x) => ['rm', '−', x[1], NOUN[d.kind][x[0]]]), ...d.mod.map((x) => ['md', '~', x[1], NOUN[d.kind][x[0]]])];
-    return `<div class="cg"><div class="cgt"><i style="color:${KINDS[d.kind][2]}">${KINDS[d.kind][1]}</i>${esc(d.title)}${d.state === 'new' ? ' <span class="badge">chỉ ở bên phải</span>' : d.state === 'gone' ? ' <span class="badge">chỉ ở bên trái</span>' : ''}</div>${lines.length ? lines.slice(0, 60).map((l) => `<div class="cl ${l[0]}"><b>${l[1]}</b><span>${esc(l[2])}</span><em>${esc(l[3] || '')}</em></div>`).join('') + (lines.length > 60 ? `<div class="cl"><span>và ${lines.length - 60} mục khác</span></div>` : '') : '<div class="cl none">Giống nhau</div>'}</div>`;
-  }).join('');
-  openDialog('So sánh', `<div class="cmphead"><span>${esc(nameA)}</span>${ic('arrow')}<span>${esc(nameB)}</span></div><p class="svnote" style="margin:0 0 10px">${esc(diffSummary(diff))}. Dấu + là có thêm ở bên phải, − là bên phải thiếu.</p><div class="cgs">${rows}</div>`, 600);
+  const diff = diffProject(sheetsA, sheetsB);
+  openDialog('So sánh', `<div class="cmphead"><span>${esc(nameA)}</span>${ic('arrow')}<span>${esc(nameB)}</span></div><p class="svnote" style="margin:0 0 10px">Tóm tắt: ${esc(diffSummary(diff))}. Dấu + là có thêm ở bên phải, − là bên phải thiếu, ~ là khác nội dung.</p><div class="cgs">${diff.map((d) => diffBlock(d, diffLines(d, '+−'), d.state === 'new' ? 'chỉ ở bên phải' : d.state === 'gone' ? 'chỉ ở bên trái' : '', 60)).join('')}</div>`, 600);
 }
 
-// ----- the version browser -----
-async function listVersionsOf(pid) { const out = []; for (const k of await kv.keys('vi:' + pid + ':')) { const v = await kv.get(k); if (v) out.push({ ...v, key: k.slice(3) }); } return out.sort((a, b) => b.at - a.at); }
+// ---------- the version browser ----------
 async function openVersionBrowser(pid) {
-  pid = pid || P.id; const live = P && pid === P.id;
-  let name, cur;
-  if (live) { storeSheet(); name = P.name; cur = P.sheets.map((s) => ({ ...s })); } else { const b = await kv.get('p:' + pid); if (!b) { toastTop('Không đọc được dự án', true); return; } name = b.name; cur = b.sheets; }
-  let vers = await listVersionsOf(pid), idx = 0, mode = 'old', sheetI = 0, snap = null;
-  const box = openDialog(name, '<div id="vbw"></div>', 900); box.classList.add('vbox');
-  const load = async () => { snap = idx === 0 ? null : await kv.get('v:' + vers[idx - 1].key); };
+  pid = pid || P.id; const live = !!P && pid === P.id; let name, cur;
+  if (live) { commitField(); storeSheet(); name = P.name; cur = P.sheets.map((s) => ({ ...s })); } else { const b = await kv.get('p:' + pid); if (!b) { say('Không đọc được dự án', true); return; } name = b.name; cur = b.sheets; }
+  let vers = await listVersionsOf(pid), idx = 0, view = 'now', at = 0, turn = 0; const box = openDialog(name, '<div id="vbw"></div>', 940); box.classList.add('vbox');
   const draw = async () => {
-    await load(); const v = idx === 0 ? null : vers[idx - 1], oldSheets = snap ? snap.sheets : cur, diff = diffProject(oldSheets, cur);
-    sheetI = Math.min(sheetI, Math.max(0, (mode === 'now' ? cur : oldSheets).length - 1));
-    const shown = (mode === 'now' ? cur : oldSheets)[sheetI];
-    const title = idx === 0 ? 'Hiện tại' : (v.label || 'Phiên bản'), when = idx === 0 ? 'Bản đang làm' : fmtWhen(v.at);
-    const rail = [`<div class="rv${idx === 0 ? ' on' : ''}" data-i="0">Hiện tại<small>bản đang làm</small></div>`].concat(vers.map((x, i) => `<div class="rv${idx === i + 1 ? ' on' : ''}" data-i="${i + 1}">${x.pinned ? ic('pin') + ' ' : ''}${esc(x.label || 'Phiên bản')}<small>${esc(fmtWhen(x.at))}${x.sum ? ' · ' + esc(x.sum) : ''}</small></div>`)).join('');
-    const chg = diff.map((d) => { const n = d.add.length + d.del.length + d.mod.length; return n || d.state !== 'same' ? `<div class="cg"><div class="cgt"><i style="color:${KINDS[d.kind][2]}">${KINDS[d.kind][1]}</i>${esc(d.title)}${d.state === 'new' ? ' <span class="badge">mới ở hiện tại</span>' : d.state === 'gone' ? ' <span class="badge">đã bỏ ở hiện tại</span>' : ''}</div>${[...d.del.map((x) => ['ad', '+', x[1], NOUN[d.kind][x[0]], 'có ở bản này']), ...d.add.map((x) => ['rm', '−', x[1], NOUN[d.kind][x[0]], 'chưa có ở bản này']), ...d.mod.map((x) => ['md', '~', x[1], NOUN[d.kind][x[0]], 'khác']) ].slice(0, 40).map((l) => `<div class="cl ${l[0]}"><b>${l[1]}</b><span>${esc(l[2])}</span><em>${esc(l[3] || '')}</em></div>`).join('')}</div>` : ''; }).join('') || '<div class="cl none">Bản này giống bản hiện tại.</div>';
-    box.querySelector('#vbw').innerHTML = `
-      <div class="vbhead"><div><div class="vbt">${esc(title)}</div><div class="vbs">${esc(when)}${v && v.sum ? ' · ' + esc(v.sum) : ''}</div></div>
-        <div class="seg3">${[['old', 'Bản cũ'], ['diff', 'So sánh'], ['now', 'Hiện tại']].map(([k, t]) => `<button data-m="${k}"${mode === k ? ' class="on"' : ''}${idx === 0 && k !== 'now' ? ' disabled' : ''}>${t}</button>`).join('')}</div></div>
-      <div class="vbmain"><div class="vbl">
-        ${mode === 'diff' ? `<div class="vbchg">${chg}</div>` : `<div class="chips">${(mode === 'now' ? cur : oldSheets).map((s, i) => `<button class="chipb${i === sheetI ? ' on' : ''}" data-s="${i}">${esc(s.title)}</button>`).join('')}</div><div class="vbprev">${shown ? miniSvg(shown, 560, 300, true) : ''}</div><div class="vbchg small">${idx === 0 ? '' : chg}</div>`}
-      </div><div class="vbrail">${rail}</div></div>
-      <div class="vbfoot"><span class="svnote">Khôi phục không xóa gì: bản hiện tại được lưu lại trước.</span><span class="vbacts">
-        ${idx === 0 ? '' : `<button data-a="pin">${v.pinned ? 'Bỏ ghim' : 'Đặt tên, ghim'}</button><button data-a="del">Xóa</button><button data-a="copy">Mở bản sao</button><button data-a="side">Mở song song</button><button data-a="dup">Nhân bản thành tệp</button><button data-a="restore" class="primary">Khôi phục</button>`}</span></div>`;
-    const w = box.querySelector('#vbw');
-    w.querySelectorAll('.rv').forEach((el) => { el.onclick = () => { idx = +el.dataset.i; mode = idx === 0 ? 'now' : mode === 'now' ? 'old' : mode; sheetI = 0; draw(); }; });
-    w.querySelectorAll('[data-m]').forEach((el) => { el.onclick = () => { mode = el.dataset.m; draw(); }; });
-    w.querySelectorAll('[data-s]').forEach((el) => { el.onclick = () => { sheetI = +el.dataset.s; draw(); }; });
-    const act = (a, fn) => { const b = w.querySelector(`[data-a=${a}]`); if (b) b.onclick = fn; };
-    act('pin', async () => { const k = vers[idx - 1]; if (!k.pinned) { const l = prompt('Tên phiên bản:', k.label || ''); if (l === null) return; k.label = l.trim() || k.label; k.pinned = true; k.auto = false; } else k.pinned = false; await kv.set('vi:' + k.key, { at: k.at, label: k.label, auto: k.auto, kind: k.kind, sum: k.sum, pinned: k.pinned, size: k.size, tabs: k.tabs }); draw(); });
-    act('del', async () => { if (!confirm('Xóa phiên bản này?')) return; const k = vers[idx - 1]; await kv.del('v:' + k.key); await kv.del('vi:' + k.key); vers = await listVersionsOf(pid); idx = 0; mode = 'now'; draw(); });
-    const copies = () => oldSheets.map((s) => ({ title: s.title + ' · ' + (v.label || fmtWhen(v.at)), kind: s.kind, data: clone(s.data) }));
-    act('copy', async () => { box.close(); if (!live) await openProject(pid); for (const s of copies()) addSheet(s.kind, s.data, s.title); toastTop('Đã mở bản cũ thành tab mới (bản sao, sửa được).'); });
-    act('side', async () => { box.close(); const body = { id: puid('p'), name: name + ' · ' + (v.label || fmtWhen(v.at)), created: Date.now(), updated: Date.now(), active: 0, persisted: false, sheets: copies().map((s) => ({ id: puid('s'), ...s })) }; if (!live) await openProject(pid); await openSplitWith(body); });
-    act('dup', async () => { box.close(); await leaveProject(); startProject({ id: puid('p'), name: name + ' (bản sao)', created: Date.now(), updated: Date.now(), active: 0, persisted: false, sheets: oldSheets.map((s) => ({ id: puid('s'), title: s.title, kind: s.kind, data: clone(s.data) })) }, true); await projectSave(true); toastTop('Đã tạo dự án mới từ phiên bản này.'); });
-    act('restore', async () => { if (!confirm('Khôi phục "' + (v.label || fmtWhen(v.at)) + '"? Bản hiện tại được lưu lại trước.')) return; box.close(); if (!live) await openProject(pid); await restoreVersion(v.key); });
+    const my = ++turn, snap = idx ? await kv.get('v:' + vers[idx - 1].key) : null; if (my !== turn) return; const v = idx ? vers[idx - 1] : null, old = snap ? snap.sheets : cur, diff = diffProject(old, cur), list = view === 'now' ? cur : old; at = Math.min(at, Math.max(0, list.length - 1)); const shown = list[at], title = v ? v.label || 'Phiên bản' : 'Hiện tại';
+    const changed = diff.filter((d) => d.state !== 'same' || d.add.length + d.del.length + d.mod.length).map((d) => diffBlock(d, diffLines({ ...d, add: d.del, del: d.add }, '+−'), d.state === 'new' ? 'chưa có ở bản này' : d.state === 'gone' ? 'chỉ có ở bản này' : '', 40)).join('') || '<div class="cl none">Giống bản hiện tại.</div>';
+    const rail = [`<button type="button" class="rv${idx ? '' : ' on'}" data-i="0">Hiện tại<small>bản đang làm</small></button>`, ...vers.map((x, i) => `<button type="button" class="rv${idx === i + 1 ? ' on' : ''}" data-i="${i + 1}">${x.pinned ? ic('pin') + ' ' : ''}${esc(x.label || 'Phiên bản')}<small>${esc(fmtWhen(x.at))}${x.sum ? ' · ' + esc(x.sum) : ''}</small></button>`)].join(''), w = box.querySelector('#vbw'), top = w.querySelector('.vbrail')?.scrollTop || 0;
+    w.innerHTML = `<div class="vbhead"><div><div class="vbt">${esc(title)}</div><div class="vbs">${v ? esc(fmtWhen(v.at)) + (v.sum ? ' · ' + esc(v.sum) : '') : vers.length + ' phiên bản đã lưu'}</div></div><div class="seg3">${[['old', 'Bản này'], ['diff', 'So với hiện tại'], ['now', 'Hiện tại']].map(([k, t]) => `<button type="button" data-m="${k}"${view === k ? ' class="on"' : ''}${!idx && k !== 'now' ? ' disabled' : ''}>${t}</button>`).join('')}</div></div>
+      <div class="vbmain"><div class="vbl">${view === 'diff' ? `<p class="svnote" style="margin:0 0 8px">Dấu + là có ở bản này mà bản hiện tại không còn, − là bản này chưa có, ~ là khác nội dung.</p><div class="vbchg">${changed}</div>` : `<div class="chips">${list.map((s, i) => `<button type="button" class="chipb${i === at ? ' on' : ''}" data-s="${i}">${kindMark(s)} ${esc(s.title)}</button>`).join('')}</div><div class="vbprev"></div>`}</div><div class="vbrail">${rail}</div></div>
+      <div class="vbfoot"><span class="svnote">Khôi phục không xóa gì: bản hiện tại được lưu thành một phiên bản trước.</span><span class="vbacts">${idx ? `<button type="button" data-a="pin">${v.pinned ? 'Bỏ ghim' : 'Đặt tên, ghim…'}</button><button type="button" data-a="del">Xóa</button><button type="button" data-a="copy">Mở thành tab</button><button type="button" data-a="side">Mở ở khung phải</button><button type="button" data-a="dup">Thành dự án mới</button><button type="button" data-a="restore" class="primary">Khôi phục</button>` : ''}</span></div>`;
+    w.querySelector('.vbrail').scrollTop = top; if (shown && w.querySelector('.vbprev')) fillPic(w.querySelector('.vbprev'), shown, undefined, list); const all = (q, fn) => w.querySelectorAll(q).forEach((el) => { el.onclick = () => fn(el); });
+    all('.rv', (el) => { idx = +el.dataset.i; view = !idx ? 'now' : view === 'now' ? 'old' : view; at = 0; draw(); }); all('[data-m]', (el) => { view = el.dataset.m; draw(); }); all('[data-s]', (el) => { at = +el.dataset.s; draw(); });
+    const when = v ? v.label || fmtWhen(v.at) : '', copies = () => old.map((s) => makeSheet(s.kind, clone(s.data), s.title + ' · ' + when)), here = async () => { box.close(); hideStart(); if (!live) await openProject(pid); };
+    const act = { pin: async () => { const k = vers[idx - 1]; if (k.pinned) k.pinned = false; else { const l = await askText('Tên phiên bản', k.label || ''); if (l === null) return; Object.assign(k, { label: l.trim() || k.label, pinned: true, named: true, auto: false }); } const { key, ...rest } = k; await kv.set('vi:' + key, rest); draw(); },
+      del: async () => { if (!await askYes('Xóa phiên bản', 'Xóa phiên bản "' + when + '"? Việc này không hoàn tác được.', 'Xóa', true)) return; const k = vers[idx - 1]; await kv.del('v:' + k.key); await kv.del('vi:' + k.key); vers = await listVersionsOf(pid); idx = 0; view = 'now'; draw(); },
+      copy: async () => { const c = copies(); await here(); for (const s of c) addSheet(s.kind, s.data, s.title); say('Đã mở bản cũ thành ' + c.length + ' tab mới (bản sao, sửa được).'); },
+      side: async () => { const c = copies(); await here(); await openSplitWith(makeProject(name + ' · ' + when, c)); },
+      dup: async () => { box.close(); hideStart(); await beginProject(makeProject(name + ' (bản sao)', old.map((s) => makeSheet(s.kind, clone(s.data), s.title))), true); say('Đã tạo dự án mới từ phiên bản này.'); },
+      restore: async () => { if (!await askYes('Khôi phục phiên bản', 'Khôi phục "' + when + '"? Bản hiện tại được lưu thành một phiên bản trước.', 'Khôi phục')) return; await here(); await restoreVersion(v.key); } };
+    w.querySelectorAll('[data-a]').forEach((b) => { b.onclick = act[b.dataset.a]; });
   };
-  draw();
+  await draw();
 }
-showVersions = () => openVersionBrowser(P.id);
 
-// ----- two editors side by side -----
+// ---------- two editors side by side ----------
 let splitFrame = null;
-function closeSplit() {
-  if (!splitFrame) return;
-  try { splitFrame.contentWindow.projectSave && splitFrame.contentWindow.projectSave(); } catch (e) { /* ignore */ }
-  splitFrame.remove(); splitFrame = null; document.body.classList.remove('split'); $('splitCtl').hidden = true; setTimeout(() => { if (tab === 'free') freeDraw(); else if (tab === 'erd') erdDraw(); }, 50);
+async function closeSplit() {
+  const f = splitFrame; if (!f) return; splitFrame = null;
+  try { const w = f.contentWindow; w.commitField(); w.closeInline(true); await w.projectSave(); } catch (e) { /* the frame never finished loading */ }
+  f.remove(); document.body.classList.remove('split'); $('splitCtl').hidden = true; window.dispatchEvent(new Event('resize'));
 }
 async function openSplitWith(body) {
-  if (!body) return; if (body.id === P.id) { body = { ...clone(body), id: puid('p'), name: body.name + ' (khung phải)', persisted: false, file: null }; }
-  closeSplit(); hideStart(); if (nativeFiles()) { try { await fileBridge().postMessage({ op: 'widen' }); } catch (e) { /* ignore */ } }
-  const f = document.createElement('iframe'); f.id = 'splitFrame'; f.title = 'Khung phải'; splitFrame = f;
-  f.srcdoc = SRC.replace('<head>', '<head><script>window.__noStart=true;window.__embed=true;<\/script>');
-  document.body.appendChild(f); document.body.classList.add('split'); $('splitCtl').hidden = false;
-  await new Promise((res) => { f.onload = res; });
-  for (let i = 0; i < 60 && !(f.contentWindow.__ready); i++) await new Promise((r) => setTimeout(r, 100));
-  f.contentWindow.spcLoadProject(clone(body));
-  setTimeout(() => { if (tab === 'free') freeDraw(); else if (tab === 'erd') erdDraw(); }, 60);
-  toastTop('Chia đôi: bên trái ' + P.name + ', bên phải ' + body.name);
+  if (!body) return; if (body.id === P.id) body = { ...clone(body), id: puid('p'), name: body.name + ' (khung phải)', persisted: false, file: null };
+  await closeSplit(); hideStart(); if (nativeFiles()) try { await fileCall({ op: 'widen' }); } catch (e) { /* the window keeps its size */ }
+  const f = document.createElement('iframe'); f.id = 'splitFrame'; f.title = 'Khung phải'; splitFrame = f; f.srcdoc = SRC.replace('<head>', '<head><script>window.__noStart=true;window.__embed=true;<\/script>');
+  document.body.appendChild(f); document.body.classList.add('split'); $('splitCtl').hidden = false; await new Promise((res) => { f.onload = res; });
+  for (let i = 0; i < 60 && !f.contentWindow.__ready; i++) await new Promise((r) => setTimeout(r, 100));
+  f.contentWindow.spcLoadProject(clone(body)); window.dispatchEvent(new Event('resize')); say('Chia đôi: bên trái "' + P.name + '", bên phải "' + body.name + '". Hai nút mũi tên ở giữa chép phần đang chọn sang bên kia.');
 }
-window.spcLoadProject = (body) => { body.persisted = !!body.persisted; startProject(body, !body.persisted); };
-function spcCopyOut() {   // used by the other editor: copy the current selection and hand it over
-  if (tab === 'flow') { copySteps(); if (!sClip) return null; const used = new Set(sClip.steps.map((x) => x.lane)); return { kind: 'flow', clip: sClip, lanes: S.lanes.filter((l) => used.has(l.id)).map((l) => ({ ...l })) }; }
-  if (tab === 'erd') { erdCopy(); return eClip ? { kind: 'erd', clip: eClip } : null; }
-  freeCopy(); return fClip ? { kind: 'free', clip: fClip } : null;
-}
-function spcPasteIn(m) {
-  if (!m || m.kind !== tab) { say('Chép được giữa hai tab cùng loại (lưu đồ với lưu đồ, bảng với bảng, vẽ tự do với vẽ tự do)', true); return false; }
-  if (tab === 'flow') {   // steps need their lanes: reuse a lane with the same name, or add it
-    const map = {}; for (const l of m.lanes || []) { const have = S.lanes.find((x) => x.id === l.id) || S.lanes.find((x) => x.label === l.label); if (have) map[l.id] = have.id; else { let id = l.id; while (S.lanes.some((x) => x.id === id)) id += '_2'; S.lanes.push({ ...l, id }); map[l.id] = id; } }
-    sClip = { ...m.clip, steps: m.clip.steps.map((x) => ({ ...x, lane: map[x.lane] || x.lane })) }; pasteSteps();
-  } else if (tab === 'erd') { eClip = m.clip; erdPaste(); } else { fClip = m.clip; freePaste(); }
-  return true;
-}
-window.spcCopyOut = spcCopyOut; window.spcPasteIn = spcPasteIn;
+const spcLoadProject = (body) => startProject(body, !body.persisted);
+const spcCopyOut = () => { const k = kindOf(tab), clip = k.copy ? k.copy() : null; return clip ? { kind: tab, clip } : null; };
+function spcPasteIn(m) { if (!m || m.kind !== tab || !kindOf(tab).paste) { say('Chỉ chép được giữa hai tab cùng loại sơ đồ', true); return false; } kindOf(tab).paste(m.clip); return true; }
 function crossCopy(dir) {
-  if (!splitFrame) return; const from = dir === 'right' ? window : splitFrame.contentWindow, to = dir === 'right' ? splitFrame.contentWindow : window;
-  const m = from.spcCopyOut(); if (!m) { say('Chọn hình, bước hoặc bảng ở khung nguồn trước', true); return; }
-  if (to.spcPasteIn(JSON.parse(JSON.stringify(m)))) say('Đã chép sang khung ' + (dir === 'right' ? 'phải' : 'trái'));
+  if (!splitFrame) return; const other = splitFrame.contentWindow, from = dir === 'right' ? window : other, to = dir === 'right' ? other : window, m = from.spcCopyOut(); if (!m) { say('Chọn hình, bước hoặc bảng ở khung nguồn trước', true); return; }
+  if (to.spcPasteIn(clone(m))) say('Đã chép sang khung ' + (dir === 'right' ? 'phải' : 'trái')); else if (to !== window) say('Chỉ chép được giữa hai tab cùng loại sơ đồ', true);
 }
-$('scR').onclick = () => crossCopy('right'); $('scL').onclick = () => crossCopy('left'); $('scX').onclick = closeSplit;
-$('pSplit').onclick = async () => { if (splitFrame) { closeSplit(); return; } showHome('split'); };
+$('scR').onclick = () => crossCopy('right'); $('scL').onclick = () => crossCopy('left'); $('scX').onclick = closeSplit; $('pSplit').onclick = () => (splitFrame ? closeSplit() : showHome('split'));
 
-// ----- home -----
-let homeSel = new Set(), homeNav = 'recent', homeQuery = '', homePick = null;
-const indexOf = (p) => ({ id: p.id, name: p.name, updated: p.updated, tabs: p.sheets.map((s) => [s.kind, s.title]), file: p.file || null, pinned: !!p.pinned, dirty: !!(p.file && p.fileHash && hashText(projectFileText(p)) !== p.fileHash), thumb: (typeof miniSvg === 'function' && p.sheets[p.active]) ? miniSvg(p.sheets[p.active], 190, 120, false) : '' });
-const NAVS = [['recent', 'Gần đây', 'clock'], ['pinned', 'Đã ghim', 'pin'], ['app', 'Dự án', 'folder'], ['disk', 'Trên đĩa', 'file'], ['lib', 'Kho mẫu', 'grid']];
+// ---------- Home ----------
+let homeSel = new Set(), homeNav = 'recent', homeQuery = '', homePick = false, homeTurn = 0;
+const NAVS = [['recent', 'Gần đây', 'clock'], ['pinned', 'Đã ghim', 'pin'], ['app', 'Chỉ trong ứng dụng', 'folder'], ['disk', 'Có tệp trên đĩa', 'file']];
+function hideStart() { $('start').hidden = true; homePick = false; }
+function showHome(how) { commitField(); closeInline(true); closeMenus(); homePick = how === 'split'; homeSel = new Set(); $('start').hidden = false; buildHome(); }
+const capHtml = () => (homePick ? '<button type="button" data-c="side" class="primary">Mở ở khung phải</button>' : homeSel.size === 1 ? '<button type="button" data-c="one" class="primary">Mở</button><button type="button" data-c="side">Mở ở khung phải</button>' : '<button type="button" data-c="par" class="primary">Mở hai khung</button>' + (homeSel.size === 2 ? '<button type="button" data-c="cmp">So sánh</button>' : ''));
 async function buildHome() {
-  const el = $('start'); el.classList.add('home'); if (homePick) el.classList.add('picking'); else el.classList.remove('picking');
-  let list = await recentProjects(); const counts = {};
-  await Promise.all(list.map(async (p) => { counts[p.id] = (await kv.keys('vi:' + p.id + ':')).length; }));
-  const q = homeQuery.toLowerCase();
-  const pass = (p) => (homeNav === 'pinned' ? p.pinned : homeNav === 'app' ? !p.file : homeNav === 'disk' ? !!p.file : true) && (!q || (p.name + ' ' + p.tabs.map((t) => t[1]).join(' ')).toLowerCase().includes(q));
+  const my = ++homeTurn; if (P) await projectSave(); let list = await recentProjects(); const counts = {}, vk = await kv.keys('vi:'); for (const k of vk) { const id = k.split(':')[1]; counts[id] = (counts[id] || 0) + 1; } if (my !== homeTurn || $('start').hidden) return;
+  const el = $('start'); el.classList.add('home'); el.classList.toggle('picking', homePick); const words = plainText(homeQuery).split(/\s+/).filter(Boolean), pass = (p) => (homeNav === 'pinned' ? p.pinned : homeNav === 'app' ? !p.file : homeNav === 'disk' ? !!p.file : true) && words.every((w) => plainText(p.name + ' ' + p.tabs.map((t) => t[1] + ' ' + (t[2] || '')).join(' ')).includes(w)), total = list.length;
   list = list.filter(pass); homeSel = new Set([...homeSel].filter((id) => list.some((p) => p.id === id)));
-  const open = P && P.persisted !== false ? P : P;
-  $('startBody').innerHTML = `<div class="hm"><aside class="hs"><div class="hbrand"><i></i>SPC Flowchart</div>
-    ${NAVS.map(([k, t, ic0]) => `<div class="hnav${homeNav === k ? ' on' : ''}" data-n="${k}">${ic(ic0)}<span>${t}</span></div>`).join('')}
-    ${P ? `<div class="hsec">Đang mở</div><div class="hnav" id="hOpen">${ic('dot','dotc')}<span>${esc(P.name)}</span></div>` : ''}</aside>
-    <section class="hmain"><header class="hh"><div class="lead"><button id="hSb" class="hbtn" title="Ẩn hoặc hiện thanh bên" aria-label="Thanh bên">${ic('sbl')}</button><h1>${homePick ? 'Chọn tệp cho khung phải' : esc(NAVS.find((n) => n[0] === homeNav)[1])}</h1></div><div class="hact"><label class="hsearch">${ic('search')}<input id="hQ" placeholder="Tìm" value="${esc(homeQuery)}"></label>${homePick ? '<button id="hCancel">Hủy</button>' : '<button id="hOpenF">Mở…</button><button id="hNew" class="primary">Dự án mới</button>'}${P && !homePick ? '<button id="hBack">Quay lại</button>' : ''}</div></header>
-    <div class="hgrid">${list.length ? list.map((p) => {
-      const st = p.file ? (p.dirty ? ['warn', 'Chưa lưu ra tệp'] : ['ok', 'Khớp tệp trên đĩa']) : ['mute', 'Chỉ trong app'];
-      return `<div class="hc${homeSel.has(p.id) ? ' sel' : ''}" data-id="${esc(p.id)}"><div class="ht">${p.thumb || ic('file')}<button class="hck" title="Chọn" aria-label="Chọn">${ic('check')}</button><button class="hmore" title="Thêm" aria-label="Thêm">${ic('dots')}</button></div>
-      <div class="hn" title="${esc(p.name)}">${p.pinned ? ic('pin', 'pinc') : ''}${esc(p.name)}</div><div class="hmt">${esc(fmtWhen(p.updated))} · ${p.tabs.length} tab</div>
-      <div class="hf"><span class="hst ${st[0]}"><i></i>${st[1]}</span><button class="hv" data-v="${esc(p.id)}">${counts[p.id] || 0} phiên bản</button></div></div>`; }).join('') : `<div class="hempty"><b>Chưa có gì ở đây</b><span>Bấm "Dự án mới" để bắt đầu, hoặc "Mở…" để chọn một hay nhiều tệp.</span></div>`}</div>
-    <div class="hcap" ${homeSel.size ? '' : 'hidden'}><span>Đã chọn ${homeSel.size}</span>${homePick ? '' : homeSel.size === 1 ? '<button data-c="one" class="primary">Mở</button><button data-c="side">Mở ở khung phải</button>' : '<button data-c="par" class="primary">Mở song song</button>' + (homeSel.size === 2 ? '<button data-c="cmp">So sánh</button>' : '')}${homePick && homeSel.size === 1 ? '<button data-c="pick" class="primary">Mở ở khung phải</button>' : ''}</div></section></div>`;
-  wireHome(list); $('hSb').onclick = () => toggleUi('hs'); const hm = document.querySelector('.hm'); hm.insertAdjacentHTML('beforeend', '<div class="rz" id="rzHs" title="Kéo để đổi cỡ thanh bên, nhấp đúp để về mặc định"></div>'); makeResizer($('rzHs'), hm, 'hs', 'left', 160, 340);
+  $('startBody').innerHTML = `<div class="hm"><aside class="hs"><div class="hbrand"><i></i>SPC Flowchart</div>${NAVS.map(([k, t, i]) => `<button type="button" class="hnav${homeNav === k ? ' on' : ''}" data-n="${k}">${ic(i)}<span>${t}</span></button>`).join('')}<button type="button" class="hnav" id="hLib">${ic('grid')}<span>Kho mẫu</span></button>${P && P.persisted ? `<div class="hsec">Đang mở</div><button type="button" class="hnav" id="hOpen">${ic('dot', 'dotc')}<span>${esc(P.name)}</span></button>` : ''}<div class="hver">Phiên bản ${esc(document.querySelector('.startver').textContent.replace(/^\D+/, ''))}</div></aside>
+    <section class="hmain"><header class="hh"><div class="lead"><button type="button" id="hSb" class="hbtn" title="Ẩn hoặc hiện thanh bên" aria-label="Thanh bên">${ic('sbl')}</button><h1>${homePick ? 'Chọn dự án cho khung phải' : esc(NAVS.find((n) => n[0] === homeNav)[1])}</h1></div><div class="hact"><label class="hsearch">${ic('search')}<input id="hQ" placeholder="Tìm dự án, tên tab" value="${esc(homeQuery)}"></label>${homePick ? '<button type="button" id="hBack">Hủy</button>' : `<button type="button" id="hOpenF">Mở tệp…</button><button type="button" id="hNew" class="primary">Tạo sơ đồ mới</button>${P ? '<button type="button" id="hBack">Quay lại</button>' : ''}`}</div></header>
+    <div class="hgrid">${homePick || homeNav !== 'recent' || words.length ? '' : quickHtml()}${list.length ? list.map((p) => { const st = p.file ? (p.dirty ? ['warn', 'Chưa lưu ra tệp'] : ['ok', 'Khớp tệp trên đĩa']) : ['mute', 'Chỉ trong ứng dụng']; return `<div class="hc${homeSel.has(p.id) ? ' sel' : ''}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}"><div class="ht"><span class="hpic" data-pic="${esc(p.id)}"></span><button type="button" class="hck" title="Chọn" aria-label="Chọn">${ic('check')}</button><button type="button" class="hmore" title="Lệnh khác" aria-label="Lệnh khác">${ic('dots')}</button></div><div class="hn" title="${esc(p.name)}">${p.pinned ? ic('pin', 'pinc') : ''}${esc(p.name)}</div><div class="hmt" title="${esc(p.tabs.map((t) => t[1]).join(', '))}">${esc(fmtWhen(p.updated))} · ${p.tabs.length} tab</div><div class="hf"><span class="hst ${st[0]}"><i></i>${st[1]}</span><button type="button" class="hv">${counts[p.id] || 0} phiên bản</button></div></div>`; }).join('') : `<div class="hempty"><b>${total ? 'Không có dự án nào khớp' : 'Chưa có dự án nào'}</b><span>${total ? 'Thử từ khác hoặc chọn "Gần đây" ở bên trái.' : 'Bấm "Tạo sơ đồ mới" để bắt đầu, hoặc "Mở tệp…" để chọn một hay nhiều tệp.'}</span>${total ? '' : '<button type="button" id="hDemo">Xem ví dụ</button>'}</div>`}</div>
+    <div class="hcap" hidden><span></span><span class="hcb"></span></div></section></div>`;
+  wireHome(list); syncHome(); const hm = document.querySelector('.hm'); hm.insertAdjacentHTML('beforeend', '<div class="rz" id="rzHs" title="Kéo để đổi cỡ thanh bên, nhấp đúp để về mặc định"></div>'); makeResizer($('rzHs'), hm, 'hs', 'left', 160, 340);
+}
+function syncHome() { const cap = document.querySelector('.hcap'); document.querySelectorAll('.hc').forEach((c) => c.classList.toggle('sel', homeSel.has(c.dataset.id))); cap.hidden = !homeSel.size; if (homeSel.size) { cap.firstElementChild.textContent = 'Đã chọn ' + homeSel.size; cap.lastElementChild.innerHTML = capHtml(); cap.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => homeDo(b.dataset.c); }); } }
+async function homeDo(what) {
+  const ids = [...homeSel], get = (i) => kv.get('p:' + i);
+  if (what === 'one') await openFromHome(ids[0]); else if (what === 'side') await pickSide(ids[0]); else if (what === 'par') { const b = await get(ids[1]); await openFromHome(ids[0]); if (b) await openSplitWith({ ...b, persisted: true }); } else if (what === 'cmp') { const [a, b] = await Promise.all(ids.map(get)); if (a && b) openCompareDialog(a.name, a.sheets, b.name, b.sheets); }
+}
+async function openFromHome(id) { hideStart(); if (P && P.id === id) return; if (await openProject(id)) fileWatchTick(true); else showHome(); }
+async function pickSide(id) { const b = await kv.get('p:' + id); if (!b) { say('Không đọc được dự án này', true); return; } b.persisted = true; await openSplitWith(b); }
+async function editStored(id, fn) {   // rename or pin a project that may be the open one
+  if (P && P.id === id) { fn(P); drawDocTabs(); await keepProject(); } else { const b = await kv.get('p:' + id); if (!b) return; fn(b); await kv.set('p:' + id, b); await kv.set('i:' + id, indexOf(b)); } buildHome();
 }
 function wireHome(list) {
-  const root = $('startBody'), byId = (id) => list.find((p) => p.id === id), q = (s) => root.querySelector(s);
-  root.querySelectorAll('.hnav[data-n]').forEach((n) => { n.onclick = () => { if (n.dataset.n === 'lib') { openLibrary(); return; } homeNav = n.dataset.n; buildHome(); }; });
-  if (q('#hOpen')) q('#hOpen').onclick = hideStart; if (q('#hBack')) q('#hBack').onclick = hideStart; if (q('#hCancel')) q('#hCancel').onclick = () => { homePick = null; hideStart(); };
-  q('#hQ').oninput = (e) => { homeQuery = e.target.value; clearTimeout(buildHome.t); buildHome.t = setTimeout(() => buildHome().then(() => { const i = $('hQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }), 180); };
-  if (q('#hOpenF')) q('#hOpenF').onclick = () => spcOpenFiles();
-  if (q('#hNew')) q('#hNew').onclick = (ev) => { ev.stopPropagation(); popMenu(q('#hNew'), [['Trang vẽ tự do', () => { hideStart(); newProject('free'); }], ['Lưu đồ làn dọc', () => { hideStart(); newProject('flow'); }], ['Sơ đồ bảng CSDL', () => { hideStart(); newProject('erd'); }], ['Từ kho mẫu…', () => openLibrary()], ['Xem ví dụ', () => { hideStart(); openDemo(); }]]); };
+  const root = $('startBody'), on = (id, fn) => { if ($(id)) $(id).onclick = fn; };
+  root.querySelectorAll('.hnav[data-n]').forEach((n) => { n.onclick = () => { homeNav = n.dataset.n; buildHome(); }; }); on('hLib', openLibrary); on('hOpen', hideStart); on('hBack', hideStart); on('hOpenF', spcOpenFiles); on('hNew', () => openGallery('project')); on('hSb', () => toggleUi('hs')); on('hDemo', async () => { hideStart(); await openDemo(); });
+  $('hQ').oninput = (e) => { homeQuery = e.target.value; clearTimeout(buildHome.t); buildHome.t = setTimeout(async () => { await buildHome(); const i = $('hQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 180); };
+  wireQuick(root); if (wireHome.io) wireHome.io.disconnect(); wireHome.io = lazyPics(root, null, async (el, id) => { if (el.closest('.quick')) { galFill(el, id); return; } const b = P && P.id === id ? P : await kv.get('p:' + id), sh = b && b.sheets[Math.min(b.active || 0, b.sheets.length - 1)]; if (sh) fillPic(el, sh, undefined, b.sheets); });
   root.querySelectorAll('.hc').forEach((c) => {
-    const id = c.dataset.id, p = byId(id);
-    c.onclick = (ev) => { if (ev.target.closest('.hmore,.hv')) return; if (ev.target.closest('.hck') || ev.metaKey || ev.shiftKey || ev.ctrlKey) { homeSel.has(id) ? homeSel.delete(id) : homeSel.add(id); } else { const had = homeSel.size === 1 && homeSel.has(id); homeSel = had ? new Set() : new Set([id]); } buildHome(); };
-    c.ondblclick = async (ev) => { if (ev.target.closest('.hmore,.hv,.hck')) return; if (homePick) { await pickSide(id); return; } hideStart(); await openProject(id); fileWatchTick(true); };
-    c.querySelector('.hv').onclick = () => { hideStart(); openVersionBrowser(id); };
-    c.querySelector('.hmore').onclick = (ev) => { ev.stopPropagation(); popMenu(ev.currentTarget, [['Mở', async () => { hideStart(); await openProject(id); fileWatchTick(true); }], ['Mở ở khung phải', () => pickSide(id)], [p.pinned ? 'Bỏ ghim' : 'Ghim', async () => { const b = await kv.get('p:' + id); b.pinned = !p.pinned; await kv.set('p:' + id, b); await kv.set('i:' + id, indexOf(b)); buildHome(); }], ['Phiên bản…', () => { hideStart(); openVersionBrowser(id); }], ['Đổi tên', async () => { const n = prompt('Tên dự án:', p.name); if (n && n.trim()) { const b = await kv.get('p:' + id); b.name = n.trim(); await kv.set('p:' + id, b); await kv.set('i:' + id, indexOf(b)); if (P && P.id === id) { P.name = b.name; drawDocTabs(); } buildHome(); } }], ...(p.file && nativeFiles() ? [['Hiện trong Finder', () => fileBridge().postMessage({ op: 'reveal', path: p.file })]] : []), ['Xóa khỏi danh sách', async () => { if (confirm('Xóa "' + p.name + '" cùng mọi phiên bản trong app? Tệp trên đĩa (nếu có) không bị xóa.')) { await deleteProject(id); if (P && P.id === id) P.persisted = false; buildHome(); } }]]); };
+    const id = c.dataset.id, p = list.find((q) => q.id === id), open = () => (homePick ? pickSide(id) : openFromHome(id)), toggle = (many) => { if (many) homeSel.has(id) ? homeSel.delete(id) : homeSel.add(id); else homeSel = homeSel.size === 1 && homeSel.has(id) ? new Set() : new Set([id]); syncHome(); };
+    const more = (x, y) => popAt(x, y, [['Mở', open], ['Mở ở khung phải', () => pickSide(id)], [p.pinned ? 'Bỏ ghim' : 'Ghim', () => editStored(id, (b) => { b.pinned = !p.pinned; })], ['Đổi tên…', async () => { const n = await askText('Tên dự án', p.name); if (n && n.trim()) await editStored(id, (b) => { b.name = n.trim(); }); }], ['Nhân bản', async () => { const b = await kv.get('p:' + id); if (!b) return; const q = makeProject(b.name + ' (bản sao)', b.sheets.map((s) => makeSheet(s.kind, clone(s.data), s.title)), { active: b.active, persisted: true }); await kv.set('p:' + q.id, q); await kv.set('i:' + q.id, indexOf(q)); buildHome(); }], ['Phiên bản…', () => openVersionBrowser(id)], p.file && nativeFiles() ? ['Hiện trong Finder', () => fileCall({ op: 'reveal', path: p.file }).catch(() => {})] : null, '-', ['Xóa khỏi ứng dụng…', async () => { if (!await askYes('Xóa dự án', 'Xóa "' + p.name + '" cùng mọi phiên bản trong ứng dụng? Việc này không hoàn tác được.' + (p.file ? ' Tệp ' + shortPath(p.file) + ' trên đĩa vẫn còn.' : ' Dự án này chưa có tệp trên đĩa.'), 'Xóa', true)) return; const mine = P && P.id === id; if (mine) P = null; await deleteProject(id); if (mine) startProject(makeProject('Dự án mẫu', demoSheets()), true); buildHome(); }, { danger: true }]]);
+    c.onclick = (ev) => { if (ev.target.closest('.hmore')) { const r = ev.target.closest('.hmore').getBoundingClientRect(); more(r.left, r.bottom + 4); return; } if (ev.target.closest('.hv')) { openVersionBrowser(id); return; } if (ev.target.closest('.hck')) { toggle(!homePick); return; } if (ev.detail === 2) { open(); return; } if (ev.detail < 2) toggle(!homePick && (ev.metaKey || ev.shiftKey || ev.ctrlKey)); };
+    c.oncontextmenu = (ev) => { ev.preventDefault(); more(ev.clientX, ev.clientY); }; c.onkeydown = (ev) => { if (ev.target !== c) return; if (ev.key === 'Enter') { ev.preventDefault(); open(); } else if (ev.key === ' ') { ev.preventDefault(); toggle(!homePick); } };
   });
-  root.querySelectorAll('.hcap [data-c]').forEach((b) => { b.onclick = async () => {
-    const ids = [...homeSel], c = b.dataset.c;
-    if (c === 'one') { hideStart(); await openProject(ids[0]); fileWatchTick(true); }
-    else if (c === 'side') await pickSide(ids[0]);
-    else if (c === 'pick') await pickSide(ids[0]);
-    else if (c === 'par') { const bodies = await Promise.all(ids.slice(0, 2).map((i) => kv.get('p:' + i))); hideStart(); await openProject(ids[0]); homeSel = new Set(); await openSplitWith({ ...bodies[1], persisted: true }); }
-    else if (c === 'cmp') { const [a, d] = await Promise.all(ids.map((i) => kv.get('p:' + i))); hideStart(); openCompareDialog(a.name, a.sheets, d.name, d.sheets); }
-  }; });
 }
-async function pickSide(id) { const b = await kv.get('p:' + id); homePick = null; if (!b) return; b.persisted = true; await openSplitWith(b); }
-function popMenu(anchor, items) {
-  document.querySelector('.addmenu')?.remove();
-  const m = document.createElement('div'); m.className = 'addmenu'; m.style.zIndex = 400;
-  m.innerHTML = items.map((it, i) => `<button data-i="${i}">${esc(it[0])}</button>`).join(''); document.body.appendChild(m);
-  const r = anchor.getBoundingClientRect(); m.style.left = Math.min(r.left, innerWidth - 200) + 'px'; m.style.top = r.bottom + 4 + 'px';
-  m.querySelectorAll('button').forEach((b) => { b.onclick = () => { m.remove(); items[+b.dataset.i][1](); }; });
-  setTimeout(() => document.addEventListener('click', function off() { m.remove(); document.removeEventListener('click', off); }, { once: true }), 0);
-}
-function showHome(mode) { homePick = mode === 'split' ? true : null; homeSel = new Set(); $('start').hidden = false; buildHome(); }
-buildStart = function () { buildHome(); };
-showStart = function () { showHome(); };
-window.spcHome = () => showHome();
-$('bStart').onclick = () => showHome(); $('pHome').onclick = () => showHome();
-$('pSave').onclick = spcSave; $('bLoad').onclick = spcOpenFiles;
-if (window.__embed) { document.body.classList.add('embed'); }
-window.__ready = true;
+$('bStart').onclick = $('pHome').onclick = () => showHome(); $('startClose').onclick = hideStart; $('pSave').onclick = $('bSaveF').onclick = spcSave; $('bLoad').onclick = spcOpenFiles; $('pVer').onclick = () => openVersionBrowser();
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('start').hidden && !ev.defaultPrevented && !dialogs.length && P) { ev.preventDefault(); hideStart(); } });
+document.addEventListener('dragover', (ev) => { if (ev.dataTransfer?.types.includes('Files')) ev.preventDefault(); });   // a file dropped anywhere opens instead of replacing the page
+document.addEventListener('drop', async (ev) => { const files = [...(ev.dataTransfer?.files || [])]; if (!files.length || ev.defaultPrevented) return; ev.preventDefault(); const asTabs = $('start').hidden; await openEntries(await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text(), path: null }))), asTabs); });
+if (window.__embed) document.body.classList.add('embed');
 
-// ----- show, hide and resize the side panels -----
+// ---------- side panels: show, hide, resize ----------
 const UIK = 'spcflowchart.ui', UIDEF = { side: 310, pal: 206, hs: 216 };
-let ui = { ...UIDEF, sideOff: false, palOff: false, hsOff: false };
-try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UIK) || '{}') }; } catch (e) { /* ignore */ }
+let ui = { ...UIDEF, sideOff: false, palOff: false, hsOff: false }; try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UIK) || '{}') }; } catch (e) { /* the defaults */ }
 function applyUi() {
-  const r = document.documentElement.style; r.setProperty('--side-w', ui.side + 'px'); r.setProperty('--pal-w', ui.pal + 'px'); r.setProperty('--hs-w', ui.hs + 'px');
-  document.body.classList.toggle('side-off', !!ui.sideOff); document.body.classList.toggle('pal-off', !!ui.palOff); document.body.classList.toggle('hs-off', !!ui.hsOff);
-  for (const [id, host, k] of [['rzSide', '.main', 'side'], ['rzPal', '#freeStage', 'pal']]) { const h = $(id); if (h) h.hidden = !!ui[k + 'Off'] || (k === 'pal' && tab !== 'free'); }
-  $('pPal').hidden = tab !== 'free';
+  const r = document.documentElement.style, drawn = !!kindOf(tab).drawn; r.setProperty('--side-w', ui.side + 'px'); r.setProperty('--pal-w', ui.pal + 'px'); r.setProperty('--hs-w', ui.hs + 'px');
+  for (const k of ['side', 'pal', 'hs']) document.body.classList.toggle(k + '-off', !!ui[k + 'Off']); $('rzSide').hidden = !!ui.sideOff; $('rzPal').hidden = !!ui.palOff || !drawn; $('pPal').hidden = !drawn;
 }
-function saveUi() { try { localStorage.setItem(UIK, JSON.stringify(ui)); } catch (e) { /* ignore */ } applyUi(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }
+function saveUi() { try { localStorage.setItem(UIK, JSON.stringify(ui)); } catch (e) { /* only a preference */ } applyUi(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }
 function toggleUi(k) { ui[k + 'Off'] = !ui[k + 'Off']; saveUi(); }
 function makeResizer(h, host, key, edge, min, max) {
-  if (!h) return;
-  const place = () => { h.style.left = edge === 'left' ? 'calc(var(--' + (key === 'hs' ? 'hs' : key === 'pal' ? 'pal' : 'side') + '-w) - 4px)' : ''; h.style.right = edge === 'right' ? 'calc(var(--side-w) - 4px)' : ''; };
-  place();
+  h.style[edge] = `calc(var(--${key}-w) - 4px)`;
   h.addEventListener('pointerdown', (ev) => {
     ev.preventDefault(); h.setPointerCapture(ev.pointerId); h.classList.add('drag'); const box = host.getBoundingClientRect();
-    const move = (e) => { const w = edge === 'left' ? e.clientX - box.left : box.right - e.clientX; ui[key] = Math.max(min, Math.min(max, Math.round(w))); applyUi(); window.dispatchEvent(new Event('resize')); };
-    const up = () => { h.classList.remove('drag'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); saveUi(); };
-    h.addEventListener('pointermove', move); h.addEventListener('pointerup', up);
+    const move = (e) => { ui[key] = clamp(Math.round(edge === 'left' ? e.clientX - box.left : box.right - e.clientX), min, max); applyUi(); window.dispatchEvent(new Event('resize')); };
+    const up = () => { h.classList.remove('drag'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); saveUi(); };
+    h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
   });
   h.addEventListener('dblclick', () => { ui[key] = UIDEF[key]; saveUi(); });
 }
-document.querySelector('.main').insertAdjacentHTML('beforeend', '<div class="rz" id="rzSide" title="Kéo để đổi cỡ bảng bên phải, nhấp đúp để về mặc định"></div>');
-$('freeStage').insertAdjacentHTML('beforeend', '<div class="rz" id="rzPal" title="Kéo để đổi cỡ bảng hình, nhấp đúp để về mặc định"></div>');
+document.querySelector('.main').insertAdjacentHTML('beforeend', '<div class="rz" id="rzSide" title="Kéo để đổi cỡ bảng bên phải, nhấp đúp để về mặc định"></div>'); $('freeStage').insertAdjacentHTML('beforeend', '<div class="rz" id="rzPal" title="Kéo để đổi cỡ bảng hình, nhấp đúp để về mặc định"></div>');
 makeResizer($('rzSide'), document.querySelector('.main'), 'side', 'right', 220, 600); makeResizer($('rzPal'), $('freeStage'), 'pal', 'left', 120, 420);
-$('pSideT').innerHTML = ic('sbr'); $('pPal').innerHTML = ic('sbl');
-$('pSideT').onclick = () => toggleUi('side'); $('pPal').onclick = () => toggleUi('pal');
-window.spcToggleSide = () => toggleUi('side'); window.spcTogglePal = () => toggleUi('pal'); window.spcToggleHome = () => toggleUi('hs');
-const _setTab3 = setTab; setTab = function (t) { _setTab3(t); applyUi(); };
-applyUi();
+$('pSideT').innerHTML = ic('sbr'); $('pPal').innerHTML = ic('sbl'); $('pSideT').onclick = () => toggleUi('side'); $('pPal').onclick = () => toggleUi('pal'); tabHooks.push(applyUi); applyUi();
 
-// ----- draw more on top of a diagram: a drawing tab that uses the diagram as its (locked) background -----
-const BD_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'color', 'visibility'];
-function captureDiagram() {
-  const frame = tab === 'flow' ? $('pv') : tab === 'erd' ? $('erdPv') : null, doc = frame && frame.contentDocument; if (!doc) return null;
-  const svg = doc.querySelector('.diagram-container svg') || doc.querySelector('svg'); if (!svg) return null;
-  const vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number); let w = vb[2], h = vb[3];
-  if (!(w > 0 && h > 0)) { const b = svg.getBBox(); w = Math.ceil(b.x + b.width); h = Math.ceil(b.y + b.height); }
-  const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')], view = doc.defaultView;
-  for (let i = 0; i < src.length; i++) {
-    const cs = view.getComputedStyle(src[i]); let st = '';
-    for (const pr of BD_PROPS) { const v = cs.getPropertyValue(pr); if (v) st += pr + ':' + v + ';'; }
-    if (cs.getPropertyValue('display') === 'none') st += 'display:none;';
-    dst[i].setAttribute('style', st); dst[i].removeAttribute('class');
-    for (const a of [...dst[i].attributes]) if (/^(on|data-)/.test(a.name)) dst[i].removeAttribute(a.name);
-  }
-  clone.querySelectorAll('style,script,title,desc,foreignObject,[display=none]').forEach((n) => n.remove());
-  clone.querySelectorAll('[style*="display:none"]').forEach((n) => n.remove());
-  const inner = clone.innerHTML; if (inner.length > 1400000) return { w: 900, h: 560, inner: '', big: true };
-  return { w: Math.round(w), h: Math.round(h), inner };
+// ---------- drawing on top of a diagram, and taking a diagram apart ----------
+const bdSource = (bd) => P.sheets.find((s) => s.id === bd.srcId) || P.sheets.find((s) => s.kind !== 'free' && sameTitle(s.title, bd.from));   // ids change when a file is opened again, titles do not
+async function backdropOf(sh) {
+  const data = clone(sh.data), q = (await kindOf(sh.kind).pages(data, { pool: P.sheets, trail: [sh.title] }))[0], [x, y] = q.vb.split(/[\s,]+/).map(Number); if (q.inner.length > 1400000) throw new Error('sơ đồ quá lớn để làm nền');
+  return { w: q.w, h: q.h, inner: x || y ? `<g transform="translate(${-x} ${-y})">${q.inner}</g>` : q.inner, from: sh.title, srcId: sh.id, srcHash: hashText(JSON.stringify(sh.data)), at: Date.now() };
 }
-function drawOver() {
-  if (tab !== 'flow' && tab !== 'erd') return; const src = P.sheets[P.active], cap = captureDiagram();
-  if (!cap || !cap.inner) { say(cap && cap.big ? 'Sơ đồ quá lớn để làm nền' : 'Chưa có sơ đồ để làm nền (bản nháp chưa vẽ được bằng archify)', true); return; }
-  const d = blankData('free'); d.meta.title = src.title + ' · vẽ thêm'; d.backdrop = { w: cap.w, h: cap.h, inner: cap.inner, from: src.title, srcId: src.id, srcHash: hashText(JSON.stringify(src.data)), at: Date.now() };
-  addSheet('free', d, src.title + ' · vẽ thêm'); say('Đã mở tab vẽ thêm trên nền sơ đồ "' + src.title + '". Vẽ bằng bảng hình bên trái (⚙ chọn bộ hình). Muốn sửa nội dung sơ đồ, nhấp đúp vào sơ đồ.');
+async function drawOver() {
+  storeSheet(); const src = P.sheets[P.active]; let bd; try { bd = await backdropOf(src); } catch (e) { say('Chưa dùng được sơ đồ này làm nền: ' + explain(e), true); return; }
+  const d = KIND.free.blank(); d.meta.title = src.title + ' · vẽ thêm'; d.backdrop = bd; addSheet('free', d, d.meta.title); freeFit(); say('Đã mở tab vẽ thêm trên nền "' + src.title + '". Muốn sửa nội dung sơ đồ, nhấp đúp vào nền.');
 }
-function refreshBackdrop(silent) {
-  const bd = F.backdrop; if (!bd) return; const si = P.sheets.findIndex((s) => s.id === bd.srcId);
-  if (si < 0) { say('Không còn tab gốc của nền này', true); return; }
-  storeSheet(); const keep = P.active; P.active = si; loadSheet(P.sheets[si]); const cap = captureDiagram(); P.active = keep; loadSheet(P.sheets[keep]); drawDocTabs();
-  if (!cap || !cap.inner) { say('Không lấy lại được sơ đồ gốc', true); return; }
-  const srcHash = hashText(JSON.stringify(P.sheets[si].data)); fmut(() => { F.backdrop = { ...bd, w: cap.w, h: cap.h, inner: cap.inner, srcHash, at: Date.now() }; }); if (!silent) { freeFit(); say('Đã cập nhật nền từ tab "' + P.sheets[si].title + '"'); }
+async function refreshBackdrop(quiet) {
+  const sh = P.sheets[P.active], src = F.backdrop && bdSource(F.backdrop); if (!src) { if (!quiet) say('Không còn tab gốc của nền này', true); return; }
+  let bd; try { bd = await backdropOf(src); } catch (e) { say('Không lấy lại được sơ đồ gốc: ' + explain(e), true); return; } if (P.sheets[P.active] !== sh || !F.backdrop) return;
+  if (quiet) { F.backdrop = bd; freeSet(JSON.parse(fSnap())); fNow = fSnap(); freeDraw(); freePanel(); autosave(); } else { fmut(() => { F.backdrop = bd; }); say('Đã cập nhật nền theo tab "' + src.title + '"'); }
 }
-window.refreshBackdrop = refreshBackdrop;
-for (const id of ['barFlow', 'barErd']) { const b = document.createElement('button'); b.className = 'bover'; b.textContent = 'Vẽ thêm lên sơ đồ'; b.title = 'Mở tab Vẽ tự do dùng sơ đồ này làm nền, để thêm hình quy trình, bảng, ghi chú bằng bộ hình đầy đủ'; b.onclick = drawOver; $(id).appendChild(b); }
+function editBackdropSource() { const src = F.backdrop && bdSource(F.backdrop); if (!src) { say('Không còn tab gốc của nền này', true); return; } activateSheet(P.sheets.indexOf(src)); say('Đang sửa sơ đồ gốc "' + src.title + '". Quay lại tab vẽ thêm thì nền tự cập nhật.'); }
+tabHooks.push((k) => { if (k !== 'free' || !F.backdrop || !P) return; const src = bdSource(F.backdrop); if (src && F.backdrop.srcHash !== hashText(JSON.stringify(src.data))) setTimeout(() => { if (tab === 'free' && F.backdrop) refreshBackdrop(true); }, 30); });
+async function toEditable() {
+  storeSheet(); const src = P.sheets[P.active], k = kindOf(src.kind); let g; try { g = await k.shapes(clone(src.data)); } catch (e) { say('Chưa chuyển được: ' + explain(e), true); return; } if (!g.shapes.length) { say('Sơ đồ còn trống, chưa có gì để chuyển', true); return; }
+  const d = KIND.free.blank(); d.meta.title = src.title + ' · sửa tự do'; Object.assign(d.pages[0], g); addSheet('free', d, d.meta.title); freeFit(); say('Đã chuyển thành ' + g.shapes.length + ' hình sửa được. Tab gốc vẫn còn nguyên.');
+}
+document.querySelectorAll('[data-tool]').forEach((b) => { b.onclick = b.dataset.tool === 'over' ? drawOver : toEditable; });
 
-function editBackdropSource() {
-  const bd = F && F.backdrop; if (!bd) return; const si = P.sheets.findIndex((s) => s.id === bd.srcId);
-  if (si < 0) { say('Không còn tab gốc của nền này', true); return; }
-  activateSheet(si); say('Đang sửa sơ đồ gốc "' + P.sheets[si].title + '". Quay lại tab vẽ thêm thì nền tự cập nhật.');
-}
-window.editBackdropSource = editBackdropSource;
-const _activateSheet = activateSheet;
-activateSheet = function (i) {   // coming back to a drawing tab: refresh its background when the source diagram changed
-  _activateSheet(i); const sh = P.sheets[P.active];
-  if (sh && sh.kind === 'free' && F.backdrop && F.backdrop.srcId) {
-    const src = P.sheets.find((s) => s.id === F.backdrop.srcId);
-    if (src && F.backdrop.srcHash && hashText(JSON.stringify(src.data)) !== F.backdrop.srcHash) setTimeout(() => { if (P.sheets[P.active] === sh) refreshBackdrop(true); }, 30);
-  }
-};
-
-// ----- turn a flow or table diagram into editable shapes (full control: fields, connectors, free shapes mixed in) -----
-function erdToShapes() {
-  const ents = E.entities || [], shapes = [], edges = [], map = {}; let n = 1;
-  for (const t of ents) {
-    const id = 'n' + n++; map[t.id] = id;
-    shapes.push({ id, type: 'erd', x: Math.round((t.pos ? t.pos[0] : (t.col || 0) * 340 + 40) / 10) * 10, y: Math.round((t.pos ? t.pos[1] : (t.row || 0) * 300 + 40) / 10) * 10, w: Math.max(200, Math.min(420, t.width || 250)), h: 100, text: t.label || t.id, sub: (t.sublabel || '').replace(/\*\*/g, ''), attrs: (t.attributes || []).map((a) => ({ name: a.name, type: a.type || '', key: a.key || '' })), fill: '#ffffff', stroke: '#6d5bd0', sw: 1.4, fs: 13, color: '#1d1d1f' });
-  }
-  const sh = (id) => shapes.find((q) => q.id === id), done = new Set(); let e = 1;
-  const card = (c) => (c === 'many' ? 'N' : c === 'one' ? '1' : '');
-  const link = (fromT, toT, row1, row2, rel) => {
-    const A = sh(map[fromT]), B = sh(map[toT]); if (!A || !B) return; const left = A.x + A.w / 2 < B.x + B.w / 2;
-    const ea = { shape: A.id, port: left ? 'r' : 'l' }, eb = { shape: B.id, port: left ? 'l' : 'r' }; if (row1 >= 0) ea.row = row1; if (row2 >= 0) eb.row = row2;
-    edges.push({ id: 'e' + e++, a: ea, b: eb, kind: 'elbow', arrow: 'none', dash: false, color: '#4b5563', sw: 1.6, ca: rel ? card(rel.fromCardinality) : 'N', cb: rel ? card(rel.toCardinality) : '1' });
-  };
-  for (const t of ents) (t.attributes || []).forEach((a, i) => {
-    if (!a.references) return; const [tt, col] = String(a.references).split('.'), tgt = ents.find((x) => x.id === tt); if (!tgt) return;
-    const j = (tgt.attributes || []).findIndex((x) => x.name === col), rel = (E.relationships || []).find((r) => r.from === t.id && r.to === tt); done.add(t.id + '>' + tt); link(t.id, tt, i, j, rel);
-  });
-  for (const r of E.relationships || []) if (!done.has(r.from + '>' + r.to)) link(r.from, r.to, -1, -1, r);
-  return { shapes, edges };
-}
-function flowToShapes() {
-  const lanes = S.lanes || [], steps = S.steps || [], LW = 210, rows = Math.max(1, ...steps.map((s) => s.row || 1)), shapes = [], edges = [], map = {}; let n = 1;
-  lanes.forEach((l, i) => shapes.push({ id: 'n' + n++, type: 'lanev', x: i * LW, y: 0, w: LW, h: 60 + rows * 100, text: l.label, fill: '#ffffff', stroke: '#9ca3af', sw: 1.2, fs: 13, color: '#1d1d1f', align: '' }));
-  const dims = { decision: ['diamond', 150, 80], terminator: ['terminator', 150, 50], subprocess: ['subproc', 150, 60] };
-  for (const s of steps) {
-    const [type, w, hh] = dims[s.shape] || ['rounded', 160, 60], li = Math.max(0, lanes.findIndex((l) => l.id === s.lane)), id = 'n' + n++; map[s.id] = id;
-    shapes.push({ id, type, x: li * LW + (LW - w) / 2, y: 50 + ((s.row || 1) - 1) * 100 + (60 - hh) / 2, w, h: hh, text: s.label || '', fill: '#ffffff', stroke: '#1d1d1f', sw: 1.5, fs: 13, color: '#1d1d1f' });
-  }
-  let e = 1; for (const ed of S.edges || []) { const a = shapes.find((q) => q.id === map[ed.from]), b = shapes.find((q) => q.id === map[ed.to]); if (!a || !b) continue; const down = b.y > a.y + a.h / 2; edges.push({ id: 'e' + e++, a: { shape: a.id, port: down ? 'b' : a.x < b.x ? 'r' : 'l' }, b: { shape: b.id, port: down ? 't' : a.x < b.x ? 'l' : 'r' }, kind: 'elbow', arrow: 'end', dash: false, color: '#1d1d1f', sw: 1.6, ...(ed.label ? { label: ed.label } : {}) }); }
-  return { shapes, edges };
-}
-function toEditable() {
-  if (tab !== 'flow' && tab !== 'erd') return; const src = P.sheets[P.active], g = tab === 'erd' ? erdToShapes() : flowToShapes();
-  if (!g.shapes.length) { say('Sơ đồ còn trống, chưa có gì để chuyển', true); return; }
-  const d = blankData('free'); d.meta.title = src.title + ' · sửa tự do'; d.shapes = g.shapes; d.edges = g.edges; d.pages[0].shapes = g.shapes; d.pages[0].edges = g.edges;
-  addSheet('free', d, src.title + ' · sửa tự do'); freeFit(); say('Đã chuyển thành hình sửa được: thêm, sửa trường, nối trường, trộn thêm hình quy trình. Tab gốc vẫn còn nguyên.');
-}
-for (const id of ['barFlow', 'barErd']) { const b = document.createElement('button'); b.className = 'bover primary'; b.textContent = 'Sửa tự do trên canvas'; b.title = 'Chuyển sơ đồ này thành hình sửa được trong một tab Vẽ tự do mới: thêm trường, nối từng trường, trộn thêm hình quy trình. Tab gốc giữ nguyên'; b.onclick = toEditable; $(id).appendChild(b); }
+// ---------- what the desktop window and the other editor call ----------
+Object.assign(window, { spcSave, spcSaveAs, spcOpenFiles, spcLoadProject, spcCopyOut, spcPasteIn, spcHome: () => showHome(), spcToggleSide: () => toggleUi('side'), spcTogglePal: () => toggleUi('pal'), spcToggleHome: () => toggleUi('hs'), spcOpenJson: (name, text, path) => openEntries([{ name, text, path: path || null }], false) });
+window.__ready = true; projectBoot();

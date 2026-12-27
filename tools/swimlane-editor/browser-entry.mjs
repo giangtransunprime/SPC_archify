@@ -5,6 +5,8 @@ import { softwareNoticesHtml } from '../../archify/renderers/shared/software-not
 import { applyTemplate, renderCards, textUnits } from '../../archify/renderers/shared/utils.mjs';
 
 export { textUnits };
+export * as core from './core/index.mjs';
+export * as gallery from './core/gallery.mjs';
 import { renderSwimlane } from '../../archify/renderers/swimlane/swimlane-core.mjs';
 import { renderErd } from '../../archify/renderers/erd/render-erd-core.mjs';
 // The nine imports below are command-line scripts; build.mjs wraps each body in `run(process, console)`.
@@ -43,7 +45,7 @@ export function buildPage(diagram) {
     visualPreset: meta.visual_preset || 'classic',
     sourceEvidence: null,
   });
-  return { html, report };
+  return { html, svg, report };
 }
 
 // Same page archify produces for an `erd` diagram; report holds the table, row and route boxes.
@@ -59,7 +61,7 @@ export function buildErdPage(diagram) {
     visualPreset: meta.visual_preset || 'classic',
     sourceEvidence: null,
   });
-  return { html, report };
+  return { html, svg, report };
 }
 
 export function diagnosticsOf(error) {

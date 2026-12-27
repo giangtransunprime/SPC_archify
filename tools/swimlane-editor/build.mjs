@@ -3,7 +3,9 @@
 //   npm i --no-save esbuild && node tools/swimlane-editor/build.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { galleryDoc } from './core/gallery.mjs';
 
 const editorDir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(editorDir, '../../archify');
@@ -56,7 +58,10 @@ function wrapRenderer(file) {
     if (!text || line.startsWith('//')) continue;
     break;
   }
-  const head = lines.slice(0, i).join('\n'), body = lines.slice(i).join('\n');
+  const head = lines.slice(0, i).join('\n');
+  // WebKit before Safari 16.4 cannot parse a lookbehind and would refuse the whole bundle: such a regular expression is built only when it runs.
+  const body = lines.slice(i).join('\n').replace(/\/((?:[^\/\n\\]|\\.)*\(\?<[=!](?:[^\/\n\\]|\\.)*)\/(?=\))/g, (_, source) => `new RegExp(${JSON.stringify(source)})`);
+  if (/\/[^/\n]*\(\?<[=!]/.test(body)) throw new Error(`${file}: a lookbehind was not rewritten`);
   if (!head.includes("'../shared/cli.mjs'")) throw new Error(`${file}: expected an import of ../shared/cli.mjs`);
   if (/^(import|export)\s/m.test(body)) throw new Error(`${file}: an import or export follows the first statement, which the browser wrapper cannot handle`);
   return `${head.replace("'../shared/cli.mjs'", JSON.stringify(path.join(editorDir, 'cli-browser.mjs')))}\nexport default async function run(process, console) {\n${body}\n}\n`;
@@ -82,24 +87,23 @@ const result = await esbuild.build({
   banner: { js: "globalThis.process = globalThis.process || { env: {}, argv: [], platform: 'browser' }; globalThis.SharedArrayBuffer = globalThis.SharedArrayBuffer || ArrayBuffer; globalThis.Buffer = globalThis.Buffer || { byteLength: (text) => new TextEncoder().encode(String(text)).length };" },
   plugins: [plugin], legalComments: 'none', logLevel: 'warning',
 });
-const bundle = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-const source = fs.readFileSync(path.join(editorDir, 'swimlane-editor.src.html'), 'utf8');
-const seed = fs.readFileSync(path.join(root, 'examples/order-fulfilment.swimlane.json'), 'utf8');
-const erdPane = fs.readFileSync(path.join(editorDir, 'erd-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
-const canvasPane = fs.readFileSync(path.join(editorDir, 'canvas-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
-const projectPane = fs.readFileSync(path.join(editorDir, 'project-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
-const libraryPane = fs.readFileSync(path.join(editorDir, 'library-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
-const homePane = fs.readFileSync(path.join(editorDir, 'home-pane.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
-const erdSeed = fs.readFileSync(path.join(editorDir, 'erd-seed.json'), 'utf8');
-const out = source
-  .replace('/*__ARCHIFY_BUNDLE__*/', () => bundle)
-  .replace('/*__ERD_PANE__*/', () => erdPane)
-  .replace('/*__CANVAS_PANE__*/', () => canvasPane)
-  .replace('/*__PROJECT_PANE__*/', () => projectPane)
-  .replace('/*__LIBRARY_PANE__*/', () => libraryPane)
-  .replace('/*__HOME_PANE__*/', () => homePane)
-  .replace('__VERSION__', () => { try { return fs.readFileSync(path.join(editorDir, 'mac-app', 'VERSION'), 'utf8').trim(); } catch { return 'dev'; } })
-  .replace('__SEED_ERD__', () => JSON.stringify(JSON.parse(erdSeed)).replace(/</g, '\\u003c'))
-  .replace('__SEED__', () => JSON.stringify(JSON.parse(seed)).replace(/</g, '\\u003c'));
+// The editor's own script is cut into files that share one scope; the page lists their places in order.
+const PANES = {
+  KINDS_PANE: 'kinds-pane.js', GRID_PANE: 'grid-pane.js', FLOW_PANE: 'flow-pane.js', ERD_PANE: 'erd-pane.js', CANVAS_PANE: 'canvas-pane.js', CANVAS_PANEL: 'canvas-panel.js',
+  DIAGRAM_PANE: 'diagram-pane.js', PROJECT_PANE: 'project-pane.js', LINKS_PANE: 'links-pane.js', EXPORT_PANE: 'export-pane.js', LIBRARY_PANE: 'library-pane.js', GALLERY_PANE: 'gallery-pane.js', HOME_PANE: 'home-pane.js',
+};
+const read = (name) => fs.readFileSync(path.join(editorDir, name), 'utf8');
+const inScript = (text) => text.replace(/<\/script/gi, '<\\/script'), inJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
+let out = read('swimlane-editor.src.html');
+const fill = (slot, text) => { if (out.split(slot).length !== 2) throw new Error(`swimlane-editor.src.html must hold ${slot} exactly once`); out = out.replace(slot, () => text); };
+for (const [slot, file] of Object.entries(PANES)) fill(`/*__${slot}__*/`, inScript(read(file)));
+const script = out.slice(out.indexOf('<script>', out.indexOf('/*__ARCHIFY_BUNDLE__*/')) + 8, out.lastIndexOf('</script>')), names = new Map();   // the editor's own script is the one after the bundle
+new vm.Script(script, { filename: 'editor-script.js' });   // a syntax error, or a const or let declared twice, stops the build here
+for (const m of script.matchAll(/^(?:async\s+)?function\s*\*?\s*([\w$]+)/gm)) { if (names.has(m[1])) throw new Error(`function ${m[1]} is declared twice in the editor script`); names.set(m[1], 1); }
+fill('__VERSION__', read('mac-app/VERSION').trim());
+fill('__SEED__', inJson(galleryDoc('flow:mua-hang').data));
+fill('__SEED_ERD__', inJson({ schema_version: 1, diagram_type: 'erd', ...galleryDoc('erd:ban-hang').data }));
+fill('__MODELS__', inJson(JSON.parse(read('diagram-models.json'))));
+fill('/*__ARCHIFY_BUNDLE__*/', inScript(result.outputFiles[0].text));
 fs.writeFileSync(path.join(editorDir, 'swimlane-editor.html'), out);
 console.log(`swimlane-editor.html ${(out.length / 1024).toFixed(0)} KB`);

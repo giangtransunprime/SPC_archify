@@ -37,13 +37,20 @@ test('built swimlane editor bundles the shared renderer', () => {
   assert.equal(report.descriptions.length, diagram.steps.length);
 });
 
-test('erd pane keeps its slots, seed and archify-compatible export rules', () => {
-  assert.match(source, /<script id="seedErd" type="application\/json" data-tab="flow">__SEED_ERD__<\/script>/);
-  assert.match(source, /\/\*__ERD_PANE__\*\//);
-  assert.doesNotMatch(built, /__SEED_ERD__|__ERD_PANE__/);
+test('every pane has one slot in the page and the build fills all of them', () => {
+  const slots = [...source.matchAll(/\/\*__([A-Z_]+)__\*\//g)].map((m) => m[1]);
+  assert.equal(new Set(slots).size, slots.length, 'no slot twice');
+  for (const slot of ['KINDS_PANE', 'FLOW_PANE', 'ERD_PANE', 'CANVAS_PANE', 'DIAGRAM_PANE', 'PROJECT_PANE', 'LINKS_PANE', 'EXPORT_PANE', 'LIBRARY_PANE', 'GALLERY_PANE', 'HOME_PANE', 'ARCHIFY_BUNDLE']) assert.ok(slots.includes(slot), slot);
+  for (const slot of slots) assert.ok(!built.includes(`/*__${slot}__*/`), `${slot} is filled`);
+  assert.doesNotMatch(built, /__VERSION__|__MODELS__/);
+});
+
+test('erd pane keeps its seed and archify-compatible export rules', () => {
+  assert.match(source, /<script id="seedErd" type="application\/json">__SEED_ERD__<\/script>/);
+  assert.doesNotMatch(built, /__SEED_ERD__/);
   // the pane lives inside the main script so "Lưu file làm việc" (which re-serialises the page) keeps it
   assert.match(built, /function erdOut\(\)/);
-  const seed = JSON.parse(fs.readFileSync(new URL('erd-seed.json', dir), 'utf8'));
+  const seed = JSON.parse(/<script id="seedErd" type="application\/json">([\s\S]*?)<\/script>/.exec(built)[1]);
   assert.equal(seed.diagram_type, 'erd');
   const ids = new Set(seed.entities.map((t) => t.id));
   for (const t of seed.entities) for (const a of t.attributes) {
@@ -125,44 +132,40 @@ test('desktop app shell, its build script and the spc_flowchart2 skill are in pl
   assert.match(app('main.swift'), /spcOpenJson/);
   assert.match(app('build.sh'), /arm64-apple-macos/);
   // the editor exposes the hooks the shell calls
-  assert.match(built, /window\.spcOpenJson = openJsonText/);
+  for (const hook of ['spcOpenJson', 'spcSave', 'spcSaveAs', 'spcOpenFiles']) assert.match(built, new RegExp(`Object\\.assign\\(window, \\{[^}]*\\b${hook}\\b`), hook);
   assert.match(built, /messageHandlers\?\.spcPrint/);
   const skill = fs.readFileSync(new URL('skill/spc_flowchart2/SKILL.md', dir), 'utf8');
   assert.match(skill, /^---\nname: spc_flowchart2\ndescription: .+\n---/);
   assert.doesNotMatch(skill, /—/, 'no long dash in Vietnamese text');
 });
 
-test('editor has a start screen and a free drawing page with a shape palette', () => {
-  const pane = fs.readFileSync(new URL('canvas-pane.js', dir), 'utf8');
-  for (const name of ['function addShape(', 'function addLine(', 'function freePaste(', 'function freeExportPng(', 'function freeLoad(', 'function startNew(', 'function buildStart(']) assert.ok(built.includes(name), name);
-  for (const id of ['id="tFree"', 'id="freeStage"', 'id="freePal"', 'id="start"', 'id="seedFree"']) assert.ok(source.includes(id), id);
-  assert.match(source, /\/\*__CANVAS_PANE__\*\//);
-  assert.doesNotMatch(built, /__CANVAS_PANE__/);
-  // the shape palette covers the basic draw.io set
-  for (const kind of ['rect', 'rounded', 'ellipse', 'diamond', 'parallelogram', 'hexagon', 'cylinder', 'cloud', 'document', 'actor', 'terminator']) assert.ok(pane.includes(`['${kind}',`), kind);
-  for (const kind of ['line', 'arrow', 'dashed', 'both', 'elbow']) assert.ok(pane.includes(`['${kind}',`), kind);
-  assert.match(pane, /diagram_type: 'spc-freeform'/);
+test('editor has a start screen, a gallery of diagrams and a free drawing page with a shape palette', async () => {
+  for (const name of ['function addShape(', 'function addLine(', 'function freePaste(', 'function openGallery(', 'function galCreate(', 'function showHome(']) assert.ok(built.includes(name), name);
+  for (const id of ['id="freeStage"', 'id="freePal"', 'id="start"']) assert.ok(source.includes(id), id);
+  const { SHAPE, ENDS } = await import(new URL('core/index.mjs', dir));
+  for (const kind of ['rect', 'rounded', 'ellipse', 'diamond', 'parallelogram', 'hexagon', 'cylinder', 'cloud', 'document', 'actor', 'terminator']) assert.ok(SHAPE[kind] && !SHAPE[kind].hide, kind);
+  assert.ok(Object.values(SHAPE).filter((k) => !k.hide).length >= 100, 'at least 100 shapes in the palette');
+  for (const end of ['none', 'arrow', 'open', 'tri', 'dia', 'diaf', 'one', 'many']) assert.ok(ENDS[end] !== undefined || JSON.stringify(ENDS).includes(`"${end}"`), end);
+  assert.match(built, /'spc-freeform'/);
 });
 
-test('free canvas has the extended palette, rotation, groups, pages and draw.io files', () => {
-  const pane = fs.readFileSync(new URL('canvas-pane.js', dir), 'utf8');
-  for (const name of ['function groupSel(', 'function ungroupSel(', 'function switchPage(', 'function addPage(', 'function freeExportDrawio(', 'function freeImportDrawio(', 'function drawioInflate(', 'const bendHandle', 'const rotHandle']) assert.ok(built.includes(name), name);
-  const kinds = [...pane.matchAll(/^\s*\['([a-z-]+)', '[^']+', \d+, \d+, '[gfaub]'\]/gm)].length + [...pane.matchAll(/\['([a-z-]+)', '[^']+', \d+, \d+, '[gfaub]'\]/g)].length;
-  assert.ok(kinds >= 45, 'at least 45 shapes in the palette');
-  assert.match(pane, /\['curve', 'Đường cong'/);
-  assert.match(pane, /new DecompressionStream\('deflate-raw'\)/);
-  assert.match(source, /accept="\.json,\.drawio,\.xml/);
+test('free canvas groups, turns and pages its shapes, takes pictures and reads draw.io files', () => {
+  for (const name of ['function groupSel(', 'function ungroupSel(', 'function switchPage(', 'function addPage(', 'function addImageFile(']) assert.ok(built.includes(name), name);
+  assert.match(source, /id="bFImg"/);
+  assert.match(source, /accept="[^"]*\.drawio/);
   const swift = fs.readFileSync(new URL('mac-app/main.swift', dir), 'utf8');
   assert.match(swift, /filenameExtension: "drawio"/);
-});
-
-test('free canvas inserts pictures and styles text, and the app registers .drawio files', () => {
-  for (const name of ['function addImageFile(', "case 'image':"]) assert.ok(built.includes(name), name);
-  assert.match(source, /id="bFImg"/);
-  assert.match(built, /addEventListener\('paste'/);
-  assert.match(built, /fontStyle=/);
   const plist = fs.readFileSync(new URL('mac-app/Info.plist', dir), 'utf8');
   assert.match(plist, /<string>drawio<\/string>/);
+});
+
+test('linked diagrams open in a window, as blocks on a drawing page and on one overview page', () => {
+  for (const name of ['function jumpTo(', 'function goBack(', 'function linkField(', 'function insertEmbeds(', 'function overviewPage(', 'function openAddress(']) assert.ok(built.includes(name), name);
+  for (const id of ['id="bFTab"', 'id="pOver"', 'id="backPill"']) assert.ok(source.includes(id), id);
+  // an address that leaves the project goes through the app shell, which opens documents and only shows anything else in Finder
+  const swift = fs.readFileSync(new URL('mac-app/main.swift', dir), 'utf8');
+  assert.match(swift, /case "url":/);
+  assert.match(swift, /activateFileViewerSelecting\(\[file\]\)/);
 });
 
 test('built editor draws the other archify types exactly as their command-line renderers do', async () => {

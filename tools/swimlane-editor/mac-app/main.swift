@@ -80,6 +80,20 @@ final class FileHandler: NSObject, WKScriptMessageHandlerWithReply {
                 w.setFrame(f, display: true, animate: true)
             }
             replyHandler("ok", nil)
+        case "pick":   // the path of any file, for a link; the file itself is not read
+            let panel = NSOpenPanel()
+            panel.allowsMultipleSelection = false
+            let done: (NSApplication.ModalResponse) -> Void = { r in replyHandler(r == .OK ? panel.url?.path : nil, nil) }
+            if let w = window() { panel.beginSheetModal(for: w, completionHandler: done) } else { done(panel.runModal()) }
+        case "url":    // a link that leaves the project: pages go to the browser, documents to their program, anything else is only shown in Finder
+            guard let text = d["url"] as? String, let url = URL(string: text), let scheme = url.scheme?.lowercased() else { replyHandler("bad", nil); return }
+            if ["http", "https", "mailto", "tel"].contains(scheme) { NSWorkspace.shared.open(url); replyHandler("ok", nil); return }
+            guard url.isFileURL, (url.host ?? "").isEmpty else { replyHandler("bad", nil); return }
+            let file = URL(fileURLWithPath: url.path)
+            guard FileManager.default.fileExists(atPath: file.path) else { replyHandler("missing", nil); return }
+            let documents: Set<String> = ["pdf", "doc", "docx", "xls", "xlsx", "csv", "ppt", "pptx", "txt", "md", "rtf", "pages", "numbers", "key", "png", "jpg", "jpeg", "gif", "heic", "tiff", "drawio"]
+            if documents.contains(file.pathExtension.lowercased()) { NSWorkspace.shared.open(file) } else { NSWorkspace.shared.activateFileViewerSelecting([file]) }
+            replyHandler("ok", nil)
         case "reveal":
             if let path = d["path"] as? String { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
             replyHandler("ok", nil)
