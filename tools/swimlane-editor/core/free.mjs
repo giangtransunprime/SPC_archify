@@ -4,6 +4,7 @@ import { FONT, cutText, num, r2, xesc } from './text.mjs';
 import { EMBED_VIEWS, embedInner, linksOf, packLinks } from './links.mjs';
 import { SHAPE, below, erdH, isBox, placed, safeShape, shapeInner } from './shapes.mjs';
 import { edgeMarkup, edgePoints, headsOf, isRelation, labelBox, rotAbout } from './edges.mjs';
+import { cleanInfo } from './info.mjs';
 
 const ID = /^[\w.:-]{1,80}$/;
 export const blankFree = (title = 'Trang vẽ tự do') => ({ meta: { title }, grid: true, layers: [{ id: 'L1', name: 'Lớp 1' }], curLayer: 'L1', cur: 0, pages: [{ id: 'p1', name: 'Trang 1', shapes: [], edges: [] }] });
@@ -28,7 +29,7 @@ export function normFree(j) {   // any saved or hand-written drawing as a valid 
   if (Array.isArray(src.shapes) || Array.isArray(src.edges)) pages = pages.map((p, i) => (i === cur ? { ...p, shapes: src.shapes || [], edges: src.edges || [] } : p));   // older files keep the page on screen beside the list
   const pids = new Set(); d.cur = cur; d.pages = pages.map((p, i) => { p = p || {}; let id = ID.test(p.id) && !pids.has(p.id) ? p.id : 'p' + (i + 1); while (pids.has(id)) id += '_'; pids.add(id); return { id, name: String(p.name || 'Trang ' + (i + 1)), ...normPage(p, d) }; });
   if (src.backdrop && typeof src.backdrop === 'object' && src.backdrop.inner) d.backdrop = { ...src.backdrop, w: num(src.backdrop.w, 800, 1, 50000), h: num(src.backdrop.h, 600, 1, 50000), inner: cleanSvg(src.backdrop.inner) };
-  if (src.jumps) d.jumps = true; return d;
+  if (src.jumps) d.jumps = true; const info = cleanInfo(src.info); if (info) d.info = info; return d;
 }
 function normPage(p, d) {
   const used = new Set(), map = new Map(), lay = new Set(d.layers.map((l) => l.id)); let seq = 1; const fresh = (pre) => { let id; do id = pre + seq++; while (used.has(id)); return id; };

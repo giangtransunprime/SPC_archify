@@ -46,22 +46,6 @@ function missedLinks(idxs) {   // tabs that the chosen ones lead to and that are
   const out = new Set(), walk = (i) => { const sh = P.sheets[i], k = kindOf(sh.kind); let map = {}; try { map = k.links ? k.links(sh.data) : {}; } catch (e) { map = {}; } for (const l of Object.values(map)) for (const q of l) { const j = P.sheets.findIndex((s) => sameTitle(s.title, q.to)); if (j >= 0 && !idxs.includes(j) && !out.has(j)) { out.add(j); walk(j); } } };
   idxs.forEach(walk); return [...out];
 }
-// Minimal ZIP (stored, no compression) for exporting several PNG or SVG files at once.
-function crc32(u8) { let c, crc = -1; if (!crc32.t) { crc32.t = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crc32.t[n] = c; } } for (let i = 0; i < u8.length; i++) crc = crc32.t[(crc ^ u8[i]) & 255] ^ (crc >>> 8); return (crc ^ -1) >>> 0; }
-function makeZip(files) {
-  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
-  const dt = new Date(), time = (dt.getHours() << 11) | (dt.getMinutes() << 5) | (dt.getSeconds() >> 1), date = ((dt.getFullYear() - 1980) << 9) | ((dt.getMonth() + 1) << 5) | dt.getDate();
-  for (const f of files) {
-    const name = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
-    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, name.length, true);
-    parts.push(new Uint8Array(h.buffer), name, f.data);
-    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true); c.setUint32(20, f.data.length, true); c.setUint32(24, f.data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
-    cen.push(new Uint8Array(c.buffer), name); off += 30 + name.length + f.data.length;
-  }
-  const cenLen = cen.reduce((n, a) => n + a.length, 0), e = new DataView(new ArrayBuffer(22));
-  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cenLen, true); e.setUint32(16, off, true);
-  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/zip' });
-}
 function downloadBlob(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 function svgToPng(pg, scale, transparent) {
   return new Promise((res, rej) => {
@@ -77,8 +61,8 @@ function openExport(fmt) {
   const rows = P.sheets.map((s, i) => `<label class="xrow"><input type="checkbox" data-i="${i}" checked> ${kindMark(s)} ${esc(s.title)} <small>${esc(kindInfo(s).label)}</small></label>`).join('');
   const box = openDialog('Xuất ' + P.name, `
     <div class="xgrid">
-      <label>Định dạng<select id="xFmt"><option value="pdf">PDF hoặc in (chọn khổ giấy)</option><option value="html">Trang HTML (một tệp, có thanh chọn tab)</option><option value="png">Ảnh PNG (chọn độ nét)</option><option value="svg">Hình SVG (vector)</option><option value="drawio">Tệp draw.io (mỗi tab một trang, sửa được bằng draw.io)</option></select></label>
-      <div class="xcol"><span class="xl">Tab cần xuất</span><div class="xsel"><button id="xAll" class="mini">Chọn hết</button><button id="xCur" class="mini">Chỉ tab đang xem</button></div>${rows}<div id="xMiss" class="hint" hidden></div></div>
+      <label>Định dạng<select id="xFmt"><option value="pdf">PDF hoặc in (chọn khổ giấy)</option><option value="html">Trang HTML (một tệp, có thanh chọn tab)</option><option value="png">Ảnh PNG (chọn độ nét)</option><option value="svg">Hình SVG (vector)</option><option value="docx">Văn bản Word (mỗi tab một phần, kèm hình và bảng diễn giải)</option><option value="xlsx">Bảng Excel (các bước, trách nhiệm, từ điển dữ liệu)</option><option value="drawio">Tệp draw.io (mỗi tab một trang, sửa được bằng draw.io)</option></select></label>
+      <div class="xcol"><span class="xl">Tab cần xuất</span><div class="xsel"><button id="xAll" class="mini">Chọn hết</button><button id="xCur" class="mini">Chỉ tab đang xem</button></div>${rows}<div id="xMiss" class="hint" hidden></div><div id="xBad" class="hint" hidden></div></div>
       <div id="xPdf" class="xopts"><label>Khổ giấy<select id="xPaper">${Object.keys(PAPERS).map((k) => `<option value="${k}"${k === 'A4' ? ' selected' : ''}>${k} (${PAPERS[k][0]} × ${PAPERS[k][1]} mm)</option>`).join('')}<option value="custom">Tùy chỉnh (mm)</option></select></label>
         <span id="xCustom" hidden><input id="xCw" type="number" value="210" min="50"> × <input id="xCh" type="number" value="297" min="50"> mm</span>
         <label>Hướng giấy<select id="xOri"><option value="auto">Tự động (theo tab đầu)</option><option value="l">Ngang</option><option value="p">Dọc</option></select></label>
@@ -86,6 +70,7 @@ function openExport(fmt) {
         <p class="hint">Hình vector nên nét ở mọi cỡ phóng. Mỗi tab vừa đúng một tờ.</p></div>
       <div id="xPng" class="xopts" hidden><label>Độ nét<select id="xScale"><option value="1">Chuẩn (1×)</option><option value="2" selected>Nét (2×)</option><option value="3">Rất nét (3×)</option><option value="4">In ấn (4×)</option></select></label>
         <label class="ck"><input type="checkbox" id="xTrans"> Nền trong suốt</label><p class="hint">Nhiều tab hoặc nhiều trang thì gộp vào một tệp .zip.</p></div>
+      <div id="xDoc" class="xopts" hidden><p class="hint">Lưu đồ được viết thành văn bản quy trình: phần đầu có mã số và ô ký duyệt, mục đích, phạm vi, trách nhiệm, lưu đồ, diễn giải các bước, biểu mẫu. Mục nào chưa ghi thì không in. Ghi các mục này ở Công cụ, Thông tin tài liệu.</p></div>
     </div><div id="xMsg" class="hint"></div><div class="xfoot"><button id="xGo" class="primary">Xuất</button></div>`, 680);
   const $q = (s) => box.querySelector(s);
   const chosen = () => [...box.querySelectorAll('.xrow input:checked')].map((c) => +c.dataset.i);
@@ -93,15 +78,21 @@ function openExport(fmt) {
     const list = /^(html|drawio)$/.test($q('#xFmt').value) ? missedLinks(chosen()) : [], el = $q('#xMiss'); el.hidden = !list.length; if (!list.length) return;
     el.innerHTML = `Các tab đã chọn có liên kết tới ${list.map((i) => '"' + esc(P.sheets[i].title) + '"').join(', ')}. Không xuất kèm thì liên kết đó không bấm được. <button type="button" class="mini" id="xMore">Chọn thêm</button>`; $q('#xMore').onclick = () => { for (const i of list) box.querySelector(`.xrow input[data-i="${i}"]`).checked = true; miss(); };
   };
-  const upd = () => { const f = $q('#xFmt').value; $q('#xPdf').hidden = f !== 'pdf'; $q('#xPng').hidden = f !== 'png'; $q('#xCustom').hidden = $q('#xPaper').value !== 'custom'; miss(); };
+  const wrongIn = (i) => findingsOf(P.sheets[i]).filter((q) => q.level === 1), bad = () => {
+    const list = chosen().map((i) => [i, wrongIn(i)]).filter((q) => q[1].length), el = $q('#xBad'); el.hidden = !list.length; if (!list.length) return;
+    el.innerHTML = 'Có điểm cần sửa: ' + list.slice(0, 4).map(([i, l]) => `<button type="button" class="mini" data-bad="${i}">${esc(P.sheets[i].title)} (${l.length})</button>`).join(' ') + '. Vẫn xuất được.'; el.querySelectorAll('[data-bad]').forEach((b) => { b.onclick = () => { box.close(); activateSheet(+b.dataset.bad); ddShow('#check'); }; });
+  };
+  const upd = () => { const f = $q('#xFmt').value; $q('#xPdf').hidden = f !== 'pdf'; $q('#xPng').hidden = f !== 'png'; $q('#xCustom').hidden = $q('#xPaper').value !== 'custom'; $q('#xDoc').hidden = f !== 'docx'; miss(); bad(); };
   $q('#xFmt').value = fmt; $q('#xFmt').onchange = upd; $q('#xPaper').onchange = upd; upd();
-  $q('#xAll').onclick = () => { box.querySelectorAll('.xrow input').forEach((c) => { c.checked = true; }); miss(); };
-  $q('#xCur').onclick = () => { box.querySelectorAll('.xrow input').forEach((c) => { c.checked = +c.dataset.i === P.active; }); miss(); }; box.querySelectorAll('.xrow input').forEach((c) => { c.onchange = miss; });
+  $q('#xAll').onclick = () => { box.querySelectorAll('.xrow input').forEach((c) => { c.checked = true; }); miss(); bad(); };
+  $q('#xCur').onclick = () => { box.querySelectorAll('.xrow input').forEach((c) => { c.checked = +c.dataset.i === P.active; }); miss(); bad(); }; box.querySelectorAll('.xrow input').forEach((c) => { c.onchange = () => { miss(); bad(); }; });
   $q('#xGo').onclick = async () => {
     const f = $q('#xFmt').value, idxs = chosen(), note = (t, bad) => { $q('#xMsg').textContent = t; $q('#xMsg').className = 'hint' + (bad ? ' err' : ''); };
     if (!idxs.length) { note('Chọn ít nhất một tab để xuất.', true); return; }
     $q('#xGo').disabled = true; note('Đang dựng…');
     try {
+      if (f === 'xlsx') { if (exportTables(idxs)) box.close(); else { $q('#xGo').disabled = false; note('Các tab đã chọn không có bảng nào để xuất.', true); } return; }
+      if (f === 'docx') { const { bytes, warn } = await wordOf(idxs); downloadBlob(slugT(idxs.length > 1 ? P.name : P.sheets[idxs[0]].title) + '.docx', new Blob([bytes], { type: DOCX_TYPE })); box.close(); say('Đã xuất văn bản Word. ' + warn.join(' '), !!warn.length); return; }
       if (f === 'drawio') { const { xml, warn } = await drawioText(idxs); if (!xml) throw new Error(warn.join(' ') || 'Không có gì để xuất'); downloadBlob(slugT(idxs.length > 1 ? P.name : P.sheets[idxs[0]].title) + '.drawio', new Blob([xml], { type: 'application/xml' })); box.close(); say('Đã xuất tệp draw.io. ' + warn.join(' '), !!warn.length); return; }
       const { items, warn } = await gatherSheets(idxs, f === 'png' || f === 'svg' ? 'image' : f === 'html' ? 'click' : 'page'), base = slugT(P.name); if (!items.length) throw new Error(warn.join(' ') || 'Không có gì để xuất');
       if (f === 'pdf') {
@@ -117,7 +108,7 @@ function openExport(fmt) {
           const pg = it.pages[k]; let nm = slugT(it.title) + (it.pages.length > 1 ? '-' + slugT(pg.name || 'trang-' + (k + 1)) : ''), n = 2; const b0 = nm; while (used.has(nm)) nm = b0 + '-' + n++; used.add(nm);
           files.push({ name: nm + '.' + f, data: f === 'png' ? await svgToPng(pg, scale, trans) : enc.encode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${pg.vb}" width="${Math.round(pg.w)}" height="${Math.round(pg.h)}" font-family="${escAttr(pg.font)}">${pg.inner}</svg>`) });
         }
-        if (files.length === 1) downloadBlob(files[0].name, new Blob([files[0].data], { type: f === 'png' ? 'image/png' : 'image/svg+xml' })); else downloadBlob(base + '.zip', makeZip(files));
+        if (files.length === 1) downloadBlob(files[0].name, new Blob([files[0].data], { type: f === 'png' ? 'image/png' : 'image/svg+xml' })); else downloadBlob(base + '.zip', new Blob([Core.zipBytes(files)], { type: 'application/zip' }));
         box.close(); say('Đã xuất ' + files.length + ' tệp ' + f.toUpperCase() + '. ' + warn.join(' '), !!warn.length);
       }
     } catch (e) { note(e.message, true); $q('#xGo').disabled = false; }
@@ -174,5 +165,5 @@ function exportEditor() {   // this editor with the whole project inside, as one
   storeSheet(); const json = projectFileText().replace(/</g, '\\u003c');
   save(slugT(P.name) + '.editor.html', SRC.replace(/(<script id="seedProject" type="application\/json">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b), 'text/html'); say('Đã lưu trình sửa kèm cả dự án vào một tệp HTML');
 }
-$('bPdf').onclick = () => openExport('pdf'); $('bPage').onclick = () => openExport('html'); $('bPng').onclick = () => openExport('png'); $('bSvg').onclick = () => openExport('svg'); $('bFDrawio').onclick = () => openExport('drawio');
+$('bPdf').onclick = () => openExport('pdf'); $('bPage').onclick = () => openExport('html'); $('bPng').onclick = () => openExport('png'); $('bSvg').onclick = () => openExport('svg'); $('bFDrawio').onclick = () => openExport('drawio'); $('bDocx').onclick = () => openExport('docx'); $('bXlsx').onclick = () => openExport('xlsx');
 $('bJson').onclick = exportJson; $('bCombo').onclick = exportCombined; $('bHtml').onclick = exportEditor;

@@ -2,6 +2,7 @@
 // document it is given, keeps it drawable, and throws an Error with a Vietnamese message when a change is not possible.
 //   nodes  components, nodes, participants, states, types, events or spans      edges  the collection of lines, if any
 //   parts  everything else that is a list: lanes, stages, boundaries, segments, activations, phases, groups, cards
+import { stripOwn } from './text.mjs';
 
 export const TYPES = {
   architecture: { schema: 1, nodes: 'components', edges: 'connections', field: 'type', kind: 'backend', least: 1, noun: 'thành phần', output: true },
@@ -66,7 +67,7 @@ const dropLegend = (m) => { if (m.legend?.entries && !Object.keys(m.legend.entri
 const FALL = { label: 'Chưa đặt tên', title: 'Chưa đặt tên', name: 'Chưa đặt tên' };
 function bare(o, need = []) { const c = {}; for (const [k, v] of Object.entries(o)) if (has(v) && !(Array.isArray(v) && !v.length && k !== 'wraps')) c[k] = v; for (const k of need) if (!has(c[k])) c[k] = FALL[k]; return c; }
 export function archDoc(d) {   // what archify is given: no empty values, a name on everything, no tab links
-  const t = typeOf(d), type = d.diagram_type, o = JSON.parse(JSON.stringify(d)), key = textKey(d); delete o.links; o.meta = bare(o.meta || {}, ['title']); if (o.meta.legend) { o.meta.legend = bare(o.meta.legend); dropLegend(o.meta); }
+  const t = typeOf(d), type = d.diagram_type, o = JSON.parse(JSON.stringify(d)), key = textKey(d); stripOwn(o); o.meta = bare(o.meta || {}, ['title']); if (o.meta.legend) { o.meta.legend = bare(o.meta.legend); dropLegend(o.meta); }
   if (o.meta.legend?.mode !== 'hidden') for (const q of legendOf(d)) if (!q.label) { const l = (o.meta.legend ||= {}), all = (l.entries ||= {}); all[q.kind] = { ...(all[q.kind] || {}), label: q.name }; }
   o[t.nodes] = o[t.nodes].map((n) => bare(n, [key])); for (const n of o[t.nodes]) for (const k of ['attributes', 'methods']) if (n[k]) n[k] = n[k].map((a) => bare(a, ['name']));
   if (t.edges) o[t.edges] = o[t.edges].map((e) => bare(e, type === 'sequence' || type === 'dataflow' ? ['label'] : [])); if (type === 'sequence') o.messages.sort((a, b) => a.y - b.y);

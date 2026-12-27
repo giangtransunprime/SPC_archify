@@ -55,3 +55,10 @@ export function setTable(d, model, k, rows) {   // rows as the grid hands them b
   return d;
 }
 export const tablesOf = (d, model) => model.collections.filter((c) => !c.parent).map((c) => ({ k: c.path, label: c.label, add: PART_VI[c.path] || '' }));
+/* Every list of the diagram as a table for Excel and Word; model is its entry in diagram-models.json. */
+export function diaTables(d, model, title) {
+  const name = title || d.meta?.title || model.label; return tablesOf(d, model).map((q) => {
+    const t = tableOf(d, model, q.k), shown = (v, c) => (c.kind === 'list' ? (c.list.find((x) => x[0] === v) || [v, v])[1] : c.kind === 'bool' ? (v ? 'Có' : '') : v), used = t.cols.map((_, i) => t.rows.some((r) => has(r.v[i])));
+    return { name: q.label, title: q.label + ' - ' + name, cols: [{ label: 'STT', width: 7 }, ...t.cols.filter((_, i) => used[i]).map((c) => ({ label: c.label, width: Math.max(12, Math.round((c.width || 120) / 6.5)) }))], rows: t.rows.map((r, n) => [n + 1, ...r.v.map((v, i) => shown(v, t.cols[i])).filter((_, i) => used[i])]) };
+  }).filter((t) => t.rows.length);
+}

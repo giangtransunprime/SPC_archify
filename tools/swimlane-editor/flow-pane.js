@@ -37,7 +37,7 @@ const maxRow = () => Math.max(0, ...S.steps.map((s) => s.row));
 function clean(o) { const c = { ...o }; for (const k of Object.keys(c)) if (c[k] === '' || c[k] == null) delete c[k]; return c; }
 function out(d = S) {
   const li = (id) => (d.lanes || []).findIndex((l) => l.id === id);
-  const o = { ...d, schema_version: 1, diagram_type: 'swimlane' }; delete o.links;   // tab links are ours, archify's schema does not know them
+  const o = Core.stripOwn({ ...d, schema_version: 1, diagram_type: 'swimlane' });   // tab links and the like are ours, archify's schema does not know them
   o.meta = { locale: 'vi', ...clean(d.meta || {}) }; if (!o.meta.title) o.meta.title = 'Quy trình';
   if (!o.meta.output) o.meta.output = (slug(o.meta.title).toLowerCase().replace(/_/g, '-') || 'quy-trinh') + '.html';
   o.steps = [...(d.steps || [])].sort((a, b) => a.row - b.row || li(a.lane) - li(b.lane)).map((s) => { const c = clean(s); if (!c.label) c.label = 'Bước'; if (c.shape === 'step') delete c.shape; return c; });
@@ -77,7 +77,7 @@ function undo() { if (!hist.length) return; fut.push(snap()); S = JSON.parse(his
 function redo() { if (!fut.length) return; hist.push(snap()); S = JSON.parse(fut.pop()); afterHistory(); }
 function buttons() {
   if (tab !== 'flow') return; syncUndo();
-  $('bConn').classList.toggle('on', connectMode); $('bDel').disabled = !sel; $('bLane').disabled = S.lanes.length >= 12;
+  $('bConn').classList.toggle('on', connectMode); $('bDel').disabled = !sel; $('bLane').disabled = S.lanes.length >= 12; ddFollow();
 }
 
 // ---------- geometry from the renderer's report ----------
@@ -410,21 +410,7 @@ function delLane(id) {
   mutate(() => { dropSteps(S.steps.filter((s) => s.lane === id).map((s) => s.id)); S.lanes = S.lanes.filter((l) => l.id !== id); });
   drawOverlay(); panel(); buttons(); say('Đã xóa làn "' + name + '"' + (n ? ' và ' + n + ' bước trong đó' : ''), false, ['Hoàn tác', doUndo]);
 }
-function dropSteps(ids) {   // take steps out together with everything that names them
-  const gone = new Set(ids), left = S.steps.filter((s) => !gone.has(s.id));
-  for (const c of S.layout?.columns || []) if (c.spans) {   // a merged box whose first or last step goes shrinks to the next step inside it
-    c.spans = c.spans.map((q) => {
-      const a = stepOf(q.from), b = stepOf(q.to); if (!a || !b) return null; if (!gone.has(q.from) && !gone.has(q.to)) return q;
-      const inside = left.filter((s) => s.row >= a.row && s.row <= b.row).sort((x, y) => x.row - y.row); if (!inside.length) return null;
-      const first = gone.has(q.from) ? inside[0] : a, last = gone.has(q.to) ? inside[inside.length - 1] : b;
-      if (first.row === last.row) { first.cells = { ...(first.cells || {}), [c.id]: q.text }; return null; }
-      return { ...q, from: first.id, to: last.id };
-    }).filter(Boolean);
-    if (!c.spans.length) delete c.spans;
-  }
-  S.steps = left; S.edges = S.edges.filter((e) => !gone.has(e.from) && !gone.has(e.to));
-  for (const id of gone) Core.setLinks(S, id, undefined);
-}
+const dropSteps = (ids) => Core.removeSteps(S, ids);   // together with everything that names them
 function delSel() {
   if (!sel || mode !== 'edit') return;
   const k = sel; if (k.kind === 'lane') { delLane(k.id); return; }
@@ -441,8 +427,7 @@ function addEdge(a, b, fromSide, toSide) {
 }
 const flipEdge = (i) => mutate(() => { const q = S.edges[i]; [q.from, q.to] = [q.to, q.from]; [q.fromSide, q.toSide] = [q.toSide, q.fromSide]; for (const k of ['fromSide', 'toSide']) if (!q[k]) delete q[k]; });
 function renumber() {   // only the "1. " the editor writes is replaced; a number that belongs to the label (131, 5S, 30 ngày) stays
-  const order = [...S.steps].sort((a, b) => a.row - b.row || laneIdx(a.lane) - laneIdx(b.lane));
-  mutate(() => { order.forEach((o, i) => { const s = stepOf(o.id); s.label = (i + 1) + '. ' + String(s.label).replace(/^\s*\d+[A-Za-z]?[.)]\s+/, ''); }); });
+  mutate(() => { Core.inOrder(S).forEach((s, i) => { s.label = (i + 1) + '. ' + Core.bareLabel(s.label); }); });
 }
 
 // ---------- link between a step and the tables it uses ----------
@@ -616,7 +601,7 @@ function panel0() {
       <div class="row2"><div><label>Rộng mỗi làn (110 đến 220)</label><input type="number" min="110" max="220" step="5" data-l="laneWidth" value="${L.laneWidth || ''}" placeholder="tự động"></div><div><label>Rộng cột mô tả (240 đến 640)</label><input type="number" min="240" max="640" step="10" data-l="descriptionWidth" value="${L.descriptionWidth || ''}" placeholder="tự động"></div></div>
       <label>Phong cách</label><select data-m="visual_preset">${optList([['', 'Cổ điển'], ...PRESETS.slice(1)], S.meta?.visual_preset === 'classic' ? '' : S.meta?.visual_preset)}</select>
       <label>Chú giải màu</label><select id="mLegend">${optList([['', 'Tự động'], ['hidden', 'Ẩn']], lg === 'hidden' ? lg : '')}</select>
-      <label>Ngôn ngữ của trang xuất ra</label><select data-m="locale">${optList([['', 'Tiếng Việt'], ['en', 'English']], S.meta?.locale === 'vi' ? '' : S.meta?.locale)}</select></details>${FLOW_HINT}`;
+      <label>Ngôn ngữ của trang xuất ra</label><select data-m="locale">${optList([['', 'Tiếng Việt'], ['en', 'English']], S.meta?.locale === 'vi' ? '' : S.meta?.locale)}</select></details>${infoSection(S)}${FLOW_HINT}`;
     p.querySelectorAll('[data-m]').forEach((el) => { el.onchange = () => mutate(() => { const k = el.dataset.m, v = el.value.trim(); if (v) S.meta[k] = v; else delete S.meta[k]; }); });
     p.querySelectorAll('[data-l]').forEach((el) => { el.onchange = () => { const k = el.dataset.l, num = el.type === 'number', v = num ? (el.value ? clamp(+el.value, +el.min, +el.max) : '') : el.value.trim(); if (num && v !== '') el.value = v; mutate(() => { S.layout ||= {}; if (v !== '') S.layout[k] = v; else delete S.layout[k]; if (!Object.keys(S.layout).length) delete S.layout; }); }; });
     p.querySelectorAll('[data-col]').forEach((el) => { el.onchange = () => { const i = +el.dataset.col, v = el.value.trim(); if (!v) { el.value = cols[i].title; return; } mutate(() => { S.layout.columns[i].title = v; }); }; });
@@ -650,6 +635,19 @@ KIND.flow = {
   async pages(d, opt) { const c = await snapshotOf(flowPart(fixFlow(clone(d))), opt?.links ? flowLinks(d) : null); return [{ name: '', ...c, font: FONT }]; },
   links: flowLinks, relink: (d, fn) => Core.relinkMap(d, fn), reveal(ids) { revealIn(flowFrame, ids, () => { selectSteps(ids); const q = stepRep(selSteps()[0]); if (q) flowFrame.show(q); }); },
   copy: () => (copySteps() ? sClip : null), paste(c) { sClip = c; pasteSteps(); }, shapes: async (d) => flowShapes(d),
+  change: (fn) => mutate(() => fn(S)), check: Core.checkFlow, tables: Core.flowTables,
+  showFinding(q) {
+    if (q.edge !== undefined && S.edges[q.edge]) { const e = S.edges[q.edge]; sel = { kind: 'edge', index: q.edge }; drawOverlay(); panel(); buttons(); const r = stepRep(e.from); if (r) flowFrame.show(r); return true; }
+    if (q.lane && laneIdx(q.lane) >= 0) { sel = { kind: 'lane', id: q.lane }; drawOverlay(); panel(); buttons(); return true; } return false;
+  },
+  drawer: {
+    tabs: () => [{ k: 'steps', label: 'Các bước', n: S.steps.length }, { k: 'raci', label: 'Trách nhiệm' }, { k: 'stats', label: 'Thống kê' }],
+    open(host, k) {
+      if (k === 'stats') return statsPart(host); const change = (fn) => mutate(() => fn(S)), pick = (id) => { selectSteps([id]); const r = stepRep(id); if (r && view.svg) flowFrame.show(r); }, at = () => { const id = selSteps()[0]; return id ? Core.inOrder(S).findIndex((s) => s.id === id) : -1; };
+      if (k === 'raci') return docGrid(host, { cols: () => Core.raciCols(S), rows: () => Core.raciRows(S), put: Core.setRaciRows, change, pick, at, same: true, hint: 'R: thực hiện. A: chịu trách nhiệm, quyết định. C: được hỏi ý kiến. I: được thông báo. Gõ chữ cái hoặc nhấp đúp để chọn.' });
+      return docGrid(host, { cols: () => Core.stepCols(S), rows: () => Core.stepRows(S), put: Core.setStepRows, change, pick, at, hint: 'Cột Bước tiếp theo ghi số bước, ví dụ 4, hoặc Đúng: 4; Sai: 2. Dán được từ Excel. Bấm chuột phải để chèn, xóa, đổi thứ tự.' });
+    },
+  },
   zoom: { get: () => (mode === 'edit' && flowFrame.svg ? flowFrame.k : 0), set: (k) => flowFrame.zoom(k), fit: () => flowFrame.fit() },
 };
 function fixFlow(d) { const keep = S, n = seq; S = d; norm(); norm2(); const r = S; S = keep; seq = n; return r; }   // fill in rows, shapes and colours of a document that is not on screen

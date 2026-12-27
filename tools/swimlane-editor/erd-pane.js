@@ -95,6 +95,7 @@ function erdButtons() {
   $('bAddCol').disabled = eSel?.kind !== 'table'; $('bDelE').disabled = !eSel;
   $('barAlign').style.display = selIds().length > 1 ? 'contents' : 'none';
   $('cAnchor').checked = eOpt().anchor; $('cText').checked = eOpt().text;
+  ddFollow();
 }
 function newId(label) {
   let base = slug(label) || 'Bang'; if (!/^[A-Za-z]/.test(base)) base = 'T_' + base;
@@ -563,18 +564,21 @@ function erdIssues() {
   for (const id of overlapping()) out.push('Bảng ' + (tbl(id)?.label || id) + ' đang đè lên bảng khác (kéo ra cho tách nhau)');
   return out;
 }
+function erdColOut(a) {   // NOT NULL and the default value have no place of their own in archify: they are listed with the details of the column
+  const c = clean(a), more = [...(a.nullable === false ? [{ label: 'Bắt buộc', value: 'Có' }] : []), ...(a.default ? [{ label: 'Mặc định', value: String(a.default) }] : [])]; delete c.nullable; delete c.default; if (more.length) c.details = [...(c.details || []), ...more].slice(0, 6); return c;
+}
 function erdOut() {
   const o = clone(E), opt = eOpt(), lay = { ...(opt.anchor ? { anchor: 'column' } : {}), ...(opt.text ? { cardinalityStyle: 'text' } : {}) };
   o.schema_version = 1; o.diagram_type = 'erd'; o.meta ||= {}; o.meta.locale ||= 'vi'; if (!o.meta.title) o.meta.title = 'Sơ đồ CSDL';
   o.meta.output = (slug(o.meta.title).toLowerCase().replace(/_/g, '-') || 'erd') + '.html';
-  delete o.links; delete o.opts;   // ours, archify's schema does not know them
+  Core.stripOwn(o);   // ours, archify's schema does not know them
   if (Object.keys(lay).length) o.layout = { mode: 'grid', ...lay };   // every table has a pos, so the grid block only switches the options on
   const [dx, dy] = erdShiftOf();   // archify wants a positive canvas
   for (const t of o.entities) {
     if (!t.sublabel) delete t.sublabel;
     t.width = tw(tbl(t.id)); if (t.width === DEF_W) delete t.width;
     delete t.tag; // archify draws a domain band only for tables placed on its row/col grid, never for free `pos`; the group frame is added by erdPart
-    t.pos = [Math.round(t.pos[0] + dx), Math.round(t.pos[1] + dy)]; t.attributes = t.attributes.map(clean); if (!t.attributes.length) delete t.attributes;
+    t.pos = [Math.round(t.pos[0] + dx), Math.round(t.pos[1] + dy)]; t.attributes = t.attributes.map(erdColOut); if (!t.attributes.length) delete t.attributes;
   }
   for (const r of o.relationships) {   // hand-set bends (via) are stored in the editor's frame and move with the same offset
     if (Array.isArray(r.via) && r.via.length) r.via = r.via.map((q) => [Math.round(q[0] + dx), Math.round(q[1] + dy)]); else delete r.via;
@@ -630,79 +634,41 @@ function erdExportGrid() {
   say('Đã xuất JSON lưới: archify tự tính vị trí theo hàng và cột nên bảng có thể xê dịch so với trên màn hình, nhóm được vẽ thành khung.');
 }
 
-// ---------- CREATE TABLE statements and lists of columns copied from Excel ----------
-const unq = (s) => String(s || '').trim().replace(/^[`"\[]|[`"\]]$/g, '');
-const lastName = (s) => unq(String(s).trim().split(/\.(?=[^\]"`]*$)/).pop());
-function splitTop(s) {   // split at commas that are not inside brackets or quotes
-  const outL = []; let depth = 0, cur = '', q = '';
-  for (const c of s) { if (q) { cur += c; if (c === q) q = ''; continue; } if (c === "'" || c === '"' || c === '`') { q = c; cur += c; continue; } if (c === '(') depth++; if (c === ')') depth--; if (c === ',' && !depth) { outL.push(cur); cur = ''; } else cur += c; }
-  if (cur.trim()) outL.push(cur); return outL.map((x) => x.trim()).filter(Boolean);
+// ---------- database structures in and out ----------
+function addRead(list, replace) {   // put parsed tables into E and lay them out, as one step to undo
+  let missing = []; const ok = emut(() => { missing = Core.addTables(E, list, replace).missing; }); if (ok) { autoArrange(); eHist.splice(-1, 1); syncUndo(); } return [ok, missing];
 }
-function readSql(text) {   // [{name, note, cols:[{name, type, keys, ref:[table, column], note}]}]
-  const src = text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n]*/g, ' '), tables = [], NAME = '((?:[`"\\[]?[^\\s`"\\]().,]+[`"\\]]?\\s*\\.\\s*)*(?:"[^"]+"|`[^`]+`|\\[[^\\]]+\\]|[^\\s(]+))';
-  const names = (s) => s.split(',').map((x) => unq(x.trim().split(/\s+/)[0]));
-  const re = new RegExp('create\\s+(?:global\\s+|local\\s+|temporary\\s+|temp\\s+|external\\s+)*table\\s+(?:if\\s+not\\s+exists\\s+)?' + NAME + '\\s*\\(', 'gi'); let m;
-  while ((m = re.exec(src))) {
-    let i = re.lastIndex, depth = 1; while (i < src.length && depth) { if (src[i] === '(') depth++; else if (src[i] === ')') depth--; i++; }
-    const t = { name: lastName(m[1]), cols: [] }, fks = [], key = (list, k) => list.forEach((n) => { const c = t.cols.find((q) => q.name.toLowerCase() === n.toLowerCase()); if (c && !c.keys.includes(k)) c.keys.push(k); });
-    for (const part of splitTop(src.slice(re.lastIndex, i - 1))) {
-      const body = part.replace(/^constraint\s+\S+\s+/i, ''); let x;
-      if ((x = /^primary\s+key[^(]*\(([^)]*)\)/i.exec(body))) { key(names(x[1]), 'pk'); continue; }
-      if ((x = /^unique[^(]*\(([^)]*)\)/i.exec(body))) { if (names(x[1]).length === 1) key(names(x[1]), 'uk'); continue; }
-      if ((x = /^foreign\s+key[^(]*\(([^)]*)\)\s*references\s+([^\s(]+)\s*(?:\(([^)]*)\))?/i.exec(body))) { fks.push([names(x[1]), lastName(x[2]), x[3] ? names(x[3]) : []]); continue; }
-      if (/^(check|index|key|exclude|period|fulltext|spatial)\b/i.test(body)) continue;
-      const c = /^("[^"]+"|`[^`]+`|\[[^\]]+\]|\S+)\s*([\s\S]*)$/.exec(body); if (!c) continue; const rest = c[2], ty = /^([a-z_][\w]*(?:\s+(?:varying|precision|unsigned))?(?:\s*\([^)]*\))?)/i.exec(rest), ref = /\breferences\s+([^\s(]+)\s*(?:\(([^)]*)\))?/i.exec(rest), note = /\bcomment\s+'([^']*)'/i.exec(rest);
-      t.cols.push({ name: unq(c[1]), type: ty ? ty[1].replace(/\s+/g, ' ').toLowerCase() : '', keys: [...(/\bprimary\s+key\b/i.test(rest) ? ['pk'] : []), ...(/\bunique\b/i.test(rest) ? ['uk'] : [])], ref: ref ? [lastName(ref[1]), ref[2] ? names(ref[2])[0] : ''] : null, note: note ? note[1] : '' });
-    }
-    fks.forEach(([cols, to, tc]) => cols.forEach((n, k) => { const c = t.cols.find((q) => q.name.toLowerCase() === n.toLowerCase()); if (c) c.ref = [to, tc[k] || '']; })); tables.push(t); re.lastIndex = i;
-  }
-  const alt = new RegExp('alter\\s+table\\s+(?:only\\s+)?' + NAME + '\\s+(?:with\\s+\\w+\\s+)?add\\s+(?:constraint\\s+\\S+\\s+)?(foreign|primary)\\s+key[^(]*\\(([^)]*)\\)(?:\\s*references\\s+([^\\s(;]+)\\s*(?:\\(([^)]*)\\))?)?', 'gi');
-  while ((m = alt.exec(src))) { const t = tables.find((q) => q.name.toLowerCase() === lastName(m[1]).toLowerCase()); if (!t) continue; names(m[3]).forEach((n, k) => { const c = t.cols.find((q) => q.name.toLowerCase() === n.toLowerCase()); if (!c) return; if (m[2].toLowerCase() === 'primary') { if (!c.keys.includes('pk')) c.keys.push('pk'); } else if (m[4]) c.ref = [lastName(m[4]), m[5] ? names(m[5])[k] || '' : '']; }); }
-  return tables;
+const readSummary = (list) => 'Đọc được ' + list.length + ' bảng, ' + list.reduce((n, t) => n + t.cols.length, 0) + ' cột, ' + list.reduce((n, t) => n + t.cols.filter((c) => c.ref).length, 0) + ' khóa ngoại.';
+const STRUCT_HOW = `<details class="sec" style="margin:0 0 10px"><summary>Lấy cấu trúc từ CSDL đang chạy</summary><div class="hint" style="margin-top:6px">Chọn hệ quản trị, chép câu truy vấn, chạy trong công cụ quản lý CSDL, chép toàn bộ kết quả kèm tiêu đề cột rồi dán vào ô bên dưới. Câu truy vấn chỉ đọc tên bảng, cột, khóa và ghi chú, không đọc dữ liệu.</div><div class="row" style="margin-top:8px">${[['mssql', 'SQL Server'], ['mysql', 'MySQL, MariaDB'], ['postgres', 'PostgreSQL']].map(([v, t]) => `<button type="button" class="mini" data-cat="${v}">Chép câu truy vấn ${t}</button>`).join('')}</div></details>`;
+const copyText = async (t) => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } ta.remove(); return ok; } };
+function structureBox(box, q, use) {   // the text box that reads SQL, DBML or a list of columns, with its file button and the queries
+  const read = () => { let list = []; const t = q('#qT').value; try { list = Core.readStructure(t); } catch (e) { list = []; } q('#qMsg').textContent = !t.trim() ? '' : list.length ? readSummary(list) : 'Chưa đọc được bảng nào từ nội dung này.'; use(list); };
+  q('#qT').oninput = read; box.querySelectorAll('[data-cat]').forEach((b) => { b.onclick = async () => { const ok = await copyText(Core.CATALOG[b.dataset.cat]); q('#qMsg').textContent = ok ? 'Đã chép câu truy vấn. Chạy trong CSDL rồi dán kết quả kèm tiêu đề cột vào ô trên.' : 'Chưa chép được.'; }; });
+  q('#qFile').onclick = () => pickFile('.xlsx,.xlsm,.csv,.tsv,.sql,.dbml,.txt', async (f) => { try { q('#qT').value = isTableFile(f.name) ? toTsv((await rowsOfFile(f)).map((p) => p.rows).find((r) => Core.readColumnList(r).some((t) => t.cols.length)) || []) : new TextDecoder().decode(await f.arrayBuffer()); read(); } catch (e) { q('#qMsg').textContent = upFirst(e.message); } }); return read;
 }
-function readRows(text) {   // columns: Bảng, Cột, Kiểu, Khóa, Tham chiếu, Ghi chú; an empty table cell repeats the one above
-  const lines = text.replace(/\r/g, '').split('\n').filter((l) => l.trim()), sep = lines[0]?.includes('\t') ? '\t' : lines[0]?.includes(';') ? ';' : ',', cells = lines.map((l) => l.split(sep).map((c) => c.trim().replace(/^"|"$/g, '')));
-  const words = { table: /^(ten )?(bang|table)/, name: /^(ten )?(cot|truong|column|field)/, type: /kieu|type|dinh dang/, key: /khoa|key/, ref: /tham chieu|reference|lien ket/, note: /ghi chu|mo ta|dien giai|note|description|comment/ }, head = cells[0].map(plainText), idx = {};
-  for (const [k, re] of Object.entries(words)) { const i = head.findIndex((h, j) => re.test(h) && !Object.values(idx).includes(j)); if (i >= 0) idx[k] = i; }
-  const hasHead = idx.table !== undefined && idx.name !== undefined; if (!hasHead) Object.assign(idx, { table: 0, name: 1, type: 2, key: 3, ref: 4, note: 5 });
-  const tables = []; let cur = null;
-  for (const r of cells.slice(hasHead ? 1 : 0)) {
-    const at = (k) => (idx[k] === undefined ? '' : r[idx[k]] || ''); if (at('table')) cur = tables.find((t) => t.name === at('table')) || (tables.push({ name: at('table'), cols: [] }), tables[tables.length - 1]); if (!cur || !at('name')) continue;
-    const k = plainText(at('key')), ref = at('ref').replace(/[()]/g, '.').replace(/\.$/, '').split('.');
-    cur.cols.push({ name: at('name'), type: at('type'), keys: [...(/pk|chinh|primary/.test(k) ? ['pk'] : []), ...(/uk|duy nhat|unique/.test(k) ? ['uk'] : [])], ref: ref[0] ? [ref[0].trim(), (ref[1] || '').trim()] : null, note: at('note') });
-  }
-  return tables;
+function openErdImport(text) {   // text: already read from a file dropped on the window
+  const here = tab === 'erd' && $('start').hidden, box = openDialog('Nhập bảng CSDL', `${STRUCT_HOW}<div class="row" style="margin:0 0 8px"><button type="button" id="qFile">Chọn tệp Excel, CSV hoặc SQL…</button></div>
+    <textarea id="qT" class="sqlbox" spellcheck="false" placeholder="Dán câu lệnh CREATE TABLE (SQL Server, MySQL, PostgreSQL), nội dung DBML, hoặc vùng chép từ Excel có các cột Bảng, Cột, Kiểu, Khóa, Tham chiếu, Bắt buộc, Mặc định, Ghi chú.&#10;&#10;CREATE TABLE khach_hang (&#10;  ma_kh varchar(20) PRIMARY KEY, -- Mã khách&#10;  ten_kh nvarchar(200)&#10;);"></textarea><div id="qMsg" class="hint"></div>
+    <div class="xfoot">${here ? '<label style="margin-right:auto;display:flex;gap:7px;align-items:center"><input type="checkbox" id="qRep"> Thay toàn bộ bảng đang có</label>' : ''}<button id="qGo" class="primary" disabled>${here ? 'Thêm vào sơ đồ' : 'Tạo sơ đồ bảng'}</button></div>`, 760);
+  const q = (s) => box.querySelector(s); let list = []; const read = structureBox(box, q, (l) => { list = l; q('#qGo').disabled = !l.length; });
+  q('#qGo').onclick = async () => {
+    const rep = !here || q('#qRep').checked; box.close(); if (!here) await newSheetFor('erd', null, 'Bảng CSDL'); const [ok, missing] = addRead(list, rep); if (!here) { eHist = []; eFut = []; syncUndo(); }
+    if (ok) say('Đã ' + (here ? 'thêm ' : 'tạo sơ đồ gồm ') + list.length + ' bảng.' + (missing.length ? ' Không thấy bảng được tham chiếu: ' + missing.join(', ') + '.' : ''), !!missing.length, here ? ['Hoàn tác', doUndo] : undefined);
+  }; if (typeof text === 'string') { q('#qT').value = text; read(); } else q('#qT').focus();
 }
-function readTables(text) { const list = /create\s+[\w\s]*table/i.test(text) ? readSql(text) : readRows(text); return list.filter((t) => t.name && t.cols.length); }
-function addRead(list, replace) {   // put parsed tables into E; references are matched by table name, in the text first and then in the diagram
-  const byName = (n) => { const k = plainText(n); return [...E.entities].reverse().find((t) => plainText(t.label) === k || plainText(t.id) === k); }, missing = new Set();
-  const ok = emut(() => {
-    if (replace) { E.entities = []; E.relationships = []; } const made = [];
-    for (const t of list) { const id = newId(t.name), T = { id, label: t.name, pos: [40, 40], attributes: [] }; for (const c of t.cols) { if (T.attributes.some((q) => q.name === c.name)) continue; const a = { name: c.name }; if (c.type) a.type = c.type; if (c.note) a.description = c.note; if (c.keys.length) setKeys(a, c.keys); T.attributes.push(a); } E.entities.push(T); made.push([T, t]); }
-    for (const [T, t] of made) for (const c of t.cols) {
-      if (!c.ref) continue; const to = byName(c.ref[0]), a = T.attributes.find((q) => q.name === c.name); if (!to) { missing.add(c.ref[0]); continue; }
-      const col = to.attributes.find((q) => plainText(q.name) === plainText(c.ref[1])) || to.attributes.find((q) => keysOf(q).includes('pk')) || to.attributes[0]; if (!col || (to === T && col === a)) continue;
-      setKeys(a, [...keysOf(a), 'fk']); a.references = to.id + '.' + col.name; if (to !== T && !E.relationships.some((r) => (r.from === T.id && r.to === to.id) || (r.from === to.id && r.to === T.id))) E.relationships.push({ from: T.id, to: to.id, fromCardinality: 'many', toCardinality: 'one' });
-    }
-  });
-  if (ok) { autoArrange(); eHist.splice(-1, 1); syncUndo(); } return [ok, [...missing]];
+function openSqlExport() {
+  const box = openDialog('Xuất câu lệnh SQL', `<div class="row" style="margin:0 0 8px;align-items:center"><label style="margin:0;display:flex;gap:8px;align-items:center">Hệ quản trị CSDL <select id="sD">${optList(Core.DIALECTS, sqlKind)}</select></label></div><textarea id="sT" class="sqlbox" style="height:min(46vh,420px)" readonly spellcheck="false"></textarea><div class="xfoot"><span class="hint" style="margin:0 auto 0 0">Kiểu dữ liệu được đổi theo hệ quản trị đã chọn.</span><button type="button" id="sC">Sao chép</button><button type="button" id="sS" class="primary">Tải tệp .sql</button></div>`, 760), q = (s) => box.querySelector(s), draw = () => { sqlKind = q('#sD').value; q('#sT').value = Core.sqlText(E, sqlKind); };
+  q('#sD').onchange = draw; draw(); q('#sC').onclick = async () => { const ok = await copyText(q('#sT').value); box.close(); say(ok ? 'Đã sao chép câu lệnh SQL' : 'Chưa sao chép được', !ok); }; q('#sS').onclick = () => { save(slugT(P.sheets[P.active].title) + '.sql', q('#sT').value, 'text/plain'); box.close(); say('Đã tải câu lệnh SQL của ' + E.entities.length + ' bảng'); };
 }
-function openErdImport() {
-  const box = openDialog('Nhập bảng từ SQL hoặc Excel', `<p class="hint" style="margin:0 0 8px">Dán câu lệnh <b>CREATE TABLE</b> (SQL Server, MySQL, PostgreSQL), hoặc vùng chép từ Excel có các cột <b>Bảng, Cột, Kiểu, Khóa, Tham chiếu, Ghi chú</b>. Ô Tham chiếu ghi dạng Bảng.Cột.</p>
-    <textarea id="qT" class="sqlbox" spellcheck="false" placeholder="CREATE TABLE khach_hang (&#10;  ma_kh varchar(20) PRIMARY KEY,&#10;  ten_kh nvarchar(200)&#10;);"></textarea><div id="qMsg" class="hint"></div>
-    <div class="xfoot"><label style="margin-right:auto;display:flex;gap:7px;align-items:center"><input type="checkbox" id="qRep"> Thay toàn bộ bảng đang có</label><button id="qGo" class="primary" disabled>Thêm vào sơ đồ</button></div>`, 720);
-  const q = (s) => box.querySelector(s); let list = [];
-  q('#qT').oninput = () => { try { list = readTables(q('#qT').value); } catch (e) { list = []; } q('#qGo').disabled = !list.length; q('#qMsg').textContent = !q('#qT').value.trim() ? '' : list.length ? 'Đọc được ' + list.length + ' bảng, ' + list.reduce((n, t) => n + t.cols.length, 0) + ' cột, ' + list.reduce((n, t) => n + t.cols.filter((c) => c.ref).length, 0) + ' khóa ngoại.' : 'Chưa đọc được bảng nào từ nội dung này.'; };
-  q('#qGo').onclick = () => { const [ok, missing] = addRead(list, q('#qRep').checked); box.close(); if (ok) say('Đã thêm ' + list.length + ' bảng.' + (missing.length ? ' Không thấy bảng được tham chiếu: ' + missing.join(', ') + '.' : ''), !!missing.length, ['Hoàn tác', doUndo]); }; q('#qT').focus();
-}
-function erdSql() {
-  const nm = (s) => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(s) ? s : '"' + s.replace(/"/g, '""') + '"'), tables = [], keys = [];
-  for (const t of E.entities) {
-    const pk = t.attributes.filter((a) => keysOf(a).includes('pk')).map((a) => nm(a.name)), lines = t.attributes.map((a) => '  ' + nm(a.name) + ' ' + (a.type || 'text') + (keysOf(a).includes('pk') ? ' NOT NULL' : '') + (keysOf(a).includes('uk') ? ' UNIQUE' : '')); if (pk.length) lines.push('  PRIMARY KEY (' + pk.join(', ') + ')');
-    tables.push((t.sublabel ? '-- ' + t.sublabel.replace(/\*\*/g, '').replace(/\s+/g, ' ') + '\n' : '') + 'CREATE TABLE ' + nm(t.label) + ' (\n' + lines.join(',\n') + '\n);');
-    for (const a of t.attributes) if (a.references) { const [id, ...c] = a.references.split('.'), to = tbl(id); if (to) keys.push('ALTER TABLE ' + nm(t.label) + ' ADD FOREIGN KEY (' + nm(a.name) + ') REFERENCES ' + nm(to.label) + ' (' + nm(c.join('.')) + ');'); }
-  }
-  return tables.join('\n\n') + (keys.length ? '\n\n' + keys.join('\n') : '') + '\n';
+let sqlKind = 'mssql';
+function openErdCompare() {   // the diagram against the structure of a real database
+  const box = openDialog('So sơ đồ với CSDL thật', `${STRUCT_HOW}<div class="row" style="margin:0 0 8px"><button type="button" id="qFile">Chọn tệp Excel, CSV hoặc SQL…</button></div><textarea id="qT" class="sqlbox" style="height:120px" spellcheck="false" placeholder="Dán câu lệnh CREATE TABLE của CSDL, hoặc kết quả câu truy vấn ở trên kèm tiêu đề cột."></textarea><div id="qMsg" class="hint"></div><div id="cmpL" class="cmpl"></div>
+    <div class="xfoot"><label style="margin-right:auto;display:flex;gap:7px;align-items:center"><input type="checkbox" id="cAll"> Chọn hết</label><button id="qGo" class="primary" disabled>Đưa các mục đã chọn vào sơ đồ</button></div>`, 820);
+  const q = (s) => box.querySelector(s); let list = [], diff = []; const on = () => [...box.querySelectorAll('[data-d]:checked')].map((c) => diff[+c.dataset.d]), sync = () => { q('#qGo').disabled = !on().length; };
+  structureBox(box, q, (l) => { list = l; diff = l.length ? Core.compareStructure(E, l) : []; q('#cmpL').innerHTML = !l.length ? '' : diff.length ? diff.map((x, i) => `<label class="ck"><input type="checkbox" data-d="${i}"${/-$/.test(x.kind) ? '' : ' checked'}> ${esc(x.text)}</label>`).join('') : '<p class="ckok">Sơ đồ khớp với CSDL: đủ bảng, đủ cột, cùng kiểu và khóa.</p>'; q('#cmpL').onchange = sync; sync(); });
+  q('#cAll').onchange = (ev) => { box.querySelectorAll('[data-d]').forEach((c) => { c.checked = ev.target.checked; }); sync(); };
+  q('#qGo').onclick = () => { const some = on(), n = some.length; let r = null; const had = new Set(E.entities.map((t) => t.id)), ok = emut(() => { r = Core.takeStructure(E, list, some); for (const t of E.entities) if (!had.has(t.id)) { t.pos = [-9999, -9999]; t.pos = freeSpot([40, 40], tw(t), th(t)); } }); box.close(); if (ok) say('Đã đưa ' + n + ' thay đổi vào sơ đồ. Mục bỏ chọn được giữ như cũ.' + (r.missing.length ? ' Không thấy bảng được tham chiếu: ' + r.missing.join(', ') + '.' : ''), !!r.missing.length, ['Hoàn tác', doUndo]); };
+  q('#qT').focus();
 }
 
 // ---------- side panel ----------
@@ -791,7 +757,7 @@ function erdPanel0() {
       ${bad.length ? `<div class="hint err"><b>Cần sửa:</b><br>${bad.slice(0, 8).map(esc).join('<br>')}</div>` : ''}
       <label>Tiêu đề sơ đồ</label><input data-em="title" value="${esc(E.meta?.title || '')}"><label>Dòng phụ dưới tiêu đề</label><input data-em="subtitle" value="${esc(E.meta?.subtitle || '')}">
       <label>Phong cách</label><select data-em="visual_preset">${optList([['', 'Cổ điển'], ...PRESETS.slice(1)], E.meta?.visual_preset === 'classic' ? '' : E.meta?.visual_preset)}</select>
-      <div class="row"><button id="eIn">Nhập từ SQL hoặc Excel…</button><button id="eArr">Tự xếp</button></div>${ERD_HINT}`;
+      <div class="row"><button id="eIn">Nhập từ SQL hoặc Excel…</button><button id="eArr">Tự xếp</button></div>${infoSection(E)}${ERD_HINT}`;
     p.querySelectorAll('[data-em]').forEach((el) => { el.onchange = () => emut(() => { const v = el.value.trim(); if (v) E.meta[el.dataset.em] = v; else delete E.meta[el.dataset.em]; }); }); $('eIn').onclick = openErdImport; $('eArr').onclick = autoArrange;
   }
 }
@@ -815,12 +781,22 @@ KIND.erd = {
   async pages(d, opt) { return [{ name: '', ...(await snapshotOf(withErd(d, erdPart), opt?.links ? Core.linkMap(d) : null)), font: FONT }]; },
   links: (d) => Core.linkMap(d), relink: (d, fn) => Core.relinkMap(d, fn), reveal(ids) { revealIn(erdFrame, ids, () => { selectIds(ids); refreshSel(); const q = rent(selIds()[0]); if (q) erdFrame.show(q); }); },
   copy: () => (erdCopy() ? eClip : null), paste(c) { eClip = c; erdPaste(); }, shapes: async (d) => Core.erdShapes(d),
+  change: (fn) => emut(() => fn(E), true), check: Core.checkErd, tables: Core.erdTables,
+  drawer: {
+    tabs: () => [{ k: 'cols', label: 'Các cột', n: E.entities.reduce((n, t) => n + t.attributes.length, 0) }, { k: 'tables', label: 'Các bảng', n: E.entities.length }, { k: 'rels', label: 'Quan hệ', n: E.relationships.length }],
+    open(host, k) {
+      const change = (fn) => emut(() => { if (fn(E) === false) return false; for (const t of E.entities) if (t.isNew) { delete t.isNew; t.pos = [-9999, -9999]; const f = freeSpot([40, 40], tw(t), th(t)); t.pos = f; } return undefined; }), show = (id) => { selectIds([id]); refreshSel(); const r = rent(id); if (r) erdFrame.show(r); };
+      if (k === 'tables') return docGrid(host, { cols: Core.tableCols, rows: () => Core.tableRows(E), put: Core.setTableRows, change, pick: show, at: () => E.entities.findIndex((t) => t.id === selIds()[0]) });
+      if (k === 'rels') return docGrid(host, { cols: () => Core.relCols(E), rows: () => Core.relRows(E), put: Core.setRelRows, change, pick: (i) => { eSel = { kind: 'rel', index: i }; refreshSel(); }, at: () => (eSel?.kind === 'rel' ? eSel.index : -1), hint: 'Mỗi dòng là một đường nối. Cột Số dòng ghi 1, N, 0..1 hoặc 0..N cho mỗi đầu.' });
+      return docGrid(host, { cols: () => Core.columnCols(E), rows: () => Core.columnRows(E), put: Core.setColumnRows, change, pick: (key) => show(key.slice(0, key.lastIndexOf('|'))), at: () => { const id = selIds()[0]; let n = 0; for (const t of E.entities) { if (t.id === id) return t.attributes.length ? n : -1; n += t.attributes.length; } return -1; }, hint: 'Tham chiếu tới ghi dạng Bảng.Cột. Gõ tên bảng mới ở cột Bảng thì bảng đó được tạo. Dán được từ Excel.' });
+    },
+  },
   zoom: { get: () => (erdFrame.editing && erdFrame.svg ? erdFrame.k : 0), set: (k) => erdFrame.zoom(k), fit: () => erdFrame.fit() },
 };
 
 // ---------- toolbar ----------
 $('bTbl').onclick = () => addTable(); $('bAddCol').onclick = () => addCol(); $('bDelE').onclick = delSelErd; $('bArr').onclick = autoArrange;
-$('bJsonGrid').onclick = erdExportGrid; $('bErdIn').onclick = openErdImport; $('bErdSql').onclick = () => save(slugT(E.meta.title) + '.sql', erdSql(), 'text/plain');
+$('bJsonGrid').onclick = erdExportGrid; $('bErdIn').onclick = openErdImport; $('bErdSql').onclick = openSqlExport; $('bErdCmp').onclick = openErdCompare;
 for (const [id, k] of [['cAnchor', 'anchor'], ['cText', 'text']]) $(id).onchange = () => emut(() => { E.opts = { ...eOpt(), [k]: $(id).checked }; }, true);
 $('cSnap').onchange = $('sSnap').onchange = () => { if (eLast?.err) erdDraw(true); };
 document.querySelectorAll('.al').forEach((b) => { b.onclick = () => erdAlign(b.dataset.al); });

@@ -59,3 +59,6 @@ export function fmtNum(v, digits) {   // Vietnamese grouping: 1.234.567,5
   const [a, b] = Math.abs(v).toFixed(d).split('.'); const f = b ? b.replace(/0+$/, '') : ''; return (v < 0 && +Math.abs(v).toFixed(d) ? '−' : '') + a.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (f ? ',' + f : '');
 }
 export const plain = (t) => String(t ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');   // for searching without accents
+/* What the editor keeps in a document and archify's schemas do not know: links to other tabs, facts about the document, who does what, review notes, switches of the picture. */
+export const OWN = ['links', 'info', 'raci', 'notes', 'opts'];
+export function stripOwn(d) { for (const k of OWN) delete d[k]; return d; }

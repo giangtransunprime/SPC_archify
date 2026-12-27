@@ -3,7 +3,6 @@
    F = {meta, grid, layers, curLayer, cur, pages: [{id, name, shapes, edges}], backdrop, jumps}; F.shapes and F.edges are
    shortcuts to the page on screen. A drag changes F directly and fCommit() turns the result into one undo step, so
    Esc can always go back to fNow, the document as it was last committed. The side panel and the palette are in canvas-panel.js. */
-const Core = ArchifyBrowser.core, FONT = Core.FONT;
 const { SHAPE, PALETTE, ERD_ROW, RCARD, erdTop, erdH, erdRowAt, erdRowY, fieldHasNote, rotAbout, segDist, cardOf, isBox } = Core;
 const mctx = document.createElement('canvas').getContext('2d');
 Core.setMeasure((t, fs, bold) => { mctx.font = (bold ? '700 ' : '') + fs + 'px ' + FONT; return mctx.measureText(t).width; });
@@ -580,6 +579,8 @@ KIND.free = {
   links: (d) => Object.fromEntries((d.pages || [d]).flatMap((p) => (p.shapes || []).map((s) => [p.id + ':' + s.id, Core.linksOf(s.type === 'embed' ? s.src : s.link)])).filter(([, l]) => l.length)),
   relink(d, fn) { for (const p of d.pages || [d]) for (const s of p.shapes || []) { if (s.type === 'embed') s.src = String(fn(s.src || '') || ''); else if (s.link) { const v = Core.mapLinks(s.link, fn); if (v) s.link = v; else delete s.link; } } if (d.backdrop?.from) d.backdrop.from = fn(d.backdrop.from); },
   reveal(ids) { const i = F.pages.findIndex((p) => ids.some((id) => id.split(':')[0] === p.id)); if (i < 0) return; if (i !== F.cur) switchPage(i); const on = ids.map((id) => id.split(':')[1]).filter(fShape); if (!on.length) return; freeSelect(on); const b = selBox(); if (b) intoView(b); freeOver(); },
+  change: (fn) => fmut(() => fn(F)), check: Core.checkFree, tables: (d) => Core.freeTables(d),
+  showFinding(q) { if (!q.ids.length) return true; if (q.page !== undefined && q.page !== F.cur) switchPage(q.page); freeSelect(q.ids); const b = selBox(); if (b) intoView(b); freeOver(); return true; },
   copy: () => freeCopy(), paste(c) { fClip = c; fPasteN = 0; freePaste(); }, zoom: { get: () => fvp.k, set: (k) => freeZoomAt(k), fit: freeFit },
 };
 freeSet(Core.blankFree()); fNow = fSnap();

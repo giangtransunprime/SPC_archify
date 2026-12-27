@@ -6,7 +6,6 @@ const MODELS = JSON.parse($('models').textContent);
 let D = null, dSel = null, dHist = [], dFut = [];   // dSel: {kind: 'node', ids} | {kind: 'edge', id} | {kind: 'part', k, i}
 let dPart = null, dErr = '', dGood = null, dTurn = 0;   // dPart: the picture on screen; dErr: why the document cannot be drawn; dGood: the last document archify drew
 let dConn = false, dFrom = null, dDrag = null, dNameNext = '', dLast = { key: '', t: 0 }, dClip = null;
-let dOpen = false, dTab = '', dGrid = null;   // the data drawer under the picture
 const dModel = (d = D) => MODELS[d.diagram_type], dNode = (id) => Core.nodeOf(D, id), dEdge = (id) => Core.edgeOf(D, id), dName = (id) => Core.nameIn(D, id);
 const upFirst = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 const dMk = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
@@ -27,7 +26,7 @@ const dShowPart = () => { if (mode === 'view') diaFrame.view(dPart.html); else d
 function dNote() {
   const box = $('diaNote'); box.hidden = !dErr; if (!dErr) return;
   box.innerHTML = `<span><b>archify chưa vẽ được nội dung hiện tại</b>${esc(upFirst(dErr))}. ${dPart ? 'Hình bên dưới là lần vẽ được gần nhất.' : 'Nội dung vẫn còn đủ, sửa ở bảng dữ liệu.'}</span>${dHist.length ? '<button type="button" id="dnUndo">Hoàn tác</button>' : ''}<button type="button" id="dnGrid">Bảng dữ liệu</button>`;
-  if ($('dnUndo')) $('dnUndo').onclick = doUndo; $('dnGrid').onclick = () => { dOpen = true; dDrawer(); };
+  if ($('dnUndo')) $('dnUndo').onclick = doUndo; $('dnGrid').onclick = () => ddShow(dTables()[0].k);
 }
 
 // ---------- changing ----------
@@ -49,7 +48,7 @@ async function dEdit(...tries) {   // each fn(copy) returns whatever the caller 
     const next = clone(before); try { out = fn(next); if (out === false) return false; Core.normDiagram(next); } catch (e) { if (i) continue; say(upFirst(e.message), true); dPanel(); return false; }
     if (JSON.stringify(next) === was) { dOverlay(); return out ?? true; }
     if (!i) { dHist.push(was); if (dHist.length > 100) dHist.shift(); dFut = []; }
-    D = next; dSelCheck(); autosave(); dPanel(); dButtons(); dRefill();
+    D = next; dSelCheck(); autosave(); dPanel(); dButtons();
     let err = await dDraw(); if (err === null) return out ?? true;
     const ways = D_ROUTES[D.diagram_type] || [];
     for (let n = 0; err && ways.length && n < 14; n++) {   // let the line that stands in the way take another route
@@ -60,18 +59,18 @@ async function dEdit(...tries) {   // each fn(copy) returns whatever the caller 
     last = err;
   }
   if (broken) { dButtons(); say('archify vẫn chưa vẽ được: ' + last, true); return out ?? true; }   // it was not drawable before either, so this may be one of several repairs
-  D = JSON.parse(was); dHist.length = Math.min(dHist.length, kept); dNameNext = ''; dSelCheck(); autosave(); dRefill(); dPanel(); dButtons(); await dDraw(); say('Đã hoàn tác: archify không vẽ được thay đổi này (' + last + ')', true); return false;
+  D = JSON.parse(was); dHist.length = Math.min(dHist.length, kept); dNameNext = ''; dSelCheck(); autosave(); dPanel(); dButtons(); await dDraw(); say('Đã hoàn tác: archify không vẽ được thay đổi này (' + last + ')', true); return false;
 }
-function dStep(from, to) { if (!from.length) return; to.push(JSON.stringify(D)); D = JSON.parse(from.pop()); dSelCheck(); autosave(); dPanel(); dButtons(); dRefill(); dDraw().then((err) => { if (err) say('archify chưa vẽ được: ' + err, true); }); }
+function dStep(from, to) { if (!from.length) return; to.push(JSON.stringify(D)); D = JSON.parse(from.pop()); dSelCheck(); autosave(); dPanel(); dButtons(); dDraw().then((err) => { if (err) say('archify chưa vẽ được: ' + err, true); }); }
 const dUndo = () => dStep(dHist, dFut), dRedo = () => dStep(dFut, dHist);
 function dSelCheck() {   // a selection never points at something that is gone
   if (dSel?.kind === 'node') { dSel.ids = dSel.ids.filter(dNode); if (!dSel.ids.length) dSel = null; } else if (dSel?.kind === 'edge' && !dEdge(dSel.id)) dSel = null; else if (dSel?.kind === 'part' && !D[dSel.k]?.[dSel.i]) dSel = null; if (dFrom && !dNode(dFrom)) dFrom = null;
 }
 const dOne = () => (dSel?.kind === 'node' && dSel.ids.length === 1 ? dSel.ids[0] : ''), dIds = () => (dSel?.kind === 'node' ? dSel.ids : []);
-function dPick(s, quiet) { dSel = s; dOverlay(); dPanel(); dButtons(); if (!quiet) dFollow(); }
+function dPick(s, quiet) { dSel = s; dOverlay(); dPanel(); dButtons(); if (!quiet) ddFollow(); }
 function dButtons() {
   if (tab !== 'dia') return; syncUndo(); const t = Core.TYPES[D.diagram_type], lines = !!t.edges;
-  $('bDConn').hidden = D.diagram_type === 'timeline'; $('bDConn').textContent = lines ? '➜ Nối' : '➜ Đổi nhánh cha'; $('bDConn').classList.toggle('on', dConn); $('bDDel').disabled = !dSel; $('bDGrid').classList.toggle('on', dOpen);
+  $('bDConn').hidden = D.diagram_type === 'timeline'; $('bDConn').textContent = lines ? '➜ Nối' : '➜ Đổi nhánh cha'; $('bDConn').classList.toggle('on', dConn); $('bDDel').disabled = !dSel;
 }
 
 // ---------- what can be done ----------
@@ -97,7 +96,7 @@ function dAddMenu() {
   const t = Core.TYPES[D.diagram_type], one = dNear(), sib = D.diagram_type === 'tree' && dNode(one)?.parent, extra = Core.PARTS[D.diagram_type];
   popMenu($('bDAdd'), [...(D.diagram_type === 'tree' ? [[one ? `Nhánh con của "${dName(one)}"` : 'Nhánh con của gốc', () => dAdd()], sib ? ['Nhánh cùng cấp', () => dAdd({ side: 'after' })] : null] : [[upFirst(t.noun) + (one && t.edges && D.diagram_type !== 'sequence' ? ` nối từ "${dName(one)}"` : ' mới'), () => dAdd()]]), D.diagram_type === 'sequence' ? ['Thông điệp mới', () => { const [a, b] = D.participants, from = one || a.id; dConnect(from, (from === a.id ? b : a).id); }] : null, '-', ...extra.map((k) => [upFirst(Core.PART_VI[k]) + (k === 'boundaries' && dIds().length ? ' quanh mục đang chọn' : ''), () => dAddPart(k)])]);
 }
-$('bDAdd').onclick = dAddMenu; $('bDDel').onclick = () => dDelete(); $('bDGrid').onclick = () => { dOpen = !dOpen; dDrawer(); dButtons(); };
+$('bDAdd').onclick = dAddMenu; $('bDDel').onclick = () => dDelete();
 $('bDConn').onclick = () => { dConn = !dConn; dFrom = null; if (dConn && dOne()) dFrom = dOne(); dButtons(); say(dConn ? (dFrom ? 'Bấm đối tượng đích' : 'Bấm đối tượng nguồn, rồi đối tượng đích. Esc để thôi') : ''); $('diaPv').contentWindow?.focus(); };
 function dCopy() { const ids = dIds(); if (!ids.length) return false; dClip = clone({ type: D.diagram_type, nodes: ids.map(dNode), edges: Core.edgesOf(D).filter((e) => ids.includes(e.from) && ids.includes(e.to)) }); say(`Đã sao chép ${ids.length} ${Core.TYPES[D.diagram_type].noun}`); return true; }
 async function dPaste() {
@@ -337,7 +336,7 @@ function dDocPanel(p, t) {   // nothing selected: the diagram itself
   const m = dModel(), named = D.meta?.legend?.mode === 'hidden' ? [] : Core.legendOf(D), count = [`${Core.nodesOf(D).length} ${t.noun}`, t.edges ? `${Core.edgesOf(D).length} đường nối` : ''].filter(Boolean).join(', ');
   p.innerHTML = `<h3>${esc(m.label)}</h3><div class="hint">${esc(count)}. Chọn một đối tượng trên hình để sửa chi tiết ở đây.</div><label>Tiêu đề</label><input data-ds="meta.title" value="${esc(D.meta?.title || '')}">
     ${m.settings.filter((s) => s.path === 'meta.subtitle').map(dSetting).join('')}${Core.PARTS[D.diagram_type].map((k) => `<label>${esc(m.collections.find((c) => c.path === k).label)}</label><div class="plist">${(D[k] || []).map((q, i) => `<button type="button" data-part="${k}|${i}">${esc(q.label || q.title || (q.participant ? dName(q.participant) : '…'))}</button>`).join('')}<button type="button" class="add" data-padd="${k}">＋ Thêm</button></div>`).join('')}
-    <details class="sec"><summary>Cách trình bày</summary>${m.settings.filter((s) => s.path !== 'meta.subtitle').map(dSetting).join('')}${named.length ? `<label>Tên trong chú giải</label>${named.map((q) => `<input data-lg="${esc(q.kind)}" value="${esc(q.label)}" placeholder="${esc(q.name)}" title="Để trống để dùng lại tên có sẵn">`).join('')}` : ''}</details>${D_HINT()}`;
+    <details class="sec"><summary>Cách trình bày</summary>${m.settings.filter((s) => s.path !== 'meta.subtitle').map(dSetting).join('')}${named.length ? `<label>Tên trong chú giải</label>${named.map((q) => `<input data-lg="${esc(q.kind)}" value="${esc(q.label)}" placeholder="${esc(q.name)}" title="Để trống để dùng lại tên có sẵn">`).join('')}` : ''}</details>${infoSection(D)}${D_HINT()}`;
   p.querySelectorAll('[data-ds]').forEach((el) => { el.addEventListener('change', () => { const s = m.settings.find((q) => q.path === el.dataset.ds), raw = el.value.trim(); dEdit((d) => { let v = raw; if (s?.kind === 'number' && raw) { v = Core.parseNum(raw); if (v === null) throw new Error(s.label.toLowerCase() + ' phải là số'); v = clamp(v, s.min ?? 0, s.max ?? 1e6); if (s.integer) v = Math.round(v); } if (el.dataset.ds === 'meta.title' && !raw) throw new Error('tiêu đề không để trống'); if (s?.kind === 'enum' && s.auto === raw) v = ''; dPut(d, el.dataset.ds, v); }); }); });
   p.querySelectorAll('[data-lg]').forEach((el) => { el.addEventListener('change', () => { dEdit((d) => { Core.setLegend(d, el.dataset.lg, el.value); }); }); });
   p.querySelectorAll('[data-part]').forEach((b) => { b.onclick = () => { const [k, i] = b.dataset.part.split('|'); dPick({ kind: 'part', k, i: +i }); }; }); p.querySelectorAll('[data-padd]').forEach((b) => { b.onclick = () => dAddPart(b.dataset.padd); });
@@ -345,32 +344,23 @@ function dDocPanel(p, t) {   // nothing selected: the diagram itself
 function dSetting(s) { const v = dAt(D, s.path) ?? ''; return `<label>${esc(s.label)}</label>` + (s.kind === 'enum' ? `<select data-ds="${esc(s.path)}">${optList([...(s.required ? [] : [['', '(mặc định)']]), ...s.enum], v)}</select>` : `<input data-ds="${esc(s.path)}" value="${esc(String(v).replace('.', s.kind === 'number' ? ',' : '.'))}" placeholder="${s.kind === 'number' ? 'tự động' : ''}">`); }
 
 // ---------- the data drawer ----------
-let dGridOf = '';
-function dDrawer() {   // tables of everything in the diagram, and for a tree its outline
-  const box = $('diaData'); box.hidden = !dOpen; $('bDGrid').classList.toggle('on', dOpen); if (!dOpen) { box.innerHTML = ''; dGrid = null; dGridOf = ''; return; }
-  const tabs = [...(D.diagram_type === 'tree' ? [{ k: '#outline', label: 'Dàn ý' }] : []), ...Core.tablesOf(D, dModel())]; if (!tabs.some((q) => q.k === dTab)) dTab = tabs[0].k; const sign = D.diagram_type + '|' + dTab;
-  if (dGridOf === sign && dGrid) { dRefill(); return; } dGridOf = sign; dGrid = null;
-  box.innerHTML = `<div class="ddh">${tabs.map((q) => `<button type="button" data-k="${esc(q.k)}"${q.k === dTab ? ' class="on"' : ''}>${esc(q.label)}<small>${q.k[0] === '#' ? '' : (D[q.k] || []).length}</small></button>`).join('')}<span></span><button type="button" id="ddX" title="Đóng bảng dữ liệu" aria-label="Đóng">✕</button></div><div class="ddb"></div>`;
-  box.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { dGrid?.commit?.(); dTab = b.dataset.k; dDrawer(); }; }); $('ddX').onclick = () => { dGrid?.commit?.(); dOpen = false; dDrawer(); }; const host = box.querySelector('.ddb');
-  if (dTab === '#outline') { host.innerHTML = '<textarea id="ddOut" class="mono" spellcheck="false" aria-label="Dàn ý của cây"></textarea><div class="hint">Mỗi dòng một nút, lùi hai dấu cách (hoặc phím Tab) cho mỗi cấp. Viết " | " để thêm dòng phụ.</div>'; const ta = $('ddOut'); ta.value = Core.treeText(D); ta.addEventListener('change', () => dEdit((d) => { Core.readTree(d, ta.value); })); ta.addEventListener('keydown', dOutKey); dGrid = { draw() { if (document.activeElement !== ta) ta.value = Core.treeText(D); } }; return; }
-  const k = dTab, cols = [], read = () => { const q = Core.tableOf(D, dModel(), k); cols.splice(0, cols.length, ...q.cols); return q.rows; }; read();
-  dGrid = dataGrid(host, { cols, rows: read, set: (rows) => { dEdit((d) => { Core.setTable(d, dModel(d), k, rows); }); }, pick: (r) => { if (!r || r.k === undefined) return; const t = Core.TYPES[D.diagram_type], s = k === t.nodes ? { kind: 'node', ids: [r.k] } : k === t.edges ? { kind: 'edge', id: r.k } : { kind: 'part', k, i: r.k }; dPick(s, true); } });
+const dTables = () => [...(D.diagram_type === 'tree' ? [{ k: '#outline', label: 'Dàn ý' }] : []), ...Core.tablesOf(D, dModel()).map((q) => ({ ...q, n: (D[q.k] || []).length }))];
+function dTable(host, k) {   // one table of the diagram, and for a tree its outline
+  if (k === '#outline') { host.innerHTML = '<textarea id="ddOut" class="mono" spellcheck="false" aria-label="Dàn ý của cây"></textarea><div class="hint">Mỗi dòng một nút, lùi hai dấu cách (hoặc phím Tab) cho mỗi cấp. Viết " | " để thêm dòng phụ.</div>'; const ta = $('ddOut'); ta.value = Core.treeText(D); ta.addEventListener('change', () => dEdit((d) => { Core.readTree(d, ta.value); })); ta.addEventListener('keydown', dOutKey); return { draw() { if (document.activeElement !== ta) ta.value = Core.treeText(D); } }; }
+  const t = () => Core.TYPES[D.diagram_type], part = (key) => (k === t().nodes ? { kind: 'node', ids: [key] } : k === t().edges ? { kind: 'edge', id: key } : { kind: 'part', k, i: key }), all = () => Core.tableOf(D, dModel(), k);
+  return docGrid(host, { cols: () => all().cols, rows: () => all().rows, put: (d, rows) => Core.setTable(d, dModel(d), k, rows), change: (fn) => dEdit(fn), pick: (key) => dPick(part(key), true),
+    at: () => (!dSel ? -1 : dSel.kind === 'part' ? (dSel.k === k ? dSel.i : -1) : (dSel.kind === 'node' ? t().nodes : t().edges) === k ? (D[k] || []).findIndex((q) => q.id === (dSel.kind === 'edge' ? dSel.id : dSel.ids[0])) : -1) });
 }
 function dOutKey(ev) {   // Tab moves the lines of the selection in or out
   if (ev.key !== 'Tab') return; ev.preventDefault(); const ta = ev.target, v = ta.value, a = v.lastIndexOf('\n', ta.selectionStart - 1) + 1, z = ta.selectionEnd, part = v.slice(a, z), next = part.split('\n').map((l) => (ev.shiftKey ? l.replace(/^( {1,2}|\t)/, '') : '  ' + l)).join('\n'); ta.setRangeText(next, a, z, 'preserve'); if (a !== z) ta.setSelectionRange(part.includes('\n') ? a : ta.selectionStart, a + next.length);
 }
-function dRefill() { if (!dOpen) return; if (!dGrid || dGridOf !== D.diagram_type + '|' + dTab) { dDrawer(); return; } dGrid.draw(); for (const b of $('diaData').querySelectorAll('.ddh [data-k]')) { const s = b.querySelector('small'); if (s && b.dataset.k[0] !== '#') s.textContent = (D[b.dataset.k] || []).length; } }
-function dFollow() {   // a pick on the picture shows its row
-  if (!dOpen || !dSel || !dGrid?.select) return; const t = Core.TYPES[D.diagram_type], k = dSel.kind === 'node' ? t.nodes : dSel.kind === 'edge' ? t.edges : dSel.k; if (k !== dTab) { dTab = k; dDrawer(); } const i = dSel.kind === 'part' ? dSel.i : (D[k] || []).findIndex((q) => q.id === (dSel.kind === 'edge' ? dSel.id : dSel.ids[0])); if (i >= 0) dGrid?.select?.(i);
-}
-
 // ---------- the kind ----------
 KIND.dia = {
   label: 'Sơ đồ archify', color: '#0891b2', nouns: ['đối tượng', 'đường nối', 'mục'], bar: 'barDia', stage: 'diaStage', modes: true,
   info(d) { const m = MODELS[d.diagram_type], t = Core.TYPES[d.diagram_type]; return m ? { label: m.label, color: m.color, about: m.about, nouns: [t.noun, m.edgeNoun || 'đường nối', 'mục'] } : {}; },
   blank: (type = 'tree') => clone(MODELS[type].minimal), data: () => clone(D), hist: () => ({ h: dHist, f: dFut, v: diaFrame.state() }),
   load(d, ph) { D = d; try { Core.normDiagram(D); } catch (e) { dErr = e.message; } dHist = ph?.h || []; dFut = ph?.f || []; dSel = null; dDrag = null; dConn = false; dFrom = null; dNameNext = ''; dErr = ''; dGood = null; dPart = null; dTurn++; diaFrame.clear(); diaFrame.restore(ph?.v); },
-  show() { if (dPart) dShowPart(); else dDraw().then((err) => { if (err) say('archify chưa vẽ được sơ đồ này: ' + err, true); }); dNote(); dPanel(); dButtons(); if (mode === 'view') { $('diaData').hidden = true; } else dDrawer(); },
+  show() { if (dPart) dShowPart(); else dDraw().then((err) => { if (err) say('archify chưa vẽ được sơ đồ này: ' + err, true); }); dNote(); dPanel(); dButtons(); },
   undo: dUndo, redo: dRedo,
   items(d) { const t = Core.TYPES[d.diagram_type]; if (!t) return []; const parts = Core.PARTS[d.diagram_type].flatMap((k) => (d[k] || []).map((q, i) => [2, k + ':' + (q.id || i), JSON.stringify({ ...q, id: 0 })])); return [...(d[t.nodes] || []).map((n) => [0, n.id, JSON.stringify(n)]), ...(t.edges ? d[t.edges] || [] : []).map((e) => [1, e.id || e.from + '>' + e.to, JSON.stringify({ ...e, y: 0 })]), ...parts]; },
   nameOf(d, g, id) { const t = Core.TYPES[d.diagram_type]; if (!t) return id; if (g === 0) return Core.nameIn(d, id); if (g === 1) { const e = (d[t.edges] || []).find((q) => q.id === id || q.from + '>' + q.to === id); return e ? (e.label ? e.label + ': ' : '') + Core.nameIn(d, e.from) + ' → ' + Core.nameIn(d, e.to) : id; } const [k, i] = id.split(':'), q = (d[k] || []).find((x) => x.id === i) || d[k]?.[+i]; return (Core.PART_VI[k] || k) + ' ' + (q?.label || q?.title || ''); },
@@ -379,5 +369,6 @@ KIND.dia = {
   async html(d) { try { return { html: (await diaPart(Core.normDiagram(d))).html, links: Core.linkMap(d) }; } catch (e) { throw new Error(diaExplain(e, d)); } },
   async pages(d, opt) { let part; try { part = await diaPart(Core.normDiagram(d)); } catch (e) { throw new Error(diaExplain(e, d)); } return [{ name: '', ...(await snapshotOf(part, opt?.links ? Core.linkMap(d) : null)), font: FONT }]; },
   links: (d) => Core.linkMap(d), relink: (d, fn) => Core.relinkMap(d, fn), reveal(ids) { revealIn(diaFrame, ids, () => { const on = ids.filter(dNode); if (!on.length) return; dPick({ kind: 'node', ids: on }, true); const b = dBox(on[0]); if (b) diaFrame.show(b); }); }, copy: () => (dCopy() ? dClip : null), paste(c) { dClip = c; dPaste(); }, shapes: async (d) => Core.diagramShapes(Core.normDiagram(d)),
+  change: (fn) => dEdit(fn), check: Core.checkDia, tables: (d, title) => Core.diaTables(d, MODELS[d.diagram_type], title), drawer: { tabs: dTables, open: dTable },
   zoom: { get: () => (mode === 'edit' && diaFrame.svg ? diaFrame.k : 0), set: (k) => diaFrame.zoom(k), fit: () => diaFrame.fit() },
 };

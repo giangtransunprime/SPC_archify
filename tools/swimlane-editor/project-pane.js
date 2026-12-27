@@ -108,7 +108,7 @@ $('tabL').onclick = () => $('docTabs').scrollBy({ left: -240, behavior: 'smooth'
 
 // ----- saving in the app -----
 let saveTimer = 0;
-function autosave(now) { clearTimeout(saveTimer); if (now) return projectSave(); saveTimer = setTimeout(projectSave, 700); return undefined; }
+function autosave(now) { clearTimeout(saveTimer); ddSoon(); if (now) return projectSave(); saveTimer = setTimeout(projectSave, 700); return undefined; }
 const bodyOf = (p) => ({ id: p.id, name: p.name, created: p.created, updated: p.updated, active: p.active, sheets: p.sheets, file: p.file || null, fileMtime: p.fileMtime || 0, fileHash: p.fileHash || '', fileClean: p.fileClean || '', fileSeenHash: p.fileSeenHash || '', pinned: !!p.pinned, source: p.source || null });
 async function projectSave() {   // runs one at a time; a change made while a save is under way is saved right after it
   while (pSaving) await pSaving; if (!P) return;

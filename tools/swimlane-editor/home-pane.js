@@ -87,7 +87,8 @@ async function linkedProject(e) {   // the project this app already keeps for th
   return null;
 }
 async function openNow(list, asTabs) {
-  const made = [], parts = [], bad = [];
+  const lists = list.filter((e) => isTableFile(e.name)), made = [], parts = [], bad = []; list = list.filter((e) => !isTableFile(e.name));
+  if (lists.length) { const e = lists[0]; await openTableFile(e.file || { name: e.name, arrayBuffer: async () => Uint8Array.from(atob(e.b64 || ''), (c) => c.charCodeAt(0)).buffer }); if (lists.length > 1) say('Mỗi lần đọc một bảng: đã mở "' + e.name + '" trước.'); if (!list.length) return; }
   for (const e of list) {
     try {
       const have = await linkedProject(e); if (have) { made.push({ ...have, text: e.text }); continue; }
@@ -108,7 +109,8 @@ async function spcOpenFiles() {   // from Trang chủ a file opens as a project,
   const asTabs = $('start').hidden; if (!nativeFiles()) { $('fLoad').click(); return; }
   try { const list = await fileCall({ op: 'open' }); if (list && list.length) await openEntries(list, asTabs); } catch (e) { say('Không mở được tệp: ' + (e?.message || e), true); }
 }
-$('fLoad').onchange = async (ev) => { const files = [...ev.target.files], asTabs = $('start').hidden; ev.target.value = ''; if (files.length) await openEntries(await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text(), path: null }))), asTabs); };
+const entryOf = async (f) => (isTableFile(f.name) ? { name: f.name, file: f, path: null } : { name: f.name, text: await f.text(), path: null });   // Excel files are not text
+$('fLoad').onchange = async (ev) => { const files = [...ev.target.files], asTabs = $('start').hidden; ev.target.value = ''; if (files.length) await openEntries(await Promise.all(files.map(entryOf)), asTabs); };
 
 // ---------- the file was changed outside the app ----------
 function hideFileBanner() { $('fileBanner').hidden = true; }
@@ -239,14 +241,14 @@ function wireHome(list) {
 $('bStart').onclick = $('pHome').onclick = () => showHome(); $('startClose').onclick = hideStart; $('pSave').onclick = $('bSaveF').onclick = spcSave; $('bLoad').onclick = spcOpenFiles; $('pVer').onclick = () => openVersionBrowser();
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('start').hidden && !ev.defaultPrevented && !dialogs.length && P) { ev.preventDefault(); hideStart(); } });
 document.addEventListener('dragover', (ev) => { if (ev.dataTransfer?.types.includes('Files')) ev.preventDefault(); });   // a file dropped anywhere opens instead of replacing the page
-document.addEventListener('drop', async (ev) => { const files = [...(ev.dataTransfer?.files || [])]; if (!files.length || ev.defaultPrevented) return; ev.preventDefault(); const asTabs = $('start').hidden; await openEntries(await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text(), path: null }))), asTabs); });
+document.addEventListener('drop', async (ev) => { const files = [...(ev.dataTransfer?.files || [])]; if (!files.length || ev.defaultPrevented) return; ev.preventDefault(); const asTabs = $('start').hidden; await openEntries(await Promise.all(files.map(entryOf)), asTabs); });
 if (window.__embed) document.body.classList.add('embed');
 
 // ---------- side panels: show, hide, resize ----------
-const UIK = 'spcflowchart.ui', UIDEF = { side: 310, pal: 206, hs: 216 };
+const UIK = 'spcflowchart.ui', UIDEF = { side: 310, pal: 206, hs: 216, dd: 320 };
 let ui = { ...UIDEF, sideOff: false, palOff: false, hsOff: false }; try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UIK) || '{}') }; } catch (e) { /* the defaults */ }
 function applyUi() {
-  const r = document.documentElement.style, drawn = !!kindOf(tab).drawn; r.setProperty('--side-w', ui.side + 'px'); r.setProperty('--pal-w', ui.pal + 'px'); r.setProperty('--hs-w', ui.hs + 'px');
+  const r = document.documentElement.style, drawn = !!kindOf(tab).drawn; r.setProperty('--side-w', ui.side + 'px'); r.setProperty('--pal-w', ui.pal + 'px'); r.setProperty('--hs-w', ui.hs + 'px'); r.setProperty('--dd-h', ui.dd + 'px');
   for (const k of ['side', 'pal', 'hs']) document.body.classList.toggle(k + '-off', !!ui[k + 'Off']); $('rzSide').hidden = !!ui.sideOff; $('rzPal').hidden = !!ui.palOff || !drawn; $('pPal').hidden = !drawn;
 }
 function saveUi() { try { localStorage.setItem(UIK, JSON.stringify(ui)); } catch (e) { /* only a preference */ } applyUi(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }
@@ -286,6 +288,7 @@ async function toEditable() {
   storeSheet(); const src = P.sheets[P.active], k = kindOf(src.kind); let g; try { g = await k.shapes(clone(src.data)); } catch (e) { say('Chưa chuyển được: ' + explain(e), true); return; } if (!g.shapes.length) { say('Sơ đồ còn trống, chưa có gì để chuyển', true); return; }
   const d = KIND.free.blank(); d.meta.title = src.title + ' · sửa tự do'; Object.assign(d.pages[0], g); addSheet('free', d, d.meta.title); freeFit(); say('Đã chuyển thành ' + g.shapes.length + ' hình sửa được. Tab gốc vẫn còn nguyên.');
 }
+document.querySelectorAll('.bar [data-dd]').forEach((b) => { b.onclick = () => ddShow(); }); document.querySelectorAll('.bar [data-ddk]').forEach((b) => { b.onclick = () => ddShow(b.dataset.ddk); }); document.querySelectorAll('.bar [data-docinfo]').forEach((b) => { b.onclick = openDocInfo; }); document.querySelectorAll('.bar [data-stepin]').forEach((b) => { b.onclick = () => openStepImport(); });
 document.querySelectorAll('[data-tool]').forEach((b) => { b.onclick = b.dataset.tool === 'over' ? drawOver : toEditable; });
 
 // ---------- what the desktop window and the other editor call ----------

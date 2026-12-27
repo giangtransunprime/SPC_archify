@@ -7,6 +7,7 @@
    inlineEdit  a text box laid over the drawing
    popAt       a menu at a point; openDialog, askText and askYes are the only dialogs
    explain     an archify error in Vietnamese */
+const Core = ArchifyBrowser.core, FONT = Core.FONT;   // the modules in core/, also used by the MCP server
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const puid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -28,7 +29,13 @@ const plainText = (t) => String(t ?? '').toLowerCase().normalize('NFD').replace(
    reveal(ids)                 select these objects and bring them into sight
    copy(), paste(clip)         used by the split view
    shapes(data)                promise of {shapes, edges} for a drawing page (kinds that can be taken apart)
-   zoom                        {get(), set(k), fit()} */
+   zoom                        {get(), set(k), fit()}
+   change(fn)                  fn(data) changes the live document, as one step to undo; false from fn cancels
+   check(data, ctx)            what is wrong or missing: [{level: 1 wrong | 2 look at it | 3 hint, text, ids}], see core/checks.mjs
+   showFinding(finding)        optional: go to a finding that is not about objects; true when done, else reveal(finding.ids)
+   tables(data, title)         the sheets of an Excel file: [{name, title, notes, cols, rows}]
+   drawer                      optional: the parts of the table drawer under the drawing, see ddShow in grid-pane.js:
+                               {tabs(): [{k, label, n}], open(host, k): {draw(), commit(), follow()}} */
 const KIND = {};
 const kindOf = (k) => (Object.prototype.hasOwnProperty.call(KIND, k) ? KIND[k] : KIND.unknown);
 const kindInfo = (sh) => { const k = kindOf(sh.kind); return { label: k.label, color: k.color, nouns: k.nouns, ...(k.info ? k.info(sh.data || {}) : {}) }; };
@@ -52,7 +59,7 @@ function setTab(k) {
   commitField(); closeInline(true); closeMenus();
   tab = k; const on = kindOf(k);
   for (const q of Object.values(KIND)) if (q.stage) $(q.stage).hidden = q !== on;
-  say(''); syncMode(); on.show(); syncUndo(); syncZoom(); tabHooks.forEach((f) => f(k));
+  say(''); syncMode(); on.show(); syncUndo(); syncZoom(); tabHooks.forEach((f) => f(k)); ddSync();
 }
 function syncMode() {   // the Sửa / Xem switch and the toolbar group of the open tab; editing tools are out of the way while viewing
   const on = kindOf(tab), view = !!on.modes && mode === 'view';
@@ -60,7 +67,7 @@ function syncMode() {   // the Sửa / Xem switch and the toolbar group of the o
   for (const q of Object.values(KIND)) if (q.bar) $(q.bar).style.display = q === on && !view ? 'contents' : 'none';
   document.body.classList.toggle('viewing', view);
 }
-function setMode(m) { if (mode === m) return; commitField(); closeInline(true); mode = m; syncMode(); if (kindOf(tab).modes) kindOf(tab).show(); syncUndo(); syncZoom(); }
+function setMode(m) { if (mode === m) return; commitField(); closeInline(true); mode = m; syncMode(); if (kindOf(tab).modes) kindOf(tab).show(); syncUndo(); syncZoom(); ddSync(); }
 $('bMode').querySelectorAll('button').forEach((b) => { b.onclick = () => setMode(b.dataset.mode); });
 function syncUndo() { const { h, f } = kindOf(tab).hist(); $('bUndo').disabled = !h.length; $('bRedo').disabled = !f.length; }
 const doUndo = () => { say(''); commitField(); closeInline(true); kindOf(tab).undo(); syncUndo(); };
