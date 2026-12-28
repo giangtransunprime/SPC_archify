@@ -189,7 +189,8 @@ export function svgSnapshot(svg, marks) {
     if (id) { dst[i].setAttribute('data-n', id); if (marks[id]) { dst[i].setAttribute('data-tab-link', JSON.stringify(marks[id])); dst[i].setAttribute('data-lkb', src[i].querySelector(':scope > polygon') ? 'd' : '1'); } }
   }
   const box = (n) => { try { const b = n.getBBox(), m = n.getCTM && n.parentNode.getCTM ? svg.getCTM().inverse().multiply(n.getCTM()) : { e: 0, f: 0 }; return [b.x + m.e, b.y + m.f, b.width, b.height]; } catch (e) { return null; } }, at = (q) => [...svg.querySelectorAll(q)], y1 = (n) => Number(n.getAttribute('y1')), lane = at('rect.sl-lane')[0], rule = at('line.sl-rule').find((n) => n.getAttribute('y1') === n.getAttribute('y2'));   // for printing: what may be cut and what is repeated
-  const geo = { boxes: at('[data-node-id]').map(box).filter(Boolean), rows: at('line.sl-row-rule').map(y1), ...(lane && rule ? { head: [Number(lane.getAttribute('y')) - 1, y1(rule)] } : {}) };
+  const loose = at('[data-swimlane-description],text').filter((n) => !n.closest('[data-node-id]') && !n.parentNode.closest('[data-swimlane-description]'));   // words beside the shapes: descriptions, cells, labels
+  const geo = { boxes: [...at('[data-node-id]'), ...loose].map(box).filter((b) => b && b[2] > 0 && b[3] > 0), rows: at('line.sl-row-rule').map(y1), ...(lane && rule ? { head: [Number(lane.getAttribute('y')) - 1, y1(rule)] } : {}) };
   copy.querySelectorAll('#ed-ov,#ed-ln,style,script,title,desc,foreignObject,[display=none],[style*="display:none"]').forEach((n) => n.remove());
   return { w: Math.round(w), h: Math.round(h), vb: `${x || 0} ${y || 0} ${Math.round(w)} ${Math.round(h)}`, inner: copy.innerHTML, geo };
 }

@@ -8,7 +8,8 @@ export function cutAxis(a, z, first, next, { lines = [], spans = [] } = {}) {
   const out = []; let at = a, len = first;
   while (z - at > len + .5 && out.length < 400) {
     const least = at + len * .35, end = at + len, good = lines.filter((v) => v > least && v <= end + .01); let c = good.length ? Math.max(...good) : end;
-    if (!good.length) for (let n = 0; n < 40; n++) { const hit = spans.filter(([s, e]) => s < c - .01 && e > c + .01 && e - s < len * .6); if (!hit.length) break; c = Math.min(...hit.map((q) => q[0])) - 2; if (c <= least) { c = end; break; } }
+    const line = good.length > 0; for (let n = 0; n < 40; n++) { const hit = spans.filter(([s, e]) => s < c - .01 && e > c + .01 && e - s < (line ? 24 : len * .6));   // at a line only a small label can be in the way: it goes to the next sheet
+      if (!hit.length) break; c = Math.min(...hit.map((q) => q[0])) - 2; if (c <= least) { c = line ? Math.max(...good) : end; break; } }
     out.push([at, c]); at = c; len = next;
   }
   out.push([at, z]); return out;

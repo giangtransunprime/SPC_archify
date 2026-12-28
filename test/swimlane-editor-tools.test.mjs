@@ -64,3 +64,9 @@ test('Mermaid text that cannot be read says why, and other text is left alone', 
   assert.throws(() => mmd('gitGraph\ncommit'), /Chưa đọc được loại/); assert.throws(() => mmd('xin chào'), /Không nhận ra/); assert.throws(() => mmd(''), /Chưa có mã/); assert.throws(() => mmd('flowchart TD'), /không có đối tượng/);
   for (const t of ['timeline của dự án', 'pie ngon', 'Ghi chú thường', '']) assert.equal(Core.isMermaid(t), false); assert.equal(Core.isMermaid('graph LR\nA-->B'), true);
 });
+
+test('a sheet ends beside a column of words, and a small label on the line between two rows moves to the next sheet', () => {
+  assert.deepEqual(Core.cutAxis(0, 1500, 1000, 1000, { spans: [[800, 1040]] }), [[0, 798], [798, 1500]]);
+  assert.deepEqual(Core.cutAxis(0, 1500, 1000, 1000, { lines: [600, 900], spans: [[892, 908], [400, 1100]] }), [[0, 890], [890, 1500]]);
+  assert.deepEqual(Core.cutAxis(0, 1500, 1000, 1000, { lines: [900] }), [[0, 900], [900, 1500]]);
+});

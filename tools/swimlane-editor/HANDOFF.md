@@ -203,6 +203,8 @@ Chức năng:
 Ứng dụng macOS (`main.swift`):
 - Trang chỉ đọc, ghi được tệp người dùng đã chọn trong hộp thoại hoặc mở từ Finder; danh sách giữ ở UserDefaults `allowedFiles`. Tệp liên kết từ bản cũ được hỏi một lần.
 - Thoát mà tệp liên kết chưa có thay đổi mới: hỏi lưu, giữ trong ứng dụng, hoặc ở lại (`spcQuitState`, `spcQuitSave`).
+- Cửa sổ có cờ `fullScreenAuxiliary` để mở được trên app toàn màn hình khác, nhưng cờ đó chặn toàn màn hình của chính nó: `toggleFull` đổi cờ khi vào và trả lại khi ra.
+- Phần web bị macOS đóng thì nạp lại và mở dự án gần nhất (`webViewWebContentProcessDidTerminate`); hai lần trong 20 giây thì báo người dùng.
 - Lệnh Cắt, Sao chép, Dán gửi phím cho trang rồi gửi sự kiện bộ nhớ tạm, như trình duyệt.
 
 MCP: `mcp/draw.mjs` chạy bộ vẽ lấy từ `swimlane-editor.html` nên phải dựng lại tệp đó sau khi sửa mã; `mcp/server.mjs` chứa các công cụ, dùng chung `core/` với trình sửa.
@@ -211,4 +213,4 @@ Lưu ý khi sửa nhiều tab: `storeSheet()` chép trạng thái đang mở đ�
 
 An toàn: giá trị đọc từ tệp không được đưa thẳng vào SVG. Dùng `safeShape`, `color`, `num`, `xesc`, `cleanSvg`, `safeUrl`, `normFree` cho mọi phần vẽ hoặc nhập mới.
 
-Chưa làm: thu gọn nhánh của sơ đồ cây khi xem trang HTML xuất ra; khối `embed` trong PDF và ảnh xuất qua MCP chỉ hiện tên (HTML và ứng dụng hiện đủ hình).
+Chưa làm: thu gọn nhánh của sơ đồ cây khi xem trang HTML xuất ra. Khối `embed` trong PDF và ảnh xuất qua MCP là ảnh PNG cỡ gấp đôi (mỗi khối một lượt Chrome), không phải nét vectơ.

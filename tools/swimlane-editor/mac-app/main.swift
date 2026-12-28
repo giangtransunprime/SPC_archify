@@ -151,7 +151,7 @@ final class FileHandler: NSObject, WKScriptMessageHandlerWithReply {
             if let tiff = image.tiffRepresentation { board.setData(tiff, forType: .tiff) }
             replyHandler(["ok": true], nil)
         case "fullscreen":
-            window()?.toggleFullScreen(nil)
+            (NSApp.delegate as? AppDelegate)?.toggleFull(nil)
             replyHandler("ok", nil)
         case "reveal":
             guard let path = d["path"] as? String else { replyHandler(nil, "bad args"); return }
@@ -168,6 +168,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     var window: NSWindow!
     var web: WKWebView!
     var loaded = false
+    static let anySpace: NSWindow.CollectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+    var recover = false, lastLoss: Date?
     var queuedFiles: [URL] = []
     var printers: [WKWebView] = []
     var printDelegates: [PrintLoader] = []
@@ -250,7 +252,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.minSize = NSSize(width: 360, height: 300)
         window.setFrameAutosaveName("SPCFlowchartMain")
         // open on the Space and screen the user is working on (also over a full-screen app such as the Claude window), never on another Space
-        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        window.collectionBehavior = AppDelegate.anySpace
         if !window.setFrameUsingName("SPCFlowchartMain") { window.center() }
         if let f = frameBesideClaude() { window.setFrame(f, display: false) }
         else if let vf = targetScreen()?.visibleFrame, !vf.contains(NSPoint(x: window.frame.midX, y: window.frame.midY)) {
@@ -330,8 +332,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         if !list.isEmpty { page("await spcOpenEntries(list)", ["list": list]) }
         if list.count < urls.count { js("say('Có tệp không đọc được', true)") }
     }
+    /// The window may open over another app's full screen, and macOS does not let such a window have a full screen of its own: the two are exchanged for as long as it lasts.
+    @objc func toggleFull(_ sender: Any?) {
+        if !window.styleMask.contains(.fullScreen) { window.collectionBehavior = [.fullScreenPrimary] }
+        window.toggleFullScreen(nil)
+    }
+    func windowDidExitFullScreen(_ notification: Notification) { window.collectionBehavior = AppDelegate.anySpace }
+    func windowDidFailToEnterFullScreen(_ window: NSWindow) { window.collectionBehavior = AppDelegate.anySpace }
+
+    /// macOS can close the page behind the window (little memory, an error in WebKit). Without this the window stays white. The work was kept as it was made, so the last project is opened again.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        loaded = false
+        if let last = lastLoss, Date().timeIntervalSince(last) < 20 {
+            let alert = NSAlert()
+            alert.messageText = "Phần hiển thị vừa dừng hai lần liên tiếp"
+            alert.informativeText = "Dự án đã được giữ trong ứng dụng. Hãy thoát rồi mở lại SPC Flowchart."
+            alert.beginSheetModal(for: window)
+            return
+        }
+        lastLoss = Date(); recover = true
+        if let url = Bundle.main.url(forResource: "editor", withExtension: "html") { webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent()) }
+    }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loaded = true
+        if recover {
+            recover = false
+            page("const last = (await recentProjects())[0]; if (last) { await openFromHome(last.id); say('Phần hiển thị vừa được nạp lại. Dự án mở ở lần lưu tự động gần nhất.'); }")
+        }
         if !queuedFiles.isEmpty { openFiles(queuedFiles) }
         queuedFiles = []
     }
@@ -532,7 +559,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             add(m, "Thu nhỏ giao diện", #selector(zoomOut(_:)), "-", target: self)
             add(m, "Cỡ thật", #selector(zoomReset(_:)), "0", target: self)
             m.addItem(.separator())
-            add(m, "Vào chế độ toàn màn hình", #selector(NSWindow.toggleFullScreen(_:)), "f", mods: [.command, .control])
+            add(m, "Vào chế độ toàn màn hình", #selector(toggleFull(_:)), "f", mods: [.command, .control], target: self)
         }
         submenu("Cửa sổ") { m in
             add(m, "Thu nhỏ", #selector(NSWindow.performMiniaturize(_:)), "m")

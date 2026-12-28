@@ -301,7 +301,7 @@ body.viewing .side{opacity:1}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 4.1.0</p>
+    <p class="startver">Phiên bản 4.1.1</p>
   </div>
 </div>
 <div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
@@ -16829,7 +16829,8 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
         return null;
       }
     }, at2 = (q) => [...svg.querySelectorAll(q)], y1 = (n) => Number(n.getAttribute("y1")), lane = at2("rect.sl-lane")[0], rule = at2("line.sl-rule").find((n) => n.getAttribute("y1") === n.getAttribute("y2"));
-    const geo2 = { boxes: at2("[data-node-id]").map(box2).filter(Boolean), rows: at2("line.sl-row-rule").map(y1), ...lane && rule ? { head: [Number(lane.getAttribute("y")) - 1, y1(rule)] } : {} };
+    const loose = at2("[data-swimlane-description],text").filter((n) => !n.closest("[data-node-id]") && !n.parentNode.closest("[data-swimlane-description]"));
+    const geo2 = { boxes: [...at2("[data-node-id]"), ...loose].map(box2).filter((b) => b && b[2] > 0 && b[3] > 0), rows: at2("line.sl-row-rule").map(y1), ...lane && rule ? { head: [Number(lane.getAttribute("y")) - 1, y1(rule)] } : {} };
     copy.querySelectorAll('#ed-ov,#ed-ln,style,script,title,desc,foreignObject,[display=none],[style*="display:none"]').forEach((n) => n.remove());
     return { w: Math.round(w), h: Math.round(h), vb: `${x || 0} ${y || 0} ${Math.round(w)} ${Math.round(h)}`, inner: copy.innerHTML, geo: geo2 };
   }
@@ -23916,12 +23917,13 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     while (z - at2 > len + 0.5 && out.length < 400) {
       const least = at2 + len * 0.35, end = at2 + len, good = lines3.filter((v) => v > least && v <= end + 0.01);
       let c = good.length ? Math.max(...good) : end;
-      if (!good.length) for (let n = 0; n < 40; n++) {
-        const hit = spans.filter(([s, e]) => s < c - 0.01 && e > c + 0.01 && e - s < len * 0.6);
+      const line3 = good.length > 0;
+      for (let n = 0; n < 40; n++) {
+        const hit = spans.filter(([s, e]) => s < c - 0.01 && e > c + 0.01 && e - s < (line3 ? 24 : len * 0.6));
         if (!hit.length) break;
         c = Math.min(...hit.map((q) => q[0])) - 2;
         if (c <= least) {
-          c = end;
+          c = line3 ? Math.max(...good) : end;
           break;
         }
       }

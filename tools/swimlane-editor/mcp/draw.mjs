@@ -32,8 +32,8 @@ const info = (s) => (s.kind === 'dia' ? { label: MODELS[s.data?.diagram_type]?.l
 export const face = (s) => ({ title: s.title, ...info(s), icon: Core.kindIconOf(s.kind, s.data?.diagram_type) });
 const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 /* pool: the tabs a block may show. live: the exported page draws them itself; otherwise a block is a card with a name */
-export function freePages(s, { pool = [], live = false, links = false } = {}) {
-  const doc = Core.normFree(copy(s.data)); return Core.freePages(doc, { links, embed: (q) => { const t = pool.find((x) => same(x.title, q.src)); return t ? { ...face(t), live, ...(live ? {} : { bad: 'Mở tab để xem' }) } : q.src ? { lost: true } : null; } });
+export function freePages(s, { pool = [], live = false, links = false, pics } = {}) {
+  const doc = Core.normFree(copy(s.data)); return Core.freePages(doc, { links, embed: (q) => { const t = pool.find((x) => same(x.title, q.src)); return t ? { ...face(t), live, ...(live ? {} : pics?.get(picKey(t, q)) ? { pic: pics.get(picKey(t, q)) } : { bad: 'Mở tab để xem' }) } : q.src ? { lost: true } : null; } });
 }
 export async function htmlOf(name, sheets, pool, notes) {
   const items = []; for (const s of sheets) try { items.push({ ...face(s), ...(s.kind === 'free' ? { pages: freePages(s, { pool, live: true, links: true }) } : { html: (await drawn(s)).html, links: Core.linkMap(s.data) }) }); } catch (e) { notes.push(`Tab "${s.title}" lỗi: ${reasons(e, s).slice(0, 2).join(' | ')}`); }
@@ -41,8 +41,18 @@ export async function htmlOf(name, sheets, pool, notes) {
 }
 
 // ---------- pictures for paper ----------
-async function pictures(s, pool) {   // [{name, w, h, html}]: a page with nothing but the diagram in it
-  if (s.kind === 'free') return freePages(s, { pool }).map((p) => ({ name: p.name, w: p.w, h: p.h, html: shell('', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${p.vb}" font-family='${p.font}'>${p.inner}</svg>`) }));
+const picKey = (t, q) => t.title.trim().toLowerCase() + '|' + Math.trunc(+q.page || 0);
+async function blockPics(s, pool, trail) {   // the diagrams shown inside a drawing, as pictures; trail: the tabs being drawn, so that two tabs showing each other stop
+  const out = new Map(); if (trail.length > 3) return out;
+  for (const p of Core.normFree(copy(s.data)).pages) for (const q of p.shapes) {
+    if (q.type !== 'embed' || q.view) continue; const t = pool.find((x) => same(x.title, q.src)), k = t && picKey(t, q); if (!t || out.has(k) || trail.includes(t)) continue;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-mcp-'));
+    try { const f = path.join(dir, 'b.png'), { w, h } = await pngOf(t, pool, f, Math.trunc(+q.page || 0), trail); out.set(k, { w, h, inner: `<image width="${w}" height="${h}" preserveAspectRatio="none" href="data:image/png;base64,${fs.readFileSync(f).toString('base64')}"/>` }); } catch { /* the block keeps its name */ } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  }
+  return out;
+}
+async function pictures(s, pool, trail = []) {   // [{name, w, h, html}]: a page with nothing but the diagram in it
+  if (s.kind === 'free') return freePages(s, { pool, pics: await blockPics(s, pool, [...trail, s]) }).map((p) => ({ name: p.name, w: p.w, h: p.h, html: shell('', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${p.vb}" font-family='${p.font}'>${p.inner}</svg>`) }));
   const { html, svg } = await drawn(s), vb = /viewBox="([^"]+)"/.exec(svg)[1].split(/[\s,]+/).map(Number); return [{ name: '', w: vb[2], h: vb[3], html: shell([...html.matchAll(/<style[^>]*>[\s\S]*?<\/style>/g)].map((m) => m[0]).join(''), `<div class="diagram-container">${svg}</div>`, /data-preset="([^"]+)"/.exec(html)?.[1]) }];
 }
 const shell = (styles, body, preset = 'classic') => `<!doctype html><html data-theme="light" data-preset="${preset}"><head><meta charset="utf-8">${styles}<style>html,body{margin:0!important;padding:0!important;height:100%!important;min-height:0!important;background:#fff!important;overflow:hidden!important}.diagram-container{all:unset;display:block;width:100%;height:100%}svg{display:block;width:100%!important;height:100%!important;min-width:0!important;max-width:none!important;max-height:none!important}</style></head><body>${body}</body></html>`;
@@ -62,8 +72,8 @@ export async function pdfOf(sheets, pool, a, file, notes) {
   const body = pics.map((p) => `<section><h1>${Core.xesc(p.title)}</h1><iframe srcdoc="${Core.xesc(p.html)}"></iframe></section>`).join('');
   chrome(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><style>@page{size:${pw}mm ${ph}mm;margin:${m}mm}html,body{margin:0;background:#fff}section{width:${w}mm;height:${h}mm;break-after:page;overflow:hidden}section:last-child{break-after:auto}h1{margin:0;height:8mm;font:600 12pt/7mm -apple-system,"Segoe UI",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}iframe{display:block;border:0;width:${w}mm;height:${+(h - 8).toFixed(1)}mm}</style></head><body>${body}</body></html>`, (o) => ['--no-pdf-header-footer', '--print-to-pdf=' + o], file); return { n: pics.length, pw, ph, m };
 }
-export async function pngOf(s, pool, file, page = 0) {   // twice the size on screen, never more than 8000 points wide
-  const list = await pictures(s, pool), p = list[page] || list[0], k = Math.min(2, 8000 / Math.max(p.w, p.h)), w = Math.max(16, Math.ceil(p.w)), h = Math.max(16, Math.ceil(p.h)); chrome(p.html, (o) => [`--window-size=${w},${h}`, `--force-device-scale-factor=${k}`, '--screenshot=' + o], file); return { w, h };
+export async function pngOf(s, pool, file, page = 0, trail = []) {   // twice the size on screen, never more than 8000 points wide
+  const list = await pictures(s, pool, trail), p = list[page] || list[0], k = Math.min(2, 8000 / Math.max(p.w, p.h)), w = Math.max(16, Math.ceil(p.w)), h = Math.max(16, Math.ceil(p.h)); chrome(p.html, (o) => [`--window-size=${w},${h}`, `--force-device-scale-factor=${k}`, '--screenshot=' + o], file); return { w, h };
 }
 const tablesOf = (s) => (s.kind === 'flow' ? Core.flowTables(s.data) : s.kind === 'erd' ? Core.erdTables(s.data).filter(Boolean) : s.kind === 'free' ? Core.freeTables(Core.normFree(copy(s.data))) : Core.diaTables(s.data, MODELS[s.data.diagram_type], s.title));
 export function xlsxOf(sheets) { const list = sheets.flatMap((s) => tablesOf(s).map((t) => ({ ...t, name: sheets.length > 1 ? s.title + ' - ' + t.name : t.name }))); if (!list.length) throw new Error('Các tab này không có bảng số liệu để xuất'); return { n: list.length, bytes: Core.xlsxBytes(list) }; }

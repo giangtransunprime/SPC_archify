@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { chromePath } from '../tools/swimlane-editor/mcp/draw.mjs';
 
 const server = path.resolve('tools/swimlane-editor/mcp/server.mjs');
 
@@ -206,4 +207,10 @@ test('MCP refuses arguments of the wrong kind before anything is lost, and says 
   assert.match(await no('spc_sheet_patch', { ops: [{ op: 'explode', path: '/steps/0/label', value: 'x' }] }), /add, replace, remove/); await no('spc_sheet_patch', { ops: [{ op: 'replace', path: '/steps/0/label', value: null }] }); await no('spc_sheet_patch', { ops: [{ op: 'add', path: '/steps/-', value: 'x' }] }); await no('spc_sheet_patch', { ops: [{ op: 'remove', path: '/steps' }, { op: 'add', path: '/steps', value: 'x' }] });
   assert.match(await no('spc_edit', { items: 'abc' }), /items phải là danh sách/); assert.match(await no('spc_edit', { items: null }), /items phải là/); assert.match(await no('spc_edit', {}), /items/); assert.match(await no('spc_edit', { items: [], tabb: 1 }), /Không có tham số tabb/); await no('spc_tab', { op: 'rename', tab: 'A', title: 123 }); await no('spc_note', { op: 'bogus' }); assert.match(await no('spc_note', { op: 'add', id: 's1', text: 'x' }), /đặt ở at/);
   await say('spc_from_text', { format: 'sql', title: 'B', text: 'create table don_hang(id int primary key);' }); assert.equal(read().sheets[1].data.entities[0].id, 'don_hang');
+}));
+
+test('a picture of a drawing page shows the diagrams inside its blocks', { skip: !chromePath() && 'needs Chrome' }, () => project(async ({ dir, say }) => {
+  await say('spc_project_create', { name: 'Khối', sheets: [{ kind: 'free', title: 'Vẽ' }, { gallery: 'flow:mua-hang', title: 'Mua' }] }); const size = async () => { const out = path.join(dir, 'x'); await say('spc_export', { format: 'png', tabs: ['Vẽ'], out_dir: out }); const n = fs.readdirSync(out).filter((q) => q.endsWith('.png')).map((q) => fs.statSync(path.join(out, q)).size)[0]; fs.rmSync(out, { recursive: true }); return n; };
+  await say('spc_free_add', { tab: 'Vẽ', shapes: [{ type: 'embed', src: 'Mua', w: 600, h: 420 }] }); const full = await size(); await say('spc_edit', { tab: 'Vẽ', items: [{ id: 'n1', set: { src: 'Vẽ' } }] }); const empty = await size();   // a page showing itself stays a card
+  assert.ok(full > empty * 2, `${full} against ${empty}`);
 }));
