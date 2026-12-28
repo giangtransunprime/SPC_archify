@@ -300,7 +300,7 @@ body.viewing .side{opacity:1}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 3.6.0</p>
+    <p class="startver">Phiên bản 4.0.0</p>
   </div>
 </div>
 <div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
@@ -328,7 +328,7 @@ var ArchifyBrowser = (() => {
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // browser-entry.mjs
+  // tools/swimlane-editor/browser-entry.mjs
   var browser_entry_exports = {};
   __export(browser_entry_exports, {
     buildDiagramPage: () => buildDiagramPage,
@@ -342,7 +342,7 @@ var ArchifyBrowser = (() => {
     textUnits: () => textUnits
   });
 
-  // ../../archify/assets/template.html
+  // archify/assets/template.html
   var template_default = `<!DOCTYPE html>
 <html lang="en" data-theme="dark" data-preset="[VISUAL PRESET]">
 <head>
@@ -15324,7 +15324,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return LOCALES[name];
   };
 
-  // ../../archify/renderers/shared/software-notices.mjs
+  // archify/renderers/shared/software-notices.mjs
   var files = ["NOTICE", "LICENSE", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"];
   var softwareNotices = files.map((name) => `${name}
 ${node_fs_default.readFileSync(new URL(`../../${name}`, "file:///archify/renderers/shared/i18n.mjs"), "utf8").trimEnd()}`).join("\n\n");
@@ -15337,7 +15337,7 @@ ${node_fs_default.readFileSync(new URL(`../../${name}`, "file:///archify/rendere
   var node_url_default = new Proxy({}, { get: (_, key) => key === "constants" ? {} : no });
   var fileURLToPath = (url) => String(url?.href ?? url);
 
-  // ../../archify/renderers/shared/i18n.mjs
+  // archify/renderers/shared/i18n.mjs
   var DEFAULT_LOCALE = "en";
   var ESCAPE_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   function escapeHtml(value) {
@@ -15519,7 +15519,7 @@ ${node_fs_default.readFileSync(new URL(`../../${name}`, "file:///archify/rendere
     return template.replace(/\{\{i18n:([a-zA-Z0-9_.-]+)\}\}/g, (_match, key) => escapeHtml(translateMessage(locale, key)));
   }
 
-  // ../../archify/renderers/shared/utils.mjs
+  // archify/renderers/shared/utils.mjs
   function renderDefinitions(extra = "") {
     return `        <!-- Definitions -->
         <defs>
@@ -15698,7 +15698,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     return units2;
   }
 
-  // core/index.mjs
+  // tools/swimlane-editor/core/index.mjs
   var core_exports = {};
   __export(core_exports, {
     CATALOG: () => CATALOG,
@@ -15983,7 +15983,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     zipBytes: () => zipBytes
   });
 
-  // core/text.mjs
+  // tools/swimlane-editor/core/text.mjs
   var FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif';
   var MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
   var xesc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -16098,7 +16098,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     return d2;
   }
 
-  // core/links.mjs
+  // tools/swimlane-editor/core/links.mjs
   var KIND_ICON = {
     // 16 x 16, drawn with lines; by kind of tab, or by diagram type for the tabs archify draws
     flow: '<rect x="2" y="2.500" width="12" height="11" rx="1.500"/><path d="M6 2.500v11M10 2.500v11"/><path d="M3.300 5.500h1.400M7.300 8h1.400M11.300 10.500h1.400" stroke-width="2.200"/>',
@@ -16203,7 +16203,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     return `<rect width="${r2(w)}" height="${r2(h)}" rx="${r2(r)}" ${box2}/><path d="M${r2(r)} 0H${r2(w - r)}a${r2(r)} ${r2(r)} 0 0 1 ${r2(r)} ${r2(r)}V${EMBED_HEAD}H0V${r2(r)}a${r2(r)} ${r2(r)} 0 0 1 ${r2(r)} ${r2(-r)}Z" fill="${c}" fill-opacity=".09"/>${icon(q, c, 10, 6, 16)}${say(cutText(name, room2, 12.5, true), 32, 18.6, 12.5, ink, bold)}${side2 ? say(side2, w - 32, 18.4, 10.5, "#8e8e93", ' text-anchor="end"') : ""}${open}${body}`;
   }
 
-  // core/peek.mjs
+  // tools/swimlane-editor/core/peek.mjs
   function peekKit(host) {
     const NS2 = "http://www.w3.org/2000/svg", wins = [], esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), lim = (v, a, b) => Math.max(a, Math.min(b, v)), same3 = (a, b) => String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
     const pic = (inner, color2, size2) => `<svg viewBox="0 0 16 16" width="${size2}" height="${size2}" fill="none" stroke="${color2}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="${color2}" aria-hidden="true">${inner}</svg>`;
@@ -16839,7 +16839,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
 .pkm{position:fixed;z-index:620;min-width:210px;max-width:360px;padding:5px;display:flex;flex-direction:column;background:var(--panel,#fff);color:var(--text,#1d1d1f);border:1px solid var(--line,rgba(60,60,67,.2));border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}.pkm button{display:flex;align-items:center;gap:8px;font:inherit;text-align:left;border:0;background:transparent;box-shadow:none;border-radius:7px;padding:6px 9px;color:inherit;cursor:pointer}.pkm button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pkm button:hover,.pkm button:focus{background:var(--accent-soft,rgba(0,122,255,.14));outline:none}.pkm button:disabled{opacity:.5;cursor:default}
 .pkbadge{cursor:pointer}`;
 
-  // core/page.mjs
+  // tools/swimlane-editor/core/page.mjs
   var drawingHtml = (title, pages) => `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${xesc(title)}</title><style>html,body{margin:0;background:#fff}svg.pg{width:100%;max-width:max-content;height:auto;display:block;margin:0 auto}</style></head><body>${pages.map((p) => `<svg class="pg" data-page="${xesc(p.name || "")}" viewBox="${p.vb}" width="${Math.round(p.w)}" xmlns="http://www.w3.org/2000/svg" font-family="${xesc(p.font || "sans-serif")}">${p.inner}</svg>`).join("")}</body></html>`;
   function run(kit, snap, scope) {
     const all = JSON.parse(document.getElementById("spcTabs").textContent), view = document.querySelector(".view"), tabs = [...document.querySelectorAll(".top [data-i]")], back = document.querySelector(".back"), low = (t) => String(t || "").trim().toLowerCase(), find2 = (t) => all.findIndex((d2) => low(d2.title) === low(t)), frames = [], shots = /* @__PURE__ */ new Map();
@@ -16936,7 +16936,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${xesc(name)}</title><style>${BAR_CSS}${PEEK_CSS}</style></head><body${all.length > 1 ? "" : ' class="one"'}><div class="top"><button type="button" class="back" hidden></button><b>${xesc(name)}</b><nav aria-label="C\xE1c s\u01A1 \u0111\u1ED3">${tabs}</nav></div><div class="view"></div><script type="application/json" id="spcTabs">${JSON.stringify(all).replace(/</g, "\\u003c")}<\/script><script>(${run})(${peekKit}, ${svgSnapshot}, ${scopeIds});<\/script></body></html>`;
   }
 
-  // core/shapes.mjs
+  // tools/swimlane-editor/core/shapes.mjs
   var SHAPE_CATS = {
     g: "Chung",
     f: "L\u01B0u \u0111\u1ED3",
@@ -17551,7 +17551,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     return `<svg viewBox="0 0 ${W2} ${H2}" width="${size}" height="${r2(size * H2 / W2)}">${body}</svg>`;
   }
 
-  // core/edges.mjs
+  // tools/swimlane-editor/core/edges.mjs
   var SIDES = { t: [0, -1], r: [1, 0], b: [0, 1], l: [-1, 0] };
   var OPP = { t: "b", b: "t", l: "r", r: "l" };
   var rotAbout = (s, x, y, sign) => {
@@ -17880,7 +17880,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     return `<g${o.attrs || ""}${o.lit === false ? ' opacity=".18"' : ""}>${m}</g>`;
   }
 
-  // core/info.mjs
+  // tools/swimlane-editor/core/info.mjs
   var INFO = [
     ["company", "\u0110\u01A1n v\u1ECB ban h\xE0nh", "text"],
     ["code", "M\xE3 t\xE0i li\u1EC7u", "text", "v\xED d\u1EE5 QT-KT-01"],
@@ -17927,7 +17927,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
   }
   var dayText = (d2) => String(d2.getDate()).padStart(2, "0") + "/" + String(d2.getMonth() + 1).padStart(2, "0") + "/" + d2.getFullYear();
 
-  // core/notes.mjs
+  // tools/swimlane-editor/core/notes.mjs
   var short = (v, n) => String(typeof v === "string" || typeof v === "number" ? v : "").trim().slice(0, n);
   function one(n) {
     const text2 = short(n?.text, 4e3);
@@ -17967,7 +17967,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     return out;
   }
 
-  // core/free.mjs
+  // tools/swimlane-editor/core/free.mjs
   var ID = /^[\w.:-]{1,80}$/;
   var blankFree = (title = "Trang v\u1EBD t\u1EF1 do") => ({ meta: { title }, grid: true, layers: [{ id: "L1", name: "L\u1EDBp 1" }], curLayer: "L1", cur: 0, pages: [{ id: "p1", name: "Trang 1", shapes: [], edges: [] }] });
   var TAGS = new Set("svg g rect circle ellipse line polyline polygon path text tspan textPath defs marker linearGradient radialGradient stop pattern clipPath mask use symbol image".split(" "));
@@ -18274,7 +18274,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     return out;
   }
 
-  // core/smart.mjs
+  // tools/swimlane-editor/core/smart.mjs
   var INK = "#1d1d1f";
   var GREY = "#64748b";
   var PAPER = "#ffffff";
@@ -19137,7 +19137,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     }
   };
 
-  // core/charts.mjs
+  // tools/swimlane-editor/core/charts.mjs
   var T1 = "#191919";
   var T2 = "#5f6368";
   var GRID = "#e8e8e8";
@@ -19937,7 +19937,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     }
   };
 
-  // core/drawio.mjs
+  // tools/swimlane-editor/core/drawio.mjs
   var xa = (v) => String(v ?? "").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\r?\n/g, "&#xa;");
   var label = (t) => xa(xesc(t ?? "").replace(/&#39;/g, "'").replace(/\n/g, "<br>"));
   var b64 = (t) => {
@@ -20345,7 +20345,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return normFree({ meta: { title: String(fileName || "S\u01A1 \u0111\u1ED3 draw.io").replace(/\.(drawio|xml|dio)$/i, "") }, grid: true, layers, cur: 0, pages: pages.map((p, i) => ({ id: "p" + (i + 1), name: p.name, shapes: p.shapes, edges: p.edges })) });
   }
 
-  // core/diagram-core.mjs
+  // tools/swimlane-editor/core/diagram-core.mjs
   var NODE_LOOK = { frontend: ["#0891b2", "#ecfeff"], backend: ["#059669", "#ecfdf5"], database: ["#7c3aed", "#f5f3ff"], cloud: ["#d97706", "#fffbeb"], security: ["#e11d48", "#fff1f2"], messagebus: ["#ea580c", "#fff7ed"], external: ["#64748b", "#f8fafc"], start: ["#0891b2", "#ecfeff"], active: ["#059669", "#ecfdf5"], waiting: ["#d97706", "#fffbeb"], decision: ["#e11d48", "#fff1f2"], success: ["#059669", "#d1fae5"], failure: ["#e11d48", "#ffe4e6"], neutral: ["#64748b", "#f8fafc"], change: ["#2563eb", "#eff6ff"], alert: ["#e11d48", "#fff1f2"], action: ["#d97706", "#fffbeb"], recovery: ["#059669", "#ecfdf5"], class: ["#059669", "#ecfdf5"], abstract: ["#059669", "#ecfdf5"], interface: ["#0891b2", "#ecfeff"], enum: ["#ea580c", "#fff7ed"], record: ["#7c3aed", "#f5f3ff"], ok: ["#059669", "#a7f3d0"], error: ["#e11d48", "#fecdd3"], cancelled: ["#64748b", "#e2e8f0"], incomplete: ["#d97706", "#fde68a"] };
   var EDGE_LOOK = { emphasis: { color: "#059669", sw: 2.2 }, security: { color: "#e11d48", dstyle: "dash" }, dashed: { color: "#7c3aed", dstyle: "dash" }, return: { color: "#64748b", dstyle: "dash" } };
   var look = (t) => {
@@ -20559,7 +20559,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return b.done();
   }
 
-  // core/convert.mjs
+  // tools/swimlane-editor/core/convert.mjs
   var GREY3 = "#9ca3af";
   var K = 1.3;
   var SIDE = ["l", "r", "t", "b"];
@@ -20664,7 +20664,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return b.done();
   }
 
-  // core/diagram-edit.mjs
+  // tools/swimlane-editor/core/diagram-edit.mjs
   var TYPES = {
     architecture: { schema: 1, nodes: "components", edges: "connections", field: "type", kind: "backend", least: 1, noun: "th\xE0nh ph\u1EA7n", output: true },
     workflow: { schema: 2, nodes: "nodes", edges: "edges", field: "type", kind: "backend", least: 1, noun: "b\u01B0\u1EDBc", output: true },
@@ -21434,7 +21434,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return d2;
   }
 
-  // core/diagram-table.mjs
+  // tools/swimlane-editor/core/diagram-table.mjs
   var LENGTH = /* @__PURE__ */ new Set(["end", "duration"]);
   var has2 = (v) => v !== void 0 && v !== null && v !== "";
   var ONE2 = /* @__PURE__ */ new Set(["row", "col", "fromCol", "toCol"]);
@@ -21607,7 +21607,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     }).filter((t) => t.rows.length);
   }
 
-  // core/explain.mjs
+  // tools/swimlane-editor/core/explain.mjs
   var on2 = (d2) => d2.subject || {};
   var ev = (d2) => d2.evidence || {};
   var CODE = {
@@ -21763,7 +21763,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return [...new Set((list2 || []).map(one2).filter(Boolean))].slice(0, 3).join("; ");
   }
 
-  // core/zip.mjs
+  // tools/swimlane-editor/core/zip.mjs
   var table2;
   function crc32(u8) {
     if (!table2) {
@@ -21876,7 +21876,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     } };
   }
 
-  // core/xlsx.mjs
+  // tools/swimlane-editor/core/xlsx.mjs
   var safe = (t) => String(t ?? "").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, "").replace(/\r\n?/g, "\n").slice(0, 32e3);
   var colLetter = (i) => (i > 25 ? colLetter(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + i % 26);
   function sheetName(name, used = /* @__PURE__ */ new Set()) {
@@ -22018,7 +22018,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return out;
   }
 
-  // core/docx.mjs
+  // tools/swimlane-editor/core/docx.mjs
   var safe2 = (t) => String(t ?? "").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, "").replace(/\r\n?/g, "\n");
   var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
   var PAGE2 = { w: 11906, h: 16838, left: 1701, right: 1134, top: 1134, bottom: 1134 };
@@ -22111,7 +22111,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     ], o.when);
   }
 
-  // core/flow-table.mjs
+  // tools/swimlane-editor/core/flow-table.mjs
   var STEP_KINDS = [["step", "B\u01B0\u1EDBc"], ["decision", "Quy\u1EBFt \u0111\u1ECBnh"], ["terminator", "B\u1EAFt \u0111\u1EA7u, k\u1EBFt th\xFAc"], ["subprocess", "Quy tr\xECnh con"]];
   var NUMBERED = /^\s*(\d+(?:\.\d+)*[A-Za-z]?)[.)]\s+/;
   var bareLabel = (t) => String(t ?? "").replace(NUMBERED, "").trim();
@@ -22535,7 +22535,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return out.map((t) => ({ title: t.name === "C\xE1c b\u01B0\u1EDBc" ? title : t.name + " - " + title, ...t }));
   }
 
-  // core/erd-table.mjs
+  // tools/swimlane-editor/core/erd-table.mjs
   var keysIn = (a) => a.key == null ? [] : Array.isArray(a.key) ? a.key : [a.key];
   function putKeys(a, list2) {
     const ks = ["pk", "uk", "fk"].filter((k) => list2.includes(k));
@@ -22725,7 +22725,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return out;
   }
 
-  // core/checks.mjs
+  // tools/swimlane-editor/core/checks.mjs
   var short3 = (t, n = 42) => {
     t = String(t || "").replace(/\s+/g, " ").trim();
     return '"' + (t.length > n ? t.slice(0, n - 1).trim() + "\u2026" : t || "ch\u01B0a \u0111\u1EB7t t\xEAn") + '"';
@@ -22876,7 +22876,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return out.sort((a, b) => a.level - b.level);
   }
 
-  // core/report.mjs
+  // tools/swimlane-editor/core/report.mjs
   var lines2 = (t) => String(t || "").split("\n").map((l) => l.replace(/^\s*[-+•*]\s*/, "").trim()).filter(Boolean);
   var upper = (t) => String(t || "").toUpperCase();
   function titleBlock(title, info, kind) {
@@ -22976,7 +22976,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return docxBytes(blocks, { title: o.title || items[0]?.title, author: o.author || items[0]?.data?.info?.company, footer: o.footer ?? [items[0]?.data?.info?.code, items.length === 1 ? items[0]?.title : o.title].filter(Boolean).join(" - "), when: o.when });
   }
 
-  // core/free-table.mjs
+  // tools/swimlane-editor/core/free-table.mjs
   var asCell = (v) => {
     const t = String(v ?? "").trim();
     return /^[-−(]?\d[\d.,]*\)?$/.test(t) && parseNum(t) !== null ? parseNum(t) : t;
@@ -23006,7 +23006,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return out;
   }
 
-  // core/cells.mjs
+  // tools/swimlane-editor/core/cells.mjs
   function parseCells(text2, sep2 = "	") {
     const rows2 = [[]];
     let cell2 = "", quoted = false;
@@ -23040,7 +23040,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return parseCells(text2, guessSep(text2));
   };
 
-  // core/print.mjs
+  // tools/swimlane-editor/core/print.mjs
   var MM = 25.4 / 96;
   function cutAxis(a, z, first, next, { lines: lines3 = [], spans = [] } = {}) {
     const out = [];
@@ -23102,7 +23102,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return { html, count: sheets.length };
   }
 
-  // core/find.mjs
+  // tools/swimlane-editor/core/find.mjs
   var WHAT = {
     label: "T\xEAn",
     sublabel: "D\xF2ng ph\u1EE5",
@@ -23215,7 +23215,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return n;
   }
 
-  // core/sql.mjs
+  // tools/swimlane-editor/core/sql.mjs
   var unq = (s) => String(s || "").trim().replace(/^[`"[]|[`"\]]$/g, "");
   var lastName = (s) => unq(String(s).trim().split(/\.(?=[^\]"`]*$)/).pop());
   var unstr = (s) => String(s || "").replace(/''/g, "'").replace(/\\'/g, "'");
@@ -23665,7 +23665,7 @@ WHERE c.relkind IN ('r', 'p') AND n.nspname = current_schema()
 ORDER BY c.relname, a.attnum;`
   };
 
-  // core/gallery.mjs
+  // tools/swimlane-editor/core/gallery.mjs
   var gallery_exports = {};
   __export(gallery_exports, {
     GALLERY: () => GALLERY,
@@ -23676,7 +23676,7 @@ ORDER BY c.relname, a.attnum;`
     galleryShape: () => galleryShape
   });
 
-  // core/starters-kit.mjs
+  // tools/swimlane-editor/core/starters-kit.mjs
   var slug2 = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 60) || "so-do";
   var meta = (title, o = {}) => ({ title, ...o.sub ? { subtitle: o.sub } : {}, locale: "vi", output: slug2(title) + ".html", ...o.meta || {}, ...o.legend ? { legend: { entries: Object.fromEntries(Object.entries(o.legend).map(([k, label2]) => [k, { label: label2 }])) } } : {} });
   var doc = (type, title, o, body, version = 1) => ({ schema_version: version, diagram_type: type, meta: meta(title, o), ...body });
@@ -23775,7 +23775,7 @@ ORDER BY c.relname, a.attnum;`
     return d2;
   }
 
-  // core/starters-flow.mjs
+  // tools/swimlane-editor/core/starters-flow.mjs
   var LEGEND2 = { backend: "B\u01B0\u1EDBc th\u1EF1c hi\u1EC7n", security: "Quy\u1EBFt \u0111\u1ECBnh, ki\u1EC3m so\xE1t", database: "Ghi s\u1ED5, l\u01B0u h\u1ED3 s\u01A1", external: "B\xEAn ngo\xE0i th\u1EF1c hi\u1EC7n" };
   var WAYS = { down: { route: "down-first" }, left: { fromSide: "left", toSide: "left" } };
   var TIME = { columns: [["Th\u1EDDi gian", 110], ["Bi\u1EC3u m\u1EABu", 140]], sub: "Th\u1EDDi gian t\xEDnh theo ng\xE0y l\xE0m vi\u1EC7c, s\u1EEDa theo quy \u0111\u1ECBnh n\u1ED9i b\u1ED9 c\u1EE7a \u0111\u01A1n v\u1ECB" };
@@ -23952,7 +23952,7 @@ ORDER BY c.relname, a.attnum;`
     ], { sub: "Ki\u1EC3u d\u1EEF li\u1EC7u ghi theo SQL Server, s\u1EEDa theo h\u1EC7 qu\u1EA3n tr\u1ECB \u0111ang d\xF9ng" })
   };
 
-  // core/starters-dia.mjs
+  // tools/swimlane-editor/core/starters-dia.mjs
   var lay = (d2, layout) => ({ ...d2, layout: { ...d2.layout, ...layout } });
   function roomy(d2) {
     const part = d2.messages.map((m) => d2.segments.findIndex((s) => m.y >= s.from && m.y <= s.to));
@@ -24535,7 +24535,7 @@ Ph\u1EA7n m\u1EC1m k\u1EBF to\xE1n
     ], { sub: "S\u1ED1 li\u1EC7u m\u1EABu c\u1EE7a m\u1ED9t l\u1EA7n ch\u1EA1y, \u0111\u01A1n v\u1ECB t\xEDnh: gi\xE2y" })
   };
 
-  // core/starters-free-a.mjs
+  // tools/swimlane-editor/core/starters-free-a.mjs
   var NAVY = "#1e3a5f";
   var INK2 = "#475569";
   var BLUE = { fill: "#dbeafe", stroke: "#2563eb" };
@@ -25146,7 +25146,7 @@ ${t}`, { w: 172, h: 70, ...TEAL }])
     ])
   };
 
-  // core/starters-free-b.mjs
+  // tools/swimlane-editor/core/starters-free-b.mjs
   var INK3 = "#1d1d1f";
   var GREY5 = "#475569";
   var LINE = "#cbd5e1";
@@ -25892,7 +25892,7 @@ ${t}`, { w: 172, h: 70, ...TEAL }])
     ])
   };
 
-  // core/gallery.mjs
+  // tools/swimlane-editor/core/gallery.mjs
   var GALLERY_FAMS = { qt: "Quy tr\xECnh, l\u01B0u \u0111\u1ED3", kt: "K\u1EBF to\xE1n, thu\u1EBF, ki\u1EC3m so\xE1t", tc: "T\u1ED5 ch\u1EE9c, ph\xE2n c\u1EA5p", kh: "K\u1EBF ho\u1EA1ch, th\u1EDDi gian", cl: "Chi\u1EBFn l\u01B0\u1EE3c, ph\xE2n t\xEDch", bd: "Bi\u1EC3u \u0111\u1ED3 s\u1ED1 li\u1EC7u", ht: "Ph\u1EA7n m\u1EC1m, d\u1EEF li\u1EC7u, h\u1EC7 th\u1ED1ng", kn: "Kh\xE1i ni\u1EC7m, tr\xECnh b\xE0y", kg: "Giao di\u1EC7n, m\u1EB7t b\u1EB1ng, k\u1EF9 thu\u1EADt" };
   var text = (t) => ({ text: t });
   var rows = (t) => ({ rows: t.trim().split("\n").map((l) => l.split("|").map((c) => c.trim())) });
@@ -26177,7 +26177,7 @@ ${t}`, { w: 172, h: 70, ...TEAL }])
   var relative = (from, to) => String(to);
   var node_path_default = { sep, normalize, join, resolve, dirname, basename, extname, isAbsolute, relative };
 
-  // ../../archify/renderers/shared/generated-validators.mjs
+  // archify/renderers/shared/generated-validators.mjs
   var generated_validators_exports = {};
   __export(generated_validators_exports, {
     architecture: () => architecture2,
@@ -26194,7 +26194,7 @@ ${t}`, { w: 172, h: 70, ...TEAL }])
     workflow: () => workflow2
   });
 
-  // ../../archify/renderers/shared/portable-path.mjs
+  // archify/renderers/shared/portable-path.mjs
   var PORTABLE_PATH_PROFILES = /* @__PURE__ */ new Set(["output", "repo", "archive"]);
   var WINDOWS_SAFE_PROFILES = /* @__PURE__ */ new Set(["output", "archive"]);
   var WINDOWS_RESERVED_NAME = /^(?:con|prn|aux|nul|conin\$|conout\$|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/iu;
@@ -26400,7 +26400,7 @@ ${t}`, { w: 172, h: 70, ...TEAL }])
     return value;
   }
 
-  // ../../archify/renderers/shared/generated-validators.mjs
+  // archify/renderers/shared/generated-validators.mjs
   var workflowSchema = validate20;
   var schema31 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://github.com/tt-a1i/archify/schemas/workflow.schema.json", "title": "Archify Workflow Diagram", "type": "object", "additionalProperties": false, "required": ["schema_version", "diagram_type", "meta", "lanes", "nodes", "edges"], "properties": { "schema_version": { "enum": [1, 2] }, "diagram_type": { "const": "workflow" }, "meta": { "type": "object", "additionalProperties": false, "required": ["title", "output"], "properties": { "title": { "type": "string", "minLength": 1 }, "locale": { "$ref": "common.schema.json#/$defs/locale" }, "translations": { "$ref": "common.schema.json#/$defs/translations" }, "subtitle": { "type": "string" }, "output": { "$ref": "common.schema.json#/$defs/portableOutputPath" }, "animation": { "enum": ["trace", "none"] }, "visual_preset": { "enum": ["classic", "signal-flow", "blueprint", "editorial"] }, "quality_profile": { "enum": ["standard", "showcase"] }, "repository": { "$ref": "common.schema.json#/$defs/repository" }, "views": { "$ref": "common.schema.json#/$defs/guidedViews" }, "legend": { "type": "object", "additionalProperties": false, "properties": { "mode": { "$ref": "common.schema.json#/$defs/legendMode" }, "entries": { "type": "object", "additionalProperties": false, "properties": { "frontend": { "$ref": "common.schema.json#/$defs/legendEntry" }, "backend": { "$ref": "common.schema.json#/$defs/legendEntry" }, "database": { "$ref": "common.schema.json#/$defs/legendEntry" }, "cloud": { "$ref": "common.schema.json#/$defs/legendEntry" }, "security": { "$ref": "common.schema.json#/$defs/legendEntry" }, "messagebus": { "$ref": "common.schema.json#/$defs/legendEntry" }, "external": { "$ref": "common.schema.json#/$defs/legendEntry" } } } } }, "viewBox": { "type": "array", "prefixItems": [{ "type": "number", "minimum": 700 }, { "type": "number", "minimum": 240 }], "items": false, "minItems": 2, "maxItems": 2 } } }, "lanes": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string", "minLength": 1 }, "variant": { "enum": ["normal", "exception"] } } } }, "phases": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "fromCol", "toCol"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string", "minLength": 1 }, "fromCol": { "type": "integer", "minimum": 0, "maximum": 5 }, "toCol": { "type": "integer", "minimum": 0, "maximum": 5 }, "variant": { "enum": ["default", "emphasis", "security", "dashed"] } } } }, "groups": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "lane", "fromCol", "toCol"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string", "minLength": 1 }, "lane": { "$ref": "common.schema.json#/$defs/id" }, "fromCol": { "type": "integer", "minimum": 0, "maximum": 5 }, "toCol": { "type": "integer", "minimum": 0, "maximum": 5 }, "variant": { "enum": ["default", "emphasis", "security", "dashed"] } } } }, "mainPath": { "type": "array", "minItems": 2, "items": { "$ref": "common.schema.json#/$defs/id" } }, "semanticChecks": { "type": "object", "additionalProperties": false, "minProperties": 1, "properties": { "allowedRoots": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } }, "allowedTerminals": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } }, "requiredEdges": { "type": "array", "items": { "$ref": "#/$defs/semanticRelation" } }, "requiredPaths": { "type": "array", "items": { "$ref": "#/$defs/semanticRelation" } } } }, "nodes": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "lane", "col", "type", "label"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "lane": { "$ref": "common.schema.json#/$defs/id" }, "col": { "type": "integer", "minimum": 0, "maximum": 5 }, "type": { "$ref": "common.schema.json#/$defs/componentType" }, "label": { "type": "string", "minLength": 1 }, "sublabel": { "type": "string" }, "tag": { "type": "string" }, "icon": { "$ref": "common.schema.json#/$defs/nodeIcon" }, "brand": { "$ref": "common.schema.json#/$defs/brandMark" }, "sources": { "$ref": "common.schema.json#/$defs/sourceReferences" }, "width": { "type": "number", "minimum": 32 }, "height": { "type": "number", "minimum": 32 }, "yOffset": { "type": "number" } } } }, "edges": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "id": { "$ref": "common.schema.json#/$defs/id" }, "from": { "$ref": "common.schema.json#/$defs/id" }, "to": { "$ref": "common.schema.json#/$defs/id" }, "label": { "type": "string" }, "variant": { "$ref": "common.schema.json#/$defs/variant" }, "role": { "enum": ["main", "branch", "async", "return", "error"] }, "fromSide": { "$ref": "#/$defs/side" }, "toSide": { "$ref": "#/$defs/side" }, "route": { "enum": ["auto", "straight", "drop", "outside-right", "return-left", "bottom-channel", "up-channel"] }, "via": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/point" } }, "labelAt": { "$ref": "common.schema.json#/$defs/point" }, "labelDx": { "type": "number" }, "labelDy": { "type": "number" }, "labelSegment": { "type": "integer", "minimum": 0 }, "channelX": { "type": "number" }, "channelY": { "type": "number" }, "bias": { "type": "number", "minimum": 0, "maximum": 1 }, "width": { "type": "number", "minimum": 0.5 } } } }, "cards": { "$ref": "common.schema.json#/$defs/cards" } }, "$defs": { "semanticRelation": { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "from": { "$ref": "common.schema.json#/$defs/id" }, "to": { "$ref": "common.schema.json#/$defs/id" } } }, "side": { "enum": ["left", "right", "top", "bottom"] } } };
   var schema36 = { "type": "object", "additionalProperties": false, "required": ["url", "revision"], "properties": { "url": { "type": "string", "minLength": 1 }, "provider": { "enum": ["github", "gitee", "gitlab"] }, "link_mode": { "enum": ["web", "local-only"] }, "revision": { "type": "string", "pattern": "^[a-fA-F0-9]{40}$" } } };
@@ -59756,7 +59756,7 @@ ${t}`, { w: 172, h: 70, ...TEAL }])
   }
   explainer.evaluated = explainerSchema.evaluated;
 
-  // ../../archify/renderers/shared/diagnostics.mjs
+  // archify/renderers/shared/diagnostics.mjs
   var DIAGNOSTIC_MODE = process.env.ARCHIFY_DIAGNOSTIC_FORMAT === "json";
   var recorded = [];
   var recordedKeys = /* @__PURE__ */ new Set();
@@ -59865,7 +59865,7 @@ ${t}`, { w: 172, h: 70, ...TEAL }])
   }
   var readerSignal = new Int32Array(new SharedArrayBuffer(4));
 
-  // ../../archify/renderers/shared/validator.mjs
+  // archify/renderers/shared/validator.mjs
   function annotatedPath(instancePath, data) {
     if (!instancePath) return { path: "/", identity: null };
     let node = data;
@@ -59945,10 +59945,10 @@ ${formatErrors(validate.errors, data)}`,
   };
   var node_child_process_default = new Proxy({}, { get: (_, key) => key === "constants" ? {} : no4 });
 
-  // ../../archify/renderers/shared/repository-evidence.mjs
+  // archify/renderers/shared/repository-evidence.mjs
   var MAX_SOURCE_BYTES = 16 * 1024 * 1024;
 
-  // ../../archify/renderers/shared/engineering-profiles.mjs
+  // archify/renderers/shared/engineering-profiles.mjs
   var DEPLOYMENT_PROFILE = "deployment-ownership";
   var DEPLOYMENT_BOUNDARY_KINDS = /* @__PURE__ */ new Set(["region", "security-group"]);
   var PRIVATE_STATE_TYPES = /* @__PURE__ */ new Set(["database"]);
@@ -60088,7 +60088,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
     );
   }
 
-  // ../../archify/renderers/shared/atomic-output.mjs
+  // archify/renderers/shared/atomic-output.mjs
   var digestChunkBytes = 64 * 1024;
   var removalCleanupSignal = new Int32Array(new SharedArrayBuffer(4));
   var publicationRecoveryRecordMaxBytes = 16 * 1024;
@@ -60118,7 +60118,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
   };
   var node_net_default = new Proxy({}, { get: (_, key) => key === "constants" ? {} : no8 });
 
-  // ../../archify/renderers/shared/generated-brand-marks.mjs
+  // archify/renderers/shared/generated-brand-marks.mjs
   var BRAND_MARKS = Object.freeze([
     {
       "id": "airtable",
@@ -62121,7 +62121,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
     }
   ]);
 
-  // ../../archify/renderers/shared/brand-marks.mjs
+  // archify/renderers/shared/brand-marks.mjs
   var COLLECTIONS = Object.freeze({
     architecture: "components",
     workflow: "nodes",
@@ -62737,7 +62737,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
           </g>`;
   }
 
-  // ../../archify/renderers/shared/cli.mjs
+  // archify/renderers/shared/cli.mjs
   var RELATIONSHIP_COLLECTIONS = {
     architecture: "connections",
     workflow: "edges",
@@ -62814,7 +62814,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
     return `data-edge-from="${escapeHtml(from)}" data-edge-to="${escapeHtml(to)}"${named}${keyed}${identified}`;
   }
 
-  // ../../archify/renderers/shared/geometry.mjs
+  // archify/renderers/shared/geometry.mjs
   function asArray(value) {
     return Array.isArray(value) ? value : [];
   }
@@ -64341,7 +64341,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
     ].join("\n");
   }
 
-  // ../../archify/renderers/shared/legend.mjs
+  // archify/renderers/shared/legend.mjs
   var DEFAULT_FONT_SIZE = 8;
   var DEFAULT_ITEM_GAP = 22;
   var DEFAULT_LINE_GAP = 22;
@@ -64532,7 +64532,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
     return parts.join("\n");
   }
 
-  // ../../archify/renderers/shared/text-fit.mjs
+  // archify/renderers/shared/text-fit.mjs
   var nodeTextFit = {
     widthFactor: 0.6,
     horizontalPadding: 8
@@ -64593,7 +64593,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
     return result;
   }
 
-  // ../../archify/renderers/swimlane/swimlane-core.mjs
+  // archify/renderers/swimlane/swimlane-core.mjs
   function renderSwimlane(sl) {
     const locale = sl.meta.locale;
     const ADVANCE = nodeTextFit.widthFactor;
@@ -65172,7 +65172,7 @@ ${renderExtraColumns()}` : ""}
     return { svg: renderSvg(), report: buildLayoutReport(), width, height };
   }
 
-  // ../../archify/renderers/erd/grid.mjs
+  // archify/renderers/erd/grid.mjs
   var DEFAULT_ER_GRID = {
     mode: "grid",
     // The top origin leaves room for a domain caption above the first band, and
@@ -65291,7 +65291,7 @@ ${renderExtraColumns()}` : ""}
     }
   }
 
-  // ../../archify/renderers/shared/route-quality.mjs
+  // archify/renderers/shared/route-quality.mjs
   var DEFAULTS = Object.freeze({
     clearance: 2,
     minimumDetourRatio: 2.5,
@@ -65842,7 +65842,7 @@ ${renderExtraColumns()}` : ""}
     return problems;
   }
 
-  // ../../archify/renderers/architecture/routing.mjs
+  // archify/renderers/architecture/routing.mjs
   function createRouter(components, connections = [], {
     frames = [],
     interiorSegmentPx = 16,
@@ -66939,7 +66939,7 @@ ${renderExtraColumns()}` : ""}
     return { ports: automaticPorts, pathFor, connectionSides, inferredSides, connectionEndpointSide, routingMetrics };
   }
 
-  // ../../archify/renderers/shared/spatial-grid.mjs
+  // archify/renderers/shared/spatial-grid.mjs
   var DEFAULT_MAX_CELLS = 4096;
   function createSpatialGrid(cellSize, { maxCells = DEFAULT_MAX_CELLS } = {}) {
     const buckets = /* @__PURE__ */ new Map();
@@ -66999,7 +66999,7 @@ ${renderExtraColumns()}` : ""}
     };
   }
 
-  // ../../archify/renderers/shared/automatic-labels.mjs
+  // archify/renderers/shared/automatic-labels.mjs
   function placeAutomaticLabels({
     labels,
     routes,
@@ -67246,7 +67246,7 @@ ${renderExtraColumns()}` : ""}
     return components.some((component) => rectsOverlap(rect2, component, -2)) ? null : rect2;
   }
 
-  // ../../archify/renderers/shared/layout-report.mjs
+  // archify/renderers/shared/layout-report.mjs
   function componentBox(c) {
     return {
       id: c.id,
@@ -67300,7 +67300,7 @@ ${renderExtraColumns()}` : ""}
     };
   }
 
-  // ../../archify/renderers/erd/render-erd-core.mjs
+  // archify/renderers/erd/render-erd-core.mjs
   function renderErd(er, { layoutOnly = false } = {}) {
     const grid = erGridLayout(er);
     const layout = {
@@ -68767,7 +68767,7 @@ ${renderLegend2()}${renderDetailCards()}
     return { svg: layoutOnly ? "" : renderSvg(), report: buildLayoutReport() };
   }
 
-  // ../../archify/renderers/shared/node-card-style.mjs
+  // archify/renderers/shared/node-card-style.mjs
   var TONES2 = ["frontend", "backend", "database", "cloud", "security", "messagebus", "external"];
   var NODE_CARD_ATTR = 'data-node-ui=""';
   function nodeCardStyle() {
@@ -68796,7 +68796,7 @@ ${TONES2.map((tone2) => `          ${dark} ${node}.c-${tone2} { fill: color-mix(
         </style>`;
   }
 
-  // cli-browser.mjs
+  // tools/swimlane-editor/cli-browser.mjs
   var job = null;
   function beginJob(next) {
     job = next;
@@ -68819,7 +68819,7 @@ ${TONES2.map((tone2) => `          ${dark} ${node}.c-${tone2} { fill: color-mix(
     if (job) job.out = parts;
   }
 
-  // ../../archify/renderers/shared/desktop-readability.mjs
+  // archify/renderers/shared/desktop-readability.mjs
   var DESKTOP_READABILITY_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
   var DESKTOP_READER_MIN_WIDTH = 960;
   var DESKTOP_READER_HORIZONTAL_CHROME = 30;
@@ -68866,7 +68866,7 @@ ${TONES2.map((tone2) => `          ${dark} ${node}.c-${tone2} { fill: color-mix(
     };
   }
 
-  // ../../archify/renderers/architecture/grid.mjs
+  // archify/renderers/architecture/grid.mjs
   var DEFAULT_GRID = {
     mode: "grid",
     origin: [40, 80],
@@ -68925,7 +68925,7 @@ ${TONES2.map((tone2) => `          ${dark} ${node}.c-${tone2} { fill: color-mix(
     }
   }
 
-  // ../../archify/renderers/architecture/render-architecture.mjs
+  // archify/renderers/architecture/render-architecture.mjs
   async function run3(process2, console2) {
     const componentTextFit = {
       sublabelPreferred: 9,
@@ -69928,7 +69928,7 @@ ${renderLegend2()}
     }
   }
 
-  // ../../archify/renderers/workflow/workflow-placement-repair.mjs
+  // archify/renderers/workflow/workflow-placement-repair.mjs
   function proposeWorkflowPlacement(input) {
     if (input.schema_version !== 2 || input.meta?.viewBox || input.groups?.length || input.phases?.length || !input.mainPath?.length || input.nodes.length > 64 || input.edges.some((e) => ["via", "channelX", "channelY", "labelAt"].some((k) => e[k] !== void 0))) {
       return { eligible: false, reason: "Needs unpinned v2, complete mainPath, no authored regions, <=64 nodes." };
@@ -70019,7 +70019,7 @@ ${renderLegend2()}
     return { eligible: true, proposed, changes, components, rails: { left: leftRail, right: rightRail } };
   }
 
-  // ../../archify/renderers/workflow/workflow-migration-geometry.mjs
+  // archify/renderers/workflow/workflow-migration-geometry.mjs
   var TARGET_SCHEMA_VERSION = 2;
   var absoluteGeometryPolicy = /* @__PURE__ */ Symbol("workflow absolute geometry policy");
   function preservesWorkflowAbsoluteGeometry(workflow3) {
@@ -70121,7 +70121,7 @@ ${renderLegend2()}
     return { document: document2, changedCoordinates };
   }
 
-  // ../../archify/renderers/workflow/workflow-compiler.mjs
+  // archify/renderers/workflow/workflow-compiler.mjs
   var LEGACY_COLUMN_CENTERS = Object.freeze([88, 220, 300, 430, 500, 625]);
   var READABLE_CANDIDATE_COST_PRIORITY = Object.freeze([
     "properCrossingCount",
@@ -75149,7 +75149,7 @@ ${sizing.message}` : error.message);
     return addVerifiedPlacementRepair(addVerifiedCrossingRepair(compileWorkflowWithFeedback(options), options), options);
   }
 
-  // ../../archify/renderers/workflow/render-workflow.mjs
+  // archify/renderers/workflow/render-workflow.mjs
   async function run4(process2, console2) {
     const __dirname = node_path_default.dirname(fileURLToPath("file:///archify/renderers/shared/i18n.mjs"));
     const { diagram: workflow3, template, outPath, sourceEvidence } = await loadDiagramWithBrandMarks({
@@ -75190,7 +75190,7 @@ ${sizing.message}` : error.message);
     }
   }
 
-  // ../../archify/renderers/sequence/render-sequence.mjs
+  // archify/renderers/sequence/render-sequence.mjs
   async function run5(process2, console2) {
     const participantTextFit = {
       sublabelPreferred: 7,
@@ -76084,7 +76084,7 @@ ${renderLegend2()}
     });
   }
 
-  // ../../archify/renderers/dataflow/joint-label-routing.mjs
+  // archify/renderers/dataflow/joint-label-routing.mjs
   var segments = (points) => points.slice(1).map((end, index) => ({ start: points[index], end }));
   var related = (a, b) => [a.from, a.to].some((id) => id === b.from || id === b.to);
   var length = (points) => segments(points).reduce((sum, { start, end }) => sum + Math.abs(start[0] - end[0]) + Math.abs(start[1] - end[1]), 0);
@@ -76269,7 +76269,7 @@ ${renderLegend2()}
     return { labels: currentLabels, routes: currentRoutes };
   }
 
-  // ../../archify/renderers/dataflow/label-capacity.mjs
+  // archify/renderers/dataflow/label-capacity.mjs
   var FLOW_LABEL_HEIGHT = 16;
   function flowLabelSize(flow2, lines3 = [flow2.label]) {
     const longestLine = Math.max(...lines3.map(textUnits), textUnits(flow2.classification || ""));
@@ -76342,7 +76342,7 @@ ${renderLegend2()}
     return placed2;
   }
 
-  // ../../archify/renderers/dataflow/dataflow-compiler.mjs
+  // archify/renderers/dataflow/dataflow-compiler.mjs
   var nodeTextFit2 = {
     sublabelPreferred: 7,
     sublabelMinimum: 6,
@@ -77629,7 +77629,7 @@ ${renderLegend2()}
     }
   }
 
-  // ../../archify/renderers/dataflow/render-dataflow.mjs
+  // archify/renderers/dataflow/render-dataflow.mjs
   async function run6(process2, console2) {
     const __dirname = node_path_default.dirname(fileURLToPath("file:///archify/renderers/shared/i18n.mjs"));
     const { diagram: dataflow3, template, outPath, sourceEvidence } = await loadDiagramWithBrandMarks({
@@ -77659,7 +77659,7 @@ ${renderLegend2()}
     });
   }
 
-  // ../../archify/renderers/lifecycle/render-lifecycle.mjs
+  // archify/renderers/lifecycle/render-lifecycle.mjs
   async function run7(process2, console2) {
     const __dirname = node_path_default.dirname(fileURLToPath("file:///archify/renderers/shared/i18n.mjs"));
     const { diagram: lifecycle3, template, outPath, sourceEvidence } = await loadDiagramWithBrandMarks({
@@ -78686,7 +78686,7 @@ ${renderLegend2()}
     });
   }
 
-  // ../../archify/renderers/class/render-class.mjs
+  // archify/renderers/class/render-class.mjs
   async function run8(process2, console2) {
     const __dirname = node_path_default.dirname(fileURLToPath("file:///archify/renderers/shared/i18n.mjs"));
     const layoutJsonMode = process2.argv.includes("--layout-json");
@@ -79570,7 +79570,7 @@ ${renderLegend2()}
     });
   }
 
-  // ../../archify/renderers/tree/render-tree.mjs
+  // archify/renderers/tree/render-tree.mjs
   async function run9(process2, console2) {
     const __dirname = node_path_default.dirname(fileURLToPath("file:///archify/renderers/shared/i18n.mjs"));
     const layoutJsonMode = process2.argv.includes("--layout-json");
@@ -80031,7 +80031,7 @@ ${all.map(renderToggle).filter(Boolean).join("\n")}
     });
   }
 
-  // ../../archify/renderers/timeline/render-timeline.mjs
+  // archify/renderers/timeline/render-timeline.mjs
   async function run10(process2, console2) {
     const __dirname = node_path_default.dirname(fileURLToPath("file:///archify/renderers/shared/i18n.mjs"));
     const layoutJsonMode = process2.argv.includes("--layout-json");
@@ -80594,7 +80594,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     });
   }
 
-  // ../../archify/renderers/waterfall/render-waterfall.mjs
+  // archify/renderers/waterfall/render-waterfall.mjs
   async function run11(process2, console2) {
     const __dirname = node_path_default.dirname(fileURLToPath("file:///archify/renderers/shared/i18n.mjs"));
     const layoutJsonMode = process2.argv.includes("--layout-json");
@@ -80953,7 +80953,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     });
   }
 
-  // ../../archify/schemas/architecture.schema.json
+  // archify/schemas/architecture.schema.json
   var architecture_schema_default = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: "https://github.com/tt-a1i/archify/schemas/architecture.schema.json",
@@ -81107,7 +81107,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     }
   };
 
-  // ../../archify/schemas/workflow.schema.json
+  // archify/schemas/workflow.schema.json
   var workflow_schema_default = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: "https://github.com/tt-a1i/archify/schemas/workflow.schema.json",
@@ -81548,7 +81548,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     }
   };
 
-  // ../../archify/schemas/sequence.schema.json
+  // archify/schemas/sequence.schema.json
   var sequence_schema_default = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: "https://github.com/tt-a1i/archify/schemas/sequence.schema.json",
@@ -81784,7 +81784,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     }
   };
 
-  // ../../archify/schemas/dataflow.schema.json
+  // archify/schemas/dataflow.schema.json
   var dataflow_schema_default = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: "https://github.com/tt-a1i/archify/schemas/dataflow.schema.json",
@@ -82040,7 +82040,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     }
   };
 
-  // ../../archify/schemas/lifecycle.schema.json
+  // archify/schemas/lifecycle.schema.json
   var lifecycle_schema_default = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: "https://github.com/tt-a1i/archify/schemas/lifecycle.schema.json",
@@ -82221,7 +82221,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     }
   };
 
-  // ../../archify/schemas/class.schema.json
+  // archify/schemas/class.schema.json
   var class_schema_default = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: "https://github.com/tt-a1i/archify/schemas/class.schema.json",
@@ -82568,7 +82568,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     }
   };
 
-  // ../../archify/schemas/tree.schema.json
+  // archify/schemas/tree.schema.json
   var tree_schema_default = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: "https://github.com/tt-a1i/archify/schemas/tree.schema.json",
@@ -82711,7 +82711,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     }
   };
 
-  // ../../archify/schemas/timeline.schema.json
+  // archify/schemas/timeline.schema.json
   var timeline_schema_default = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: "https://github.com/tt-a1i/archify/schemas/timeline.schema.json",
@@ -82873,7 +82873,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     }
   };
 
-  // ../../archify/schemas/waterfall.schema.json
+  // archify/schemas/waterfall.schema.json
   var waterfall_schema_default = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: "https://github.com/tt-a1i/archify/schemas/waterfall.schema.json",
@@ -83022,7 +83022,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     }
   };
 
-  // ../../archify/schemas/common.schema.json
+  // archify/schemas/common.schema.json
   var common_schema_default = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: "https://github.com/tt-a1i/archify/schemas/common.schema.json",
@@ -83205,7 +83205,7 @@ ${legendEntries.length ? renderLegend({ entries: legendEntries, locale, layout: 
     }
   };
 
-  // browser-entry.mjs
+  // tools/swimlane-editor/browser-entry.mjs
   var page2 = template_default.replace("</head>", `${softwareNoticesHtml}
 </head>`);
   function buildPage(diagram) {
