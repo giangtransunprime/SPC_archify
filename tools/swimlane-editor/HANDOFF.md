@@ -184,18 +184,29 @@ Không sửa tay file `.html` đã dựng.
 ## 3.6.0 Kéo giãn theo nấc nhỏ
 - `span` thành số lẻ (≥1, độ rộng tính bằng làn) và thêm `offset` (0..1, dịch phải trong làn). Trình sửa: kéo ô vuông hai góc dưới theo nấc 1/8 làn, Shift nhảy cả làn; ô nhập "Độ rộng" và "Dịch sang phải" trong bảng thuộc tính; chặn khi chạm ô có bước khác (`blocker` theo khoảng, `cellRange`). Archify: `laneFirst/laneLast` là các ô làn hộp chạm tới.
 
-## Đang làm dở: mở rộng nhiều loại biểu đồ (cập nhật 27/12/2026)
+## 4.0.0 và 4.1.0 Nhiều loại sơ đồ, sơ đồ lồng nhau
 
-Đã xong và đã đẩy lên `feat/erd-editor` (chưa cài vào `/Applications`, `mac-app/VERSION` vẫn 3.6.0):
-- 9 loại sơ đồ archify thành loại tab (`diagram-pane.js`, `core/diagram-*.mjs`), danh mục 168 mẫu (`core/gallery.mjs`, `core/starters-*.mjs`). Hợp đồng của mỗi loại tab nằm ở đầu `kinds-pane.js`.
-- Sơ đồ lồng nhau: `core/links.mjs`, `core/peek.mjs`, `links-pane.js`. Bấm bước có liên kết thì mở cửa sổ xem nhanh, "Mở tab" để sang hẳn tab đó.
-- Bảng dữ liệu dưới hình, nhập từ Excel, xuất Word và Excel, ma trận trách nhiệm, kiểm tra lỗi, so CSDL với SQL: `grid-pane.js`, `docs-pane.js`, `core/{cells,checks,docx,xlsx,sql,report}.mjs`.
-- Tìm và thay: `core/find.mjs`, `find-pane.js` (tệp này cũng giữ phím tắt chung `globalKeys`). Nhận xét và trình chiếu: `core/notes.mjs`, `review-pane.js`. In nhiều tờ: `core/print.mjs`, `printPage` trong `export-pane.js`. Chép thành ảnh: `copyPicture`.
+Loại tab và mẫu:
+- `kinds-pane.js` giữ danh sách loại tab `KIND`; hợp đồng của mỗi loại (vẽ, hoàn tác, liên kết, xuất, kiểm tra...) ghi ở đầu tệp. Chín loại archify dùng chung `diagram-pane.js` và `core/diagram-*.mjs`, lưu là `kind: "dia"` với `data.diagram_type`.
+- Danh mục mẫu: `core/gallery.mjs`, nội dung ở `core/starters-*.mjs`, dạng viết ngắn ở `core/starters-kit.mjs`.
+- `core/` không dùng DOM, chạy được trong Node; `index.mjs` xuất lại tất cả. Hai tệp xuất trùng tên thì tên đó mất không báo, nên kiểm trước khi thêm.
 
-Còn lại, theo thứ tự:
-1. Test cho `find`, `notes`, `print` trong `test/`. Biên dịch và thử trong app thật hai lệnh mới của `main.swift` (`copyPng`, `fullscreen`), mới chỉ kiểm cú pháp.
-2. "Hình của tôi" trong khay hình, ảnh PNG và SVG mang theo dữ liệu để mở lại sửa, bản rút gọn của sơ đồ CSDL, nhập Mermaid.
-3. `mcp/server.mjs` chưa biết các loại tab mới, liên kết kiểu mới, bảng dữ liệu, kiểm tra, SQL. `page()` còn bỏ liên kết; `test/swimlane-mcp.test.mjs` còn kiểm `spcGoto`.
-4. `main.swift`: lệnh `open` nhận cả xlsx, csv, ảnh (trả base64); chỉ cho `read`, `write`, `stat`, `reveal` trên tệp do hộp thoại của app trả về; hỏi khi thoát mà tệp liên kết chưa lưu.
-5. Thử tự động bằng agent Haiku tới khi sạch, cập nhật SKILL.md, tăng phiên bản, `./build.sh --install`.
+Chức năng:
+- Sơ đồ lồng nhau: `core/links.mjs`, `core/peek.mjs`, `links-pane.js`. Bấm đối tượng có liên kết thì sơ đồ kia hiện trong cửa sổ nhỏ, "Mở tab" để sang hẳn. Khối `embed` hiện sơ đồ của tab khác trên trang vẽ.
+- Bảng dữ liệu, nhập Excel và SQL, xuất Word và Excel, trách nhiệm, kiểm tra lỗi: `grid-pane.js`, `docs-pane.js`, `core/{cells,checks,docx,xlsx,sql,report}.mjs`.
+- Tìm và thay (`core/find.mjs`, `find-pane.js`, tệp này giữ cả phím tắt chung), nhận xét và trình chiếu (`core/notes.mjs`, `review-pane.js`), in nhiều tờ (`core/print.mjs`).
+- Nhập Mermaid: `core/mermaid.mjs`, hộp thoại `openMermaid` trong `docs-pane.js`; dán mã vào trang vẽ hoặc mở tệp `.mmd` cũng được. Loại chưa đọc được (gitGraph, journey, C4...) báo rõ tên.
+- Ảnh PNG, SVG mang theo dữ liệu để mở lại sửa: `core/carry.mjs`, tùy chọn trong hộp Xuất; đọc được cả ảnh của draw.io. Nhận xét không đi theo ảnh.
+- "Hình của tôi" trong khay hình (`canvas-panel.js`, lưu trong ứng dụng ở khóa `myshapes`), bản rút gọn CSDL (`reduceErd`).
+- Cửa sổ hẹp dưới 820 điểm, gồm cả khi mở hai khung: nút ẩn hiện mở khung thuộc tính và khay hình đè lên hình.
 
+Ứng dụng macOS (`main.swift`):
+- Trang chỉ đọc, ghi được tệp người dùng đã chọn trong hộp thoại hoặc mở từ Finder; danh sách giữ ở UserDefaults `allowedFiles`. Tệp liên kết từ bản cũ được hỏi một lần.
+- Thoát mà tệp liên kết chưa có thay đổi mới: hỏi lưu, giữ trong ứng dụng, hoặc ở lại (`spcQuitState`, `spcQuitSave`).
+- Lệnh Cắt, Sao chép, Dán gửi phím cho trang rồi gửi sự kiện bộ nhớ tạm, như trình duyệt.
+
+MCP: `mcp/draw.mjs` chạy bộ vẽ lấy từ `swimlane-editor.html` nên phải dựng lại tệp đó sau khi sửa mã; `mcp/server.mjs` chứa các công cụ, dùng chung `core/` với trình sửa.
+
+An toàn: giá trị đọc từ tệp không được đưa thẳng vào SVG. Dùng `safeShape`, `color`, `num`, `xesc`, `cleanSvg`, `safeUrl`, `normFree` cho mọi phần vẽ hoặc nhập mới.
+
+Chưa làm: thu gọn nhánh của sơ đồ cây khi xem trang HTML xuất ra; khối `embed` trong PDF và ảnh xuất qua MCP chỉ hiện tên (HTML và ứng dụng hiện đủ hình).

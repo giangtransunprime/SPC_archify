@@ -16,6 +16,9 @@ function client(env = {}) {
   return { rpc, call, close: () => p.kill() };
 }
 
+// the diagrams inside an exported page
+const tabsIn = (file) => JSON.parse(/<script type="application\/json" id="spcTabs">([\s\S]*?)<\/script>/.exec(fs.readFileSync(file, 'utf8'))[1]);
+
 test('MCP server creates, edits, validates and exports a project', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-mcp-')), f = path.join(dir, 'p.spcproj.json'), c = client();
   try {
@@ -35,7 +38,7 @@ test('MCP server creates, edits, validates and exports a project', async () => {
     assert.ok(!(await c.call('spc_validate', { path: f })).isError);
     const ex = await c.call('spc_export', { path: f, format: 'html', out_dir: dir });
     assert.ok(!ex.isError);
-    assert.ok(fs.readFileSync(path.join(dir, 'p.html'), 'utf8').includes('<iframe'));
+    assert.deepEqual(tabsIn(path.join(dir, 'p.html')).map((t) => t.title), ['Quy trình', 'CSDL']);
   } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -125,9 +128,7 @@ test('MCP html export keeps tab links clickable in the bundle', async () => {
     await c.call('spc_link', { path: f, links: [{ tab: 0, id, to: 'Hai' }] });
     const ex = await c.call('spc_export', { path: f, format: 'html', out_dir: dir });
     assert.ok(!ex.isError, ex.content[0].text);
-    const html = fs.readFileSync(path.join(dir, 'lk.html'), 'utf8');
-    assert.match(html, /spcGoto/);
-    assert.match(html, new RegExp(`&quot;${id}&quot;:&quot;Hai&quot;|"${id}":"Hai"`));
+    assert.equal(tabsIn(path.join(dir, 'lk.html'))[0].links[id][0].to, 'Hai');
   } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -145,6 +146,56 @@ test('MCP links a database table to another tab, validates, and exports it click
     assert.ok((await c.call('spc_link', { path: f, links: [{ tab: 'CSDL', id: 'Khong_co', to: 'Quy trình' }] })).isError);
     const ex = await c.call('spc_export', { path: f, format: 'html', out_dir: dir });
     assert.ok(!ex.isError, ex.content[0].text);
-    assert.match(fs.readFileSync(path.join(dir, 'lke.html'), 'utf8'), /spcGoto/);
+    assert.equal(tabsIn(path.join(dir, 'lke.html'))[0].links.Dim_A[0].to, 'Quy trình');
   } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+async function project(run) {   // a folder and a client of its own; say() gives the text and stops on an error, no() expects one
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-all-')), f = path.join(dir, 'p.spcproj.json'), c = client();
+  const say = async (name, args) => { const r = await c.call(name, { path: f, ...args }); assert.ok(!r.isError, name + ': ' + r.content[0].text); return r.content[0].text; }, no = async (name, args) => { const before = fs.readFileSync(f, 'utf8'), r = await c.call(name, { path: f, ...args }); assert.ok(r.isError, name + ' should be refused: ' + r.content[0].text); assert.equal(fs.readFileSync(f, 'utf8'), before, 'a refused call leaves the file alone'); return r.content[0].text; };
+  try { await run({ dir, f, c, say, no, read: () => JSON.parse(fs.readFileSync(f, 'utf8')) }); } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('MCP makes every kind of tab, blank and from the gallery, and exports them together', () => project(async ({ dir, say, no, read }) => {
+  const types = ['flow', 'erd', 'free', 'architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'class', 'tree', 'timeline', 'waterfall'];
+  await say('spc_project_create', { name: 'Đủ loại', sheets: types.filter((k) => k !== 'flow' && k !== 'erd').map((kind) => ({ kind, title: 'Tab ' + kind })) });
+  assert.match(await say('spc_gallery', { query: 'phê duyệt đề nghị' }), /flow:duyet-chi/); await say('spc_tab', { op: 'add', gallery: 'flow:duyet-chi', title: 'Duyệt chi' }); await say('spc_tab', { op: 'add', gallery: 'erd:ban-hang', title: 'CSDL' }); await no('spc_tab', { op: 'add', gallery: 'khong:co' });
+  await say('spc_validate', {}); await say('spc_free_add', { tab: 'Tab free', shapes: [{ type: 'embed', src: 'Duyệt chi' }] }); await no('spc_free_add', { tab: 'Tab free', shapes: [{ type: 'embed', src: 'Không có' }] });
+  assert.match(await say('spc_export', { format: 'html', out_dir: dir }), /12 tab/); const tabs = tabsIn(path.join(dir, 'du-loai.html')); assert.equal(tabs.length, 12); assert.match(tabs.find((t) => t.title === 'Tab free').html, /data-live="Duyệt chi"/);
+  await say('spc_export', { format: 'xlsx', out_dir: dir }); await say('spc_export', { format: 'sql', out_dir: dir, dialect: 'postgres' }); assert.match(fs.readFileSync(path.join(dir, 'du-loai.sql'), 'utf8'), /CREATE TABLE/i); assert.equal(fs.readFileSync(path.join(dir, 'du-loai.xlsx')).subarray(0, 2).toString(), 'PK');
+  for (const t of types) await say('spc_guide', { topic: t }); assert.equal(read().sheets.length, 12);
+}));
+
+test('MCP reads Mermaid, a table of steps, SQL and an outline', () => project(async ({ say, no, read }) => {
+  await say('spc_project_create', {}); await say('spc_from_text', { format: 'mermaid', title: 'Trạng thái', text: 'stateDiagram-v2\n[*] --> A\nA --> B: đi' });
+  await say('spc_from_text', { format: 'table', title: 'Mua hàng', text: 'STT\tCông việc\tBộ phận\tBước tiếp theo\n1\tLập đề nghị\tKho\t2\n2\tDuyệt\tGiám đốc\t3\n3\tĐặt hàng\tMua hàng\t' });
+  await say('spc_from_text', { format: 'sql', title: 'DB', text: 'create table khach(id int primary key); create table don(id int primary key, khach_id int references khach(id));' }); await say('spc_from_text', { format: 'outline', title: 'Tổ chức', text: 'Giám đốc\n  Kế toán\n  Kho' });
+  const j = read(), by = (t) => j.sheets.find((s) => s.title === t).data; assert.deepEqual(by('Mua hàng').lanes.map((l) => l.label), ['Kho', 'Giám đốc', 'Mua hàng']); assert.equal(by('DB').relationships.length, 1); assert.equal(by('Tổ chức').nodes.length, 3); assert.equal(by('Trạng thái').pages[0].edges.length, 2);
+  await no('spc_from_text', { format: 'mermaid', text: 'xin chào' }); await no('spc_from_text', { format: 'sql', text: 'xin chào' });
+}));
+
+test('MCP edits and removes single objects, with everything that names them', () => project(async ({ say, no, read }) => {
+  await say('spc_project_create', { sheets: [{ kind: 'flow', title: 'A' }, { kind: 'erd', title: 'B' }, { kind: 'free', title: 'C' }, { kind: 'tree', title: 'D' }] }); const d = (i) => read().sheets[i].data;
+  await say('spc_flow_add_steps', { tab: 'A', chain: true, steps: [{ lane: 'Kế toán thu', label: '1. Một', shape: 'terminator' }, { lane: 'Kế toán thuế', label: '2. Hai' }, { lane: 'Kế toán thu', label: '3. Ba', shape: 'terminator' }] });
+  assert.deepEqual(d(0).lanes.map((l) => l.id), ['ke_toan_thu', 'ke_toan_thue'], 'names that differ by an accent get lanes of their own, the placeholder goes'); await say('spc_edit', { tab: 'A', items: [{ id: 's2', remove: true }, { id: 's1', set: { description: 'Ghi sổ' } }] }); assert.equal(d(0).edges.length, 0); assert.equal(d(0).steps[0].description, 'Ghi sổ');
+  await say('spc_flow_add_steps', { tab: 'A', steps: [{ lane: 'Kế toán thu', label: '4. Bốn' }] }); assert.equal(new Set(d(0).steps.map((s) => s.id)).size, 3); await no('spc_edit', { tab: 'A', items: [{ id: 's1', set: { lane: 'khong-co' } }] }); await no('spc_edit', { tab: 'A', items: [{ id: 's99', remove: true }] });
+  await say('spc_flow_connect', { tab: 'A', edges: [{ from: 's1', to: 's3' }] }); assert.match(await say('spc_flow_connect', { tab: 'A', edges: [{ from: 's1', to: 's3', label: 'Có' }] }), /cập nhật 1/); assert.equal(d(0).edges[0].label, 'Có');
+  await say('spc_erd_add_tables', { tab: 'B', tables: [{ id: 'K', columns: [{ name: 'id', key: 'pk' }] }, { id: 'D', columns: [{ name: 'id', key: 'pk' }, { name: 'k', references: 'K.id' }] }] }); await say('spc_edit', { tab: 'B', items: [{ id: 'K.id', set: { name: 'ma' } }] }); assert.equal(d(1).entities[1].attributes[1].references, 'K.ma');
+  await say('spc_edit', { tab: 'B', items: [{ id: 'K', remove: true }] }); assert.equal(d(1).relationships.length, 0); assert.equal(d(1).entities[0].attributes[1].references, undefined);
+  await say('spc_free_add', { tab: 'C', shapes: [{ key: 'a', type: 'round', text: 'Đầu' }, { key: 'b', type: 'diamond', text: 'Hỏi' }], edges: [{ from: 'a', to: 'b' }] }); const [a, b] = d(2).pages[0].shapes; assert.equal(a.type, 'rounded'); assert.ok(b.y >= a.y + a.h, 'placed along the arrow'); await no('spc_free_add', { tab: 'C', shapes: [{ type: 'banana' }] }); await no('spc_free_add', { tab: 'C', edges: [{ from: 'Đầu', to: 'zz' }] });
+  await say('spc_edit', { tab: 'C', items: [{ id: 'Hỏi', remove: true }] }); assert.equal(d(2).pages[0].edges.length, 0); await say('spc_link', { links: [{ tab: 'C', id: 'Đầu', to: 'A' }] }); assert.equal(d(2).pages[0].shapes[0].link, 'A'); assert.equal(d(2).shapes, undefined);
+  for (const p of ['/steps/abc', '/steps/99', '/meta/tittle']) await no('spc_sheet_patch', { tab: 'A', ops: [{ op: p === '/meta/tittle' ? 'replace' : 'remove', path: p, value: 1 }] }); await say('spc_sheet_patch', { tab: 'A', ops: [{ op: 'replace', path: '/steps/s3/label', value: '3. Xong' }] }); assert.equal(d(0).steps.find((s) => s.id === 's3').label, '3. Xong');
+}));
+
+test('MCP keeps links right when tabs change, finds and replaces, and handles comments', () => project(async ({ say, no, read }) => {
+  await say('spc_project_create', { sheets: [{ gallery: 'flow:mua-hang', title: 'Mua hàng' }, { kind: 'free', title: 'Vẽ' }, { kind: 'tree', title: 'Cây' }] }); const id = read().sheets[0].data.steps[0].id, node = read().sheets[2].data.nodes[0].id;
+  await say('spc_link', { links: [{ tab: 0, id, to: 'Vẽ' }, { tab: 0, id, url: 'https://example.com/a', add: true }, { tab: 2, id: node, to: 'Mua hàng', how: 'tab' }] }); await no('spc_link', { links: [{ tab: 0, id, url: 'javascript:alert(1)' }] });
+  await say('spc_tab', { op: 'rename', tab: 'Vẽ', title: 'Bản vẽ' }); assert.equal(read().sheets[0].data.links[id][0], 'Bản vẽ'); await no('spc_tab', { op: 'rename', tab: 'Cây', title: 'mua hàng' }); assert.match(await say('spc_tab', { op: 'delete', tab: 'Bản vẽ' }), /Còn liên kết trỏ tới tab này ở: Mua hàng/);
+  assert.match(await say('spc_find', { query: 'dat hang' }), /chỗ có/); assert.match(await say('spc_find', { query: 'Kho', replace: 'Kho chính' }), /Đã thay/); await say('spc_note', { op: 'add', tab: 0, at: id, text: 'Xem lại' }); assert.match(await say('spc_note', {}), /Xem lại/); assert.match(await say('spc_project_info', {}), /1 nhận xét chưa xử lý/); await say('spc_note', { op: 'done', tab: 0, id: 'g1' }); assert.ok(read().sheets[0].data.notes[0].done);
+}));
+
+test('MCP calls sent together do not lose each other', () => project(async ({ c, f, say, read }) => {
+  await say('spc_project_create', { sheets: [{ kind: 'flow', title: 'A' }, { kind: 'free', title: 'B' }] });
+  await Promise.all([...Array(5).keys()].map((i) => c.call('spc_flow_add_steps', { path: f, tab: 0, steps: [{ lane: 'X', label: 'Bước ' + i }] })).concat(c.call('spc_free_add', { path: f, tab: 1, shapes: [{ type: 'rect', text: 'h' }] })));
+  assert.equal(read().sheets[0].data.steps.length, 5); assert.equal(read().sheets[1].data.pages[0].shapes.length, 1);
+}));

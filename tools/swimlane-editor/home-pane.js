@@ -254,7 +254,9 @@ function applyUi() {
   for (const k of ['side', 'pal', 'hs']) document.body.classList.toggle(k + '-off', !!ui[k + 'Off']); $('rzSide').hidden = !!ui.sideOff; $('rzPal').hidden = !!ui.palOff || !drawn; $('pPal').hidden = !drawn;
 }
 function saveUi() { try { localStorage.setItem(UIK, JSON.stringify(ui)); } catch (e) { /* only a preference */ } applyUi(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }
-function toggleUi(k) { ui[k + 'Off'] = !ui[k + 'Off']; saveUi(); }
+const narrow = window.matchMedia('(max-width:820px)');   // too narrow for a panel beside the picture: the buttons slide it over the picture instead
+function toggleUi(k) { if (narrow.matches && k !== 'hs') { for (const q of ['side', 'pal']) document.body.classList.toggle('over-' + q, q === k && !document.body.classList.contains('over-' + q)); return; } ui[k + 'Off'] = !ui[k + 'Off']; saveUi(); }
+narrow.addEventListener('change', () => document.body.classList.remove('over-side', 'over-pal'));
 function makeResizer(h, host, key, edge, min, max) {
   h.style[edge] = `calc(var(--${key}-w) - 4px)`;
   h.addEventListener('pointerdown', (ev) => {
@@ -267,7 +269,7 @@ function makeResizer(h, host, key, edge, min, max) {
 }
 document.querySelector('.main').insertAdjacentHTML('beforeend', '<div class="rz" id="rzSide" title="Kéo để đổi cỡ bảng bên phải, nhấp đúp để về mặc định"></div>'); $('freeStage').insertAdjacentHTML('beforeend', '<div class="rz" id="rzPal" title="Kéo để đổi cỡ bảng hình, nhấp đúp để về mặc định"></div>');
 makeResizer($('rzSide'), document.querySelector('.main'), 'side', 'right', 220, 600); makeResizer($('rzPal'), $('freeStage'), 'pal', 'left', 120, 420);
-$('pSideT').innerHTML = ic('sbr'); $('pPal').innerHTML = ic('sbl'); $('pSideT').onclick = () => toggleUi('side'); $('pPal').onclick = () => toggleUi('pal'); tabHooks.push(applyUi); applyUi();
+$('pSideT').innerHTML = ic('sbr'); $('pPal').innerHTML = ic('sbl'); $('pSideT').onclick = () => toggleUi('side'); $('pPal').onclick = () => toggleUi('pal'); tabHooks.push(applyUi, () => document.body.classList.remove('over-pal')); applyUi();
 
 // ---------- drawing on top of a diagram, and taking a diagram apart ----------
 const bdSource = (bd) => P.sheets.find((s) => s.id === bd.srcId) || P.sheets.find((s) => s.kind !== 'free' && sameTitle(s.title, bd.from));   // ids change when a file is opened again, titles do not

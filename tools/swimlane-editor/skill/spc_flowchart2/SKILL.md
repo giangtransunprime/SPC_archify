@@ -1,6 +1,6 @@
 ---
 name: spc_flowchart2
-description: Vẽ lưu đồ làn dọc (swimlane) và sơ đồ bảng CSDL (ERD) bằng repo SPC_archify của SunPrime, kiểm bằng cổng finalize của archify, chỉnh bằng ứng dụng SPC Flowchart. Dùng khi cần lưu đồ quy trình có cột thời gian và biểu mẫu, sơ đồ Dim - Fact có ghi nguồn từng bảng, đường nối tới đúng cột, hoặc trang chung nối lưu đồ với bảng CSDL.
+description: Vẽ và sửa sơ đồ cho SunPrime bằng ứng dụng SPC Flowchart và máy chủ MCP spc-flowchart: lưu đồ quy trình làn dọc, bảng CSDL (ERD, Dim - Fact), kiến trúc, trình tự, luồng dữ liệu, trạng thái, lớp, cây tổ chức, dòng thời gian, tư duy, Gantt, biểu đồ, trang vẽ tự do; nhiều sơ đồ nối nhau trong một dự án. Dùng khi cần vẽ hoặc sửa sơ đồ, chuyển mã Mermaid, bảng Excel hay SQL thành sơ đồ, hoặc xuất HTML, PDF, Word, Excel.
 ---
 
 # SPC Flowchart 2
@@ -40,7 +40,17 @@ Bản mở rộng của `spc-flowchart`, dùng nhánh `feat/erd-editor` của re
 
 ## Làm nhanh bằng MCP (ưu tiên khi có)
 
-Nếu công cụ `spc_*` có sẵn (máy chủ MCP `spc-flowchart`, xem `tools/swimlane-editor/mcp/README.md`), dùng chúng thay vì đọc schema: `spc_guide` (hướng dẫn ngắn) -> `spc_project_create` -> `spc_flow_add_steps` / `spc_flow_connect` / `spc_erd_add_tables` -> `spc_validate` -> `spc_export` -> `spc_open`. Làm việc trên tệp `.spcproj.json` mà ứng dụng mở được. Mọi thao tác ghi đều được archify kiểm trước khi lưu. Có kho mẫu nhóm cấp 1-2-3 dùng chung với app: `spc_library_list` để tìm mẫu, `spc_library_use` để tạo dự án hoặc thêm tab từ mẫu, `spc_library_save` để lưu thành mẫu; ưu tiên dùng mẫu có sẵn trước khi vẽ từ đầu. Cổng finalize đầy đủ vẫn chạy bằng `spc_finalize` hoặc lệnh dưới đây. Bảng CSDL sửa tự do trong trang vẽ tự do (trộn với hình lưu đồ, nối trường với trường, quan hệ tự có màu): `spc_free_erd` để thêm bảng và quan hệ `"Bang.cot"`, `spc_field_note` để ghi ý nghĩa, ai cấp, ví dụ, dùng nối cho từng trường. Nối quy trình này sang quy trình khác trong cùng dự án (bấm một bước thì mở tab kia): `spc_link`.
+Nếu công cụ `spc_*` có sẵn (máy chủ MCP `spc-flowchart`, xem `tools/swimlane-editor/mcp/README.md`), dùng chúng thay vì đọc schema. Làm việc trên tệp `.spcproj.json` mà ứng dụng mở được.
+
+1. Tìm mẫu gần giống trước: `spc_library_list` (kho của người dùng), `spc_gallery` (mẫu có sẵn). Có mẫu thì tạo tab từ mẫu rồi sửa bằng `spc_edit`.
+2. Có sẵn nội dung dạng chữ (Mermaid, bảng Excel, SQL, dàn ý): `spc_from_text`.
+3. Vẽ từ đầu: `spc_project_create` -> `spc_flow_add_steps`, `spc_flow_connect`, `spc_erd_add_tables`, `spc_free_add`; loại khác: `spc_guide topic=<loại>` rồi `spc_sheet_set`.
+4. Quy trình nhắc tới quy trình khác hoặc tới dữ liệu: mỗi sơ đồ một tab, nối bằng `spc_link` (bấm vào bước thì sơ đồ kia hiện ngay trên trang), hoặc đặt khối `embed` của tab đó lên trang vẽ tự do.
+5. `spc_validate`, xem các mục "Sai" và "Cần xem", rồi `spc_export` (html, pdf, docx, xlsx, sql, png) và `spc_open`.
+
+- Bước do nhiều bộ phận cùng làm: `span` (số làn trải ra, tính từ làn của bước sang phải, có thể lẻ như 1.5) và `offset` (dịch phải, 0 đến 1); các ô nó phủ không được có bước khác.
+- Bảng CSDL trên trang vẽ tự do, nối trường với trường: `spc_free_erd`, ghi chú từng trường bằng `spc_field_note`.
+- Người dùng nhận xét trong app: đọc bằng `spc_note`, sửa xong thì `op=done`.
 
 ## Kiểm bắt buộc
 
@@ -55,16 +65,11 @@ Phải qua đủ 4 cổng: validate, deliver, check, browser-check. Không báo 
 
 ## Ứng dụng SPC Flowchart (kéo thả)
 
-- Mở `/Applications/SPC Flowchart.app`. Một dự án gồm nhiều tab (lưu đồ, bảng CSDL, vẽ tự do), đặt tên từng tab, mọi thay đổi tự lưu, có lịch sử phiên bản để khôi phục; xuất PDF hoặc HTML chọn tab, khổ giấy, lề. Xuất cũ: xuất JSON, JSON lưới, HTML archify, trang chung, in PDF.
-- Màn hình khởi động: tạo trang vẽ tự do, lưu đồ làn dọc, sơ đồ bảng CSDL, mở tệp, tiếp tục bản đang làm (tự lưu). Tab Vẽ tự do có 45 hình và các loại đường nối như draw.io, xoay, nhóm, nhiều trang, chèn ảnh, chữ đậm nghiêng, mở và xuất `.drawio`, xuất JSON, SVG, PNG, PDF (không phải sơ đồ archify, không qua `finalize`).
+- Mở `/Applications/SPC Flowchart.app`. Một dự án gồm nhiều tab thuộc 12 loại, tự lưu, có lịch sử phiên bản. Tạo tab từ danh mục mẫu, từ mã Mermaid, từ bảng Excel hoặc SQL; mở được `.drawio`, `.mmd`, Excel và ảnh PNG, SVG có kèm dữ liệu.
+- Có tìm và thay cả dự án, nhận xét, trình chiếu, in nhiều tờ, chép thành ảnh, "Hình của tôi", xuất PDF, HTML, Word, Excel, SQL, PNG, SVG, `.drawio`. Trang vẽ tự do không qua `finalize`.
 - Dựng lại sau khi sửa editor: `node tools/swimlane-editor/build.mjs`, rồi `tools/swimlane-editor/mac-app/build.sh --install`. Không sửa tay file `swimlane-editor.html`.
-- Kiểm editor: `node --test test/swimlane-editor.test.mjs`.
+- Kiểm editor và MCP: `node --test test/swimlane-editor*.test.mjs test/swimlane-mcp.test.mjs`.
 
 ## Văn phong
 
 Chữ tiếng Việt trong sơ đồ, giao diện và tài liệu dùng văn phong hành chính chính xác, không giọng AI, không dùng dấu gạch ngang dài. Mỗi công ty hoặc dự án xử lý riêng, không trộn dữ liệu giữa các thư mục con.
-
-Bước do nhiều bộ phận cùng làm: đặt `span` (số làn trải ra, tính từ làn của bước sang phải) khi thêm bước bằng `spc_flow_add_steps`; các ô nó phủ không được có bước khác.
-
-Bảng CSDL cũng nối được sang tab khác bằng spc_link (id = id bảng).
-Độ rộng bước có thể lẻ (`span` 1.5) và dịch phải bằng `offset` (0..1).

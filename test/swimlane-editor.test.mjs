@@ -129,7 +129,7 @@ test('desktop app shell, its build script and the spc_flowchart2 skill are in pl
   assert.match(app('Info.plist'), /<key>CFBundleName<\/key><string>SPC Flowchart<\/string>/);
   assert.match(app('Info.plist'), /local\.sunprime\.spcflowchart/);
   assert.match(app('main.swift'), /spcPrint/);
-  assert.match(app('main.swift'), /spcOpenJson/);
+  assert.match(app('main.swift'), /spcOpenEntries/);
   assert.match(app('build.sh'), /arm64-apple-macos/);
   // the editor exposes the hooks the shell calls
   for (const hook of ['spcOpenJson', 'spcSave', 'spcSaveAs', 'spcOpenFiles']) assert.match(built, new RegExp(`Object\\.assign\\(window, \\{[^}]*\\b${hook}\\b`), hook);
@@ -154,7 +154,7 @@ test('free canvas groups, turns and pages its shapes, takes pictures and reads d
   assert.match(source, /id="bFImg"/);
   assert.match(source, /accept="[^"]*\.drawio/);
   const swift = fs.readFileSync(new URL('mac-app/main.swift', dir), 'utf8');
-  assert.match(swift, /filenameExtension: "drawio"/);
+  assert.match(swift, /static let readable: \[UTType\] = .*"drawio"/);
   const plist = fs.readFileSync(new URL('mac-app/Info.plist', dir), 'utf8');
   assert.match(plist, /<string>drawio<\/string>/);
 });
