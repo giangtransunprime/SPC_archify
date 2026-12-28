@@ -15,7 +15,6 @@ công cụ dòng lệnh Swift (`xcode-select --install`) và Python có Pillow (
 ```bash
 git clone --filter=blob:none https://github.com/giangtransunprime/SPC_archify
 cd SPC_archify
-git switch feat/erd-editor        # bỏ qua dòng này nếu nhánh đã gộp vào main
 npm ci && npm --prefix archify ci && npm i --no-save esbuild
 node tools/swimlane-editor/build.mjs
 open tools/swimlane-editor/swimlane-editor.html
