@@ -432,7 +432,7 @@ function renumber() {   // only the "1. " the editor writes is replaced; a numbe
 
 // ---------- link between a step and the tables it uses ----------
 // The ids live in the step (steps[].tables) and name tables of the ERD tabs of the same project.
-const liveData = (sh) => (P && P.sheets[P.active] === sh ? kindOf(sh.kind).data() : sh.data);
+const liveData = (sh) => (P && P.sheets[P.active] === sh && badTab !== sh ? kindOf(sh.kind).data() : sh.data);
 function tableList() {   // [{id, label, tabs:[title], i}] from every ERD tab; an id used in two tabs is listed once
   const outList = []; if (!P) return outList;
   P.sheets.forEach((sh, i) => { if (sh.kind !== 'erd') return; for (const t of liveData(sh).entities || []) { const o = outList.find((q) => q.id === t.id); if (o) o.tabs.push(sh.title); else outList.push({ id: t.id, label: t.label || t.id, tabs: [sh.title], i }); } });

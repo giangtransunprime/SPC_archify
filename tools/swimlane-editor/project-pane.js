@@ -32,9 +32,12 @@ const makeProject = (name, sheets, more) => ({ id: puid('p'), name: name || 'D�
 function freeTitle(t) { const used = new Set(P ? P.sheets.map((s) => s.title.trim().toLowerCase()) : []); if (!used.has(t.trim().toLowerCase())) return t; let n = 2; while (used.has((t + ' ' + n).toLowerCase())) n++; return t + ' ' + n; }   // links go by tab title, so two tabs do not share one
 
 function storeSheet() {   // put the live state of the open tab back into the project
-  if (!P) return; const sh = P.sheets[P.active]; if (!sh) return; const k = kindOf(sh.kind); sh.data = k.data(); PH[sh.id] = k.hist();
+  if (!P) return; const sh = P.sheets[P.active]; if (!sh || badTab === sh) return; const k = kindOf(sh.kind); sh.data = k.data(); PH[sh.id] = k.hist();
 }
-function loadSheet(sh) { kindOf(sh.kind).load(clone(sh.data), PH[sh.id]); setTab(sh.kind); }
+let badTab = null, badWhy = '';   // the open tab when its data cannot be read: shown as such, and never written over
+function loadSheet(sh) {
+  badTab = null; try { kindOf(sh.kind).load(clone(sh.data), PH[sh.id]); setTab(sh.kind); } catch (e) { badTab = sh; badWhy = String(e?.message || e); setTab('bad'); }
+}
 const pSnapshot = () => JSON.stringify({ name: P.name, active: P.active, sheets: P.sheets.map((s) => ({ id: s.id, title: s.title, kind: s.kind, data: s.data })) });
 
 // ----- sheets -----
@@ -51,7 +54,7 @@ function addBehind(kind, data, title) {   // a new tab while the open one stays 
 }
 function addSheets(list) {   // several tabs that may lead to each other: where one has to take another name, the links between them follow
   commitField(); closeInline(true); storeSheet(); const made = list.map((s) => { const sh = makeSheet(s.kind, clone(s.data), s.title), was = sh.title; sh.title = freeTitle(was); P.sheets.push(sh); return [was, sh]; });
-  for (const [, sh] of made) { const k = kindOf(sh.kind); if (k.relink) k.relink(sh.data, (t) => made.find(([was]) => sameTitle(was, t))?.[1].title ?? t); } P.active = P.sheets.length - 1; loadSheet(P.sheets[P.active]); drawDocTabs(); autosave(true);
+  for (const [, sh] of made) { const k = kindOf(sh.kind); if (k.relink) try { k.relink(sh.data, (t) => made.find(([was]) => sameTitle(was, t))?.[1].title ?? t); } catch (e) { /* its own tab says what is wrong */ } } P.active = P.sheets.length - 1; loadSheet(P.sheets[P.active]); drawDocTabs(); autosave(true);
 }
 function closeSheet(i) {
   if (P.sheets.length < 2) { say('Dự án phải còn ít nhất một tab', true); return; }
@@ -69,7 +72,7 @@ const sameTitle = (a, b) => String(a || '').trim().toLowerCase() === String(b ||
 function retitleLinks(oldT, newT) {   // after a tab is renamed, links that pointed at it follow, in the undo history too
   const fn = (t) => (sameTitle(t, oldT) ? newT : t), past = (list) => (list || []).map((x) => { try { const d = JSON.parse(x); return d && typeof d === 'object' ? (kindRelink(d, fn), JSON.stringify(d)) : x; } catch (e) { return x; } });
   let kindRelink = null; storeSheet();
-  for (const sh of P.sheets) { const k = kindOf(sh.kind); if (!k.relink) continue; k.relink(sh.data, fn); kindRelink = k.relink; const h = PH[sh.id]; if (h) { h.h = past(h.h); h.f = past(h.f); } }
+  for (const sh of P.sheets) { const k = kindOf(sh.kind); if (!k.relink) continue; try { k.relink(sh.data, fn); } catch (e) { continue; /* its own tab says what is wrong */ } kindRelink = k.relink; const h = PH[sh.id]; if (h) { h.h = past(h.h); h.f = past(h.f); } }
   loadSheet(P.sheets[P.active]);
 }
 function setTitle(i, v) {
@@ -116,7 +119,7 @@ async function projectSave() {   // runs one at a time; a change made while a sa
   pSaving = (async () => {
     p.updated = Date.now(); p.persisted = true; const body = JSON.parse(JSON.stringify(bodyOf(p)));
     const ok = await kv.set('p:' + p.id, body); await kv.set('i:' + p.id, indexOf(body));
-    if (ok) pSaved = snap; else say('Chưa lưu được vào bộ nhớ của ứng dụng (có thể đã đầy). Hãy lưu dự án ra tệp.', true);
+    if (ok) { pSaved = snap; backupSoon(body); } else say('Chưa lưu được vào bộ nhớ của ứng dụng (có thể đã đầy). Hãy lưu dự án ra tệp.', true);
     if (p === P) { emStale(); peek.refresh(); } if (p === P && snap !== lastVerSnap && Date.now() - lastVerAt > AUTO_EVERY_MS) await createVersion('Tự động', true);
   })();
   try { await pSaving; } finally { pSaving = null; }
@@ -162,7 +165,7 @@ async function openProject(id) {
   const body = await kv.get('p:' + id); if (!body) { say('Không mở được dự án này', true); return false; }
   await leaveProject(); body.persisted = true; startProject(body, false); return true;
 }
-async function deleteProject(id) { for (const k of await kv.keys('vi:' + id + ':')) { await kv.del('v:' + k.slice(3)); await kv.del(k); } await kv.del('p:' + id); await kv.del('i:' + id); }
+async function deleteProject(id) { for (const k of await kv.keys('vi:' + id + ':')) { await kv.del('v:' + k.slice(3)); await kv.del(k); } await kv.del('p:' + id); await kv.del('i:' + id); await kv.del('bk:' + id); }
 
 // ----- reading files -----
 function importProject(j, fileName) {   // a tab of a kind this version does not know is kept as it is
@@ -203,5 +206,5 @@ const openDemo = () => beginProject(makeProject('Ví dụ', demoSheets()), false
 async function projectBoot() {
   const own = JSON.parse($('seedProject').textContent); if (own) { startProject(importProject(own, ''), true); return; }
   startProject(makeProject('Dự án mẫu', demoSheets()), true);
-  if (!window.__noStart) showHome();
+  if (!window.__noStart) showHome(); setTimeout(backupSweep, 1500);
 }

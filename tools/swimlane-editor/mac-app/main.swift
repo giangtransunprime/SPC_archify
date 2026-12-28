@@ -31,6 +31,55 @@ final class LibraryHandler: NSObject, WKScriptMessageHandlerWithReply {
     }
 }
 
+/// Copies of the projects outside the web view: <root>/<project id>/<yyyy-MM-dd_HH>.spcproj.json, one file an hour at most.
+/// Kept per project: the 24 newest, and the last one of each of the 30 newest days.
+enum BackupStore {
+    struct Refused: LocalizedError { var errorDescription: String? { "tên bản sao lưu không hợp lệ" } }
+    private static let queue = DispatchQueue(label: "spc.backup")
+    static var root: URL {
+        if let p = ProcessInfo.processInfo.environment["SPC_FLOWCHART_BACKUP"], !p.isEmpty { return URL(fileURLWithPath: p) }
+        return LibraryHandler.fileURL.deletingLastPathComponent().appendingPathComponent("Sao lưu")
+    }
+    static func run(_ work: @escaping () throws -> Any, _ reply: @escaping (Any?, String?) -> Void) {
+        queue.async {
+            do { let r = try work(); DispatchQueue.main.async { reply(r, nil) } }
+            catch { let m = error.localizedDescription; DispatchQueue.main.async { reply(nil, m) } }
+        }
+    }
+    private static func folder(_ id: String) throws -> URL {
+        guard id.range(of: "^[A-Za-z0-9_-]{1,80}$", options: .regularExpression) != nil else { throw Refused() }
+        return root.appendingPathComponent(id)
+    }
+    private static func files(_ dir: URL) -> [String] {   // newest first
+        ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.range(of: "^\\d{4}-\\d{2}-\\d{2}_\\d{2}\\.spcproj\\.json$", options: .regularExpression) != nil }.sorted(by: >)
+    }
+    static func write(_ id: String, _ text: String) throws {
+        let dir = try folder(id), stamp = DateFormatter()
+        stamp.locale = Locale(identifier: "en_US_POSIX"); stamp.dateFormat = "yyyy-MM-dd_HH"
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try text.write(to: dir.appendingPathComponent(stamp.string(from: Date()) + ".spcproj.json"), atomically: true, encoding: .utf8)
+        let all = files(dir); var days: [String] = [], keep = Set(all.prefix(24))
+        for f in all where !days.contains(String(f.prefix(10))) { days.append(String(f.prefix(10))); if days.count <= 30 { keep.insert(f) } }
+        for f in all where !keep.contains(f) { try? FileManager.default.removeItem(at: dir.appendingPathComponent(f)) }
+    }
+    static func list(_ names: Bool) -> [[String: Any]] {
+        let ids = ((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []).filter { (try? folder($0)) != nil }
+        let all: [[String: Any]] = ids.compactMap { id in
+            let dir = root.appendingPathComponent(id), list = files(dir)
+            guard let first = list.first else { return nil }
+            var e: [String: Any] = ["id": id, "files": list.map { f -> [String: Any] in ["name": f, "mtime": ((try? FileManager.default.attributesOfItem(atPath: dir.appendingPathComponent(f).path)[.modificationDate]) as? Date)?.timeIntervalSince1970 ?? 0] }]
+            if names, let data = try? Data(contentsOf: dir.appendingPathComponent(first)), let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { e["name"] = j["name"] as? String ?? "" }
+            return e
+        }
+        let at = { (e: [String: Any]) in ((e["files"] as? [[String: Any]])?.first?["mtime"] as? Double) ?? 0 }
+        return all.sorted { at($0) > at($1) }
+    }
+    static func read(_ id: String, _ file: String) throws -> String {
+        let dir = try folder(id); guard files(dir).contains(file) else { throw Refused() }
+        return try String(contentsOf: dir.appendingPathComponent(file), encoding: .utf8)
+    }
+}
+
 // Open, save and watch real files for the editor: the page asks, this answers (WKScriptMessageHandlerWithReply).
 final class FileHandler: NSObject, WKScriptMessageHandlerWithReply {
     var window: () -> NSWindow? = { nil }
@@ -150,6 +199,19 @@ final class FileHandler: NSObject, WKScriptMessageHandlerWithReply {
             board.setData(data, forType: .png)
             if let tiff = image.tiffRepresentation { board.setData(tiff, forType: .tiff) }
             replyHandler(["ok": true], nil)
+        case "backup":   // copies of the projects, see BackupStore; the page names a project, never a path
+            guard let id = d["id"] as? String, let text = d["text"] as? String else { replyHandler(nil, "bad args"); return }
+            BackupStore.run({ try BackupStore.write(id, text); return "ok" }, replyHandler)
+        case "backups":
+            let names = d["names"] as? Bool ?? false
+            BackupStore.run({ BackupStore.list(names) }, replyHandler)
+        case "backupRead":
+            guard let id = d["id"] as? String, let file = d["file"] as? String else { replyHandler(nil, "bad args"); return }
+            BackupStore.run({ try BackupStore.read(id, file) }, replyHandler)
+        case "backupReveal":
+            try? FileManager.default.createDirectory(at: BackupStore.root, withIntermediateDirectories: true)
+            NSWorkspace.shared.open(BackupStore.root)
+            replyHandler("ok", nil)
         case "fullscreen":
             (NSApp.delegate as? AppDelegate)?.toggleFull(nil)
             replyHandler("ok", nil)

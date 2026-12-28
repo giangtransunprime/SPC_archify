@@ -143,7 +143,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .dgw td.ro{color:var(--muted);background:var(--fill)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.side .ck{display:flex;align-items:center;gap:7px;margin:8px 0 0;color:var(--text);font-size:12.5px}.side .ck input{flex:none;margin:0}.side .row.tight .ck{flex:1;margin:0}
 .plist{display:flex;flex-wrap:wrap;gap:6px}.plist button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:28px;padding:0 11px;font-size:12.5px}.plist .add{color:var(--accent);background:transparent;border-color:transparent;box-shadow:none}.pickl{max-height:170px;overflow:auto;padding:2px 9px 8px;border-radius:8px;background:var(--fill)}
-.unk{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;color:#6e6e73;padding:24px}.unk b{color:#1d1d1f;font-size:15px}
+.unk{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;color:#6e6e73;padding:24px}.unk b{color:#1d1d1f;font-size:15px}.unk .row{justify-content:center;margin-top:8px}.unk small{color:#8e8e93}
+.bkl{max-height:min(420px,52vh);overflow:auto}.bkr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 2px;border-top:1px solid var(--line)}.bkr:first-child{border-top:0}.bkr>div{min-width:0}.bkr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkr small{color:var(--muted)}.bkr select{width:auto;max-width:190px}
 .zpill{position:absolute;right:12px;bottom:12px;z-index:8;display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--shadow)}
 .zpill button{border:0;background:transparent;box-shadow:none;border-radius:8px;padding:2px 9px;height:26px;font-size:12px;color:var(--text)}.zpill button:hover{background:var(--accent-soft)}#zPct{min-width:50px;font-variant-numeric:tabular-nums}
 .grp{display:inline-flex;gap:2px}
@@ -338,6 +339,7 @@ function save(name, text, type) { const a = document.createElement('a'); a.href 
 /*__LIBRARY_PANE__*/
 /*__GALLERY_PANE__*/
 /*__HOME_PANE__*/
+/*__BACKUP_PANE__*/
 </script>
 </body>
 </html>

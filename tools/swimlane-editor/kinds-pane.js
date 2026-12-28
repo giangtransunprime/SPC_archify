@@ -56,11 +56,18 @@ KIND.unknown = {
   undo() {}, redo() {}, items: (d) => [[0, 'data', JSON.stringify(d)]], nameOf: () => 'nội dung',
   html: () => Promise.reject(new Error('loại sơ đồ này chưa hỗ trợ xuất')), pages: () => Promise.reject(new Error('loại sơ đồ này chưa hỗ trợ xuất')),
 };
+Object.defineProperty(KIND, 'bad', { value: { ...KIND.unknown, label: 'Tab hỏng', data: () => clone(badTab?.data ?? {}),   // not listed with the kinds: only loadSheet shows it
+  show() {
+    const name = badTab?.title || '', old = P?.persisted;
+    $('unkStage').innerHTML = `<div class="unk"><b>Dữ liệu của tab "${esc(name)}" bị hỏng nên không vẽ được</b><span>Các tab khác không bị ảnh hưởng. Nội dung của tab này vẫn được giữ nguyên khi lưu.</span><div class="row">${old ? '<button type="button" data-a="ver">Xem các phiên bản cũ</button>' : ''}<button type="button" data-a="json">Lưu nội dung ra tệp</button></div><small>Chi tiết kỹ thuật: ${esc(badWhy)}</small></div>`;
+    const on = (a, fn) => { const b = $('unkStage').querySelector(`[data-a=${a}]`); if (b) b.onclick = fn; }; on('ver', () => openVersionBrowser()); on('json', () => { if (badTab) save(slugT(badTab.title) + '.json', JSON.stringify(badTab.data, null, 2), 'application/json'); });
+    paintSide(() => { $('side').innerHTML = '<h3>Tab hỏng</h3><div class="hint">Có thể khôi phục một phiên bản cũ của dự án, hoặc đóng tab này.</div>'; });
+  } } });
 
 function setTab(k) {
   commitField(); closeInline(true); closeMenus();
   tab = k; const on = kindOf(k);
-  for (const q of Object.values(KIND)) if (q.stage) $(q.stage).hidden = q !== on;
+  for (const q of Object.values(KIND)) if (q.stage) $(q.stage).hidden = q.stage !== on.stage;
   say(''); syncMode(); on.show(); syncUndo(); syncZoom(); tabHooks.forEach((f) => f(k)); ddSync();
 }
 function syncMode() {   // the Sửa / Xem switch and the toolbar group of the open tab; editing tools are out of the way while viewing

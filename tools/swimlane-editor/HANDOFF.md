@@ -202,6 +202,8 @@ Chức năng:
 - Thoát mà tệp liên kết chưa có thay đổi mới: hỏi lưu, giữ trong ứng dụng, hoặc ở lại (`spcQuitState`, `spcQuitSave`).
 - Cửa sổ có cờ `fullScreenAuxiliary` để mở được trên app toàn màn hình khác, nhưng cờ đó chặn toàn màn hình của chính nó: `toggleFull` đổi cờ khi vào và trả lại khi ra.
 - Phần web bị macOS đóng thì nạp lại và mở dự án gần nhất (`webViewWebContentProcessDidTerminate`); hai lần trong 20 giây thì báo người dùng.
+- Sao lưu tự động (4.2.0): `backup-pane.js` gửi chữ của dự án, `BackupStore` trong `main.swift` chọn chỗ ghi `~/Library/Application Support/SPC Flowchart/Sao lưu/<id>/<ngày>_<giờ>.spcproj.json` và tỉa bớt (24 bản mới nhất, thêm một bản mỗi ngày trong 30 ngày). Chép sau mỗi lần lưu trong app, tối đa một lượt mỗi phút; lúc mở app thì quét và chép bù. Khôi phục luôn tạo dự án mới. Khi thử hãy đặt biến `SPC_FLOWCHART_BACKUP` sang thư mục khác. Bản chạy trong trình duyệt không có sao lưu.
+- Tab hỏng: `loadSheet` bắt lỗi, đặt `badTab` và hiện `KIND.bad`; `storeSheet` không ghi đè dữ liệu của tab đó.
 - Lệnh Cắt, Sao chép, Dán gửi phím cho trang rồi gửi sự kiện bộ nhớ tạm, như trình duyệt.
 
 MCP: `mcp/draw.mjs` chạy bộ vẽ lấy từ `swimlane-editor.html` nên phải dựng lại tệp đó sau khi sửa mã; `mcp/server.mjs` chứa các công cụ, dùng chung `core/` với trình sửa.
