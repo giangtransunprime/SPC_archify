@@ -86,9 +86,11 @@ async function linkedProject(e) {   // the project this app already keeps for th
   }
   return null;
 }
+const bytesOf = (b64) => Uint8Array.from(atob(b64 || ''), (c) => c.charCodeAt(0));
 async function openNow(list, asTabs) {
+  list = list.map((e) => (/\.(png|svg)$/i.test(e.name) ? { ...e, path: null, text: e.text ?? Core.unpackPng(bytesOf(e.b64)) } : e));   // a picture is read, never written back
   const lists = list.filter((e) => isTableFile(e.name)), made = [], parts = [], bad = []; list = list.filter((e) => !isTableFile(e.name));
-  if (lists.length) { const e = lists[0]; await openTableFile(e.file || { name: e.name, arrayBuffer: async () => Uint8Array.from(atob(e.b64 || ''), (c) => c.charCodeAt(0)).buffer }); if (lists.length > 1) say('Mỗi lần đọc một bảng: đã mở "' + e.name + '" trước.'); if (!list.length) return; }
+  if (lists.length) { const e = lists[0]; await openTableFile(e.file || { name: e.name, arrayBuffer: async () => bytesOf(e.b64).buffer }); if (lists.length > 1) say('Mỗi lần đọc một bảng: đã mở "' + e.name + '" trước.'); if (!list.length) return; }
   for (const e of list) {
     try {
       const have = await linkedProject(e); if (have) { made.push({ ...have, text: e.text }); continue; }
@@ -109,7 +111,7 @@ async function spcOpenFiles() {   // from Trang chủ a file opens as a project,
   const asTabs = $('start').hidden; if (!nativeFiles()) { $('fLoad').click(); return; }
   try { const list = await fileCall({ op: 'open' }); if (list && list.length) await openEntries(list, asTabs); } catch (e) { say('Không mở được tệp: ' + (e?.message || e), true); }
 }
-const entryOf = async (f) => (isTableFile(f.name) ? { name: f.name, file: f, path: null } : { name: f.name, text: await f.text(), path: null });   // Excel files are not text
+const entryOf = async (f) => (isTableFile(f.name) ? { name: f.name, file: f, path: null } : /\.png$/i.test(f.name) ? { name: f.name, text: Core.unpackPng(new Uint8Array(await f.arrayBuffer())), path: null } : { name: f.name, text: await f.text(), path: null });   // Excel files are not text
 $('fLoad').onchange = async (ev) => { const files = [...ev.target.files], asTabs = $('start').hidden; ev.target.value = ''; if (files.length) await openEntries(await Promise.all(files.map(entryOf)), asTabs); };
 
 // ---------- the file was changed outside the app ----------
@@ -288,7 +290,7 @@ async function toEditable() {
   storeSheet(); const src = P.sheets[P.active], k = kindOf(src.kind); let g; try { g = await k.shapes(clone(src.data)); } catch (e) { say('Chưa chuyển được: ' + explain(e), true); return; } if (!g.shapes.length) { say('Sơ đồ còn trống, chưa có gì để chuyển', true); return; }
   const d = KIND.free.blank(); d.meta.title = src.title + ' · sửa tự do'; Object.assign(d.pages[0], g); addSheet('free', d, d.meta.title); freeFit(); say('Đã chuyển thành ' + g.shapes.length + ' hình sửa được. Tab gốc vẫn còn nguyên.');
 }
-$('pShow').onclick = () => startShow(); $('pFind').onclick = openFind;
+$('bMmd').onclick = () => openMermaid(); $('pShow').onclick = () => startShow(); $('pFind').onclick = openFind;
 document.querySelectorAll('.bar [data-dd]').forEach((b) => { b.onclick = () => ddShow(); }); document.querySelectorAll('.bar [data-ddk]').forEach((b) => { b.onclick = () => ddShow(b.dataset.ddk); }); document.querySelectorAll('.bar [data-docinfo]').forEach((b) => { b.onclick = openDocInfo; }); document.querySelectorAll('.bar [data-stepin]').forEach((b) => { b.onclick = () => openStepImport(); });
 document.querySelectorAll('[data-tool]').forEach((b) => { b.onclick = b.dataset.tool === 'over' ? drawOver : toEditable; });
 

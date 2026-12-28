@@ -170,10 +170,12 @@ function importProject(j, fileName) {   // a tab of a kind this version does not
   if (!sheets.length) throw new Error('tệp dự án không có tab nào');
   return makeProject(j.name || (fileName || 'Dự án').replace(/\.(spcproj\.json|json)$/i, ''), sheets, { active: clamp(+j.active || 0, 0, sheets.length - 1) });
 }
-const bareName = (n) => String(n || '').split('/').pop().replace(/(\.[a-z]+)?\.(json|xml|drawio)$/i, '');
+const bareName = (n) => String(n || '').split('/').pop().replace(/(\.[a-z]+)?\.(json|xml|drawio|png|svg|mmd|mermaid)$/i, '');
 /* The one place that recognises a file. Returns {project} or {kind, data, title}; nothing on screen changes. */
 async function readFile(name, text) {
+  if (/\.(png|svg)$/i.test(name)) { const own = /\.svg$/i.test(name) ? Core.unpackSvg(text) : text; if (!own) throw new Error('ảnh này không kèm dữ liệu sơ đồ. Muốn dùng làm hình, hãy kéo ảnh vào trang vẽ tự do'); const r = await readFile(name.replace(/\.(drawio\.)?(png|svg)$/i, ''), own); if (!r.project) return r; if (r.project.sheets.length > 1) return r; const [s] = r.project.sheets; return { kind: s.kind, data: s.data, title: s.title }; }
   if (/^﻿?\s*</.test(text)) return { kind: 'free', data: await freeFromDrawio(text, name), title: bareName(name) || 'Bản vẽ' };
+  if (/\.(mmd|mermaid)$/i.test(name) || Core.isMermaid(text)) { const r = Core.readMermaid(text); return { kind: r.kind, data: await kindOf(r.kind).read(r.data), title: r.title }; }
   let j; try { j = JSON.parse(text.replace(/^﻿/, '')); } catch (e) { throw new Error('nội dung không phải JSON hoặc .drawio'); }
   if (j && j.diagram_type === 'spc-project') return { project: importProject(j, name) };
   if (j && Array.isArray(j.templates)) throw new Error('đây là kho mẫu, hãy nhập ở Dự án > Kho mẫu > Nhập kho');

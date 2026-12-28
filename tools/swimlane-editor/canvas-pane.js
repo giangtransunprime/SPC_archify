@@ -364,7 +364,7 @@ $('freeSvg').addEventListener('contextmenu', (ev) => {
   const one = fSel.size === 1 ? fObj([...fSel][0]) : null, sh = [...fSel].filter(fShape), some = fSel.size > 0;
   popAt(ev.clientX, ev.clientY, [
     ...(one?.type === 'embed' ? embedMenu(one.id) : []), one && !one.data && one.type !== 'embed' && ['Sửa chữ', () => (one.type === 'erd' ? erdEdit(one.id, -1, 'title') : freeEditText(one.id))], one?.data && ['Sửa dữ liệu…', () => openDataEditor(one.id)], one?.data && ['Tách thành hình rời', explodeSel, { off: one.type !== 'smart' }], one && '-', ...(one?.type && one.type !== 'embed' ? [...linkMenu(freeAd, one.id), '-'] : []),
-    some && ['Cắt', () => { freeCopy(); delFree(); }], some && ['Sao chép', freeCopy], ['Dán vào đây', () => freePaste([x, y]), { off: !fClip }], some && ['Nhân đôi', freeDuplicate], some && ['Xóa', delFree, { danger: true }],
+    some && ['Cắt', () => { freeCopy(); delFree(); }], some && ['Sao chép', freeCopy], ['Dán vào đây', () => freePaste([x, y]), { off: !fClip }], some && ['Nhân đôi', freeDuplicate], some && ['Lưu vào Hình của tôi…', saveMine], some && ['Xóa', delFree, { danger: true }],
     some && '-', some && ['Đưa lên trước', () => freeOrder('front')], some && ['Đưa ra sau', () => freeOrder('back')], sh.length > 1 && ['Nhóm lại', groupSel], sh.some((id) => fShape(id).grp) && ['Bỏ nhóm', ungroupSel],
     some && '-', one && ['Chép kiểu dáng', copyStyle], some && ['Dán kiểu dáng', pasteStyle, { off: !fStyle }], one && !one.type && (one.wp || one.bend || one.lo) && ['Xếp lại đường đi', resetLines],
     !some && ['Chèn sơ đồ từ tab khác…', insertTabs], !some && '-', !some && ['Chọn tất cả', selectAll], !some && ['Vừa khung', zoomFit],
@@ -444,7 +444,7 @@ $('freeCanvas').addEventListener('drop', (ev) => {
   const file = ev.dataTransfer.files?.[0], [x, y] = fworld(ev); if (file && /^image\//.test(file.type)) { ev.preventDefault(); ev.stopPropagation(); addImageFile(file, x, y); return; }
   if (isTab(ev)) { ev.preventDefault(); const sh = tabOf(ev), h = fhit(x, y, 'shape'); fHover = null; if (linkable(h)) { dropLink(freeAd, h.id, sh); return; } dropHint(''); if (sh === P.sheets[P.active]) { say('Không chèn được trang vào chính nó', true); return; } if (sh) insertEmbeds([sh.title], '', [x, y]); return; }
   const raw = ev.dataTransfer.getData('text/spc-free'); if (!raw) return; ev.preventDefault(); const o = JSON.parse(raw); $('freePal').blur();
-  if (o.line) addLine(o.line, x, y); else if (o.smart) addObject(Core.smartShape(o.smart, 0, 0), x, y); else if (o.chart) addObject(Core.chartShape(o.chart, 0, 0), x, y);
+  if (o.mine) putMine(o.mine, x, y); else if (o.line) addLine(o.line, x, y); else if (o.smart) addObject(Core.smartShape(o.smart, 0, 0), x, y); else if (o.chart) addObject(Core.chartShape(o.chart, 0, 0), x, y);
   else { const h = fhit(x, y), p = PALETTE.find((q) => q.id === o.shape), on = h?.t === 'edge' && !loose(fEdge(h.id)) && !erdEdge(fEdge(h.id)) && p && !SHAPE[p.type].box ? h.id : ''; if (!on) { addShape(o.shape, x, y); return; } let s; fmut(() => { s = makeShape(p, x, y); F.shapes.push(s); fIndex(); splitEdge(on, s); }); freeSelect([s.id]); }
 });
 
@@ -538,6 +538,7 @@ document.addEventListener('paste', (ev) => {   // from this app, a picture, cell
   if (own) { try { const c = JSON.parse(decodeURIComponent(escape(atob(own[1])))); if (JSON.stringify(c) !== JSON.stringify(fClip)) { fClip = c; fPasteN = 0; } freePaste(); return; } catch (e) { /* not ours after all */ } }
   const file = [...(cd.files || [])].find((f) => /^image\//.test(f.type)), text = cd.getData('text/plain') || ''; if (file && !text.includes('\t')) { addImageFile(file); return; }
   if (text.includes('\t')) { const o = Core.smartShape('table', 0, 0, { data: { rows: parseTsv(text) } }), [x, y] = freeSpotAt(o.w, o.h); addObject(o, x, y); say('Đã dán thành bảng. Nhấp đúp vào bảng để sửa.'); return; }
+  if (Core.isMermaid(text)) { openMermaid(text); return; }
   if (text.trim() && text !== ' ') { if (/^\s*(<|%3C)(mxfile|mxGraphModel)/i.test(text)) { let xml = text.trim(); if (xml[0] === '%') try { xml = decodeURIComponent(xml); } catch (e) { /* as it came */ } freeFromDrawio(xml, '').then((d) => freePaste(null, d.pages[0])).catch((e) => say('Không đọc được đoạn draw.io: ' + e.message, true)); return; } const t = text.trim().slice(0, 4000), [x, y] = freeSpotAt(220, 60), p = PALETTE.find((q) => q.id === 'text'); let s; fmut(() => { s = makeShape(p, x, y); s.text = t; fitText(s); F.shapes.push(s); }); freeSelect([s.id]); return; }
   if (fClip) freePaste();
 });

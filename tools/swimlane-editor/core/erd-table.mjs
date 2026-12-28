@@ -73,3 +73,9 @@ export function erdTables(d) {
   if (d.relationships?.length) { const name = (id) => d.entities.find((t) => t.id === id)?.label || id; out.push({ name: 'Quan hệ', title: 'Quan hệ giữa các bảng - ' + title, cols: [{ label: 'STT', width: 7 }, { label: 'Từ bảng', width: 28 }, { label: 'Số dòng', width: 10, look: 'center' }, { label: 'Tới bảng', width: 28 }, { label: 'Số dòng', width: 10, look: 'center' }, { label: 'Tên quan hệ', width: 28 }], rows: d.relationships.map((r, i) => [i + 1, name(r.from), endText(r, 'from'), name(r.to), endText(r, 'to'), r.label || '']) }); }
   return out;
 }
+/* A copy for discussing the structure: every table with its key columns only (keep: 'keys'), or with its name alone ('names'). */
+export function reduceErd(d, keep = 'keys') {
+  const out = JSON.parse(JSON.stringify(d)), aim = new Set(out.entities.flatMap((t) => (t.attributes || []).map((a) => a.references).filter(Boolean)));
+  for (const t of out.entities) { if (keep === 'names') { t.attributes = []; continue; } const all = t.attributes || [], some = all.filter((a) => (a.key && a.key.length) || a.references || aim.has(t.id + '.' + a.name)); t.attributes = some.map(({ description, details, ...a }) => a); }
+  for (const r of out.relationships || []) for (const k of ['via', 'labelAt', 'labelDx', 'labelDy', 'labelSegment']) delete r[k]; delete out.notes; return out;
+}

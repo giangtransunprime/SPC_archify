@@ -135,3 +135,4 @@ async function openLibrary() {
 
 // ----- wiring -----
 $('pLib').onclick = openLibrary; $('pTpl').onclick = openSaveTemplate;
+kv.get('myshapes').then((l) => { myShapes = Array.isArray(l) ? l.filter((m) => m && m.id && m.clip) : []; if (myShapes.length) buildPalette($('freeSearch').value); }).catch(() => {});

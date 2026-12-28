@@ -59,7 +59,7 @@ function openGallery(where) {
   const tabs = where === 'tab' && P, page = tabs && tab === 'free' && mode === 'edit';
   return galDialog({ ...galAll(), title: tabs ? 'Thêm tab vào dự án' : 'Tạo sơ đồ mới',
     actions: tabs ? [['Thêm thành tab mới', (id) => galCreate(id, 'tab')], ...(page ? [['Chèn vào trang đang mở', galInsert]] : []), ['Tạo dự án mới', (id) => galCreate(id, 'project')]] : [['Tạo', (id) => galCreate(id, 'project')]],
-    more: [['Từ kho mẫu…', openLibrary], ['Mở tệp…', spcOpenFiles]] });
+    more: [['Từ kho mẫu…', openLibrary], ['Từ mã Mermaid…', () => openMermaid()], ['Mở tệp…', spcOpenFiles]] });
 }
 function pickObject(kind) {
   const cats = kind === 'smart' ? Core.SMART_CATS : Core.CHART_CATS, cat = (id) => (kind === 'smart' ? Core.SMART : Core.CHART)[id.split(/[:/]/)[1]].cat, items = Gal.GALLERY.filter((g) => g.id.startsWith(kind + ':')).map((g) => ({ ...g, fam: cat(g.id) }));

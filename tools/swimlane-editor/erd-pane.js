@@ -797,6 +797,10 @@ KIND.erd = {
 // ---------- toolbar ----------
 $('bTbl').onclick = () => addTable(); $('bAddCol').onclick = () => addCol(); $('bDelE').onclick = delSelErd; $('bArr').onclick = autoArrange;
 $('bJsonGrid').onclick = erdExportGrid; $('bErdIn').onclick = openErdImport; $('bErdSql').onclick = openSqlExport; $('bErdCmp').onclick = openErdCompare;
+$('bErdMin').onclick = () => {   // a second tab with the structure only; this one stays as it is
+  const box = openDialog('Tạo bản rút gọn', `<p class="hint">Bản rút gọn nằm ở tab mới, dùng khi cần nhìn cấu trúc chung. Tab hiện tại giữ nguyên.</p><div class="xgrid"><label>Giữ lại<select id="mnK"><option value="keys">Các cột khóa và cột dùng để nối</option><option value="names">Chỉ tên bảng</option></select></label></div><div class="xfoot"><button id="mnGo" class="primary">Tạo</button></div>`, 420);
+  box.querySelector('#mnGo').onclick = async () => { const d = Core.reduceErd(E, box.querySelector('#mnK').value), title = P.sheets[P.active].title + ' (rút gọn)'; box.close(); await newSheetFor('erd', d, title); if (tab === 'erd') autoArrange(); };
+};
 for (const [id, k] of [['cAnchor', 'anchor'], ['cText', 'text']]) $(id).onchange = () => emut(() => { E.opts = { ...eOpt(), [k]: $(id).checked }; }, true);
 $('cSnap').onchange = $('sSnap').onchange = () => { if (eLast?.err) erdDraw(true); };
 document.querySelectorAll('.al').forEach((b) => { b.onclick = () => erdAlign(b.dataset.al); });

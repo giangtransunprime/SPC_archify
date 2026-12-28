@@ -49,6 +49,7 @@ function svgToPng(pg, scale, transparent) {
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
 }
+function carriedText(title) { const sh = P.sheets.find((s) => s.title === title); if (!sh) return ''; const data = clone(sh.data); delete data.notes; return JSON.stringify({ diagram_type: 'spc-project', version: 1, name: sh.title, active: 0, sheets: [{ title: sh.title, kind: sh.kind, data }] }); }   // comments stay in the project
 async function copyPicture() {   // the chosen shapes, or the whole diagram on screen, as a picture for Word, Excel, Zalo...
   commitField(); storeSheet(); const sh = P.sheets[P.active], k = kindOf(sh.kind), some = sh.kind === 'free' && [...fSel].some(fShape); let pg;
   const make = async () => { const d = clone(sh.data); if (some) { const p = d.pages[d.cur], on = new Set(fSel); p.shapes = p.shapes.filter((s) => on.has(s.id)); const has = new Set(p.shapes.map((s) => s.id)); p.edges = p.edges.filter((e) => on.has(e.id) || (has.has(e.a?.shape) && has.has(e.b?.shape))); d.pages = [p]; d.cur = 0; delete d.backdrop; } const all = await k.pages(d, { pad: 12, pool: P.sheets, trail: [sh.title] }); pg = all.find((q) => q.i === d.cur) || all[0]; return svgToPng(pg, Math.min(2, 7000 / Math.max(pg.w, pg.h))); };
@@ -75,6 +76,7 @@ function openExport(fmt) {
         <label>Chữ chìm<select id="xMarkBy"><option value="auto">Theo tình trạng của từng tab</option><option value="">Không in</option><option value="own">Tự gõ…</option></select></label>
         <input id="xMark" placeholder="ví dụ BẢN NHÁP" aria-label="Chữ chìm" autocomplete="off" hidden>
         <p class="hint" id="xCount">Lưu đồ dài được cắt ở giữa hai hàng, tên các làn in lại ở mỗi tờ.</p></div>
+      <label class="ck" id="xCarryRow" hidden title="Tệp ảnh chứa thêm dữ liệu của sơ đồ. Người nhận mở được bằng ứng dụng này để sửa, và đọc được cả lớp đang ẩn"><input type="checkbox" id="xCarry"${ui.carry ? ' checked' : ''}> Kèm dữ liệu sơ đồ để mở lại sửa được</label>
       <div id="xPng" class="xopts" hidden><label>Độ nét<select id="xScale"><option value="1">Chuẩn (1×)</option><option value="2" selected>Nét (2×)</option><option value="3">Rất nét (3×)</option><option value="4">In ấn (4×)</option></select></label>
         <label class="ck"><input type="checkbox" id="xTrans"> Nền trong suốt</label><p class="hint">Nhiều tab hoặc nhiều trang thì gộp vào một tệp .zip.</p></div>
       <div id="xDoc" class="xopts" hidden><p class="hint">Lưu đồ được viết thành văn bản quy trình: phần đầu có mã số và ô ký duyệt, mục đích, phạm vi, trách nhiệm, lưu đồ, diễn giải các bước, biểu mẫu. Mục nào chưa ghi thì không in. Ghi các mục này ở Công cụ, Thông tin tài liệu.</p></div>
@@ -97,7 +99,7 @@ function openExport(fmt) {
     if ($q('#xFmt').value !== 'pdf') return; const my = ++looks, { page } = await printed(); if (my !== looks || !box.isConnected) return; const fr = $q('#xView iframe'), host = $q('#xView'); $q('#xCount').textContent = page ? page.count + ' tờ.' + ($q('#xFit').value === 'width' ? ' Lưu đồ dài được cắt ở giữa hai hàng, tên các làn in lại ở mỗi tờ.' : '') : 'Chưa chọn tab nào.'; fr.hidden = !page; if (!page) return;
     const w = (page.pw + 12) * 96 / 25.4, k = host.clientWidth / w; Object.assign(fr.style, { width: w + 'px', height: host.clientHeight / k + 'px', transform: `scale(${k})` }); fr.srcdoc = page.html;
   };
-  let markWait = 0; const upd = () => { const f = $q('#xFmt').value; box.querySelector('.startbox').style.width = `min(${f === 'pdf' ? 1020 : 680}px,94vw)`; box.querySelector('.xgrid').classList.toggle('two', f === 'pdf'); $q('#xView').hidden = f !== 'pdf'; $q('#xZoomRow').hidden = $q('#xFit').value !== 'scale'; $q('#xMark').hidden = $q('#xMarkBy').value !== 'own'; $q('#xPdf').hidden = f !== 'pdf'; $q('#xPng').hidden = f !== 'png'; $q('#xCustom').hidden = $q('#xPaper').value !== 'custom'; $q('#xDoc').hidden = f !== 'docx'; miss(); bad(); look(); };
+  let markWait = 0; const upd = () => { const f = $q('#xFmt').value; box.querySelector('.startbox').style.width = `min(${f === 'pdf' ? 1020 : 680}px,94vw)`; box.querySelector('.xgrid').classList.toggle('two', f === 'pdf'); $q('#xView').hidden = f !== 'pdf'; $q('#xZoomRow').hidden = $q('#xFit').value !== 'scale'; $q('#xMark').hidden = $q('#xMarkBy').value !== 'own'; $q('#xPdf').hidden = f !== 'pdf'; $q('#xPng').hidden = f !== 'png'; $q('#xCarryRow').hidden = f !== 'png' && f !== 'svg'; $q('#xCustom').hidden = $q('#xPaper').value !== 'custom'; $q('#xDoc').hidden = f !== 'docx'; miss(); bad(); look(); };
   $q('#xFmt').value = fmt; $q('#xFmt').onchange = upd; for (const id of ['#xPaper', '#xCw', '#xCh', '#xOri', '#xMargin', '#xFit', '#xZoom', '#xHead', '#xMarkBy']) $q(id).onchange = upd; $q('#xMark').oninput = () => { clearTimeout(markWait); markWait = setTimeout(look, 250); }; upd();
   $q('#xAll').onclick = () => { box.querySelectorAll('.xrow input').forEach((c) => { c.checked = true; }); upd(); };
   $q('#xCur').onclick = () => { box.querySelectorAll('.xrow input').forEach((c) => { c.checked = +c.dataset.i === P.active; }); upd(); }; box.querySelectorAll('.xrow input').forEach((c) => { c.onchange = upd; });
@@ -113,10 +115,11 @@ function openExport(fmt) {
       const { items, warn } = await gatherSheets(idxs, f === 'png' || f === 'svg' ? 'image' : 'click'), base = slugT(P.name); if (!items.length) throw new Error(warn.join(' ') || 'Không có gì để xuất');
       if (f === 'html') { downloadBlob(base + '.html', new Blob([htmlBundle(items)], { type: 'text/html' })); box.close(); say('Đã xuất HTML ' + items.length + ' tab. ' + warn.join(' '), !!warn.length); }
       else {
-        const files = [], enc = new TextEncoder(), scale = +$q('#xScale').value, trans = $q('#xTrans').checked, used = new Set();
+        const files = [], enc = new TextEncoder(), scale = +$q('#xScale').value, trans = $q('#xTrans').checked, used = new Set(), carry = $q('#xCarry').checked; ui.carry = carry; saveUi();
         for (const it of items) for (let k = 0; k < it.pages.length; k++) {
           const pg = it.pages[k]; let nm = slugT(it.title) + (it.pages.length > 1 ? '-' + slugT(pg.name || 'trang-' + (k + 1)) : ''), n = 2; const b0 = nm; while (used.has(nm)) nm = b0 + '-' + n++; used.add(nm);
-          files.push({ name: nm + '.' + f, data: f === 'png' ? await svgToPng(pg, scale, trans) : enc.encode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${pg.vb}" width="${Math.round(pg.w)}" height="${Math.round(pg.h)}" font-family="${escAttr(pg.font)}">${pg.inner}</svg>`) });
+          files.push({ name: nm + '.' + f, data: '' }); const own = carry ? carriedText(it.title) : '', to = files[files.length - 1];
+          if (f === 'png') { const u8 = await svgToPng(pg, scale, trans); to.data = own ? Core.packPng(u8, own) : u8; } else { const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${pg.vb}" width="${Math.round(pg.w)}" height="${Math.round(pg.h)}" font-family="${escAttr(pg.font)}">${pg.inner}</svg>`; to.data = enc.encode(own ? Core.packSvg(svg, own) : svg); }
         }
         if (files.length === 1) downloadBlob(files[0].name, new Blob([files[0].data], { type: f === 'png' ? 'image/png' : 'image/svg+xml' })); else downloadBlob(base + '.zip', new Blob([Core.zipBytes(files)], { type: 'application/zip' }));
         box.close(); say('Đã xuất ' + files.length + ' tệp ' + f.toUpperCase() + '. ' + warn.join(' '), !!warn.length);

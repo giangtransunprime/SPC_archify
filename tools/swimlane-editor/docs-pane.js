@@ -105,3 +105,18 @@ function statsPart(host) {
     if ($('stWay')) $('stWay').onclick = () => selectSteps(st.longest.ids);
   }; draw(); return { draw };
 }
+
+// ---------- Mermaid ----------
+function openMermaid(text) {   // code written by an assistant or kept in a README, as a diagram that can be edited
+  const box = openDialog('Tạo sơ đồ từ mã Mermaid', `<p class="hint">Dán mã Mermaid, ví dụ phần mã do Claude, ChatGPT hoặc tệp README cung cấp. Đọc được: lưu đồ, trình tự, bảng CSDL, lớp, trạng thái, sơ đồ tư duy, Gantt, biểu đồ tròn, dòng thời gian.</p><div class="mmg"><textarea id="mmT" spellcheck="false" aria-label="Mã Mermaid" placeholder="flowchart TD&#10;  A[Nhận đơn] --> B{Còn hàng?}&#10;  B -->|Có| C[Xuất kho]&#10;  B -->|Không| D[Đặt mua]"></textarea><div id="mmV" class="mmv"></div></div><div id="mmS" class="hint"></div><div class="xfoot"><button type="button" id="mmF">Chọn tệp…</button><button type="button" id="mmGo" class="primary" disabled>Tạo sơ đồ</button></div>`, 980);
+  const q = (s) => box.querySelector(s); let got = null, turn = 0, wait = 0;
+  const read = async () => {
+    const my = ++turn, code = q('#mmT').value; got = null; q('#mmGo').disabled = true; q('#mmS').className = 'hint'; if (!code.trim()) { q('#mmV').innerHTML = ''; q('#mmS').textContent = ''; return; }
+    try {
+      const r = Core.readMermaid(code), [pg] = await kindOf(r.kind).pages(await kindOf(r.kind).read(clone(r.data)), { bare: true, pad: 12 }); if (my !== turn) return; got = r; q('#mmGo').disabled = false;
+      q('#mmV').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${esc(pg.vb)}" preserveAspectRatio="xMidYMid meet" font-family="${esc(pg.font)}">${Core.scopeIds(pg.inner, 'mm' + my + '-')}</svg>`; q('#mmS').textContent = r.what + '.' + (r.skipped.length ? ' Bỏ qua ' + r.skipped.length + ' dòng chưa hiểu: ' + r.skipped.slice(0, 3).join('; ') : '');
+    } catch (e) { if (my === turn) { q('#mmV').innerHTML = ''; q('#mmS').textContent = upFirst(e.message); q('#mmS').className = 'hint err'; } }
+  };
+  q('#mmT').oninput = () => { clearTimeout(wait); wait = setTimeout(read, 260); }; q('#mmF').onclick = () => pickFile('.mmd,.mermaid,.md,.txt', async (f) => { q('#mmT').value = await f.text(); read(); });
+  q('#mmGo').onclick = async () => { if (!got) return; const r = got; box.close(); await newSheetFor(r.kind, await kindOf(r.kind).read(r.data), r.title); if (tab === 'erd') autoArrange(); }; if (text) { q('#mmT').value = text; read(); } q('#mmT').focus();
+}

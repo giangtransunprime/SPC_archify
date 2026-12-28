@@ -23,6 +23,8 @@ export * from './checks.mjs';
 export * from './report.mjs';
 export * from './free-table.mjs';
 export * from './cells.mjs';
+export { readMermaid, isMermaid } from './mermaid.mjs';
+export * from './carry.mjs';
 export * from './notes.mjs';
 export * from './print.mjs';
 export * from './find.mjs';
