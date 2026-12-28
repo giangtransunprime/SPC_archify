@@ -3,6 +3,8 @@
 Mục tiêu của người dùng (SunPrime): một phần mềm có giao diện kiểu draw.io, vẽ được lưu đồ công việc
 (swimlane) và kéo thả bảng cơ sở dữ liệu như trong công cụ SQL, rồi gộp với archify để xuất trang chuẩn.
 
+Người mới nhận việc đọc [README.md](README.md) trước (cài đặt, dựng, thử, phát hành). Tệp này là nhật ký kỹ thuật theo từng phiên bản.
+
 ## Đã có (giai đoạn 1, nhánh `feat/erd-editor`)
 
 `tools/swimlane-editor/swimlane-editor.html` là một file offline, có hai tab:
@@ -63,7 +65,12 @@ Không sửa tay file `.html` đã dựng.
 
 ## Việc nên làm tiếp (theo thứ tự)
 
-Không còn mục nào treo từ các đợt trước.
+Không còn lỗi đã biết. Các việc chưa làm, xếp theo mức cần thiết:
+
+1. Bật GitHub Actions trên kho này: kiểm tra tự động chưa từng chạy ở đây.
+2. Thử trên máy thật những phần mới kiểm bằng máy: in ra máy in, mở tệp Word và Excel xuất ra bằng Office trên Windows.
+3. Cài cho máy khác: app nhắm chip Apple và ký ad-hoc, nên macOS cảnh báo khi mở. Muốn phát rộng cần chứng thư Apple Developer; máy Intel cần dựng thêm bản x86_64.
+4. Bản web cài được hoặc bản Windows: mới đánh giá là làm được, chưa bắt đầu. Phần riêng cho macOS chỉ nằm trong `mac-app/main.swift`.
 
 ## Quy tắc khi làm
 
@@ -142,7 +149,7 @@ Không còn mục nào treo từ các đợt trước.
 
 ## 3.2.2 (mở ra màn hình ngoài, nơi cửa sổ Claude chính nằm)
 - `main.swift` `targetScreen()`: chọn màn hình có cửa sổ Claude lớn nhất (qua `CGWindowListCopyWindowInfo`), nếu không thì màn hình không phải "Built-in", cuối cùng mới theo con trỏ. Nếu tâm khung đã lưu không nằm trong màn hình đó thì căn giữa lại ở đó.
-- Khung xem trong Claude (phụ): `/Users/a7xvn/Downloads/.claude/launch.json` có cấu hình `spc-flowchart` (cổng 8731) để mở trình sửa dạng trang web trong khung trình duyệt của Claude. Không nằm trong kho mã.
+- Khung xem trong Claude (phụ): `.claude/launch.json` trên máy của người dùng có cấu hình `spc-flowchart` (cổng 8731) để mở trình sửa dạng trang web trong khung trình duyệt của Claude. Không nằm trong kho mã.
 
 ## 3.2.3 (xếp sát bên phải cửa sổ Claude Code)
 - `main.swift` `frameBesideClaude()`: lấy cửa sổ "Claude" đang ở phía trước (thứ tự trước ra sau của `CGWindowListCopyWindowInfo`), đặt app ngay mép phải của nó, cùng đỉnh và chiều cao, rộng hết phần còn lại của màn hình đó. Nếu phần trống dưới 520px (Claude chiếm gần hết màn hình) thì rơi về `targetScreen()` (căn giữa ở màn hình có cửa sổ Claude lớn nhất). Chạy mỗi lần mở app, nên kích thước kéo tay lần trước không được giữ.

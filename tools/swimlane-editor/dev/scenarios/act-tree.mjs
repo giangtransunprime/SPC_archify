@@ -1,0 +1,13 @@
+import { start } from './lib.mjs';
+const t = await start(), J = (x) => t.eval(x), ok = (n, c, x) => console.log(c ? 'ok' : 'LỖI', n, x === undefined ? '' : JSON.stringify(x));
+await J(`galCreate('dia:tree/tai-khoan','project')`); await t.sleep(1500);
+const shown = () => J(`[...diaFrame.svg.querySelectorAll('[data-node-id]')].filter(e=>e.getBBox().width>0&&diaFrame.doc.defaultView.getComputedStyle(e).display!=='none').length`), total = await J('D.nodes.length'), n0 = await shown();
+ok('mở tab: nhánh thu gọn đã ẩn', n0 < total, [n0, total]);
+await t.pic('tree-app');
+const id = await J(`D.nodes.find(n=>!n.collapsed&&n.parent&&D.nodes.some(k=>k.parent===n.id)).id`), kid = await J(`D.nodes.find(n=>n.parent==='${id}').id`);
+const at = await J(`(()=>{const c=diaFrame.svg.querySelector('[data-tree-toggle="${id}"] .tree-toggle-disc').getBoundingClientRect(),f=document.getElementById('diaPv').getBoundingClientRect();return [f.left+c.left+c.width/2,f.top+c.top+c.height/2]})()`);
+await t.mouse.click(...at); await t.sleep(900); ok('bấm dấu trừ thu gọn', await J(`dNode('${id}').collapsed===true&&!dBox('${kid}')`), await shown());
+await J(`KIND.dia.reveal(['${kid}'])`); await t.sleep(1200); ok('tìm tới nút bị ẩn thì mở nhánh', await J(`!dNode('${id}').collapsed&&!!dBox('${kid}')&&dOne()==='${kid}'`));
+await J('dUndo()'); await t.sleep(700); ok('hoàn tác', await J(`dNode('${id}').collapsed===true`));
+const p = await J(`kindOf('dia').pages(clone(D),{}).then(r=>{const h=document.createElement('div');h.innerHTML='<svg>'+r[0].inner+'</svg>';return [h.textContent.includes(dName('${kid}')),h.textContent.includes(dName('${id}'))]})`); ok('ảnh xuất theo nhánh thu gọn', !p[0] && p[1], p);
+await t.done();

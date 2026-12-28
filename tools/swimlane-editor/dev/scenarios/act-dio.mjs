@@ -1,0 +1,16 @@
+// the whole project as a draw.io file, read back, and checked cell by cell
+import { start, OUT } from './lib.mjs'; import fs from 'node:fs'; import path from 'node:path';
+const t = await start(); const J = (js) => t.eval(`JSON.stringify(${js})`).then((v) => (v === undefined ? undefined : JSON.parse(v))), nap = (n = 300) => t.sleep(n);
+await t.eval("galCreate('flow:duyet-chi','project')"); await t.waitFor('tab==="flow"&&!!view.svg', 9000);
+await t.eval("(()=>{for(const id of ['flow:mua-hang','erd:ban-hang','dia:dataflow/ghi-so','dia:sequence/dang-nhap','dia:tree/dupont','dia:class/hoa-don'])try{const d=galDoc(id);addBehind(d.kind,d.data,d.title)}catch(e){}})()"); await nap(500); console.log((await J('P.sheets.map(s=>s.title)')).join(' | '));
+await t.eval("mutate(()=>{S.links={s2:P.sheets[1].title,s3:{url:'https://trangweb.vn/a'}}})"); await nap(500); await t.eval("addSheet('free',KIND.free.blank(),'Trang vẽ')"); await nap(500); await t.eval('insertEmbeds([P.sheets[0].title,P.sheets[2].title],"")'); await nap(1500);
+await t.eval("openExport('drawio')"); await nap(300); await t.eval("document.querySelector('.start.dlg:last-of-type #xGo').click()"); let f; for (let i = 0; i < 80 && !f; i++) { await nap(120); f = t.downloads().find((n) => /\.drawio$/.test(n)); } t.check('có tệp draw.io', !!f, [t.downloads(), await t.eval("$('msg').textContent")]);
+const xml = fs.readFileSync(path.join(t.downloadDir, f), 'utf8'); fs.copyFileSync(path.join(t.downloadDir, f), OUT + '/du-an.drawio'); console.log(Math.round(xml.length / 1024) + ' KB', await t.eval("$('msg').textContent"));
+t.check('XML hợp lệ', (await t.eval(`(()=>{const d=new DOMParser().parseFromString(${JSON.stringify(xml)},'application/xml');const e=d.querySelector('parsererror');return e?e.textContent.slice(0,200):''})()`)) === '');
+const pages = [...xml.matchAll(/<diagram id="([^"]+)" name="([^"]+)"/g)].map((m) => [m[1], m[2]]); t.check('mỗi tab một trang', pages.length === (await t.eval('P.sheets.length')), pages); console.log(pages);
+t.check('liên kết thành liên kết trang', /link="data:page\/id,tab2"/.test(xml) && /link="https:\/\/trangweb\.vn\/a"/.test(xml), xml.match(/link="[^"]*"/g)); t.check('khối nhúng thành ảnh có liên kết', (xml.match(/link="data:page\/id,tab[13]"/g) || []).length >= 2, xml.match(/link="[^"]*"/g));
+const back = JSON.parse(await t.eval(`Core.fromDrawio(${JSON.stringify(xml)},'x').then(d=>JSON.stringify(d.pages.map(p=>[p.name,p.shapes.length,p.edges.length,[...new Set(p.shapes.map(s=>s.type))].join(',')])))`)); console.log(back); t.check('đọc lại đủ trang', back.length === pages.length && back.every((p) => p[1] > 0)); t.check('khối nhúng còn nguyên', /embed/.test(back[back.length - 1][3]), back[back.length - 1]);
+t.check('không lỗi', t.newErrors().length === 0, t.errors.slice(-3));
+// what draw.io would show: the picture inside the cell is a valid svg
+const img = xml.match(/image=data:image\/svg\+xml,([A-Za-z0-9+/=]+);/); t.check('ảnh trong ô hợp lệ', !!img && (await t.eval(`(()=>{const d=new DOMParser().parseFromString(new TextDecoder().decode(Uint8Array.from(atob('${img ? img[1] : ''}'),c=>c.charCodeAt(0))),'image/svg+xml');return !d.querySelector('parsererror')})()`)));
+await t.done();
