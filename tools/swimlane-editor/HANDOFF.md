@@ -207,6 +207,8 @@ Chức năng:
 
 MCP: `mcp/draw.mjs` chạy bộ vẽ lấy từ `swimlane-editor.html` nên phải dựng lại tệp đó sau khi sửa mã; `mcp/server.mjs` chứa các công cụ, dùng chung `core/` với trình sửa.
 
+Lưu ý khi sửa nhiều tab: `storeSheet()` chép trạng thái đang mở đè lên `P.sheets[P.active].data`. Sửa thẳng dữ liệu của tab đang mở thì phải gọi `loadSheet` ngay, trước lần `storeSheet` kế tiếp.
+
 An toàn: giá trị đọc từ tệp không được đưa thẳng vào SVG. Dùng `safeShape`, `color`, `num`, `xesc`, `cleanSvg`, `safeUrl`, `normFree` cho mọi phần vẽ hoặc nhập mới.
 
 Chưa làm: thu gọn nhánh của sơ đồ cây khi xem trang HTML xuất ra; khối `embed` trong PDF và ảnh xuất qua MCP chỉ hiện tên (HTML và ứng dụng hiện đủ hình).

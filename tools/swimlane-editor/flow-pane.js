@@ -499,13 +499,15 @@ function mergeCells(colId) {   // one box of the extra column over the rows of e
   const list = selSteps().map(stepOf).filter(Boolean).sort((a, b) => a.row - b.row), top = list[0], bot = list[list.length - 1];
   if (!top || top.row === bot.row) { say('Chọn các bước ở ít nhất hai hàng khác nhau', true); return; }
   const a = rowBox(top, colId), b = rowBox(bot, colId); if (!a || !b) return;
-  inlineEdit(view.toClient({ x: a.x, y: a.y, width: a.width, height: b.y + b.height - a.y }), list.map((q) => q.cells?.[colId]).filter(Boolean).join('; '), { lines: true, align: 'left', minWidth: 220, minHeight: 90, placeholder: 'Nội dung chung cho các bước đang chọn' }, (text) => {
+  const under = S.steps.filter((q) => q.row >= top.row && q.row <= bot.row && q.cells?.[colId]).sort((x, y) => x.row - y.row);   // steps in between are covered too, chosen or not: their words are offered with the rest
+  inlineEdit(view.toClient({ x: a.x, y: a.y, width: a.width, height: b.y + b.height - a.y }), [...new Set(under.map((q) => q.cells[colId]))].join('; '), { lines: true, align: 'left', minWidth: 220, minHeight: 90, placeholder: 'Nội dung chung cho các bước đang chọn' }, (text) => {
     if (!text || !text.trim()) return;
     mutate(() => {
       const col = S.layout.columns.find((c) => c.id === colId); col.spans ||= [];
       for (const q of S.steps) if (q.row >= top.row && q.row <= bot.row && q.cells?.[colId] !== undefined) { delete q.cells[colId]; if (!Object.keys(q.cells).length) delete q.cells; }
       col.spans.push({ from: top.id, to: bot.id, text: text.trim() });
     });
+    if (under.some((q) => !list.includes(q))) say('Ô gộp phủ cả các bước nằm giữa. Nội dung cũ của chúng được thay bằng nội dung chung; bấm Hoàn tác để lấy lại.');
   });
 }
 function moveGroup(d, x, y) {   // the whole selection moves by the same lanes and rows as the step that was dragged

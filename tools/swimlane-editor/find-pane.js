@@ -24,7 +24,7 @@ function findGo(i) {   // show one place: its tab, then the object that holds th
   if (k.modes && mode === 'view') setMode('edit'); if (frame && !frame.svg) frame.soon(show); else show(); findDraw();
 }
 async function findReplace(all) {
-  const { q, to } = finder, o = findOpts(); if (!q.trim()) return; commitField(); closeInline(true); storeSheet(); const active = P.sheets[P.active], groups = new Map(), one = finder.hits[finder.at];
+  const { q, to } = finder, o = findOpts(); if (!q.trim()) return; commitField(); closeInline(true); storeSheet(); const groups = new Map(), one = finder.hits[finder.at];
   for (const h of all ? finder.hits : one ? [one] : []) { if (!groups.has(h.sheet)) groups.set(h.sheet, []); groups.get(h.sheet).push(h); }
   const done = [], bad = []; let n = 0; finder.box.classList.add('busy');
   try {
@@ -33,9 +33,10 @@ async function findReplace(all) {
       const paths = list.filter((h) => !h.title).map((h) => h.path); if (!paths.length) continue; storeSheet(); const before = JSON.stringify(sh.data), next = JSON.parse(before), m = Core.replaceText(sh.kind, next, q, to, o, paths); if (!m) continue;
       if (sh.kind !== 'free') try { await kindOf(sh.kind).pages(clone(next), { bare: true }); } catch (e) { bad.push('Tab "' + sh.title + '" giữ nguyên: ' + e.message); continue; }   // a longer text may not fit an archify drawing
       sh.data = next; const past = (PH[id] ||= { h: [], f: [] }); past.h = [...(past.h || []), before]; past.f = []; done.push([id, before, JSON.stringify(next)]); n += m;
+      if (P.sheets[P.active] === sh) loadSheet(sh);   // at once: the next storeSheet would put the old live state back over it
     }
   } finally { finder.box?.classList.remove('busy'); }
-  if (done.some((d) => d[0] === active.id)) loadSheet(P.sheets[P.active]); autosave(true); const at = finder.at; findRun(true); if (!all && finder.hits.length) { finder.at = Math.min(at, finder.hits.length) - 1; findGo(finder.at + 1); }
+  autosave(true); const at = finder.at; findRun(true); if (!all && finder.hits.length) { finder.at = Math.min(at, finder.hits.length) - 1; findGo(finder.at + 1); }
   const back = () => { storeSheet(); for (const [id, before, after] of done) { const sh = P.sheets.find((s) => s.id === id); if (!sh || JSON.stringify(sh.data) !== after) continue; sh.data = JSON.parse(before); PH[id]?.h?.pop(); } loadSheet(P.sheets[P.active]); autosave(true); findRun(); };
   if (all || bad.length) say([n ? 'Đã thay ' + n + ' chỗ' + (done.length > 1 ? ' trong ' + done.length + ' tab' : '') + '.' : 'Chưa thay chỗ nào.', ...bad].join(' '), !!bad.length, done.length ? ['Hoàn tác', back] : undefined);
 }

@@ -126,7 +126,7 @@ window.addEventListener('pagehide', () => { projectSave(); }); window.addEventLi
 
 // ----- versions -----
 async function createVersion(label, auto, kind, pin) {
-  if (!P) return null; storeSheet(); const snap = pSnapshot(); if ((auto || kind === 'save') && snap === lastVerSnap) return null;
+  if (!P) return null; storeSheet(); const snap = pSnapshot(); if (snap === lastVerSnap && (auto || (kind === 'save' && !label && !pin && (await listVersionsOf(P.id)).length))) return null;   // nothing new: a plain save adds nothing, a named, pinned or first one is still kept
   const at = Date.now(), key = P.id + ':' + at, pid = P.id; let sum = ''; try { if (lastVerSnap) sum = diffSummary(diffProject(JSON.parse(lastVerSnap).sheets, P.sheets)); } catch (e) { sum = ''; }
   const nm = label || (kind === 'save' ? 'Lưu ' + new Date(at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : auto ? 'Tự động' : 'Phiên bản'), tabs = P.sheets.length;
   lastVerAt = at; lastVerSnap = snap; await kv.set('v:' + key, JSON.parse(snap));
