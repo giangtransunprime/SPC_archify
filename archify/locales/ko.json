@@ -54,6 +54,7 @@
   "legend.erd.one": "하나",
   "legend.erd.many": "다수",
   "legend.erd.optional": "선택 사항",
+  "legend.erd.manual": "직접 입력 (연결 안 함)",
   "viewer.kind.frontend": "프런트엔드",
   "viewer.kind.backend": "백엔드",
   "viewer.kind.database": "데이터베이스",

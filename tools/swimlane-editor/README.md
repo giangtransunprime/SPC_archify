@@ -1,25 +1,64 @@
-# Swimlane editor
+# SPC Flowchart
 
-`swimlane-editor.html` is one offline file: open it in a browser to edit a `swimlane` diagram.
+Phần mềm vẽ sơ đồ: lưu đồ làn dọc, bảng CSDL, trang vẽ tự do và chín loại sơ đồ của archify, nhiều tab trong một dự án.
+Toàn bộ trình sửa là một tệp `swimlane-editor.html` chạy không cần mạng. Ứng dụng macOS là lớp vỏ Swift bọc tệp đó. Máy chủ MCP cho
+Claude Code tạo và sửa cùng loại tệp dự án (`.spcproj.json`).
 
-- The preview is the real Archify page, drawn by the same `renderSwimlane` function the CLI uses.
-  Editing handles are an overlay on that page; "Đang: Xem" switches to the plain Archify viewer.
-- Drag a step to another lane or row (Shift inserts a row; an occupied cell swaps). Drag the blue
-  handles around a selected step to draw an arrow, or select an arrow and drag either end to re-route it.
-- Drag a lane header to reorder lanes; use × and + on a header to delete or add a lane.
-- Double-click a step, arrow, lane or description to edit it in place. The side panel edits the rest.
-- A change Archify cannot draw (for example a blocked route) is rolled back with the reason.
-- Export JSON (for `archify finalize swimlane`), the Archify page as HTML, or a working copy of the
-  editor that opens with the current process.
+Kho này là bản rẽ nhánh của [tt-a1i/archify](https://github.com/tt-a1i/archify). Phần của SPC Flowchart nằm trong `tools/swimlane-editor/`,
+`test/swimlane-*.test.mjs` và một số sửa đổi trong `archify/`.
 
-## Rebuild
+## Bắt đầu
+
+Cần: Node 22 trở lên, Google Chrome (để thử và để MCP xuất PDF, PNG). Dựng ứng dụng macOS cần thêm máy chip Apple,
+công cụ dòng lệnh Swift (`xcode-select --install`) và Python có Pillow (`python3 -m pip install Pillow`).
 
 ```bash
-npm i --no-save esbuild
+git clone --filter=blob:none https://github.com/giangtransunprime/SPC_archify
+cd SPC_archify
+npm ci && npm --prefix archify ci && npm i --no-save esbuild
 node tools/swimlane-editor/build.mjs
+open tools/swimlane-editor/swimlane-editor.html
 ```
 
-`browser-entry.mjs` and `swimlane-editor.src.html` are the sources; the built HTML is committed so the
-editor works without a build. Rebuild after changing `archify/renderers/swimlane/swimlane-core.mjs`
-or `archify/assets/template.html`. The showcase quality gates (crossing edges, label clearance) still
-run only in `archify finalize`.
+Lịch sử kho nặng khoảng 600 MB; `--filter=blob:none` chỉ tải phần đang dùng.
+
+## Mã nguồn
+
+| Chỗ | Việc |
+|---|---|
+| `swimlane-editor.src.html` | Giao diện, kiểu dáng, khung trang. **Sửa tệp này, không sửa `swimlane-editor.html`** (tệp dựng ra) |
+| `*-pane.js` | Từng phần của trình sửa, được ghép vào chung một thẻ `<script>`: `flow-pane.js` lưu đồ, `erd-pane.js` bảng CSDL, `canvas-pane.js` và `canvas-panel.js` vẽ tự do, `diagram-pane.js` chín loại archify, `project-pane.js` dự án và tab, `home-pane.js` trang chủ, tệp, phiên bản, `backup-pane.js` sao lưu, `export-pane.js` xuất |
+| `core/` | Phần tính toán không đụng tới trang web, dùng chung cho trình sửa và MCP |
+| `browser-entry.mjs`, `build.mjs` | Gói bộ vẽ archify và ghép mọi thứ thành một tệp HTML |
+| `mac-app/` | Ứng dụng macOS, xem [mac-app/README.md](mac-app/README.md) |
+| `mcp/` | Máy chủ MCP, xem [mcp/README.md](mcp/README.md) |
+| `skill/spc_flowchart2/` | Skill cho Claude Code; chép thư mục vào `~/.claude/skills/` |
+| `dev/` | Điều khiển Chrome và các kịch bản thử bằng chuột, phím |
+
+Quyết định thiết kế và các lỗi đã gặp theo từng phiên bản: [HANDOFF.md](HANDOFF.md). Đọc trước khi sửa lớn.
+
+## Thử
+
+```bash
+node --test test/swimlane-*.test.mjs                 # vài phút
+tools/swimlane-editor/dev/scenarios/run.sh           # chuột và phím thật trong Chrome, khoảng 4 phút
+tools/swimlane-editor/dev/scenarios/run.sh erd       # chỉ các kịch bản có chữ "erd"
+```
+
+Kịch bản chạy trên `swimlane-editor.html` đã dựng, nên phải dựng lại trước. Khi sửa bất cứ gì trong `archify/`, chạy thêm
+`bash scripts/build-zip.sh` rồi `node --test test/release-package-gates.test.mjs`.
+
+## Phát hành
+
+1. Tăng số trong `mac-app/VERSION`, dựng lại `swimlane-editor.html`, chạy hai nhóm thử ở trên.
+2. Ghi thay đổi đáng nhớ vào `HANDOFF.md`, commit cả tệp HTML đã dựng.
+3. `tools/swimlane-editor/mac-app/build.sh --zip --install` cài vào `/Applications` và tạo gói `mac-app/build/SPC-Flowchart-<phiên bản>.zip`.
+
+Gói chỉ chạy trên máy chip Apple, macOS 12 trở lên. Ứng dụng chưa có chứng thư của Apple, nên máy khác mở lần đầu sẽ bị chặn:
+vào Cài đặt hệ thống, mục Quyền riêng tư và bảo mật, bấm Vẫn mở.
+
+## Dữ liệu của người dùng
+
+Dự án nằm trong bộ nhớ của ứng dụng trên từng máy, không nằm trong kho mã. Bản sao lưu tự động và kho mẫu ở
+`~/Library/Application Support/SPC Flowchart/`. Khi thử ứng dụng, đặt biến `SPC_FLOWCHART_BACKUP` và `SPC_FLOWCHART_LIBRARY` sang chỗ khác
+để không ghi lẫn vào dữ liệu thật. Không đưa tệp dự án của khách hàng vào kho này.

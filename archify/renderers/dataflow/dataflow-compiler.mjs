@@ -124,7 +124,7 @@ export function compileDataflow({ dataflow, sourceEvidence, qualityProfile: requ
       // Expand only unpinned showcase nodes, within their existing stage budget.
       // Very long text still gets an actionable error instead of an unbounded
       // canvas/typography feedback loop.
-      const contextWidth = Math.max(0, ...[node.sublabel, node.tag].map(text =>
+      const contextWidth = Math.max(textUnits(node.label) * 6.2 - 6, ...[node.sublabel, node.tag].map(text =>
         text ? minimumNodeTextWidth(text, Math.max(7, contextFontMinimum)) + 8 : 0));
       const width = node.width || (automaticShowcase
         ? Math.max(layout.nodeW, Math.min(layout.stageW,

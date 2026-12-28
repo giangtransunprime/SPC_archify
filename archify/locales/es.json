@@ -54,6 +54,7 @@
   "legend.erd.one": "Uno",
   "legend.erd.many": "Muchos",
   "legend.erd.optional": "Opcional",
+  "legend.erd.manual": "Escrito a mano (sin unir)",
   "viewer.kind.frontend": "Frontend",
   "viewer.kind.backend": "Backend",
   "viewer.kind.database": "Base de datos",

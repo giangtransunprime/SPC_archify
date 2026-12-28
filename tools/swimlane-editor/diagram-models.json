@@ -1,0 +1,4980 @@
+{
+ "architecture": {
+  "label": "Sơ đồ kiến trúc",
+  "about": "Các khối của một hệ thống và đường nối giữa chúng: phần mềm, kho dữ liệu, cổng điện tử, bên ngoài.",
+  "color": "#0891b2",
+  "node": "components",
+  "edge": "connections",
+  "nodeNoun": "thành phần",
+  "edgeNoun": "kết nối",
+  "schema": 1,
+  "output": true,
+  "report": true,
+  "collections": [
+   {
+    "path": "components",
+    "label": "Thành phần",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "type",
+      "label": "Loại thành phần",
+      "kind": "enum",
+      "enum": [
+       [
+        "frontend",
+        "Giao diện, nơi tiếp nhận"
+       ],
+       [
+        "backend",
+        "Xử lý, phần mềm"
+       ],
+       [
+        "database",
+        "Kho dữ liệu, sổ sách"
+       ],
+       [
+        "cloud",
+        "Dịch vụ, cổng điện tử"
+       ],
+       [
+        "security",
+        "Kiểm soát, phê duyệt"
+       ],
+       [
+        "messagebus",
+        "Trung chuyển, hàng chờ"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "sublabel",
+      "label": "Dòng phụ",
+      "kind": "string"
+     },
+     {
+      "name": "tag",
+      "label": "Nhãn góc",
+      "kind": "string"
+     },
+     {
+      "name": "icon",
+      "label": "Biểu tượng",
+      "kind": "enum",
+      "enum": [
+       [
+        "calendar",
+        "Lịch"
+       ],
+       [
+        "clock",
+        "Đồng hồ"
+       ],
+       [
+        "person",
+        "Người"
+       ],
+       [
+        "briefcase",
+        "Cặp hồ sơ"
+       ],
+       [
+        "flag",
+        "Cờ"
+       ],
+       [
+        "moon",
+        "Trăng"
+       ],
+       [
+        "frontend",
+        "Giao diện"
+       ],
+       [
+        "backend",
+        "Xử lý"
+       ],
+       [
+        "database",
+        "Kho dữ liệu"
+       ],
+       [
+        "cloud",
+        "Đám mây"
+       ],
+       [
+        "security",
+        "Khiên"
+       ],
+       [
+        "messagebus",
+        "Trung chuyển"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ],
+       [
+        "start",
+        "Bắt đầu"
+       ],
+       [
+        "active",
+        "Đang chạy"
+       ],
+       [
+        "waiting",
+        "Chờ"
+       ],
+       [
+        "decision",
+        "Quyết định"
+       ],
+       [
+        "success",
+        "Hoàn tất"
+       ],
+       [
+        "failure",
+        "Thất bại"
+       ],
+       [
+        "stop",
+        "Dừng"
+       ],
+       [
+        "neutral",
+        "Trung tính"
+       ],
+       [
+        "none",
+        "Không có"
+       ]
+      ]
+     },
+     {
+      "name": "row",
+      "label": "Hàng",
+      "kind": "number",
+      "integer": true
+     },
+     {
+      "name": "col",
+      "label": "Cột",
+      "kind": "number",
+      "integer": true
+     },
+     {
+      "name": "pos",
+      "label": "Tọa độ [x, y]",
+      "kind": "list",
+      "adv": true,
+      "tuple": true
+     },
+     {
+      "name": "size",
+      "label": "Kích thước [rộng, cao]",
+      "kind": "list",
+      "adv": true,
+      "tuple": true
+     }
+    ],
+    "min": 1
+   },
+   {
+    "path": "boundaries",
+    "label": "Vùng bao",
+    "fields": [
+     {
+      "name": "kind",
+      "label": "Loại vùng bao",
+      "kind": "enum",
+      "enum": [
+       [
+        "region",
+        "Vùng, phạm vi"
+       ],
+       [
+        "security-group",
+        "Nhóm kiểm soát"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "wraps",
+      "label": "Thành phần được bao",
+      "kind": "list",
+      "required": true,
+      "item": "ref",
+      "ref": "components"
+     },
+     {
+      "name": "pad",
+      "label": "Lề trong",
+      "kind": "number",
+      "adv": true
+     }
+    ]
+   },
+   {
+    "path": "connections",
+    "label": "Kết nối",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string"
+     },
+     {
+      "name": "from",
+      "label": "Từ",
+      "kind": "ref",
+      "ref": "components",
+      "required": true
+     },
+     {
+      "name": "to",
+      "label": "Đến",
+      "kind": "ref",
+      "ref": "components",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string"
+     },
+     {
+      "name": "variant",
+      "label": "Kiểu nét",
+      "kind": "enum",
+      "enum": [
+       [
+        "default",
+        "Nét liền"
+       ],
+       [
+        "emphasis",
+        "Nhấn mạnh"
+       ],
+       [
+        "security",
+        "Cảnh báo"
+       ],
+       [
+        "dashed",
+        "Nét đứt"
+       ]
+      ]
+     },
+     {
+      "name": "fromSide",
+      "label": "Cạnh đi ra",
+      "kind": "enum",
+      "enum": [
+       [
+        "left",
+        "Trái"
+       ],
+       [
+        "right",
+        "Phải"
+       ],
+       [
+        "top",
+        "Trên"
+       ],
+       [
+        "bottom",
+        "Dưới"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "toSide",
+      "label": "Cạnh đi vào",
+      "kind": "enum",
+      "enum": [
+       [
+        "left",
+        "Trái"
+       ],
+       [
+        "right",
+        "Phải"
+       ],
+       [
+        "top",
+        "Trên"
+       ],
+       [
+        "bottom",
+        "Dưới"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "route",
+      "label": "Kiểu đường",
+      "kind": "enum",
+      "enum": [
+       [
+        "auto",
+        "Tự động"
+       ],
+       [
+        "straight",
+        "Thẳng"
+       ],
+       [
+        "orthogonal-h",
+        "Vuông góc, đi ngang trước"
+       ],
+       [
+        "orthogonal-v",
+        "Vuông góc, đi dọc trước"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "via",
+      "label": "Điểm trung gian",
+      "kind": "list",
+      "adv": true,
+      "item": "list"
+     },
+     {
+      "name": "labelAt",
+      "label": "Vị trí nhãn [x, y]",
+      "kind": "list",
+      "adv": true,
+      "tuple": true
+     },
+     {
+      "name": "labelDx",
+      "label": "Dịch nhãn ngang",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "labelDy",
+      "label": "Dịch nhãn dọc",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "labelSegment",
+      "label": "Đoạn đặt nhãn",
+      "kind": "number",
+      "integer": true,
+      "adv": true
+     },
+     {
+      "name": "width",
+      "label": "Độ đậm nét",
+      "kind": "number",
+      "min": 0.5,
+      "adv": true
+     }
+    ]
+   },
+   {
+    "path": "cards",
+    "label": "Thẻ ghi chú dưới hình",
+    "fields": [
+     {
+      "name": "dot",
+      "label": "Màu chấm",
+      "kind": "enum",
+      "enum": [
+       [
+        "cyan",
+        "Xanh lơ"
+       ],
+       [
+        "emerald",
+        "Xanh lá"
+       ],
+       [
+        "violet",
+        "Tím"
+       ],
+       [
+        "amber",
+        "Vàng"
+       ],
+       [
+        "rose",
+        "Đỏ hồng"
+       ],
+       [
+        "orange",
+        "Cam"
+       ],
+       [
+        "slate",
+        "Xám"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "title",
+      "label": "Tiêu đề",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "items",
+      "label": "Các dòng",
+      "kind": "list",
+      "required": true,
+      "item": "string"
+     }
+    ]
+   }
+  ],
+  "settings": [
+   {
+    "path": "meta.subtitle",
+    "label": "Phụ đề",
+    "kind": "text"
+   },
+   {
+    "path": "meta.visual_preset",
+    "label": "Kiểu trình bày",
+    "kind": "enum",
+    "enum": [
+     [
+      "classic",
+      "Cơ bản"
+     ],
+     [
+      "signal-flow",
+      "Dòng tín hiệu"
+     ],
+     [
+      "blueprint",
+      "Bản vẽ kỹ thuật"
+     ],
+     [
+      "editorial",
+      "Trình bày in ấn"
+     ]
+    ],
+    "default": "classic"
+   },
+   {
+    "path": "meta.legend.mode",
+    "label": "Chú giải",
+    "kind": "enum",
+    "enum": [
+     [
+      "auto",
+      "Tự động"
+     ],
+     [
+      "all",
+      "Hiện đủ"
+     ],
+     [
+      "hidden",
+      "Ẩn"
+     ]
+    ],
+    "default": "auto"
+   },
+   {
+    "path": "layout.cols",
+    "label": "Số cột của lưới",
+    "kind": "number",
+    "default": 4
+   },
+   {
+    "path": "layout.gapX",
+    "label": "Khoảng cách ngang",
+    "kind": "number",
+    "default": 30
+   },
+   {
+    "path": "layout.gapY",
+    "label": "Khoảng cách dọc",
+    "kind": "number",
+    "default": 40
+   }
+  ],
+  "minimal": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Sơ đồ mới",
+    "locale": "vi",
+    "output": "so-do-moi.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid",
+    "cols": 4,
+    "gapX": 70,
+    "gapY": 60
+   },
+   "components": [
+    {
+     "id": "thanh_phan_1",
+     "type": "backend",
+     "label": "Thành phần",
+     "row": 0,
+     "col": 0
+    }
+   ]
+  },
+  "starter": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Hệ thống làm việc của văn phòng kế toán",
+    "subtitle": "Chứng từ đi từ khách hàng vào phần mềm kế toán, tờ khai được ký số rồi nộp qua Thuế điện tử.",
+    "locale": "vi",
+    "output": "kien-truc-van-phong-ke-toan.html",
+    "quality_profile": "showcase",
+    "legend": {
+     "entries": {
+      "external": {
+       "label": "Bên ngoài văn phòng"
+      },
+      "frontend": {
+       "label": "Nơi tiếp nhận"
+      },
+      "backend": {
+       "label": "Phần mềm xử lý"
+      },
+      "database": {
+       "label": "Kho lưu trữ"
+      },
+      "security": {
+       "label": "Kiểm soát, ký số"
+      },
+      "cloud": {
+       "label": "Cổng điện tử"
+      }
+     }
+    }
+   },
+   "layout": {
+    "mode": "grid",
+    "cols": 4,
+    "gapX": 70,
+    "gapY": 60
+   },
+   "components": [
+    {
+     "id": "khach_hang",
+     "type": "external",
+     "label": "Khách hàng",
+     "sublabel": "Doanh nghiệp, hộ kinh doanh",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "tiep_nhan",
+     "type": "frontend",
+     "label": "Cổng tiếp nhận",
+     "sublabel": "Zalo, thư điện tử",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "ke_toan",
+     "type": "backend",
+     "label": "Phần mềm kế toán",
+     "sublabel": "Sổ sách, báo cáo",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "hoa_don",
+     "type": "cloud",
+     "label": "Cổng hóa đơn",
+     "sublabel": "Hóa đơn điện tử",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "luu_tru",
+     "type": "database",
+     "label": "Kho chứng từ",
+     "sublabel": "Lưu theo khách hàng",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "ky_so",
+     "type": "security",
+     "label": "Chữ ký số",
+     "sublabel": "Ký tờ khai",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "id": "thue",
+     "type": "cloud",
+     "label": "Thuế điện tử",
+     "sublabel": "Nhận tờ khai",
+     "row": 1,
+     "col": 3
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Văn phòng kế toán",
+     "wraps": [
+      "tiep_nhan",
+      "ke_toan",
+      "luu_tru",
+      "ky_so"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "id": "gui_chung_tu",
+     "from": "khach_hang",
+     "to": "tiep_nhan",
+     "label": "chứng từ",
+     "variant": "emphasis"
+    },
+    {
+     "id": "nhap_lieu",
+     "from": "tiep_nhan",
+     "to": "ke_toan",
+     "label": "nhập liệu"
+    },
+    {
+     "id": "luu_ban_goc",
+     "from": "tiep_nhan",
+     "to": "luu_tru",
+     "label": "lưu bản gốc",
+     "variant": "dashed"
+    },
+    {
+     "id": "doi_chieu",
+     "from": "ke_toan",
+     "to": "hoa_don",
+     "label": "đối chiếu"
+    },
+    {
+     "id": "lap_to_khai",
+     "from": "ke_toan",
+     "to": "ky_so",
+     "label": "tờ khai"
+    },
+    {
+     "id": "nop_to_khai",
+     "from": "ky_so",
+     "to": "thue",
+     "label": "nộp",
+     "variant": "security"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Tiếp nhận",
+     "items": [
+      "Khách hàng gửi hóa đơn, sao kê và hợp đồng",
+      "Bản gốc được lưu theo từng khách hàng"
+     ]
+    },
+    {
+     "dot": "emerald",
+     "title": "Xử lý",
+     "items": [
+      "Kế toán viên nhập liệu và đối chiếu hóa đơn",
+      "Phần mềm lập sổ sách và tờ khai"
+     ]
+    },
+    {
+     "dot": "rose",
+     "title": "Kiểm soát",
+     "items": [
+      "Tờ khai phải được ký số trước khi nộp",
+      "Chỉ người được giao mới giữ chữ ký số"
+     ]
+    }
+   ]
+  }
+ },
+ "workflow": {
+  "label": "Quy trình theo làn",
+  "about": "Quy trình gọn chia theo làn trách nhiệm, tối đa 6 cột, có đường chính và nhánh phụ. Quy trình dài có cột thời gian, biểu mẫu thì dùng tab Lưu đồ.",
+  "color": "#2563eb",
+  "node": "nodes",
+  "edge": "edges",
+  "nodeNoun": "bước",
+  "edgeNoun": "đường nối",
+  "schema": 2,
+  "output": true,
+  "report": true,
+  "collections": [
+   {
+    "path": "lanes",
+    "label": "Làn",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "variant",
+      "label": "Kiểu làn",
+      "kind": "enum",
+      "enum": [
+       [
+        "normal",
+        "Thường"
+       ],
+       [
+        "exception",
+        "Ngoại lệ"
+       ]
+      ]
+     }
+    ],
+    "min": 1
+   },
+   {
+    "path": "phases",
+    "label": "Giai đoạn",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "fromCol",
+      "label": "Từ cột",
+      "kind": "number",
+      "required": true,
+      "max": 5,
+      "integer": true
+     },
+     {
+      "name": "toCol",
+      "label": "Đến cột",
+      "kind": "number",
+      "required": true,
+      "max": 5,
+      "integer": true
+     },
+     {
+      "name": "variant",
+      "label": "Kiểu nét",
+      "kind": "enum",
+      "enum": [
+       [
+        "default",
+        "Nét liền"
+       ],
+       [
+        "emphasis",
+        "Nhấn mạnh"
+       ],
+       [
+        "security",
+        "Cảnh báo"
+       ],
+       [
+        "dashed",
+        "Nét đứt"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "path": "groups",
+    "label": "Nhóm bước",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "lane",
+      "label": "Làn",
+      "kind": "ref",
+      "ref": "lanes",
+      "required": true
+     },
+     {
+      "name": "fromCol",
+      "label": "Từ cột",
+      "kind": "number",
+      "required": true,
+      "max": 5,
+      "integer": true
+     },
+     {
+      "name": "toCol",
+      "label": "Đến cột",
+      "kind": "number",
+      "required": true,
+      "max": 5,
+      "integer": true
+     },
+     {
+      "name": "variant",
+      "label": "Kiểu nét",
+      "kind": "enum",
+      "enum": [
+       [
+        "default",
+        "Nét liền"
+       ],
+       [
+        "emphasis",
+        "Nhấn mạnh"
+       ],
+       [
+        "security",
+        "Cảnh báo"
+       ],
+       [
+        "dashed",
+        "Nét đứt"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "path": "nodes",
+    "label": "Bước",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "lane",
+      "label": "Làn",
+      "kind": "ref",
+      "ref": "lanes",
+      "required": true
+     },
+     {
+      "name": "col",
+      "label": "Cột (1 đến 6)",
+      "kind": "number",
+      "required": true,
+      "max": 5,
+      "integer": true
+     },
+     {
+      "name": "type",
+      "label": "Loại bước",
+      "kind": "enum",
+      "enum": [
+       [
+        "frontend",
+        "Giao diện, nơi tiếp nhận"
+       ],
+       [
+        "backend",
+        "Xử lý, phần mềm"
+       ],
+       [
+        "database",
+        "Kho dữ liệu, sổ sách"
+       ],
+       [
+        "cloud",
+        "Dịch vụ, cổng điện tử"
+       ],
+       [
+        "security",
+        "Kiểm soát, phê duyệt"
+       ],
+       [
+        "messagebus",
+        "Trung chuyển, hàng chờ"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "sublabel",
+      "label": "Dòng phụ",
+      "kind": "string"
+     },
+     {
+      "name": "tag",
+      "label": "Nhãn góc",
+      "kind": "string"
+     },
+     {
+      "name": "icon",
+      "label": "Biểu tượng",
+      "kind": "enum",
+      "enum": [
+       [
+        "calendar",
+        "Lịch"
+       ],
+       [
+        "clock",
+        "Đồng hồ"
+       ],
+       [
+        "person",
+        "Người"
+       ],
+       [
+        "briefcase",
+        "Cặp hồ sơ"
+       ],
+       [
+        "flag",
+        "Cờ"
+       ],
+       [
+        "moon",
+        "Trăng"
+       ],
+       [
+        "frontend",
+        "Giao diện"
+       ],
+       [
+        "backend",
+        "Xử lý"
+       ],
+       [
+        "database",
+        "Kho dữ liệu"
+       ],
+       [
+        "cloud",
+        "Đám mây"
+       ],
+       [
+        "security",
+        "Khiên"
+       ],
+       [
+        "messagebus",
+        "Trung chuyển"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ],
+       [
+        "start",
+        "Bắt đầu"
+       ],
+       [
+        "active",
+        "Đang chạy"
+       ],
+       [
+        "waiting",
+        "Chờ"
+       ],
+       [
+        "decision",
+        "Quyết định"
+       ],
+       [
+        "success",
+        "Hoàn tất"
+       ],
+       [
+        "failure",
+        "Thất bại"
+       ],
+       [
+        "stop",
+        "Dừng"
+       ],
+       [
+        "neutral",
+        "Trung tính"
+       ],
+       [
+        "none",
+        "Không có"
+       ]
+      ]
+     },
+     {
+      "name": "width",
+      "label": "Chiều rộng",
+      "kind": "number",
+      "min": 32,
+      "adv": true
+     },
+     {
+      "name": "height",
+      "label": "Chiều cao",
+      "kind": "number",
+      "min": 32,
+      "adv": true
+     },
+     {
+      "name": "yOffset",
+      "label": "Dịch dọc",
+      "kind": "number",
+      "adv": true
+     }
+    ],
+    "min": 1
+   },
+   {
+    "path": "edges",
+    "label": "Đường nối",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string"
+     },
+     {
+      "name": "from",
+      "label": "Từ",
+      "kind": "ref",
+      "ref": "nodes",
+      "required": true
+     },
+     {
+      "name": "to",
+      "label": "Đến",
+      "kind": "ref",
+      "ref": "nodes",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string"
+     },
+     {
+      "name": "variant",
+      "label": "Kiểu nét",
+      "kind": "enum",
+      "enum": [
+       [
+        "default",
+        "Nét liền"
+       ],
+       [
+        "emphasis",
+        "Nhấn mạnh"
+       ],
+       [
+        "security",
+        "Cảnh báo"
+       ],
+       [
+        "dashed",
+        "Nét đứt"
+       ]
+      ]
+     },
+     {
+      "name": "role",
+      "label": "Vai trò",
+      "kind": "enum",
+      "enum": [
+       [
+        "main",
+        "Đường chính"
+       ],
+       [
+        "branch",
+        "Nhánh"
+       ],
+       [
+        "async",
+        "Không chờ"
+       ],
+       [
+        "return",
+        "Quay lại"
+       ],
+       [
+        "error",
+        "Lỗi"
+       ]
+      ]
+     },
+     {
+      "name": "fromSide",
+      "label": "Cạnh đi ra",
+      "kind": "enum",
+      "enum": [
+       [
+        "left",
+        "Trái"
+       ],
+       [
+        "right",
+        "Phải"
+       ],
+       [
+        "top",
+        "Trên"
+       ],
+       [
+        "bottom",
+        "Dưới"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "toSide",
+      "label": "Cạnh đi vào",
+      "kind": "enum",
+      "enum": [
+       [
+        "left",
+        "Trái"
+       ],
+       [
+        "right",
+        "Phải"
+       ],
+       [
+        "top",
+        "Trên"
+       ],
+       [
+        "bottom",
+        "Dưới"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "route",
+      "label": "Kiểu đường",
+      "kind": "enum",
+      "enum": [
+       [
+        "auto",
+        "Tự động"
+       ],
+       [
+        "straight",
+        "Thẳng"
+       ],
+       [
+        "drop",
+        "Đi xuống"
+       ],
+       [
+        "outside-right",
+        "Vòng bên phải"
+       ],
+       [
+        "return-left",
+        "Quay về bên trái"
+       ],
+       [
+        "bottom-channel",
+        "Vòng phía dưới"
+       ],
+       [
+        "up-channel",
+        "Vòng phía trên"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "via",
+      "label": "Điểm trung gian",
+      "kind": "list",
+      "adv": true,
+      "item": "list"
+     },
+     {
+      "name": "labelAt",
+      "label": "Vị trí nhãn [x, y]",
+      "kind": "list",
+      "adv": true,
+      "tuple": true
+     },
+     {
+      "name": "labelDx",
+      "label": "Dịch nhãn ngang",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "labelDy",
+      "label": "Dịch nhãn dọc",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "labelSegment",
+      "label": "Đoạn đặt nhãn",
+      "kind": "number",
+      "integer": true,
+      "adv": true
+     },
+     {
+      "name": "channelX",
+      "label": "Kênh dọc (x)",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "channelY",
+      "label": "Kênh ngang (y)",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "bias",
+      "label": "Độ lệch",
+      "kind": "number",
+      "max": 1,
+      "adv": true
+     },
+     {
+      "name": "width",
+      "label": "Độ đậm nét",
+      "kind": "number",
+      "min": 0.5,
+      "adv": true
+     }
+    ]
+   },
+   {
+    "path": "cards",
+    "label": "Thẻ ghi chú dưới hình",
+    "fields": [
+     {
+      "name": "dot",
+      "label": "Màu chấm",
+      "kind": "enum",
+      "enum": [
+       [
+        "cyan",
+        "Xanh lơ"
+       ],
+       [
+        "emerald",
+        "Xanh lá"
+       ],
+       [
+        "violet",
+        "Tím"
+       ],
+       [
+        "amber",
+        "Vàng"
+       ],
+       [
+        "rose",
+        "Đỏ hồng"
+       ],
+       [
+        "orange",
+        "Cam"
+       ],
+       [
+        "slate",
+        "Xám"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "title",
+      "label": "Tiêu đề",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "items",
+      "label": "Các dòng",
+      "kind": "list",
+      "required": true,
+      "item": "string"
+     }
+    ]
+   }
+  ],
+  "settings": [
+   {
+    "path": "meta.subtitle",
+    "label": "Phụ đề",
+    "kind": "text"
+   },
+   {
+    "path": "meta.visual_preset",
+    "label": "Kiểu trình bày",
+    "kind": "enum",
+    "enum": [
+     [
+      "classic",
+      "Cơ bản"
+     ],
+     [
+      "signal-flow",
+      "Dòng tín hiệu"
+     ],
+     [
+      "blueprint",
+      "Bản vẽ kỹ thuật"
+     ],
+     [
+      "editorial",
+      "Trình bày in ấn"
+     ]
+    ],
+    "default": "classic"
+   },
+   {
+    "path": "meta.legend.mode",
+    "label": "Chú giải",
+    "kind": "enum",
+    "enum": [
+     [
+      "auto",
+      "Tự động"
+     ],
+     [
+      "all",
+      "Hiện đủ"
+     ],
+     [
+      "hidden",
+      "Ẩn"
+     ]
+    ],
+    "default": "auto"
+   }
+  ],
+  "minimal": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Sơ đồ mới",
+    "locale": "vi",
+    "output": "so-do-moi.html"
+   },
+   "lanes": [
+    {
+     "id": "lan_1",
+     "label": "Làn 1"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "buoc_1",
+     "lane": "lan_1",
+     "col": 0,
+     "type": "backend",
+     "label": "Bước 1"
+    }
+   ],
+   "edges": []
+  },
+  "starter": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Quy trình lập và nộp tờ khai thuế GTGT theo quý",
+    "subtitle": "Từ lúc khách hàng giao chứng từ đến lúc tờ khai được nộp qua Thuế điện tử.",
+    "locale": "vi",
+    "output": "quy-trinh-to-khai-gtgt.html",
+    "legend": {
+     "entries": {
+      "external": {
+       "label": "Việc của khách hàng"
+      },
+      "backend": {
+       "label": "Bước xử lý"
+      },
+      "security": {
+       "label": "Soát xét, phê duyệt"
+      },
+      "cloud": {
+       "label": "Cổng điện tử"
+      }
+     }
+    }
+   },
+   "lanes": [
+    {
+     "id": "khach_hang",
+     "label": "Khách hàng"
+    },
+    {
+     "id": "ke_toan_vien",
+     "label": "Kế toán viên"
+    },
+    {
+     "id": "ke_toan_truong",
+     "label": "Kế toán trưởng"
+    }
+   ],
+   "mainPath": [
+    "gui_chung_tu",
+    "kiem_tra",
+    "hach_toan",
+    "lap_to_khai",
+    "soat_xet",
+    "nop_to_khai"
+   ],
+   "nodes": [
+    {
+     "id": "gui_chung_tu",
+     "lane": "khach_hang",
+     "col": 0,
+     "type": "external",
+     "label": "Giao chứng từ",
+     "sublabel": "Hóa đơn, sao kê"
+    },
+    {
+     "id": "bo_sung",
+     "lane": "khach_hang",
+     "col": 2,
+     "type": "external",
+     "label": "Bổ sung chứng từ",
+     "sublabel": "Theo danh mục thiếu"
+    },
+    {
+     "id": "kiem_tra",
+     "lane": "ke_toan_vien",
+     "col": 1,
+     "type": "backend",
+     "label": "Kiểm tra chứng từ",
+     "sublabel": "Đủ và hợp lệ"
+    },
+    {
+     "id": "hach_toan",
+     "lane": "ke_toan_vien",
+     "col": 2,
+     "type": "backend",
+     "label": "Hạch toán",
+     "sublabel": "Ghi sổ nhật ký"
+    },
+    {
+     "id": "lap_to_khai",
+     "lane": "ke_toan_vien",
+     "col": 3,
+     "type": "backend",
+     "label": "Lập tờ khai",
+     "sublabel": "Mẫu 01/GTGT"
+    },
+    {
+     "id": "soat_xet",
+     "lane": "ke_toan_truong",
+     "col": 4,
+     "type": "security",
+     "label": "Soát xét",
+     "sublabel": "Đối chiếu số liệu"
+    },
+    {
+     "id": "nop_to_khai",
+     "lane": "ke_toan_truong",
+     "col": 5,
+     "type": "cloud",
+     "label": "Nộp tờ khai",
+     "sublabel": "Thuế điện tử"
+    }
+   ],
+   "edges": [
+    {
+     "id": "giao",
+     "from": "gui_chung_tu",
+     "to": "kiem_tra",
+     "label": "giao"
+    },
+    {
+     "id": "du",
+     "from": "kiem_tra",
+     "to": "hach_toan",
+     "label": "đủ"
+    },
+    {
+     "id": "ghi_so",
+     "from": "hach_toan",
+     "to": "lap_to_khai"
+    },
+    {
+     "id": "trinh_duyet",
+     "from": "lap_to_khai",
+     "to": "soat_xet",
+     "label": "trình duyệt"
+    },
+    {
+     "id": "dat",
+     "from": "soat_xet",
+     "to": "nop_to_khai",
+     "label": "đạt"
+    },
+    {
+     "id": "thieu",
+     "from": "kiem_tra",
+     "to": "bo_sung",
+     "label": "thiếu",
+     "role": "branch",
+     "variant": "dashed"
+    },
+    {
+     "id": "da_du",
+     "from": "bo_sung",
+     "to": "hach_toan",
+     "label": "đã đủ",
+     "role": "branch",
+     "variant": "dashed"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "emerald",
+     "title": "Đường chính",
+     "items": [
+      "Giao chứng từ, kiểm tra, hạch toán, lập tờ khai",
+      "Kế toán trưởng soát xét trước khi nộp"
+     ]
+    },
+    {
+     "dot": "amber",
+     "title": "Nhánh bổ sung",
+     "items": [
+      "Chứng từ thiếu được trả lại kèm danh mục cần bổ sung",
+      "Khi đã đủ, hồ sơ được chuyển sang bước hạch toán"
+     ]
+    }
+   ]
+  }
+ },
+ "sequence": {
+  "label": "Sơ đồ trình tự",
+  "about": "Thứ tự trao đổi giữa các bên theo thời gian, đọc từ trên xuống.",
+  "color": "#7c3aed",
+  "node": "participants",
+  "edge": "messages",
+  "nodeNoun": "bên tham gia",
+  "edgeNoun": "thông điệp",
+  "schema": 1,
+  "output": true,
+  "report": false,
+  "collections": [
+   {
+    "path": "participants",
+    "label": "Bên tham gia",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "type",
+      "label": "Loại bên tham gia",
+      "kind": "enum",
+      "enum": [
+       [
+        "frontend",
+        "Giao diện, nơi tiếp nhận"
+       ],
+       [
+        "backend",
+        "Xử lý, phần mềm"
+       ],
+       [
+        "database",
+        "Kho dữ liệu, sổ sách"
+       ],
+       [
+        "cloud",
+        "Dịch vụ, cổng điện tử"
+       ],
+       [
+        "security",
+        "Kiểm soát, phê duyệt"
+       ],
+       [
+        "messagebus",
+        "Trung chuyển, hàng chờ"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "sublabel",
+      "label": "Dòng phụ",
+      "kind": "string"
+     },
+     {
+      "name": "icon",
+      "label": "Biểu tượng",
+      "kind": "enum",
+      "enum": [
+       [
+        "calendar",
+        "Lịch"
+       ],
+       [
+        "clock",
+        "Đồng hồ"
+       ],
+       [
+        "person",
+        "Người"
+       ],
+       [
+        "briefcase",
+        "Cặp hồ sơ"
+       ],
+       [
+        "flag",
+        "Cờ"
+       ],
+       [
+        "moon",
+        "Trăng"
+       ],
+       [
+        "frontend",
+        "Giao diện"
+       ],
+       [
+        "backend",
+        "Xử lý"
+       ],
+       [
+        "database",
+        "Kho dữ liệu"
+       ],
+       [
+        "cloud",
+        "Đám mây"
+       ],
+       [
+        "security",
+        "Khiên"
+       ],
+       [
+        "messagebus",
+        "Trung chuyển"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ],
+       [
+        "start",
+        "Bắt đầu"
+       ],
+       [
+        "active",
+        "Đang chạy"
+       ],
+       [
+        "waiting",
+        "Chờ"
+       ],
+       [
+        "decision",
+        "Quyết định"
+       ],
+       [
+        "success",
+        "Hoàn tất"
+       ],
+       [
+        "failure",
+        "Thất bại"
+       ],
+       [
+        "stop",
+        "Dừng"
+       ],
+       [
+        "neutral",
+        "Trung tính"
+       ],
+       [
+        "none",
+        "Không có"
+       ]
+      ]
+     }
+    ],
+    "min": 2
+   },
+   {
+    "path": "segments",
+    "label": "Phân đoạn",
+    "fields": [
+     {
+      "name": "from",
+      "label": "Từ y",
+      "kind": "number",
+      "required": true
+     },
+     {
+      "name": "to",
+      "label": "Đến y",
+      "kind": "number",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     }
+    ]
+   },
+   {
+    "path": "messages",
+    "label": "Thông điệp",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string"
+     },
+     {
+      "name": "from",
+      "label": "Bên gửi",
+      "kind": "ref",
+      "ref": "participants",
+      "required": true
+     },
+     {
+      "name": "to",
+      "label": "Bên nhận",
+      "kind": "ref",
+      "ref": "participants",
+      "required": true
+     },
+     {
+      "name": "y",
+      "label": "Vị trí dọc (y)",
+      "kind": "number",
+      "required": true,
+      "min": 160
+     },
+     {
+      "name": "label",
+      "label": "Nội dung",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "variant",
+      "label": "Kiểu nét",
+      "kind": "enum",
+      "enum": [
+       [
+        "default",
+        "Nét liền"
+       ],
+       [
+        "emphasis",
+        "Nhấn mạnh"
+       ],
+       [
+        "security",
+        "Cảnh báo"
+       ],
+       [
+        "dashed",
+        "Nét đứt"
+       ],
+       [
+        "return",
+        "Phản hồi"
+       ]
+      ]
+     },
+     {
+      "name": "note",
+      "label": "Ghi chú",
+      "kind": "text"
+     }
+    ],
+    "min": 1
+   },
+   {
+    "path": "activations",
+    "label": "Khoảng hoạt động",
+    "fields": [
+     {
+      "name": "participant",
+      "label": "Bên tham gia",
+      "kind": "ref",
+      "ref": "participants",
+      "required": true
+     },
+     {
+      "name": "from",
+      "label": "Từ y",
+      "kind": "number",
+      "required": true
+     },
+     {
+      "name": "to",
+      "label": "Đến y",
+      "kind": "number",
+      "required": true
+     },
+     {
+      "name": "type",
+      "label": "Màu theo loại",
+      "kind": "enum",
+      "enum": [
+       [
+        "frontend",
+        "Giao diện, nơi tiếp nhận"
+       ],
+       [
+        "backend",
+        "Xử lý, phần mềm"
+       ],
+       [
+        "database",
+        "Kho dữ liệu, sổ sách"
+       ],
+       [
+        "cloud",
+        "Dịch vụ, cổng điện tử"
+       ],
+       [
+        "security",
+        "Kiểm soát, phê duyệt"
+       ],
+       [
+        "messagebus",
+        "Trung chuyển, hàng chờ"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "path": "cards",
+    "label": "Thẻ ghi chú dưới hình",
+    "fields": [
+     {
+      "name": "dot",
+      "label": "Màu chấm",
+      "kind": "enum",
+      "enum": [
+       [
+        "cyan",
+        "Xanh lơ"
+       ],
+       [
+        "emerald",
+        "Xanh lá"
+       ],
+       [
+        "violet",
+        "Tím"
+       ],
+       [
+        "amber",
+        "Vàng"
+       ],
+       [
+        "rose",
+        "Đỏ hồng"
+       ],
+       [
+        "orange",
+        "Cam"
+       ],
+       [
+        "slate",
+        "Xám"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "title",
+      "label": "Tiêu đề",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "items",
+      "label": "Các dòng",
+      "kind": "list",
+      "required": true,
+      "item": "string"
+     }
+    ]
+   }
+  ],
+  "settings": [
+   {
+    "path": "meta.subtitle",
+    "label": "Phụ đề",
+    "kind": "text"
+   },
+   {
+    "path": "meta.visual_preset",
+    "label": "Kiểu trình bày",
+    "kind": "enum",
+    "enum": [
+     [
+      "classic",
+      "Cơ bản"
+     ],
+     [
+      "signal-flow",
+      "Dòng tín hiệu"
+     ],
+     [
+      "blueprint",
+      "Bản vẽ kỹ thuật"
+     ],
+     [
+      "editorial",
+      "Trình bày in ấn"
+     ]
+    ],
+    "default": "classic"
+   },
+   {
+    "path": "meta.column_fit",
+    "label": "Giãn cột theo khung",
+    "kind": "enum",
+    "enum": [
+     [
+      "fixed",
+      "Cột rộng cố định"
+     ],
+     [
+      "spread",
+      "Giãn theo khung"
+     ]
+    ],
+    "default": "spread"
+   },
+   {
+    "path": "meta.legend.mode",
+    "label": "Chú giải",
+    "kind": "enum",
+    "enum": [
+     [
+      "auto",
+      "Tự động"
+     ],
+     [
+      "all",
+      "Hiện đủ"
+     ],
+     [
+      "hidden",
+      "Ẩn"
+     ]
+    ],
+    "default": "auto"
+   }
+  ],
+  "minimal": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Sơ đồ mới",
+    "locale": "vi",
+    "output": "so-do-moi.html"
+   },
+   "participants": [
+    {
+     "id": "ben_a",
+     "type": "external",
+     "label": "Bên A"
+    },
+    {
+     "id": "ben_b",
+     "type": "backend",
+     "label": "Bên B"
+    }
+   ],
+   "messages": [
+    {
+     "id": "tin_1",
+     "from": "ben_a",
+     "to": "ben_b",
+     "y": 164,
+     "label": "yêu cầu"
+    }
+   ]
+  },
+  "starter": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Trình tự kê khai và nộp thuế điện tử",
+    "subtitle": "Các lượt trao đổi giữa khách hàng, kế toán viên, cơ quan thuế và ngân hàng trong một kỳ kê khai.",
+    "locale": "vi",
+    "output": "trinh-tu-ke-khai-nop-thue.html",
+    "legend": {
+     "entries": {
+      "default": {
+       "label": "trao đổi"
+      },
+      "emphasis": {
+       "label": "bước chính"
+      },
+      "return": {
+       "label": "phản hồi"
+      },
+      "dashed": {
+       "label": "xử lý sau"
+      }
+     }
+    }
+   },
+   "participants": [
+    {
+     "id": "khach_hang",
+     "type": "external",
+     "label": "Khách hàng",
+     "sublabel": "Người đại diện"
+    },
+    {
+     "id": "ke_toan",
+     "type": "frontend",
+     "label": "Kế toán viên",
+     "sublabel": "Văn phòng kế toán"
+    },
+    {
+     "id": "co_quan_thue",
+     "type": "cloud",
+     "label": "Thuế điện tử",
+     "sublabel": "Cơ quan thuế"
+    },
+    {
+     "id": "ngan_hang",
+     "type": "database",
+     "label": "Ngân hàng",
+     "sublabel": "Tài khoản nộp thuế"
+    }
+   ],
+   "segments": [
+    {
+     "from": 148,
+     "to": 232,
+     "label": "Chuẩn bị"
+    },
+    {
+     "from": 238,
+     "to": 292,
+     "label": "Kê khai"
+    },
+    {
+     "from": 298,
+     "to": 382,
+     "label": "Nộp thuế"
+    }
+   ],
+   "messages": [
+    {
+     "id": "giao_chung_tu",
+     "from": "khach_hang",
+     "to": "ke_toan",
+     "y": 164,
+     "label": "giao chứng từ"
+    },
+    {
+     "id": "gui_du_thao",
+     "from": "ke_toan",
+     "to": "khach_hang",
+     "y": 192,
+     "label": "gửi dự thảo tờ khai",
+     "variant": "return"
+    },
+    {
+     "id": "xac_nhan",
+     "from": "khach_hang",
+     "to": "ke_toan",
+     "y": 220,
+     "label": "xác nhận số liệu"
+    },
+    {
+     "id": "nop_to_khai",
+     "from": "ke_toan",
+     "to": "co_quan_thue",
+     "y": 252,
+     "label": "nộp tờ khai đã ký số",
+     "variant": "emphasis"
+    },
+    {
+     "id": "thong_bao",
+     "from": "co_quan_thue",
+     "to": "ke_toan",
+     "y": 280,
+     "label": "thông báo chấp nhận",
+     "variant": "return"
+    },
+    {
+     "id": "lap_giay_nop",
+     "from": "ke_toan",
+     "to": "ngan_hang",
+     "y": 312,
+     "label": "lập giấy nộp tiền",
+     "variant": "emphasis"
+    },
+    {
+     "id": "chuyen_tien",
+     "from": "ngan_hang",
+     "to": "co_quan_thue",
+     "y": 340,
+     "label": "chuyển tiền",
+     "variant": "dashed"
+    },
+    {
+     "id": "bao_ket_qua",
+     "from": "ke_toan",
+     "to": "khach_hang",
+     "y": 368,
+     "label": "báo kết quả",
+     "variant": "return"
+    }
+   ],
+   "activations": [
+    {
+     "participant": "ke_toan",
+     "from": 164,
+     "to": 372,
+     "type": "frontend"
+    }
+   ]
+  }
+ },
+ "dataflow": {
+  "label": "Luồng dữ liệu",
+  "about": "Số liệu đi qua 2 đến 5 giai đoạn, từ nguồn đến báo cáo.",
+  "color": "#0f766e",
+  "node": "nodes",
+  "edge": "flows",
+  "nodeNoun": "nút dữ liệu",
+  "edgeNoun": "luồng",
+  "schema": 1,
+  "output": true,
+  "report": false,
+  "collections": [
+   {
+    "path": "stages",
+    "label": "Giai đoạn",
+    "fields": [
+     {
+      "name": "label",
+      "label": "Tên giai đoạn",
+      "kind": "string",
+      "required": true
+     }
+    ],
+    "min": 2,
+    "max": 5
+   },
+   {
+    "path": "nodes",
+    "label": "Nút dữ liệu",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "type",
+      "label": "Loại nút",
+      "kind": "enum",
+      "enum": [
+       [
+        "frontend",
+        "Giao diện, nơi tiếp nhận"
+       ],
+       [
+        "backend",
+        "Xử lý, phần mềm"
+       ],
+       [
+        "database",
+        "Kho dữ liệu, sổ sách"
+       ],
+       [
+        "cloud",
+        "Dịch vụ, cổng điện tử"
+       ],
+       [
+        "security",
+        "Kiểm soát, phê duyệt"
+       ],
+       [
+        "messagebus",
+        "Trung chuyển, hàng chờ"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "sublabel",
+      "label": "Dòng phụ",
+      "kind": "string"
+     },
+     {
+      "name": "tag",
+      "label": "Nhãn góc",
+      "kind": "string"
+     },
+     {
+      "name": "icon",
+      "label": "Biểu tượng",
+      "kind": "enum",
+      "enum": [
+       [
+        "calendar",
+        "Lịch"
+       ],
+       [
+        "clock",
+        "Đồng hồ"
+       ],
+       [
+        "person",
+        "Người"
+       ],
+       [
+        "briefcase",
+        "Cặp hồ sơ"
+       ],
+       [
+        "flag",
+        "Cờ"
+       ],
+       [
+        "moon",
+        "Trăng"
+       ],
+       [
+        "frontend",
+        "Giao diện"
+       ],
+       [
+        "backend",
+        "Xử lý"
+       ],
+       [
+        "database",
+        "Kho dữ liệu"
+       ],
+       [
+        "cloud",
+        "Đám mây"
+       ],
+       [
+        "security",
+        "Khiên"
+       ],
+       [
+        "messagebus",
+        "Trung chuyển"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ],
+       [
+        "start",
+        "Bắt đầu"
+       ],
+       [
+        "active",
+        "Đang chạy"
+       ],
+       [
+        "waiting",
+        "Chờ"
+       ],
+       [
+        "decision",
+        "Quyết định"
+       ],
+       [
+        "success",
+        "Hoàn tất"
+       ],
+       [
+        "failure",
+        "Thất bại"
+       ],
+       [
+        "stop",
+        "Dừng"
+       ],
+       [
+        "neutral",
+        "Trung tính"
+       ],
+       [
+        "none",
+        "Không có"
+       ]
+      ]
+     },
+     {
+      "name": "stage",
+      "label": "Giai đoạn",
+      "kind": "ref",
+      "ref": "stages",
+      "refBy": "index",
+      "required": true,
+      "integer": true
+     },
+     {
+      "name": "row",
+      "label": "Hàng trong giai đoạn",
+      "kind": "number",
+      "required": true,
+      "integer": true
+     },
+     {
+      "name": "width",
+      "label": "Chiều rộng",
+      "kind": "number",
+      "min": 48,
+      "adv": true
+     },
+     {
+      "name": "height",
+      "label": "Chiều cao",
+      "kind": "number",
+      "min": 36,
+      "adv": true
+     },
+     {
+      "name": "yOffset",
+      "label": "Dịch dọc",
+      "kind": "number",
+      "adv": true
+     }
+    ],
+    "min": 2
+   },
+   {
+    "path": "flows",
+    "label": "Luồng dữ liệu",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string"
+     },
+     {
+      "name": "from",
+      "label": "Từ",
+      "kind": "ref",
+      "ref": "nodes",
+      "required": true
+     },
+     {
+      "name": "to",
+      "label": "Đến",
+      "kind": "ref",
+      "ref": "nodes",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Dữ liệu được chuyển",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "classification",
+      "label": "Phân loại dữ liệu",
+      "kind": "string"
+     },
+     {
+      "name": "variant",
+      "label": "Kiểu nét",
+      "kind": "enum",
+      "enum": [
+       [
+        "default",
+        "Nét liền"
+       ],
+       [
+        "emphasis",
+        "Nhấn mạnh"
+       ],
+       [
+        "security",
+        "Cảnh báo"
+       ],
+       [
+        "dashed",
+        "Nét đứt"
+       ]
+      ]
+     },
+     {
+      "name": "route",
+      "label": "Kiểu đường",
+      "kind": "enum",
+      "enum": [
+       [
+        "auto",
+        "Tự động"
+       ],
+       [
+        "straight",
+        "Thẳng"
+       ],
+       [
+        "vertical-channel",
+        "Kênh dọc"
+       ],
+       [
+        "bottom-channel",
+        "Vòng phía dưới"
+       ],
+       [
+        "top-channel",
+        "Vòng phía trên"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "fromSide",
+      "label": "Cạnh đi ra",
+      "kind": "enum",
+      "enum": [
+       [
+        "left",
+        "Trái"
+       ],
+       [
+        "right",
+        "Phải"
+       ],
+       [
+        "top",
+        "Trên"
+       ],
+       [
+        "bottom",
+        "Dưới"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "toSide",
+      "label": "Cạnh đi vào",
+      "kind": "enum",
+      "enum": [
+       [
+        "left",
+        "Trái"
+       ],
+       [
+        "right",
+        "Phải"
+       ],
+       [
+        "top",
+        "Trên"
+       ],
+       [
+        "bottom",
+        "Dưới"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "channelX",
+      "label": "Kênh dọc (x)",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "channelY",
+      "label": "Kênh ngang (y)",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "labelAt",
+      "label": "Vị trí nhãn [x, y]",
+      "kind": "list",
+      "adv": true,
+      "tuple": true
+     },
+     {
+      "name": "labelDx",
+      "label": "Dịch nhãn ngang",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "labelDy",
+      "label": "Dịch nhãn dọc",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "labelSegment",
+      "label": "Đoạn đặt nhãn",
+      "kind": "number",
+      "integer": true,
+      "adv": true
+     },
+     {
+      "name": "via",
+      "label": "Điểm trung gian",
+      "kind": "list",
+      "adv": true,
+      "item": "list"
+     },
+     {
+      "name": "width",
+      "label": "Độ đậm nét",
+      "kind": "number",
+      "min": 0.5,
+      "adv": true
+     }
+    ]
+   },
+   {
+    "path": "cards",
+    "label": "Thẻ ghi chú dưới hình",
+    "fields": [
+     {
+      "name": "dot",
+      "label": "Màu chấm",
+      "kind": "enum",
+      "enum": [
+       [
+        "cyan",
+        "Xanh lơ"
+       ],
+       [
+        "emerald",
+        "Xanh lá"
+       ],
+       [
+        "violet",
+        "Tím"
+       ],
+       [
+        "amber",
+        "Vàng"
+       ],
+       [
+        "rose",
+        "Đỏ hồng"
+       ],
+       [
+        "orange",
+        "Cam"
+       ],
+       [
+        "slate",
+        "Xám"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "title",
+      "label": "Tiêu đề",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "items",
+      "label": "Các dòng",
+      "kind": "list",
+      "required": true,
+      "item": "string"
+     }
+    ]
+   }
+  ],
+  "settings": [
+   {
+    "path": "meta.subtitle",
+    "label": "Phụ đề",
+    "kind": "text"
+   },
+   {
+    "path": "meta.visual_preset",
+    "label": "Kiểu trình bày",
+    "kind": "enum",
+    "enum": [
+     [
+      "classic",
+      "Cơ bản"
+     ],
+     [
+      "signal-flow",
+      "Dòng tín hiệu"
+     ],
+     [
+      "blueprint",
+      "Bản vẽ kỹ thuật"
+     ],
+     [
+      "editorial",
+      "Trình bày in ấn"
+     ]
+    ],
+    "default": "classic"
+   },
+   {
+    "path": "meta.legend.mode",
+    "label": "Chú giải",
+    "kind": "enum",
+    "enum": [
+     [
+      "auto",
+      "Tự động"
+     ],
+     [
+      "all",
+      "Hiện đủ"
+     ],
+     [
+      "hidden",
+      "Ẩn"
+     ]
+    ],
+    "default": "auto"
+   }
+  ],
+  "minimal": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Sơ đồ mới",
+    "locale": "vi",
+    "output": "so-do-moi.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Nguồn"
+    },
+    {
+     "label": "Đích"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "nguon",
+     "type": "external",
+     "label": "Nguồn",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "dich",
+     "type": "database",
+     "label": "Đích",
+     "stage": 1,
+     "row": 0
+    }
+   ],
+   "flows": [
+    {
+     "id": "luong_1",
+     "from": "nguon",
+     "to": "dich",
+     "label": "số liệu"
+    }
+   ]
+  },
+  "starter": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Luồng số liệu từ chứng từ đến báo cáo",
+    "subtitle": "Chứng từ gốc được ghi nhận, vào sổ rồi tổng hợp thành báo cáo tài chính và tờ khai thuế.",
+    "locale": "vi",
+    "output": "luong-so-lieu-ke-toan.html",
+    "quality_profile": "showcase",
+    "legend": {
+     "entries": {
+      "default": {
+       "label": "luồng số liệu"
+      },
+      "emphasis": {
+       "label": "luồng chính"
+      },
+      "database": {
+       "label": "sổ kế toán"
+      }
+     }
+    }
+   },
+   "stages": [
+    {
+     "label": "Chứng từ gốc"
+    },
+    {
+     "label": "Ghi nhận"
+    },
+    {
+     "label": "Sổ kế toán"
+    },
+    {
+     "label": "Báo cáo"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "hoa_don",
+     "type": "external",
+     "label": "Hóa đơn",
+     "sublabel": "Mua vào, bán ra",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "sao_ke",
+     "type": "external",
+     "label": "Sao kê",
+     "sublabel": "Ngân hàng",
+     "stage": 0,
+     "row": 1
+    },
+    {
+     "id": "nhap_lieu",
+     "type": "frontend",
+     "label": "Nhập liệu",
+     "sublabel": "Định khoản",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "nhat_ky",
+     "type": "database",
+     "label": "Nhật ký chung",
+     "sublabel": "Theo ngày",
+     "stage": 2,
+     "row": 0
+    },
+    {
+     "id": "so_cai",
+     "type": "database",
+     "label": "Sổ cái",
+     "sublabel": "Theo tài khoản",
+     "stage": 2,
+     "row": 1
+    },
+    {
+     "id": "bao_cao",
+     "type": "backend",
+     "label": "Báo cáo tài chính",
+     "sublabel": "Năm",
+     "stage": 3,
+     "row": 0
+    },
+    {
+     "id": "to_khai",
+     "type": "backend",
+     "label": "Tờ khai thuế",
+     "sublabel": "Tháng, quý",
+     "stage": 3,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "id": "f_hoa_don",
+     "from": "hoa_don",
+     "to": "nhap_lieu",
+     "label": "hóa đơn"
+    },
+    {
+     "id": "f_sao_ke",
+     "from": "sao_ke",
+     "to": "nhap_lieu",
+     "label": "giao dịch"
+    },
+    {
+     "id": "f_but_toan",
+     "from": "nhap_lieu",
+     "to": "nhat_ky",
+     "label": "bút toán",
+     "variant": "emphasis"
+    },
+    {
+     "id": "f_chuyen_so",
+     "from": "nhat_ky",
+     "to": "so_cai",
+     "label": "chuyển sổ"
+    },
+    {
+     "id": "f_so_du",
+     "from": "so_cai",
+     "to": "bao_cao",
+     "label": "số dư"
+    },
+    {
+     "id": "f_so_thue",
+     "from": "so_cai",
+     "to": "to_khai",
+     "label": "số thuế"
+    }
+   ]
+  }
+ },
+ "lifecycle": {
+  "label": "Vòng đời, trạng thái",
+  "about": "Các trạng thái của một hồ sơ, hợp đồng, hóa đơn và việc làm đổi trạng thái.",
+  "color": "#c2410c",
+  "node": "states",
+  "edge": "transitions",
+  "nodeNoun": "trạng thái",
+  "edgeNoun": "chuyển trạng thái",
+  "schema": 3,
+  "output": true,
+  "report": false,
+  "collections": [
+   {
+    "path": "states",
+    "label": "Trạng thái",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "type",
+      "label": "Loại trạng thái",
+      "kind": "enum",
+      "enum": [
+       [
+        "start",
+        "Bắt đầu"
+       ],
+       [
+        "active",
+        "Đang xử lý"
+       ],
+       [
+        "waiting",
+        "Đang chờ"
+       ],
+       [
+        "decision",
+        "Quyết định"
+       ],
+       [
+        "success",
+        "Hoàn tất"
+       ],
+       [
+        "failure",
+        "Hủy, thất bại"
+       ],
+       [
+        "neutral",
+        "Trung tính"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "sublabel",
+      "label": "Dòng phụ",
+      "kind": "string"
+     },
+     {
+      "name": "tag",
+      "label": "Nhãn góc",
+      "kind": "string"
+     },
+     {
+      "name": "icon",
+      "label": "Biểu tượng",
+      "kind": "enum",
+      "enum": [
+       [
+        "calendar",
+        "Lịch"
+       ],
+       [
+        "clock",
+        "Đồng hồ"
+       ],
+       [
+        "person",
+        "Người"
+       ],
+       [
+        "briefcase",
+        "Cặp hồ sơ"
+       ],
+       [
+        "flag",
+        "Cờ"
+       ],
+       [
+        "moon",
+        "Trăng"
+       ],
+       [
+        "frontend",
+        "Giao diện"
+       ],
+       [
+        "backend",
+        "Xử lý"
+       ],
+       [
+        "database",
+        "Kho dữ liệu"
+       ],
+       [
+        "cloud",
+        "Đám mây"
+       ],
+       [
+        "security",
+        "Khiên"
+       ],
+       [
+        "messagebus",
+        "Trung chuyển"
+       ],
+       [
+        "external",
+        "Bên ngoài"
+       ],
+       [
+        "start",
+        "Bắt đầu"
+       ],
+       [
+        "active",
+        "Đang chạy"
+       ],
+       [
+        "waiting",
+        "Chờ"
+       ],
+       [
+        "decision",
+        "Quyết định"
+       ],
+       [
+        "success",
+        "Hoàn tất"
+       ],
+       [
+        "failure",
+        "Thất bại"
+       ],
+       [
+        "stop",
+        "Dừng"
+       ],
+       [
+        "neutral",
+        "Trung tính"
+       ],
+       [
+        "none",
+        "Không có"
+       ]
+      ]
+     },
+     {
+      "name": "step",
+      "label": "Số thứ tự hiển thị",
+      "kind": "string"
+     }
+    ],
+    "min": 2
+   },
+   {
+    "path": "transitions",
+    "label": "Chuyển trạng thái",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string"
+     },
+     {
+      "name": "from",
+      "label": "Từ",
+      "kind": "ref",
+      "ref": "states",
+      "required": true
+     },
+     {
+      "name": "to",
+      "label": "Đến",
+      "kind": "ref",
+      "ref": "states",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Sự kiện chuyển",
+      "kind": "string"
+     },
+     {
+      "name": "note",
+      "label": "Ghi chú",
+      "kind": "text"
+     },
+     {
+      "name": "variant",
+      "label": "Kiểu nét",
+      "kind": "enum",
+      "enum": [
+       [
+        "default",
+        "Nét liền"
+       ],
+       [
+        "emphasis",
+        "Nhấn mạnh"
+       ],
+       [
+        "security",
+        "Cảnh báo"
+       ],
+       [
+        "dashed",
+        "Nét đứt"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "path": "cards",
+    "label": "Thẻ ghi chú dưới hình",
+    "fields": [
+     {
+      "name": "dot",
+      "label": "Màu chấm",
+      "kind": "enum",
+      "enum": [
+       [
+        "cyan",
+        "Xanh lơ"
+       ],
+       [
+        "emerald",
+        "Xanh lá"
+       ],
+       [
+        "violet",
+        "Tím"
+       ],
+       [
+        "amber",
+        "Vàng"
+       ],
+       [
+        "rose",
+        "Đỏ hồng"
+       ],
+       [
+        "orange",
+        "Cam"
+       ],
+       [
+        "slate",
+        "Xám"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "title",
+      "label": "Tiêu đề",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "items",
+      "label": "Các dòng",
+      "kind": "list",
+      "required": true,
+      "item": "string"
+     }
+    ]
+   }
+  ],
+  "settings": [
+   {
+    "path": "meta.subtitle",
+    "label": "Phụ đề",
+    "kind": "text"
+   },
+   {
+    "path": "meta.visual_preset",
+    "label": "Kiểu trình bày",
+    "kind": "enum",
+    "enum": [
+     [
+      "classic",
+      "Cơ bản"
+     ],
+     [
+      "signal-flow",
+      "Dòng tín hiệu"
+     ],
+     [
+      "blueprint",
+      "Bản vẽ kỹ thuật"
+     ],
+     [
+      "editorial",
+      "Trình bày in ấn"
+     ]
+    ],
+    "default": "classic"
+   },
+   {
+    "path": "meta.legend.mode",
+    "label": "Chú giải",
+    "kind": "enum",
+    "enum": [
+     [
+      "auto",
+      "Tự động"
+     ],
+     [
+      "all",
+      "Hiện đủ"
+     ],
+     [
+      "hidden",
+      "Ẩn"
+     ]
+    ],
+    "default": "auto"
+   }
+  ],
+  "minimal": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Sơ đồ mới",
+    "locale": "vi",
+    "output": "so-do-moi.html"
+   },
+   "mainPath": [
+    "bat_dau",
+    "ket_thuc"
+   ],
+   "states": [
+    {
+     "id": "bat_dau",
+     "type": "start",
+     "label": "Bắt đầu"
+    },
+    {
+     "id": "ket_thuc",
+     "type": "success",
+     "label": "Kết thúc"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "chuyen_1",
+     "from": "bat_dau",
+     "to": "ket_thuc"
+    }
+   ]
+  },
+  "starter": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Trạng thái của một hồ sơ dịch vụ",
+    "subtitle": "Hồ sơ đi từ lúc tiếp nhận yêu cầu đến lúc bàn giao kết quả cho khách hàng.",
+    "locale": "vi",
+    "output": "trang-thai-ho-so-dich-vu.html"
+   },
+   "mainPath": [
+    "tiep_nhan",
+    "cho_duyet",
+    "thuc_hien",
+    "da_nop",
+    "hoan_tat"
+   ],
+   "states": [
+    {
+     "id": "tiep_nhan",
+     "type": "start",
+     "label": "Tiếp nhận",
+     "sublabel": "Ghi nhận yêu cầu",
+     "step": "01"
+    },
+    {
+     "id": "cho_duyet",
+     "type": "waiting",
+     "label": "Chờ duyệt báo giá",
+     "sublabel": "Khách hàng xem xét",
+     "step": "02"
+    },
+    {
+     "id": "thuc_hien",
+     "type": "active",
+     "label": "Đang thực hiện",
+     "sublabel": "Soạn hồ sơ",
+     "step": "03"
+    },
+    {
+     "id": "da_nop",
+     "type": "waiting",
+     "label": "Đã nộp",
+     "sublabel": "Chờ cơ quan trả kết quả",
+     "step": "04"
+    },
+    {
+     "id": "hoan_tat",
+     "type": "success",
+     "label": "Hoàn tất",
+     "sublabel": "Bàn giao kết quả",
+     "step": "05"
+    },
+    {
+     "id": "bo_sung",
+     "type": "decision",
+     "label": "Bổ sung hồ sơ",
+     "sublabel": "Theo yêu cầu của cơ quan"
+    },
+    {
+     "id": "huy",
+     "type": "failure",
+     "label": "Hủy",
+     "sublabel": "Khách hàng không đồng ý"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "gui_bao_gia",
+     "from": "tiep_nhan",
+     "to": "cho_duyet",
+     "label": "gửi báo giá"
+    },
+    {
+     "id": "dong_y",
+     "from": "cho_duyet",
+     "to": "thuc_hien",
+     "label": "đồng ý"
+    },
+    {
+     "id": "nop_ho_so",
+     "from": "thuc_hien",
+     "to": "da_nop",
+     "label": "nộp hồ sơ"
+    },
+    {
+     "id": "co_ket_qua",
+     "from": "da_nop",
+     "to": "hoan_tat",
+     "label": "có kết quả"
+    },
+    {
+     "id": "tu_choi",
+     "from": "cho_duyet",
+     "to": "huy",
+     "label": "từ chối",
+     "variant": "dashed"
+    },
+    {
+     "id": "yeu_cau_bo_sung",
+     "from": "da_nop",
+     "to": "bo_sung",
+     "label": "yêu cầu bổ sung",
+     "variant": "security"
+    },
+    {
+     "id": "nop_lai",
+     "from": "bo_sung",
+     "to": "da_nop",
+     "label": "nộp lại"
+    }
+   ]
+  }
+ },
+ "class": {
+  "label": "Sơ đồ lớp",
+  "about": "Các đối tượng, thuộc tính, phương thức và quan hệ giữa chúng.",
+  "color": "#6d28d9",
+  "node": "types",
+  "edge": "relationships",
+  "nodeNoun": "lớp",
+  "edgeNoun": "quan hệ",
+  "schema": 1,
+  "output": false,
+  "report": true,
+  "collections": [
+   {
+    "path": "types",
+    "label": "Lớp, kiểu",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "kind",
+      "label": "Loại kiểu",
+      "kind": "enum",
+      "enum": [
+       [
+        "class",
+        "Lớp"
+       ],
+       [
+        "abstract",
+        "Lớp trừu tượng"
+       ],
+       [
+        "interface",
+        "Giao diện"
+       ],
+       [
+        "enum",
+        "Danh sách giá trị"
+       ],
+       [
+        "record",
+        "Bản ghi"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "sublabel",
+      "label": "Dòng phụ",
+      "kind": "string"
+     },
+     {
+      "name": "row",
+      "label": "Hàng",
+      "kind": "number",
+      "max": 12,
+      "integer": true
+     },
+     {
+      "name": "col",
+      "label": "Cột (cho phép nửa bước)",
+      "kind": "number",
+      "max": 12,
+      "step": 0.5
+     },
+     {
+      "name": "pos",
+      "label": "Tọa độ [x, y]",
+      "kind": "list",
+      "adv": true,
+      "tuple": true
+     },
+     {
+      "name": "width",
+      "label": "Chiều rộng hộp",
+      "kind": "number",
+      "min": 120,
+      "adv": true
+     },
+     {
+      "name": "attributes",
+      "label": "Thuộc tính",
+      "kind": "list",
+      "item": "object"
+     },
+     {
+      "name": "methods",
+      "label": "Phương thức",
+      "kind": "list",
+      "item": "object"
+     }
+    ],
+    "min": 1
+   },
+   {
+    "path": "types[].attributes",
+    "label": "Thuộc tính",
+    "fields": [
+     {
+      "name": "name",
+      "label": "Tên",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "type",
+      "label": "Kiểu dữ liệu",
+      "kind": "string"
+     },
+     {
+      "name": "visibility",
+      "label": "Phạm vi truy cập",
+      "kind": "enum",
+      "enum": [
+       [
+        "public",
+        "Công khai (+)"
+       ],
+       [
+        "protected",
+        "Bảo vệ (#)"
+       ],
+       [
+        "package",
+        "Trong gói (~)"
+       ],
+       [
+        "private",
+        "Riêng (-)"
+       ]
+      ]
+     },
+     {
+      "name": "static",
+      "label": "Tĩnh",
+      "kind": "boolean"
+     }
+    ],
+    "parent": "types"
+   },
+   {
+    "path": "types[].methods",
+    "label": "Phương thức",
+    "fields": [
+     {
+      "name": "name",
+      "label": "Tên",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "parameters",
+      "label": "Tham số",
+      "kind": "string"
+     },
+     {
+      "name": "returns",
+      "label": "Kiểu trả về",
+      "kind": "string"
+     },
+     {
+      "name": "visibility",
+      "label": "Phạm vi truy cập",
+      "kind": "enum",
+      "enum": [
+       [
+        "public",
+        "Công khai (+)"
+       ],
+       [
+        "protected",
+        "Bảo vệ (#)"
+       ],
+       [
+        "package",
+        "Trong gói (~)"
+       ],
+       [
+        "private",
+        "Riêng (-)"
+       ]
+      ]
+     },
+     {
+      "name": "static",
+      "label": "Tĩnh",
+      "kind": "boolean"
+     },
+     {
+      "name": "abstract",
+      "label": "Trừu tượng",
+      "kind": "boolean"
+     }
+    ],
+    "parent": "types"
+   },
+   {
+    "path": "relationships",
+    "label": "Quan hệ",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string"
+     },
+     {
+      "name": "from",
+      "label": "Từ",
+      "kind": "ref",
+      "ref": "types",
+      "required": true
+     },
+     {
+      "name": "to",
+      "label": "Đến",
+      "kind": "ref",
+      "ref": "types",
+      "required": true
+     },
+     {
+      "name": "kind",
+      "label": "Loại quan hệ",
+      "kind": "enum",
+      "enum": [
+       [
+        "dependency",
+        "Phụ thuộc"
+       ],
+       [
+        "association",
+        "Liên kết"
+       ],
+       [
+        "inheritance",
+        "Kế thừa"
+       ],
+       [
+        "realization",
+        "Hiện thực giao diện"
+       ],
+       [
+        "composition",
+        "Bao gồm (sở hữu)"
+       ],
+       [
+        "aggregation",
+        "Tập hợp"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string"
+     },
+     {
+      "name": "fromSide",
+      "label": "Cạnh đi ra",
+      "kind": "enum",
+      "enum": [
+       [
+        "left",
+        "Trái"
+       ],
+       [
+        "right",
+        "Phải"
+       ],
+       [
+        "top",
+        "Trên"
+       ],
+       [
+        "bottom",
+        "Dưới"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "toSide",
+      "label": "Cạnh đi vào",
+      "kind": "enum",
+      "enum": [
+       [
+        "left",
+        "Trái"
+       ],
+       [
+        "right",
+        "Phải"
+       ],
+       [
+        "top",
+        "Trên"
+       ],
+       [
+        "bottom",
+        "Dưới"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "route",
+      "label": "Kiểu đường",
+      "kind": "enum",
+      "enum": [
+       [
+        "auto",
+        "Tự động"
+       ],
+       [
+        "straight",
+        "Thẳng"
+       ],
+       [
+        "orthogonal-h",
+        "Vuông góc, đi ngang trước"
+       ],
+       [
+        "orthogonal-v",
+        "Vuông góc, đi dọc trước"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "name": "via",
+      "label": "Điểm trung gian",
+      "kind": "list",
+      "adv": true,
+      "item": "list"
+     },
+     {
+      "name": "labelAt",
+      "label": "Vị trí nhãn [x, y]",
+      "kind": "list",
+      "adv": true,
+      "tuple": true
+     },
+     {
+      "name": "labelDx",
+      "label": "Dịch nhãn ngang",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "labelDy",
+      "label": "Dịch nhãn dọc",
+      "kind": "number",
+      "adv": true
+     },
+     {
+      "name": "labelSegment",
+      "label": "Đoạn đặt nhãn",
+      "kind": "number",
+      "integer": true,
+      "adv": true
+     }
+    ]
+   },
+   {
+    "path": "cards",
+    "label": "Thẻ ghi chú dưới hình",
+    "fields": [
+     {
+      "name": "dot",
+      "label": "Màu chấm",
+      "kind": "enum",
+      "enum": [
+       [
+        "cyan",
+        "Xanh lơ"
+       ],
+       [
+        "emerald",
+        "Xanh lá"
+       ],
+       [
+        "violet",
+        "Tím"
+       ],
+       [
+        "amber",
+        "Vàng"
+       ],
+       [
+        "rose",
+        "Đỏ hồng"
+       ],
+       [
+        "orange",
+        "Cam"
+       ],
+       [
+        "slate",
+        "Xám"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "title",
+      "label": "Tiêu đề",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "items",
+      "label": "Các dòng",
+      "kind": "list",
+      "required": true,
+      "item": "string"
+     }
+    ]
+   }
+  ],
+  "settings": [
+   {
+    "path": "meta.subtitle",
+    "label": "Phụ đề",
+    "kind": "text"
+   },
+   {
+    "path": "meta.visual_preset",
+    "label": "Kiểu trình bày",
+    "kind": "enum",
+    "enum": [
+     [
+      "classic",
+      "Cơ bản"
+     ],
+     [
+      "signal-flow",
+      "Dòng tín hiệu"
+     ],
+     [
+      "blueprint",
+      "Bản vẽ kỹ thuật"
+     ],
+     [
+      "editorial",
+      "Trình bày in ấn"
+     ]
+    ],
+    "default": "classic"
+   },
+   {
+    "path": "meta.legend.mode",
+    "label": "Chú giải",
+    "kind": "enum",
+    "enum": [
+     [
+      "auto",
+      "Tự động"
+     ],
+     [
+      "all",
+      "Hiện đủ"
+     ],
+     [
+      "hidden",
+      "Ẩn"
+     ]
+    ],
+    "default": "auto"
+   },
+   {
+    "path": "layout.gapX",
+    "label": "Khoảng cách ngang",
+    "kind": "number",
+    "default": 128
+   },
+   {
+    "path": "layout.gapY",
+    "label": "Khoảng cách dọc",
+    "kind": "number",
+    "default": 84
+   }
+  ],
+  "minimal": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Sơ đồ mới",
+    "locale": "vi"
+   },
+   "types": [
+    {
+     "id": "doi_tuong_1",
+     "label": "Đối tượng",
+     "kind": "class",
+     "row": 0,
+     "col": 0
+    }
+   ]
+  },
+  "starter": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Mô hình đối tượng chứng từ kế toán",
+    "subtitle": "Hóa đơn và phiếu thu đều là chứng từ. Mỗi chứng từ thuộc về một khách hàng và sinh ra các bút toán.",
+    "locale": "vi",
+    "output": "mo-hinh-chung-tu.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "types": [
+    {
+     "id": "khach_hang",
+     "label": "Khách hàng",
+     "kind": "class",
+     "sublabel": "Đơn vị sử dụng dịch vụ",
+     "row": 0,
+     "col": 0,
+     "attributes": [
+      {
+       "name": "mã số thuế",
+       "type": "Chuỗi",
+       "visibility": "public"
+      },
+      {
+       "name": "tên",
+       "type": "Chuỗi",
+       "visibility": "public"
+      }
+     ]
+    },
+    {
+     "id": "chung_tu",
+     "label": "Chứng từ",
+     "kind": "abstract",
+     "sublabel": "Căn cứ ghi sổ",
+     "row": 0,
+     "col": 1.5,
+     "attributes": [
+      {
+       "name": "số",
+       "type": "Chuỗi",
+       "visibility": "public"
+      },
+      {
+       "name": "ngày",
+       "type": "Ngày",
+       "visibility": "public"
+      },
+      {
+       "name": "số tiền",
+       "type": "Tiền",
+       "visibility": "public"
+      }
+     ],
+     "methods": [
+      {
+       "name": "ghi sổ",
+       "returns": "Bút toán",
+       "visibility": "public",
+       "abstract": true
+      }
+     ]
+    },
+    {
+     "id": "but_toan",
+     "label": "Bút toán",
+     "kind": "record",
+     "sublabel": "Một dòng ghi Nợ, ghi Có",
+     "row": 0,
+     "col": 3,
+     "attributes": [
+      {
+       "name": "tài khoản nợ",
+       "type": "Chuỗi"
+      },
+      {
+       "name": "tài khoản có",
+       "type": "Chuỗi"
+      },
+      {
+       "name": "số tiền",
+       "type": "Tiền"
+      }
+     ]
+    },
+    {
+     "id": "thue_suat",
+     "label": "Thuế suất GTGT",
+     "kind": "enum",
+     "sublabel": "Mức áp dụng trên hóa đơn",
+     "row": 1,
+     "col": 0,
+     "attributes": [
+      {
+       "name": "Không chịu thuế"
+      },
+      {
+       "name": "0%"
+      },
+      {
+       "name": "5%"
+      },
+      {
+       "name": "10%"
+      }
+     ]
+    },
+    {
+     "id": "hoa_don",
+     "label": "Hóa đơn",
+     "kind": "class",
+     "sublabel": "Mua vào hoặc bán ra",
+     "row": 1,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "thuế suất",
+       "type": "Thuế suất GTGT",
+       "visibility": "public"
+      },
+      {
+       "name": "tiền thuế",
+       "type": "Tiền",
+       "visibility": "public"
+      }
+     ]
+    },
+    {
+     "id": "phieu_thu",
+     "label": "Phiếu thu",
+     "kind": "class",
+     "sublabel": "Thu tiền mặt",
+     "row": 1,
+     "col": 2,
+     "attributes": [
+      {
+       "name": "người nộp",
+       "type": "Chuỗi",
+       "visibility": "public"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "hoa_don_la_chung_tu",
+     "from": "hoa_don",
+     "to": "chung_tu",
+     "kind": "inheritance"
+    },
+    {
+     "id": "phieu_thu_la_chung_tu",
+     "from": "phieu_thu",
+     "to": "chung_tu",
+     "kind": "inheritance"
+    },
+    {
+     "id": "sinh_but_toan",
+     "from": "chung_tu",
+     "to": "but_toan",
+     "kind": "composition",
+     "label": "sinh ra"
+    },
+    {
+     "id": "thuoc_khach_hang",
+     "from": "chung_tu",
+     "to": "khach_hang",
+     "kind": "association",
+     "label": "thuộc về"
+    },
+    {
+     "id": "ap_dung_thue_suat",
+     "from": "hoa_don",
+     "to": "thue_suat",
+     "kind": "dependency",
+     "label": "áp dụng"
+    }
+   ]
+  }
+ },
+ "tree": {
+  "label": "Sơ đồ cây",
+  "about": "Phân cấp một gốc: tổ chức, phân rã công việc, hệ thống tài khoản, phân loại.",
+  "color": "#15803d",
+  "node": "nodes",
+  "edge": null,
+  "nodeNoun": "nút",
+  "edgeNoun": "",
+  "schema": 1,
+  "output": false,
+  "report": true,
+  "collections": [
+   {
+    "path": "nodes",
+    "label": "Nút",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "parent",
+      "label": "Nút cha",
+      "kind": "ref",
+      "ref": "nodes"
+     },
+     {
+      "name": "sublabel",
+      "label": "Dòng phụ",
+      "kind": "string"
+     },
+     {
+      "name": "collapsed",
+      "label": "Thu gọn nhánh",
+      "kind": "boolean"
+     }
+    ],
+    "min": 1
+   },
+   {
+    "path": "cards",
+    "label": "Thẻ ghi chú dưới hình",
+    "fields": [
+     {
+      "name": "dot",
+      "label": "Màu chấm",
+      "kind": "enum",
+      "enum": [
+       [
+        "cyan",
+        "Xanh lơ"
+       ],
+       [
+        "emerald",
+        "Xanh lá"
+       ],
+       [
+        "violet",
+        "Tím"
+       ],
+       [
+        "amber",
+        "Vàng"
+       ],
+       [
+        "rose",
+        "Đỏ hồng"
+       ],
+       [
+        "orange",
+        "Cam"
+       ],
+       [
+        "slate",
+        "Xám"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "title",
+      "label": "Tiêu đề",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "items",
+      "label": "Các dòng",
+      "kind": "list",
+      "required": true,
+      "item": "string"
+     }
+    ]
+   }
+  ],
+  "settings": [
+   {
+    "path": "meta.subtitle",
+    "label": "Phụ đề",
+    "kind": "text"
+   },
+   {
+    "path": "meta.visual_preset",
+    "label": "Kiểu trình bày",
+    "kind": "enum",
+    "enum": [
+     [
+      "classic",
+      "Cơ bản"
+     ],
+     [
+      "signal-flow",
+      "Dòng tín hiệu"
+     ],
+     [
+      "blueprint",
+      "Bản vẽ kỹ thuật"
+     ],
+     [
+      "editorial",
+      "Trình bày in ấn"
+     ]
+    ],
+    "default": "classic"
+   },
+   {
+    "path": "layout.direction",
+    "label": "Hướng cây",
+    "kind": "enum",
+    "enum": [
+     [
+      "down",
+      "Từ trên xuống"
+     ],
+     [
+      "right",
+      "Từ trái sang phải"
+     ]
+    ],
+    "default": "down"
+   },
+   {
+    "path": "layout.gapX",
+    "label": "Khoảng cách ngang",
+    "kind": "number",
+    "default": "28 (hướng xuống) hoặc 48 (hướng ngang)"
+   },
+   {
+    "path": "layout.gapY",
+    "label": "Khoảng cách dọc",
+    "kind": "number",
+    "default": "56 (hướng xuống) hoặc 18 (hướng ngang)"
+   }
+  ],
+  "minimal": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Sơ đồ mới",
+    "locale": "vi"
+   },
+   "nodes": [
+    {
+     "id": "goc",
+     "label": "Gốc"
+    }
+   ]
+  },
+  "starter": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Cơ cấu tổ chức văn phòng kế toán",
+    "subtitle": "Mỗi bộ phận thuộc đúng một cấp quản lý. Đường nối thể hiện quan hệ trực thuộc.",
+    "locale": "vi",
+    "output": "so-do-to-chuc.html"
+   },
+   "layout": {
+    "direction": "down"
+   },
+   "nodes": [
+    {
+     "id": "giam_doc",
+     "label": "Giám đốc",
+     "sublabel": "Điều hành chung"
+    },
+    {
+     "id": "phong_ke_toan",
+     "label": "Phòng Kế toán",
+     "parent": "giam_doc",
+     "sublabel": "Dịch vụ sổ sách"
+    },
+    {
+     "id": "phong_thue",
+     "label": "Phòng Thuế",
+     "parent": "giam_doc",
+     "sublabel": "Kê khai, quyết toán"
+    },
+    {
+     "id": "phong_phap_ly",
+     "label": "Phòng Pháp lý",
+     "parent": "giam_doc",
+     "sublabel": "Đăng ký doanh nghiệp"
+    },
+    {
+     "id": "nhom_so_sach",
+     "label": "Nhóm sổ sách",
+     "parent": "phong_ke_toan"
+    },
+    {
+     "id": "nhom_bao_cao",
+     "label": "Nhóm báo cáo tài chính",
+     "parent": "phong_ke_toan"
+    },
+    {
+     "id": "nhom_ke_khai",
+     "label": "Nhóm kê khai",
+     "parent": "phong_thue"
+    },
+    {
+     "id": "nhom_quyet_toan",
+     "label": "Nhóm quyết toán",
+     "parent": "phong_thue"
+    },
+    {
+     "id": "nhom_giay_phep",
+     "label": "Nhóm giấy phép",
+     "parent": "phong_phap_ly"
+    }
+   ]
+  }
+ },
+ "timeline": {
+  "label": "Dòng thời gian",
+  "about": "Các mốc trên trục thời gian thật, có thể chia làn theo bên phụ trách.",
+  "color": "#b45309",
+  "node": "events",
+  "edge": null,
+  "nodeNoun": "sự kiện",
+  "edgeNoun": "",
+  "schema": 1,
+  "output": false,
+  "report": true,
+  "collections": [
+   {
+    "path": "lanes",
+    "label": "Làn",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "label",
+      "label": "Tên hiển thị",
+      "kind": "string",
+      "required": true
+     }
+    ]
+   },
+   {
+    "path": "events",
+    "label": "Sự kiện",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "at",
+      "label": "Thời điểm (có múi giờ)",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "title",
+      "label": "Tên sự kiện",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "detail",
+      "label": "Diễn giải",
+      "kind": "text"
+     },
+     {
+      "name": "lane",
+      "label": "Làn",
+      "kind": "ref",
+      "ref": "lanes"
+     },
+     {
+      "name": "kind",
+      "label": "Loại sự kiện",
+      "kind": "enum",
+      "enum": [
+       [
+        "default",
+        "Sự kiện"
+       ],
+       [
+        "change",
+        "Thay đổi"
+       ],
+       [
+        "alert",
+        "Cảnh báo, hạn chót"
+       ],
+       [
+        "action",
+        "Việc phải làm"
+       ],
+       [
+        "recovery",
+        "Khắc phục"
+       ]
+      ]
+     }
+    ],
+    "min": 1
+   },
+   {
+    "path": "cards",
+    "label": "Thẻ ghi chú dưới hình",
+    "fields": [
+     {
+      "name": "dot",
+      "label": "Màu chấm",
+      "kind": "enum",
+      "enum": [
+       [
+        "cyan",
+        "Xanh lơ"
+       ],
+       [
+        "emerald",
+        "Xanh lá"
+       ],
+       [
+        "violet",
+        "Tím"
+       ],
+       [
+        "amber",
+        "Vàng"
+       ],
+       [
+        "rose",
+        "Đỏ hồng"
+       ],
+       [
+        "orange",
+        "Cam"
+       ],
+       [
+        "slate",
+        "Xám"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "title",
+      "label": "Tiêu đề",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "items",
+      "label": "Các dòng",
+      "kind": "list",
+      "required": true,
+      "item": "string"
+     }
+    ]
+   }
+  ],
+  "settings": [
+   {
+    "path": "meta.subtitle",
+    "label": "Phụ đề",
+    "kind": "text"
+   },
+   {
+    "path": "meta.visual_preset",
+    "label": "Kiểu trình bày",
+    "kind": "enum",
+    "enum": [
+     [
+      "classic",
+      "Cơ bản"
+     ],
+     [
+      "signal-flow",
+      "Dòng tín hiệu"
+     ],
+     [
+      "blueprint",
+      "Bản vẽ kỹ thuật"
+     ],
+     [
+      "editorial",
+      "Trình bày in ấn"
+     ]
+    ],
+    "default": "classic"
+   },
+   {
+    "path": "meta.evidence",
+    "label": "Tính chất số liệu",
+    "kind": "enum",
+    "enum": [
+     [
+      "observed",
+      "Đã ghi nhận thực tế"
+     ],
+     [
+      "illustrative",
+      "Minh họa"
+     ]
+    ]
+   },
+   {
+    "path": "meta.timezone",
+    "label": "Múi giờ hiển thị",
+    "kind": "string",
+    "default": "UTC"
+   },
+   {
+    "path": "layout.width",
+    "label": "Chiều rộng trục thời gian",
+    "kind": "number",
+    "default": 960
+   },
+   {
+    "path": "layout.breaks",
+    "label": "Ngắt khoảng trống dài",
+    "kind": "enum",
+    "enum": [
+     [
+      "auto",
+      "Tự rút ngắn khoảng trống"
+     ],
+     [
+      "none",
+      "Giữ đúng tỷ lệ"
+     ]
+    ],
+    "default": "auto"
+   }
+  ],
+  "minimal": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Sơ đồ mới",
+    "locale": "vi",
+    "evidence": "illustrative",
+    "timezone": "Asia/Ho_Chi_Minh"
+   },
+   "events": [
+    {
+     "id": "su_kien_1",
+     "at": "2027-01-05T08:00:00+07:00",
+     "title": "Sự kiện"
+    }
+   ]
+  },
+  "starter": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Kế hoạch quyết toán năm 2026 cho khách hàng",
+    "subtitle": "Mốc minh họa theo năm dương lịch. Thời hạn pháp lý cần đối chiếu quy định hiện hành.",
+    "locale": "vi",
+    "output": "ke-hoach-quyet-toan.html",
+    "evidence": "illustrative",
+    "timezone": "Asia/Ho_Chi_Minh"
+   },
+   "layout": {
+    "breaks": "auto"
+   },
+   "lanes": [
+    {
+     "id": "khach_hang",
+     "label": "Khách hàng"
+    },
+    {
+     "id": "van_phong",
+     "label": "Văn phòng kế toán"
+    },
+    {
+     "id": "co_quan_thue",
+     "label": "Cơ quan thuế"
+    }
+   ],
+   "events": [
+    {
+     "id": "gui_danh_muc",
+     "at": "2027-01-05T08:00:00+07:00",
+     "title": "Gửi danh mục hồ sơ",
+     "detail": "Văn phòng gửi danh mục chứng từ cần cung cấp.",
+     "lane": "van_phong",
+     "kind": "action"
+    },
+    {
+     "id": "giao_chung_tu",
+     "at": "2027-01-20T17:00:00+07:00",
+     "title": "Giao đủ chứng từ",
+     "detail": "Khách hàng giao hóa đơn, sao kê và hợp đồng của cả năm.",
+     "lane": "khach_hang",
+     "kind": "default"
+    },
+    {
+     "id": "khoa_so",
+     "at": "2027-02-15T17:00:00+07:00",
+     "title": "Khóa sổ kế toán",
+     "detail": "Hoàn tất bút toán điều chỉnh và kết chuyển cuối năm.",
+     "lane": "van_phong",
+     "kind": "action"
+    },
+    {
+     "id": "du_thao",
+     "at": "2027-03-05T17:00:00+07:00",
+     "title": "Dự thảo báo cáo",
+     "detail": "Gửi dự thảo báo cáo tài chính và tờ khai quyết toán.",
+     "lane": "van_phong",
+     "kind": "action"
+    },
+    {
+     "id": "duyet_so_lieu",
+     "at": "2027-03-15T17:00:00+07:00",
+     "title": "Duyệt số liệu",
+     "detail": "Người đại diện ký duyệt báo cáo tài chính.",
+     "lane": "khach_hang",
+     "kind": "default"
+    },
+    {
+     "id": "nop_ho_so",
+     "at": "2027-03-25T10:00:00+07:00",
+     "title": "Nộp hồ sơ quyết toán",
+     "detail": "Nộp báo cáo tài chính và tờ khai quyết toán qua Thuế điện tử.",
+     "lane": "co_quan_thue",
+     "kind": "action"
+    },
+    {
+     "id": "han_chot",
+     "at": "2027-03-31T23:59:00+07:00",
+     "title": "Hạn nộp hồ sơ",
+     "detail": "Ngày cuối cùng của tháng thứ ba sau khi kết thúc năm.",
+     "lane": "co_quan_thue",
+     "kind": "alert"
+    }
+   ]
+  }
+ },
+ "waterfall": {
+  "label": "Thời gian thực hiện",
+  "about": "Các thao tác lồng nhau theo thời gian thực hiện, để xem bước nào tốn thời gian.",
+  "color": "#be185d",
+  "node": "spans",
+  "edge": null,
+  "nodeNoun": "thao tác",
+  "edgeNoun": "",
+  "schema": 1,
+  "output": false,
+  "report": true,
+  "collections": [
+   {
+    "path": "spans",
+    "label": "Thao tác đo thời gian",
+    "fields": [
+     {
+      "name": "id",
+      "label": "Mã",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "name",
+      "label": "Tên thao tác",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "start",
+      "label": "Bắt đầu",
+      "kind": "number",
+      "required": true
+     },
+     {
+      "name": "end",
+      "label": "Kết thúc",
+      "kind": "number"
+     },
+     {
+      "name": "duration",
+      "label": "Thời lượng",
+      "kind": "number"
+     },
+     {
+      "name": "parent",
+      "label": "Thao tác cha",
+      "kind": "ref",
+      "ref": "spans"
+     },
+     {
+      "name": "status",
+      "label": "Kết quả",
+      "kind": "enum",
+      "enum": [
+       [
+        "ok",
+        "Đạt"
+       ],
+       [
+        "error",
+        "Lỗi"
+       ],
+       [
+        "cancelled",
+        "Đã hủy"
+       ],
+       [
+        "incomplete",
+        "Chưa xong"
+       ]
+      ]
+     },
+     {
+      "name": "service",
+      "label": "Nhóm thực hiện",
+      "kind": "string"
+     },
+     {
+      "name": "detail",
+      "label": "Diễn giải",
+      "kind": "text"
+     }
+    ],
+    "min": 1
+   },
+   {
+    "path": "cards",
+    "label": "Thẻ ghi chú dưới hình",
+    "fields": [
+     {
+      "name": "dot",
+      "label": "Màu chấm",
+      "kind": "enum",
+      "enum": [
+       [
+        "cyan",
+        "Xanh lơ"
+       ],
+       [
+        "emerald",
+        "Xanh lá"
+       ],
+       [
+        "violet",
+        "Tím"
+       ],
+       [
+        "amber",
+        "Vàng"
+       ],
+       [
+        "rose",
+        "Đỏ hồng"
+       ],
+       [
+        "orange",
+        "Cam"
+       ],
+       [
+        "slate",
+        "Xám"
+       ]
+      ],
+      "required": true
+     },
+     {
+      "name": "title",
+      "label": "Tiêu đề",
+      "kind": "string",
+      "required": true
+     },
+     {
+      "name": "items",
+      "label": "Các dòng",
+      "kind": "list",
+      "required": true,
+      "item": "string"
+     }
+    ]
+   }
+  ],
+  "settings": [
+   {
+    "path": "meta.subtitle",
+    "label": "Phụ đề",
+    "kind": "text"
+   },
+   {
+    "path": "meta.visual_preset",
+    "label": "Kiểu trình bày",
+    "kind": "enum",
+    "enum": [
+     [
+      "classic",
+      "Cơ bản"
+     ],
+     [
+      "signal-flow",
+      "Dòng tín hiệu"
+     ],
+     [
+      "blueprint",
+      "Bản vẽ kỹ thuật"
+     ],
+     [
+      "editorial",
+      "Trình bày in ấn"
+     ]
+    ],
+    "default": "classic"
+   },
+   {
+    "path": "meta.evidence",
+    "label": "Tính chất số liệu",
+    "kind": "enum",
+    "enum": [
+     [
+      "measured",
+      "Số đo thực tế"
+     ],
+     [
+      "illustrative",
+      "Minh họa"
+     ]
+    ]
+   },
+   {
+    "path": "meta.unit",
+    "label": "Đơn vị thời gian",
+    "kind": "enum",
+    "enum": [
+     [
+      "us",
+      "micro giây"
+     ],
+     [
+      "ms",
+      "mili giây"
+     ],
+     [
+      "s",
+      "giây"
+     ]
+    ],
+    "default": "ms"
+   },
+   {
+    "path": "layout.width",
+    "label": "Chiều rộng trục thời gian",
+    "kind": "number",
+    "default": 760
+   }
+  ],
+  "minimal": {
+   "schema_version": 1,
+   "diagram_type": "waterfall",
+   "meta": {
+    "title": "Sơ đồ mới",
+    "locale": "vi",
+    "evidence": "illustrative",
+    "unit": "s"
+   },
+   "spans": [
+    {
+     "id": "thao_tac_1",
+     "name": "Thao tác",
+     "start": 0,
+     "duration": 1
+    }
+   ]
+  },
+  "starter": {
+   "schema_version": 1,
+   "diagram_type": "waterfall",
+   "meta": {
+    "title": "Thời gian chạy báo cáo đối chiếu cuối tháng",
+    "subtitle": "Số liệu minh họa: hai bước tải dữ liệu chạy cùng lúc, bước đối chiếu chiếm nhiều thời gian nhất.",
+    "locale": "vi",
+    "output": "thoi-gian-chay-bao-cao.html",
+    "evidence": "illustrative",
+    "unit": "s"
+   },
+   "spans": [
+    {
+     "id": "chay_bao_cao",
+     "name": "Chạy báo cáo đối chiếu",
+     "service": "Excel",
+     "start": 0,
+     "end": 95,
+     "detail": "Bước cha của mọi bước bên dưới; thời gian không cộng dồn."
+    },
+    {
+     "id": "tai_nhat_ky",
+     "name": "Tải sổ nhật ký chung",
+     "service": "Phần mềm kế toán",
+     "start": 0,
+     "duration": 30,
+     "parent": "chay_bao_cao"
+    },
+    {
+     "id": "tai_hoa_don",
+     "name": "Tải bảng kê hóa đơn",
+     "service": "Cổng hóa đơn",
+     "start": 0,
+     "duration": 22,
+     "parent": "chay_bao_cao"
+    },
+    {
+     "id": "doi_chieu",
+     "name": "Đối chiếu hóa đơn với sổ",
+     "service": "Excel",
+     "start": 30,
+     "duration": 38,
+     "parent": "chay_bao_cao"
+    },
+    {
+     "id": "tinh_chi_tieu",
+     "name": "Tính chỉ tiêu tờ khai",
+     "service": "Excel",
+     "start": 68,
+     "duration": 14,
+     "parent": "chay_bao_cao"
+    },
+    {
+     "id": "xuat_tep",
+     "name": "Xuất tệp kết quả",
+     "service": "Excel",
+     "start": 82,
+     "duration": 13,
+     "parent": "chay_bao_cao"
+    }
+   ]
+  }
+ }
+}

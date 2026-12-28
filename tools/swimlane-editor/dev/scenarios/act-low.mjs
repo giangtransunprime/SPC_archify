@@ -1,0 +1,14 @@
+import { start } from './lib.mjs';
+const t = await start({ width: 1440, height: 900 }), J = (x) => t.eval(x), wait = (ms = 250) => t.sleep(ms);
+await J(`galCreate('free:luu-do','project')`); await wait(700);
+await J(`(()=>{fmut(()=>{F.shapes=[];F.edges=[];const p=PALETTE.find(q=>q.id==='rect');for(const [x,y] of [[100,100],[400,100],[400,300],[700,100]]){const s=makeShape(p,x,y);s.text='h'+x+y;F.shapes.push(s)};F.edges.push({id:'e1',ly:F.curLayer,a:{shape:F.shapes[0].id,port:'r'},b:{shape:F.shapes[1].id,port:'l'},kind:'elbow',arrow:'end',wp:[{x:300,y:50}]})});})()`);
+await J(`freeSelect(F.shapes.slice(0,2).map(s=>s.id))`); await J(`groupSel()`); const g = await J(`F.shapes[0].grp`); await t.key('ArrowRight'); await wait(); t.check('điểm uốn đi theo hình', (await J(`F.edges[0].wp[0].x`)) === 310, await J(`F.edges[0].wp`));
+await J(`(()=>{storeSheet(); const d=clone(P.sheets[P.active].data); loadSheet({...P.sheets[P.active],data:d}); freeSelect(F.shapes.slice(2,4).map(s=>s.id)); groupSel();})()`); t.check('nhóm mới không trùng mã nhóm cũ sau khi mở lại', (await J(`F.shapes[2].grp`)) !== g);
+await J(`(()=>{F.layers.push({id:'L9',name:'Khóa',lock:true}); fmut(()=>{const s=makeShape(PALETTE.find(q=>q.id==='rect'),550,500); F.shapes.push(s); F.edges.push({id:'e9',ly:'L9',a:{x:150,y:420},b:{x:350,y:420},kind:'straight',arrow:'end'})}); freeFit(); })()`); await wait(300);
+await J(`selectAll()`); t.check('chọn tất cả bỏ qua lớp khóa', !(await J(`fSel.has('e9')`)));
+const r = await J(`(()=>{const b=freeBox(F.shapes[0]);return [b.left,b.top,b.width,b.height]})()`), n0 = await J('F.edges.length');
+t.check('hình có tọa độ', r[2] > 0, r); await t.newErrors();
+// narrow window: panels slide over the picture
+const t2 = await start({ width: 760, height: 800 }), K = (x) => t2.eval(x); await K(`galCreate('free:luu-do','project')`); await t2.sleep(700); const seen = (s) => K(`(()=>{const e=document.querySelector('${s}'),b=e.getBoundingClientRect(),c=getComputedStyle(e);return b.width>100&&c.visibility!=='hidden'&&c.display!=='none'})()`);
+t2.check('cửa sổ hẹp: hai khung đang ẩn', !(await seen('.side')) && !(await seen('.freepal'))); await t2.clickSel('#pSideT'); await t2.sleep(200); t2.check('nút mở khung thuộc tính', await seen('.side')); await t2.pic('low-side'); await t2.clickSel('#pPal'); await t2.sleep(200); t2.check('nút mở khay hình, đóng khung kia', (await seen('.freepal')) && !(await seen('.side'))); t2.check('bản vẽ vẫn hiện khi mở khay', (await K(`$('freeSvg')?$('freeSvg').getBoundingClientRect().width:document.querySelector('#freeStage svg.fsvg,#freeStage>div:nth-child(2) svg').getBoundingClientRect().width`)) > 400); await t2.pic('low-pal'); await t2.clickSel('#pPal'); await t2.sleep(200); t2.check('bấm lại thì ẩn', !(await seen('.freepal')));
+await t2.done(); await t.done();

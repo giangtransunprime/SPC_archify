@@ -984,11 +984,14 @@ test('the header draws the centered title alone and reports a title that cannot 
   const title = attrs(html.match(/<text data-node-label=""[^>]*>customer_subscription<\/text>/)[0]);
   // The title is centered, so its x is the anchor, not its left edge.
   assert.equal(title['text-anchor'], 'middle', 'the table title is centered on its own center line');
-  assert.deepEqual(entityBoxes(html).get('subscription'), { x: 40, y: 80, width: 240, height: 56 });
+  // The note is one 12-unit line plus 6 units of padding under the header.
+  assert.deepEqual(entityBoxes(html).get('subscription'), { x: 40, y: 80, width: 240, height: 74 });
 
-  // The header carries the title alone. The author's note stays on the node,
-  // where the accessible name and the node index read it, but it is not drawn.
-  assert.doesNotMatch(html, /<text[^>]*>billing<\/text>/, 'the authored note is not drawn');
+  // The header carries the title alone. The author's note is drawn under the
+  // header rule, outside the header band, and also stays on the node, where the
+  // accessible name and the node index read it.
+  assert.doesNotMatch(html, /<text data-node-label=""[^>]*>billing<\/text>/, 'the note is not drawn as the title');
+  assert.match(html, /<text data-detail="context"[^>]*class="er-sublabel"[^>]*>billing<\/text>/, 'the authored note is drawn under the header');
   assert.match(html, /data-node-sublabel="billing"/, 'the authored note stays on the node');
 
   // A short title has the room to sit on the center line exactly, and it takes

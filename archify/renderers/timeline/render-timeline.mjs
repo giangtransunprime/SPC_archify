@@ -147,14 +147,30 @@ const multiDay = (() => {
   const b = wall(last);
   return a.y !== b.y || a.mo !== b.mo || a.d !== b.d;
 })();
+// Vietnamese pages write dates day first and spell out the units of time. When
+// no event states a clock (08:00 and 00:00 stand for "that day"), the clock is
+// left out and a long axis ticks on calendar months.
+const vietnamese = /^vi(-|$)/i.test(locale || '');
+const dayOnly = vietnamese && multiDay && events.every((event) => {
+  const w = wall(event.t);
+  return (w.h === '08' || w.h === '00') && w.mi === '00' && w.s === '00';
+});
+const manyYears = wall(first).y !== wall(last).y;
+function viDate(ms, year = manyYears) {
+  const w = wall(ms);
+  return `${w.d}/${w.mo}${year ? `/${w.y}` : ''}`;
+}
+const UNIT = vietnamese ? { d: 'ngày', h: 'giờ', min: 'phút', s: 'giây' } : { d: 'd', h: 'h', min: 'min', s: 's' };
 function clockLabel(ms, { seconds = showSeconds, date = multiDay } = {}) {
   const w = wall(ms);
+  if (dayOnly) return viDate(ms);
+  const day = vietnamese ? viDate(ms) : `${w.mo}-${w.d}`;
   const fraction = new Date(ms).getUTCMilliseconds();
-  return `${date ? `${w.mo}-${w.d} ` : ''}${w.h}:${w.mi}${seconds ? `:${w.s}${fraction ? `.${String(fraction).padStart(3, '0')}` : ''}` : ''}`;
+  return `${date ? `${day} ` : ''}${w.h}:${w.mi}${seconds ? `:${w.s}${fraction ? `.${String(fraction).padStart(3, '0')}` : ''}` : ''}`;
 }
 
 function durationLabel(ms) {
-  const units = [['d', DAY], ['h', HOUR], ['min', MINUTE], ['s', 1000]];
+  const units = [[UNIT.d, DAY], [UNIT.h, HOUR], [UNIT.min, MINUTE], [UNIT.s, 1000]];
   const parts = [];
   let rest = ms;
   for (const [unit, size] of units) {
@@ -163,15 +179,15 @@ function durationLabel(ms) {
     rest -= value * size;
     if (parts.length === 2) break;
   }
-  return parts.join(' ') || '0 s';
+  return parts.join(' ') || `0 ${UNIT.s}`;
 }
 
 // The visible break label is approximate (it carries ≈), so it rounds to the
 // two most significant adjacent units: "15 h", never "15 h 3 s".
 function approximateDuration(ms) {
-  const units = [['d', DAY], ['h', HOUR], ['min', MINUTE], ['s', 1000]];
+  const units = [...(vietnamese ? [['năm', 365 * DAY], ['tháng', 30 * DAY]] : []), [UNIT.d, DAY], [UNIT.h, HOUR], [UNIT.min, MINUTE], [UNIT.s, 1000]];
   const index = units.findIndex(([, size]) => ms >= size);
-  if (index === -1) return '0 s';
+  if (index === -1) return `0 ${UNIT.s}`;
   const [major, majorSize] = units[index];
   if (index === units.length - 1) return `${Math.round(ms / majorSize)} ${major}`;
   const [minor, minorSize] = units[index + 1];
@@ -275,6 +291,21 @@ function wallClockTicks(start, end, interval) {
   return [...candidates].sort((left, right) => left - right);
 }
 
+// First days of months, every 1, 2, 3, 6 or 12 months and so on, as the room allows.
+const MONTH = 30.4 * DAY;
+function monthTicks(start, end) {
+  const step = [1, 2, 3, 6, 12, 24, 60, 120].find((months) => months * MONTH * scale >= layout.minTickPx) ?? 240;
+  const found = [];
+  const from = wall(start);
+  for (let month = Math.floor((+from.y * 12 + +from.mo - 1) / step) * step; ; month += step) {
+    const guess = Date.UTC(Math.floor(month / 12), month % 12, 1);
+    const t = guess - zoneOffset(guess);
+    if (t > end) return found;
+    const w = wall(t);
+    if (t >= start) found.push({ t, x: xOf(t), interval: MONTH, label: step < 12 ? `${w.mo}/${w.y}` : w.y });
+  }
+}
+
 const ticks = [];
 for (const segment of segments) {
   const length = segment.end - segment.start;
@@ -282,7 +313,12 @@ for (const segment of segments) {
     ticks.push({ t: segment.start, x: segment.x0 });
     continue;
   }
-  const interval = TICKS.find((candidate) => candidate * scale >= layout.minTickPx) ?? TICKS.at(-1);
+  if (dayOnly && 7 * DAY * scale < layout.minTickPx) {
+    const months = monthTicks(segment.start, segment.end);
+    ticks.push(...(months.length ? months : [{ t: segment.start, x: segment.x0, interval: DAY }]));
+    continue;
+  }
+  const interval = TICKS.find((candidate) => candidate * scale >= layout.minTickPx && !(dayOnly && candidate < DAY)) ?? TICKS.at(-1);
   const before = ticks.length;
   for (const t of wallClockTicks(segment.start, segment.end, interval)) ticks.push({ t, x: xOf(t), interval });
   // A segment too short for a regular tick still states where it starts.
@@ -407,7 +443,7 @@ function renderAxis() {
   const shown = ticks.flatMap((tick) => {
     const w = wall(tick.t);
     const date = `${w.mo}-${w.d}`;
-    const label = clockLabel(tick.t, { seconds: tickSeconds, date: multiDay && date !== lastDate });
+    const label = tick.label ?? clockLabel(tick.t, { seconds: tickSeconds, date: multiDay && date !== lastDate });
     const half = textUnits(label) * 10.5 * ADVANCE / 2 + 5;
     const box = [tick.x - half, tick.x + half];
     if (taken.some(([a, b]) => box[0] < b && a < box[1])) return [];
@@ -441,7 +477,9 @@ function renderHeader() {
   const evidence = i18nText(locale, `timeline.evidence.${tl.meta.evidence}`);
   const evidenceW = Math.ceil(textUnits(evidence) * 10.5 * ADVANCE + 24);
   const date = multiDay ? '' : ` · ${wall(first).y}-${wall(first).mo}-${wall(first).d}`;
-  const zone = `${timezone === 'UTC' ? 'UTC' : `${timezone} (${offsetLabel(first)})`}${date}`;
+  const zone = dayOnly ? `${viDate(first, true)} đến ${viDate(last, true)}`
+    : vietnamese && !multiDay ? `${viDate(first, true)} (${offsetLabel(first)})`
+      : `${timezone === 'UTC' ? 'UTC' : `${timezone} (${offsetLabel(first)})`}${date}`;
   const disclosure = breaks.length ? ` · ${i18nText(locale, 'timeline.compressed', { count: breaks.length })}` : '';
   const caption = `${i18nText(locale, 'timeline.axis')}: ${zone}${disclosure}`;
   const tone = tl.meta.evidence === 'observed' ? 'backend' : 'messagebus';
@@ -465,7 +503,8 @@ function renderEvent(card, order) {
   const tone = KIND_TONE[kindOf(card)];
   const lane = laneLayout.find((entry) => entry.id === laneOf(card));
   // The Node index groups by the context before " › ", so the lane leads.
-  const context = [lane?.label, `${clockLabel(card.t, { seconds: true, date: true })} ${offsetLabel(card.t)}`].filter(Boolean).join(' \u203a ');
+  const instant = dayOnly ? viDate(card.t, true) : `${clockLabel(card.t, { seconds: true, date: true })} ${offsetLabel(card.t)}`;
+  const context = [lane?.label, instant].filter(Boolean).join(' \u203a ');
   const passport = { kind: tone, sublabel: card.detail, context };
   const textX = card.left + card.padLeft;
   let y = card.top + 9 + 10;
