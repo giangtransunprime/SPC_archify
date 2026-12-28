@@ -199,3 +199,11 @@ test('MCP calls sent together do not lose each other', () => project(async ({ c,
   await Promise.all([...Array(5).keys()].map((i) => c.call('spc_flow_add_steps', { path: f, tab: 0, steps: [{ lane: 'X', label: 'Bước ' + i }] })).concat(c.call('spc_free_add', { path: f, tab: 1, shapes: [{ type: 'rect', text: 'h' }] })));
   assert.equal(read().sheets[0].data.steps.length, 5); assert.equal(read().sheets[1].data.pages[0].shapes.length, 1);
 }));
+
+test('MCP refuses arguments of the wrong kind before anything is lost, and says what is right', () => project(async ({ say, no, read }) => {
+  await say('spc_project_create', { sheets: [{ gallery: 'flow:mua-hang', title: 'A' }] }); const n = read().sheets[0].data.steps.length, whole = read().sheets[0].data;
+  assert.match(await no('spc_sheet_set', { tab: 'A', data: { ...whole, steps: null } }), /"steps" phải là danh sách/); assert.equal(read().sheets[0].data.steps.length, n);
+  assert.match(await no('spc_sheet_patch', { ops: [{ op: 'explode', path: '/steps/0/label', value: 'x' }] }), /add, replace, remove/); await no('spc_sheet_patch', { ops: [{ op: 'replace', path: '/steps/0/label', value: null }] }); await no('spc_sheet_patch', { ops: [{ op: 'add', path: '/steps/-', value: 'x' }] }); await no('spc_sheet_patch', { ops: [{ op: 'remove', path: '/steps' }, { op: 'add', path: '/steps', value: 'x' }] });
+  assert.match(await no('spc_edit', { items: 'abc' }), /items phải là danh sách/); assert.match(await no('spc_edit', { items: null }), /items phải là/); assert.match(await no('spc_edit', {}), /items/); assert.match(await no('spc_edit', { items: [], tabb: 1 }), /Không có tham số tabb/); await no('spc_tab', { op: 'rename', tab: 'A', title: 123 }); await no('spc_note', { op: 'bogus' }); assert.match(await no('spc_note', { op: 'add', id: 's1', text: 'x' }), /đặt ở at/);
+  await say('spc_from_text', { format: 'sql', title: 'B', text: 'create table don_hang(id int primary key);' }); assert.equal(read().sheets[1].data.entities[0].id, 'don_hang');
+}));

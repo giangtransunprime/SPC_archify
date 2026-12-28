@@ -24311,7 +24311,13 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     }
     const made = [];
     for (const t of list2) {
-      const T = { id: newTableId(d2, t.name), label: t.name, pos: [40, 40], attributes: [] };
+      const free = /^[A-Za-z][A-Za-z0-9_]*$/.test(t.name) && !d2.entities.some((q) => q.id === t.name), T = {
+        id: free ? t.name : newTableId(d2, t.name),
+        // a plain name is kept letter for letter: it comes back out in the SQL
+        label: t.name,
+        pos: [40, 40],
+        attributes: []
+      };
       if (t.note) T.sublabel = t.note;
       for (const c of t.cols) {
         if (T.attributes.some((q) => q.name === c.name)) continue;

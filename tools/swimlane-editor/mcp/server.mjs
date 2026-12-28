@@ -29,10 +29,14 @@ function blank(kind) {   // → {kind, data}
   if (MODELS[kind]) return { kind: 'dia', data: Core.normDiagram(clone(MODELS[kind].minimal)) };
   throw new Error('Không có loại "' + kind + '". Các loại: ' + ALL_KINDS.join(', '));
 }
+function needLists(k, d) {   // what must be a list of objects is one: anything else would be read as "empty" and the content lost without a word
+  const need = { flow: ['lanes', 'steps', 'edges'], erd: ['entities', 'relationships'], free: ['pages'], dia: (MODELS[d.diagram_type]?.collections || []).map((c) => c.path).filter((p) => !p.includes('.') && !p.includes('[')) }[k];
+  for (const n of need) if (n in d && !(Array.isArray(d[n]) && d[n].every((q) => q && typeof q === 'object' && !Array.isArray(q)))) throw new Error(`"${n}" phải là danh sách các đối tượng [{...}]`);
+}
 function asSheet(kind, data, title) {   // data written by hand or taken from a file, as a tab
   const k = MODELS[data?.diagram_type] ? 'dia' : MODELS[kind] ? 'dia' : kind; if (k !== 'dia' && !KINDS[k]) throw new Error('Cần kind khi thêm tab mới: ' + ALL_KINDS.join(', '));
   const d = k === 'dia' ? Core.normDiagram({ diagram_type: MODELS[kind] ? kind : data.diagram_type, ...data }) : k === 'free' ? Core.normFree(data) : { ...data }; if (k === 'flow' || k === 'erd') { delete d.schema_version; delete d.diagram_type; }
-  return { title: title || d.meta?.title || KINDS[k] || MODELS[d.diagram_type].label, kind: k, data: d };
+  needLists(k, k === 'dia' ? { ...d, ...data } : k === 'free' ? data : d); return { title: title || d.meta?.title || KINDS[k] || MODELS[d.diagram_type].label, kind: k, data: d };
 }
 function freeTitle(j, want, but) { const used = new Set(j.sheets.filter((s) => s !== but).map((s) => low(s.title))); let t = String(want || 'Tab').trim() || 'Tab', n = 2; const base = t; while (used.has(low(t))) t = base + ' (' + n++ + ')'; return t; }   // links go by title, so two tabs never share one
 function pushSheet(j, s, at) { s.title = freeTitle(j, s.title); if (at === undefined) j.sheets.push(s); else j.sheets.splice(at, 0, s); return s; }
@@ -160,7 +164,7 @@ async function doExport(a) {
 }
 
 // ---------- tools ----------
-const tabProp = { description: 'Số thứ tự tab (0, 1...) hoặc tên tab. Bỏ trống là tab đang xem.' };
+const tabProp = { type: ['string', 'number'], description: 'Số thứ tự tab (0, 1...) hoặc tên tab. Bỏ trống là tab đang xem.' };
 const kindProp = { type: 'string', enum: ALL_KINDS };
 const known = (s) => ['flow', 'erd', 'free', 'dia'].includes(s.kind) && !!s.data;
 const leadsTo = (s, title) => { let hit = false; relink({ kind: s.kind, data: clone(s.data) }, (t) => { if (low(t) === low(title)) hit = true; return t; }); return hit; };
@@ -200,7 +204,7 @@ const TOOLS = [
       const { f, j } = readProject(a.path); let made, notes = [];
       if (a.format === 'mermaid') { const r = Core.readMermaid(a.text); if (r.skipped.length) notes.push('Bỏ qua ' + r.skipped.length + ' dòng chưa hiểu: ' + r.skipped.slice(0, 3).join('; ')); made = asSheet(r.kind, r.data, a.title || r.title); }
       else if (a.format === 'table') { const r = Core.flowFromTable(Core.readStepTable(Core.readCells(a.text)), { title: a.title || 'Quy trình' }); notes = r.notes.map((n) => n.text || String(n)); made = asSheet('flow', r.data, a.title); }
-      else if (a.format === 'sql') { const list = Core.readStructure(a.text); if (!list.length) throw new Error('Không đọc được bảng nào'); const d = { ...blank('erd').data, meta: { title: a.title || 'Bảng CSDL' }, layout: { mode: 'grid', anchor: 'column', cardinalityStyle: 'text' } }, r = Core.addTables(d, list); arrange(d); if (r.missing.length) notes.push('Không thấy bảng được tham chiếu: ' + r.missing.join(', ')); made = asSheet('erd', d, a.title); }
+      else if (a.format === 'sql') { const list = Core.readStructure(a.text); if (!list.length) throw new Error('Không đọc được bảng nào'); const d = { ...blank('erd').data, meta: { title: a.title || 'Bảng CSDL' }, layout: { mode: 'grid', anchor: 'column', cardinalityStyle: 'text' } }, r = Core.addTables(d, list); arrange(d); if (r.missing.length) notes.push('Không thấy bảng được tham chiếu: ' + r.missing.join(', ')); notes.push('id các bảng: ' + d.entities.map((t) => t.id).join(', ')); made = asSheet('erd', d, a.title); }
       else if (a.format === 'outline') { const d = blank('tree').data; Core.readTree(d, a.text); d.meta = { ...d.meta, title: a.title || d.nodes[0].label }; made = asSheet('tree', d, a.title); } else throw new Error('format phải là mermaid, table, sql hoặc outline');
       let s; if (a.replace) { s = pickSheet(j, a.tab); s.kind = made.kind; s.data = made.data; if (a.title) s.title = freeTitle(j, a.title, s); } else s = pushSheet(j, made); const r = await saveSheet(f, j, s, a.replace ? 'Đã thay nội dung.' : 'Đã thêm tab.'); return r.isError || !notes.length ? r : { text: r.text + ' ' + notes.join('. ') };
     } },
@@ -229,23 +233,24 @@ const TOOLS = [
       if (a.replace === undefined) { const out = list.flatMap((s) => Core.findText(s.kind, s.data, a.query, o).map((p) => `${s.title}: ${p.id ? '[' + p.id + '] ' : ''}${String(p.text).replace(/\s+/g, ' ').slice(0, 120)}`)); return { text: out.length ? `${out.length} chỗ có "${a.query}":\n` + out.slice(0, 60).join('\n') : `Không thấy "${a.query}".` }; }
       let n = 0; const tabs = []; for (const s of list) { const k = Core.replaceText(s.kind, s.data, a.query, String(a.replace), o); if (!k) continue; const bad = await check(s); if (bad.length) return { text: `Chưa thay: tab "${s.title}" sẽ không vẽ được. ${bad[0]}`, isError: true }; n += k; tabs.push(s.title + ' (' + k + ')'); } if (n) writeProject(f, j); return { text: n ? `Đã thay ${n} chỗ: ${tabs.join(', ')}.` : `Không thấy "${a.query}".` };
     } },
-  { name: 'spc_note', description: 'Nhận xét gắn vào đối tượng của sơ đồ (không in ra khi xuất). op=list (mặc định; bỏ trống tab là cả dự án), add (text, at = id đối tượng, by), reply (id, text), done (id).', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp, op: { type: 'string', enum: ['list', 'add', 'reply', 'done'] }, id: { type: 'string' }, at: { type: 'string' }, text: { type: 'string' }, by: { type: 'string' } } },
+  { name: 'spc_note', description: 'Nhận xét gắn vào đối tượng của sơ đồ (không in ra khi xuất). op=list (mặc định; bỏ trống tab là cả dự án), add (text, at = id đối tượng, by), reply (id, text), done (id).', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp, op: { type: 'string', enum: ['list', 'add', 'reply', 'done'] }, id: { type: 'string', description: 'id của nhận xét (g1...)' }, at: { type: 'string', description: 'id đối tượng được nhận xét (op=add)' }, text: { type: 'string' }, by: { type: 'string' } } },
     run: async (a) => {
       const { f, j } = readProject(a.path), op = a.op || 'list'; if (op === 'list') { const out = (a.tab === undefined ? j.sheets : [pickSheet(j, a.tab)]).flatMap((s) => (Core.cleanNotes(s.data?.notes) || []).map((n) => `${s.title} | ${n.id}${n.at ? ' | ' + n.at : ''} | ${n.done ? 'đã xử lý' : 'chưa xử lý'} | ${n.by || ''}: ${n.text}${(n.re || []).map((r) => ' / ' + (r.by || '') + ': ' + r.text).join('')}`)); return { text: out.join('\n') || 'Không có nhận xét.' }; }
-      const s = pickSheet(j, a.tab), by = a.by || 'Claude', when = new Date().toISOString(); if (op === 'add') { if (!a.text) throw new Error('Cần text'); let at = ''; if (a.at) { const o = objectOf(s, a.at); at = o.obj.id || a.at; } const id = Core.putNote(s.data, { text: a.text, at, by, when, ...(s.kind === 'free' ? { page: freePage(s.data).id } : {}) }); writeProject(f, j); return { text: `Đã thêm nhận xét ${id} vào "${s.title}".` }; }
+      const s = pickSheet(j, a.tab), by = a.by || 'Claude', when = new Date().toISOString(); if (op === 'add') { if (!a.text) throw new Error('Cần text'); if (a.id) throw new Error('Với op=add, id đối tượng đặt ở at'); let at = ''; if (a.at) { const o = objectOf(s, a.at); at = o.obj.id || a.at; } const id = Core.putNote(s.data, { text: a.text, at, by, when, ...(s.kind === 'free' ? { page: freePage(s.data).id } : {}) }); writeProject(f, j); return { text: `Đã thêm nhận xét ${id} vào "${s.title}".` }; }
       const n = (s.data.notes = Core.cleanNotes(s.data.notes) || []).find((q) => q.id === a.id); if (!n) throw new Error('Không thấy nhận xét "' + a.id + '" trong tab "' + s.title + '"'); if (op === 'done') n.done = true; else { if (!a.text) throw new Error('Cần text'); n.re = [...(n.re || []), { text: a.text, by, when }]; } writeProject(f, j); return { text: op === 'done' ? 'Đã đánh dấu xử lý xong.' : 'Đã trả lời.' };
     } },
   { name: 'spc_sheet_patch', description: 'Sửa nhỏ một tab bằng danh sách thao tác kiểu JSON Patch: {op: add|replace|remove, path: "/steps/-", "/entities/0/label" hoặc "/steps/s3/label" (phần tử theo id), value}. Tiết kiệm token hơn ghi lại cả tab.', inputSchema: { type: 'object', required: ['path', 'ops'], properties: { path: pathProp, tab: tabProp, ops: { type: 'array', items: { type: 'object', required: ['op', 'path'], properties: { op: { type: 'string', enum: ['add', 'replace', 'remove'] }, path: { type: 'string' }, value: {} } } } } },
     run: async (a) => {
       const { f, j } = readProject(a.path), s = pickSheet(j, a.tab);
       for (const o of a.ops) {
+        if (o.op !== 'remove' && (o.value === undefined || o.value === null)) throw new Error('Thao tác ' + o.op + ' ' + o.path + ' cần value. Muốn xóa thì dùng op remove');
         const keys = o.path.split('/').slice(1).map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~')), last = keys.pop(); let cur = s.data;
         for (const k of keys) { cur = Array.isArray(cur) && !/^\d+$/.test(k) ? cur.find((q) => q?.id === k) : cur && Object.prototype.hasOwnProperty.call(cur, k) ? cur[k] : undefined; if (cur === undefined || cur === null) throw new Error('Không thấy đường dẫn ' + o.path); }
         if (last === undefined || typeof cur !== 'object') throw new Error('Đường dẫn không hợp lệ: ' + o.path);
         if (Array.isArray(cur)) { let i = last === '-' && o.op === 'add' ? cur.length : /^\d+$/.test(last) ? +last : cur.findIndex((q) => q?.id === last); if (i < 0 || i > cur.length - (o.op === 'add' ? 0 : 1)) throw new Error('Không có mục ' + o.path); if (o.op === 'add') cur.splice(i, 0, o.value); else if (o.op === 'replace') cur[i] = o.value; else cur.splice(i, 1); }
         else { if (last === '__proto__' || (o.op !== 'add' && !Object.prototype.hasOwnProperty.call(cur, last))) throw new Error('Không thấy đường dẫn ' + o.path + (o.op === 'replace' ? '. Dùng op add để thêm trường mới' : '')); if (o.op === 'remove') delete cur[last]; else cur[last] = o.value; }
       }
-      if (s.kind === 'free') s.data = Core.normFree(s.data);
+      needLists(s.kind, s.data); if (s.kind === 'free') s.data = Core.normFree(s.data);
       return saveSheet(f, j, s, `Đã áp ${a.ops.length} thao tác.`);
     } },
   { name: 'spc_flow_add_steps', description: 'Thêm làn và bước vào tab lưu đồ. steps: [{lane (id hoặc tên làn), label, span? (số làn trải ra), shape?, description?, cells?, tables?}]. Tự đặt id và hàng; chain=true nối mũi tên từ bước trước.', inputSchema: { type: 'object', required: ['path', 'steps'], properties: { path: pathProp, tab: tabProp, lanes: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, label: { type: 'string' } } } }, steps: { type: 'array', items: { type: 'object', required: ['lane', 'label'], properties: { id: { type: 'string' }, lane: { type: 'string' }, label: { type: 'string' }, span: { type: 'number', minimum: 1, description: 'Độ rộng bước tính bằng số làn, từ làn của nó sang phải, có thể lẻ như 1.5 (nhiều bộ phận cùng làm một bước)' }, offset: { type: 'number', minimum: 0, maximum: 1, description: 'Dịch bước sang phải bao nhiêu làn (0 đến 1)' }, shape: { type: 'string', enum: ['step', 'decision', 'terminator', 'subprocess'] }, description: { type: 'string' }, row: { type: 'number' }, cells: { type: 'object' }, tables: { type: 'array', items: { type: 'string' } } } } }, chain: { type: 'boolean' } } },
@@ -262,7 +267,7 @@ const TOOLS = [
         if (st.row) row = Math.max(row, st.row); if (st.span > 1) n.span = st.span; if (st.offset > 0) n.offset = st.offset; if (st.shape && st.shape !== 'step') n.shape = st.shape; if (st.description) n.description = st.description; if (st.cells) n.cells = st.cells; if (st.tables) n.tables = st.tables;
         if (d.steps.some((q) => q.id === n.id)) throw new Error('Đã có bước id "' + n.id + '"'); d.steps.push(n); if (a.chain && prev && !(prev.shape === 'terminator' && d.edges.some((e) => e.to === prev.id))) d.edges.push({ from: prev.id, to: n.id }); prev = n;
       }
-      return saveSheet(f, j, s, `Đã thêm ${a.steps.length} bước.`);
+      return saveSheet(f, j, s, `Đã thêm ${a.steps.length} bước (${d.steps.slice(-a.steps.length).map((q) => q.id).join(', ')}).`);
     } },
   { name: 'spc_flow_connect', description: 'Thêm mũi tên giữa các bước (nhánh rẽ, vòng lại). edges: [{from, to, label?}] với from và to là id bước.', inputSchema: { type: 'object', required: ['path', 'edges'], properties: { path: pathProp, tab: tabProp, edges: { type: 'array', items: { type: 'object', required: ['from', 'to'], properties: { from: { type: 'string' }, to: { type: 'string' }, label: { type: 'string' }, fromSide: { type: 'string' }, toSide: { type: 'string' } } } } } },
     run: async (a) => { const { f, j } = readProject(a.path), s = pickSheet(j, a.tab); if (s.kind !== 'flow') throw new Error('Tab này không phải lưu đồ'); s.data.edges ||= []; let n = 0, was = 0; for (const e of a.edges) { const x = s.data.edges.find((q) => q.from === e.from && q.to === e.to); if (x) { Object.assign(x, e); was++; } else { s.data.edges.push(e); n++; } } return saveSheet(f, j, s, `Đã thêm ${n} mũi tên${was ? `, cập nhật ${was} mũi tên đã có` : ''}.`); } },
@@ -295,7 +300,7 @@ const TOOLS = [
         const at = Core.layered(loose, links.filter((l) => loose.some((n) => n.id === l.A) && loose.some((n) => n.id === l.B)).map((l) => [l.A, l.B]), { dir: a.layout || 'd', gapRank: 60, gapNode: 40 }), low0 = Math.max(0, ...[...pg.shapes, ...made.filter((n) => !loose.includes(n))].map((n) => n.y + n.h)); for (const n of loose) { const q = at.get(n.id); n.x = 40 + q.x; n.y = (low0 ? low0 + 60 : 40) + q.y; }
       }
       pg.shapes.push(...made); for (const { e, A, B } of links) pg.edges.push({ id: fresh('e'), ly, a: { shape: A }, b: { shape: B }, kind: e.kind || 'elbow', arrow: e.arrow || 'end', color: '#1d1d1f', sw: 1.5, ...(e.label ? { label: e.label } : {}) });
-      s.data = Core.normFree(s.data); return saveSheet(f, j, s, `Đã thêm ${made.length} hình (${made.map((n) => n.id).join(', ') || 'không'}), ${links.length} đường nối.`);
+      s.data = Core.normFree(s.data); return saveSheet(f, j, s, `Đã thêm ${made.length} hình (${made.map((n) => { const k = Object.keys(keys).find((q) => keys[q] === n.id && !/^\d+$/.test(q)); return k ? k + ' = ' + n.id : n.id; }).join(', ') || 'không'}), ${links.length} đường nối.`);
     } },
   { name: 'spc_free_erd', description: 'Thêm bảng CSDL (có trường) và quan hệ trường-với-trường vào tab vẽ tự do, trộn được với hình lưu đồ trong cùng trang. tables: [{key?, text, sub? (ghi nguồn), x, y, w?, attrs:[{name, type?, key? (pk|fk|uk), note? (ý nghĩa), who? (ai cấp), ex? (ví dụ), use? (ok|mid|no = dùng nối)}]}]; relations: [{from:"Bang.cot", to:"Bang.cot", card? (1:1|1:N|N:1|N:N, mặc định N:1), line? (solid|dash|dot|dashdot), color?, label?}]. Bảng trong relations tìm theo key hoặc tên bảng, kể cả bảng đã có trên trang. Mỗi quan hệ tự có màu riêng nếu không chỉ định color.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp, tables: { type: 'array', items: { type: 'object', required: ['text', 'x', 'y'], properties: { key: { type: 'string' }, text: { type: 'string' }, sub: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, fill: { type: 'string' }, stroke: { type: 'string' }, attrs: { type: 'array', items: { type: 'object', required: ['name'], properties: { name: { type: 'string' }, type: { type: 'string' }, key: { type: 'string', enum: ['', 'pk', 'fk', 'uk'] }, note: { type: 'string' }, who: { type: 'string' }, ex: { type: 'string' }, use: { type: 'string', enum: ['', 'ok', 'mid', 'no'] } } } } } } }, relations: { type: 'array', items: { type: 'object', required: ['from', 'to'], properties: { from: { type: 'string' }, to: { type: 'string' }, card: { type: 'string', enum: ['1:1', '1:N', 'N:1', 'N:N'] }, line: { type: 'string', enum: ['solid', 'dash', 'dot', 'dashdot'] }, color: { type: 'string' }, label: { type: 'string' } } } } } },
     run: async (a) => {
@@ -345,7 +350,7 @@ const TOOLS = [
   { name: 'spc_validate', description: 'Kiểm tra dự án: vẽ thử từng tab bằng bộ vẽ thật và soát lỗi nội dung (bước cụt, nhánh thiếu nhãn, khóa ngoại sai, liên kết hỏng...). Nhanh, không cần Chrome.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp } },
     run: async (a) => {
       const { j } = readProject(a.path), list = a.tab === undefined ? j.sheets : [pickSheet(j, a.tab)], out = [], ctx = { titles: j.sheets.map((s) => s.title), tables: j.sheets.filter((s) => s.kind === 'erd').flatMap((s) => (s.data.entities || []).map((t) => t.id)) }; let bad = false;
-      for (const s of list) { const e = await check(s); if (e.length) bad = true; let look = []; if (known(s)) try { look = { flow: Core.checkFlow, erd: Core.checkErd, free: Core.checkFree, dia: Core.checkDia }[s.kind](s.data, ctx); } catch { /* cannot be read at all: the reason is above */ } out.push(`${s.title} [${kindName(s)}]: ${e.length ? 'LỖI ' + e.slice(0, 5).join(' | ') : 'đạt'}` + look.slice(0, 12).map((q) => `\n  ${['', 'Sai', 'Cần xem', 'Gợi ý'][q.level]}: ${q.text}${q.ids?.length ? ' [' + q.ids.slice(0, 5).join(', ') + ']' : ''}`).join('') + (look.length > 12 ? `\n  (còn ${look.length - 12} mục)` : '')); } return { text: out.join('\n'), isError: bad };
+      for (const s of list) { const e = await check(s); if (e.length) bad = true; let look = []; if (known(s)) try { look = { flow: Core.checkFlow, erd: Core.checkErd, free: Core.checkFree, dia: Core.checkDia }[s.kind](s.data, ctx); } catch { /* cannot be read at all: the reason is above */ } out.push(`${s.title} [${kindName(s)}]: ${e.length ? 'KHÔNG VẼ ĐƯỢC ' + [...new Set(e)].slice(0, 5).join(' | ') : look.some((q) => q.level === 1) ? 'vẽ được, có lỗi nội dung' : look.some((q) => q.level === 2) ? 'vẽ được, có chỗ cần xem' : 'đạt'}` + look.slice(0, 12).map((q) => `\n  ${['', 'Sai', 'Cần xem', 'Gợi ý'][q.level]}: ${q.text}${q.ids?.length ? ' [' + q.ids.slice(0, 5).join(', ') + ']' : ''}`).join('') + (look.length > 12 ? `\n  (còn ${look.length - 12} mục)` : '')); } return { text: out.join('\n'), isError: bad };
     } },
   { name: 'spc_finalize', description: 'Chạy đủ 4 cổng kiểm của archify (validate, deliver, check, browser-check) cho một tab (mọi loại trừ vẽ tự do). Cần Chrome. Dùng trước khi giao bản chính thức.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp, out_dir: { type: 'string' } } },
     run: async (a) => {
@@ -394,6 +399,20 @@ const TOOLS = [
 // ---------- MCP over stdio (newline-delimited JSON-RPC) ----------
 const send = (m) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
 let queue = Promise.resolve();   // one call at a time: two edits of one file would otherwise lose the first
+// The arguments against the tool's own schema, before anything is read or changed: a wrong type never reaches a file.
+const TYPE_VI = { string: 'chữ', number: 'số', boolean: 'true hoặc false', array: 'danh sách [...]', object: 'đối tượng {...}' }, typeOf = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
+function misfit(v, q, at) {
+  const want = q.type ? [].concat(q.type) : [], got = typeOf(v), name = at || 'Tham số';
+  if (want.length && (!want.includes(got) || (got === 'number' && !Number.isFinite(v)))) return `${name} phải là ${want.map((t) => TYPE_VI[t]).join(' hoặc ')}`;
+  if (q.enum && !q.enum.includes(v)) return `${name} = ${JSON.stringify(v).slice(0, 60)} không hợp lệ. Dùng một trong: ${q.enum.join(', ')}`;
+  if (got === 'object' && q.properties) {
+    const gone = (q.required || []).filter((k) => v[k] === undefined); if (gone.length) return `${at ? at + ' thiếu' : 'Thiếu tham số'} ${gone.join(', ')}`;
+    if (!at) { const odd = Object.keys(v).filter((k) => k !== 'path' && !q.properties[k]); if (odd.length) return `Không có tham số ${odd.join(', ')}. Các tham số: ${Object.keys(q.properties).join(', ')}`; }
+    for (const [k, p] of Object.entries(q.properties)) if (v[k] !== undefined) { const e = misfit(v[k], p, at ? at + '.' + k : k); if (e) return e; }
+  }
+  if (got === 'array' && q.items) for (const [i, x] of v.entries()) { const e = misfit(x, q.items, `${at}[${i}]`); if (e) return e; }
+  return '';
+}
 async function handle(msg) {
   const { id, method, params } = msg;
   if (method === 'initialize') return send({ id, result: { protocolVersion: params?.protocolVersion || '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'spc-flowchart', version: VERSION }, instructions: 'Tạo và chỉnh lưu đồ, sơ đồ bảng CSDL, trang vẽ và nhiều loại sơ đồ khác trong tệp .spcproj.json của ứng dụng SPC Flowchart. Gọi spc_guide nếu chưa rõ định dạng.' } });
@@ -403,6 +422,7 @@ async function handle(msg) {
   if (method === 'tools/call') {
     const t = TOOLS.find((x) => x.name === params?.name);
     if (!t) return send({ id, error: { code: -32602, message: 'Không có công cụ ' + params?.name } });
+    const wrong = misfit(params.arguments || {}, t.inputSchema, ''); if (wrong) return send({ id, result: { content: [{ type: 'text', text: 'Lỗi: ' + wrong + '.' }], isError: true } });
     try { const r = await (queue = queue.then(() => t.run(params.arguments || {}), () => t.run(params.arguments || {}))); return send({ id, result: { content: [{ type: 'text', text: r.text }], isError: !!r.isError } }); }
     catch (e) { return send({ id, result: { content: [{ type: 'text', text: 'Lỗi: ' + (e.message || e) }], isError: true } }); }
   }

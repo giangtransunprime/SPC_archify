@@ -79,7 +79,8 @@ function joinUp(d, pairs) {   // references are matched by table name, in what w
 }
 export function addTables(d, list, replace) {   // returns {made: [ids], missing: names nobody knows}
   d.relationships ||= []; if (replace) { d.entities = []; d.relationships = []; } const made = [];
-  for (const t of list) { const T = { id: newTableId(d, t.name), label: t.name, pos: [40, 40], attributes: [] }; if (t.note) T.sublabel = t.note; for (const c of t.cols) { if (T.attributes.some((q) => q.name === c.name)) continue; const a = { name: c.name }; fill(a, c); if (c.keys.length) putKeys(a, c.keys); T.attributes.push(a); } d.entities.push(T); made.push([T, t]); }
+  for (const t of list) { const free = /^[A-Za-z][A-Za-z0-9_]*$/.test(t.name) && !d.entities.some((q) => q.id === t.name), T = { id: free ? t.name : newTableId(d, t.name),   // a plain name is kept letter for letter: it comes back out in the SQL
+       label: t.name, pos: [40, 40], attributes: [] }; if (t.note) T.sublabel = t.note; for (const c of t.cols) { if (T.attributes.some((q) => q.name === c.name)) continue; const a = { name: c.name }; fill(a, c); if (c.keys.length) putKeys(a, c.keys); T.attributes.push(a); } d.entities.push(T); made.push([T, t]); }
   const missing = joinUp(d, made); return { made: made.map(([T]) => T.id), missing };
 }
 
