@@ -85,3 +85,8 @@ test('what is wrong in a diagram is named, and the starting diagrams have nothin
   assert.ok(bad.some((q) => q.level === 1 && q.ids.includes('le'))); assert.ok(bad.some((q) => /Tab không có/.test(q.text))); assert.equal(bad.filter((q) => /bước kết thúc/.test(q.text)).length, 1);   // one line for the whole stretch that leads nowhere
   const e = doc('erd:ke-toan'); e.entities[1].attributes[1].references = 'KhongCo.id'; assert.ok(C.checkErd(e).some((q) => q.level === 1 && q.ids.includes(e.entities[1].id)));
 });
+
+test('the legend of a flow drawn by hand speaks of people, unless the document says otherwise', () => {
+  assert.equal(C.peopleLegend({ meta: {} }).meta.legend.entries.backend.label, 'Bước thực hiện');
+  const own = { meta: { legend: { mode: 'hidden', entries: { backend: { label: 'Máy làm' } } } } }; assert.equal(C.peopleLegend(own), own); assert.equal(C.peopleLegend({ meta: { locale: 'en' } }).meta.legend, undefined);
+});

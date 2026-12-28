@@ -15883,6 +15883,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     parseCells: () => parseCells,
     parseNum: () => parseNum,
     peekKit: () => peekKit,
+    peopleLegend: () => peopleLegend,
     placed: () => placed,
     plain: () => plain,
     plainLabel: () => plainLabel,
@@ -22377,6 +22378,11 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return { head: head2, heads, use: use.map((f, c) => f || (heads[c] || col(c).length ? "extra" : "")), rows: out };
   }
   var KIND_WORDS = [["decision", /(quyet dinh|dieu kien|re nhanh|kiem tra|phe duyet|decision|thoi)/], ["terminator", /(bat dau|ket thuc|start|end)/], ["subprocess", /(quy trinh con|con|sub)/]];
+  function peopleLegend(doc2) {
+    const m = doc2.meta || {};
+    if ((m.locale || "vi") !== "vi" || m.legend?.entries?.backend?.label) return doc2;
+    return { ...doc2, meta: { ...m, legend: { ...m.legend, entries: { ...m.legend?.entries, backend: { ...m.legend?.entries?.backend, label: "B\u01B0\u1EDBc th\u1EF1c hi\u1EC7n" } } } } };
+  }
   function flowFromTable(t, o = {}) {
     const use = o.use || t.use, at2 = (f) => use.indexOf(f), notes = [], note2 = (line3, text2) => notes.push({ line: line3, text: text2 }), get = (r, f) => at2(f) < 0 ? "" : r.v[at2(f)];
     if (at2("label") < 0) throw new Error("Ch\u01B0a ch\u1ECDn c\u1ED9t n\xE0o l\xE0 T\xEAn b\u01B0\u1EDBc.");
@@ -84595,7 +84601,7 @@ function out(d = S) {
   o.steps = [...(d.steps || [])].sort((a, b) => a.row - b.row || li(a.lane) - li(b.lane)).map((s) => { const c = clean(s); if (!c.label) c.label = 'Bước'; if (c.shape === 'step') delete c.shape; return c; });
   o.edges = (d.edges || []).map(clean);
   o.lanes = (d.lanes || []).map((l) => { const c = clean(l); if (!c.label) c.label = 'Làn'; return c; });
-  return o;
+  return Core.peopleLegend(o);
 }
 const flowPart = (d) => { const o = ArchifyBrowser.buildPage(out(d)); return { ...o, preset: d.meta?.visual_preset || 'classic' }; };
 const flowFrame = archFrame($('pv'), { attach: flowAttach, placed: () => drawOverlay(), zoomed: () => { if (tab === 'flow') syncZoom(); } });

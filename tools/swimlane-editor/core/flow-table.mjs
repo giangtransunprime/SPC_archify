@@ -114,6 +114,11 @@ export function readStepTable(rows) {
 }
 const KIND_WORDS = [['decision', /(quyet dinh|dieu kien|re nhanh|kiem tra|phe duyet|decision|thoi)/], ['terminator', /(bat dau|ket thuc|start|end)/], ['subprocess', /(quy trinh con|con|sub)/]];
 /* Turns what readStepTable found into a flow. o: {title, use: chosen fields, like: a flow whose look and departments are kept}. Returns {data, notes: [{line, text}]}; throws when nothing can be made of it. */
+/* archify calls an ordinary green step "Bước của hệ thống"; here the work is done by people, so the legend says "Bước thực hiện" unless the document names it itself. */
+export function peopleLegend(doc) {
+  const m = doc.meta || {}; if ((m.locale || 'vi') !== 'vi' || m.legend?.entries?.backend?.label) return doc;
+  return { ...doc, meta: { ...m, legend: { ...m.legend, entries: { ...m.legend?.entries, backend: { ...m.legend?.entries?.backend, label: 'Bước thực hiện' } } } } };
+}
 export function flowFromTable(t, o = {}) {
   const use = o.use || t.use, at = (f) => use.indexOf(f), notes = [], note = (line, text) => notes.push({ line, text }), get = (r, f) => (at(f) < 0 ? '' : r.v[at(f)]); if (at('label') < 0) throw new Error('Chưa chọn cột nào là Tên bước.');
   const rows = [], several = use.filter((f) => f && f !== 'extra').length > 1 && t.rows.length > 2;

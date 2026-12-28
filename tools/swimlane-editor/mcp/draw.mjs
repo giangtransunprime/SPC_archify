@@ -17,7 +17,8 @@ function archify() {   // loaded on first use
   box.globalThis = box; vm.createContext(box); vm.runInContext(code + '\nglobalThis.ArchifyBrowser = ArchifyBrowser;', box); return (A = box.ArchifyBrowser);
 }
 const copy = (v) => JSON.parse(JSON.stringify(v));
-export const archifyDoc = (s) => (s.kind === 'dia' ? Core.archDoc(copy(s.data)) : Core.stripOwn({ ...copy(s.data), schema_version: 1, diagram_type: s.kind === 'flow' ? 'swimlane' : 'erd', meta: { locale: 'vi', ...s.data.meta, title: s.data.meta?.title || s.title } }));   // headings and legend in Vietnamese unless the document says otherwise
+const plainDoc = (s) => (s.kind === 'dia' ? Core.archDoc(copy(s.data)) : Core.stripOwn({ ...copy(s.data), schema_version: 1, diagram_type: s.kind === 'flow' ? 'swimlane' : 'erd', meta: { locale: 'vi', ...s.data.meta, title: s.data.meta?.title || s.title } }));   // headings and legend in Vietnamese unless the document says otherwise
+export const archifyDoc = (s) => (s.kind === 'flow' ? Core.peopleLegend(plainDoc(s)) : plainDoc(s));
 async function drawn(s) { const a = archify(), d = archifyDoc(s); return s.kind === 'flow' ? a.buildPage(d) : s.kind === 'erd' ? a.buildErdPage(d) : a.buildDiagramPage(d.diagram_type, d); }
 
 export function reasons(e, s) {   // why archify refused, in the words the editor uses, and the original when there are none

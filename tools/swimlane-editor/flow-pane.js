@@ -43,7 +43,7 @@ function out(d = S) {
   o.steps = [...(d.steps || [])].sort((a, b) => a.row - b.row || li(a.lane) - li(b.lane)).map((s) => { const c = clean(s); if (!c.label) c.label = 'Bước'; if (c.shape === 'step') delete c.shape; return c; });
   o.edges = (d.edges || []).map(clean);
   o.lanes = (d.lanes || []).map((l) => { const c = clean(l); if (!c.label) c.label = 'Làn'; return c; });
-  return o;
+  return Core.peopleLegend(o);
 }
 const flowPart = (d) => { const o = ArchifyBrowser.buildPage(out(d)); return { ...o, preset: d.meta?.visual_preset || 'classic' }; };
 const flowFrame = archFrame($('pv'), { attach: flowAttach, placed: () => drawOverlay(), zoomed: () => { if (tab === 'flow') syncZoom(); } });
