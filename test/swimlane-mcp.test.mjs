@@ -211,6 +211,9 @@ test('MCP refuses arguments of the wrong kind before anything is lost, and says 
 
 test('a picture of a drawing page shows the diagrams inside its blocks', { skip: !chromePath() && 'needs Chrome' }, () => project(async ({ dir, say }) => {
   await say('spc_project_create', { name: 'Khối', sheets: [{ kind: 'free', title: 'Vẽ' }, { gallery: 'flow:mua-hang', title: 'Mua' }] }); const size = async () => { const out = path.join(dir, 'x'); await say('spc_export', { format: 'png', tabs: ['Vẽ'], out_dir: out }); const n = fs.readdirSync(out).filter((q) => q.endsWith('.png')).map((q) => fs.statSync(path.join(out, q)).size)[0]; fs.rmSync(out, { recursive: true }); return n; };
-  await say('spc_free_add', { tab: 'Vẽ', shapes: [{ type: 'embed', src: 'Mua', w: 600, h: 420 }] }); const full = await size(); await say('spc_edit', { tab: 'Vẽ', items: [{ id: 'n1', set: { src: 'Vẽ' } }] }); const empty = await size();   // a page showing itself stays a card
+  await say('spc_free_add', { tab: 'Vẽ', shapes: [{ type: 'embed', src: 'Mua', w: 600, h: 420 }] }); const full = await size(); const pdf = path.join(dir, 'pdf'); await say('spc_export', { format: 'pdf', tabs: ['Vẽ'], out_dir: pdf });
+  const text = fs.readFileSync(path.join(pdf, fs.readdirSync(pdf).find((q) => q.endsWith('.pdf'))), 'latin1'), photos = [...text.matchAll(/<<[^<>]*\/Subtype\s*\/Image[^<>]*>>/g)].map((m) => Number(/\/Length (\d+)/.exec(m[0])?.[1]));
+  assert.ok(photos.every((n) => n < 5000), 'the block is drawn with lines, not as a photo: ' + photos);   // Chrome itself keeps faint layers as tiny images
+  await say('spc_edit', { tab: 'Vẽ', items: [{ id: 'n1', set: { src: 'Vẽ' } }] }); const empty = await size();   // a page showing itself stays a card
   assert.ok(full > empty * 2, `${full} against ${empty}`);
 }));

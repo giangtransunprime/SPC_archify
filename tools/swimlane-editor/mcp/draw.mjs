@@ -46,10 +46,15 @@ async function blockPics(s, pool, trail) {   // the diagrams shown inside a draw
   const out = new Map(); if (trail.length > 3) return out;
   for (const p of Core.normFree(copy(s.data)).pages) for (const q of p.shapes) {
     if (q.type !== 'embed' || q.view) continue; const t = pool.find((x) => same(x.title, q.src)), k = t && picKey(t, q); if (!t || out.has(k) || trail.includes(t)) continue;
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-mcp-'));
-    try { const f = path.join(dir, 'b.png'), { w, h } = await pngOf(t, pool, f, Math.trunc(+q.page || 0), trail); out.set(k, { w, h, inner: `<image width="${w}" height="${h}" preserveAspectRatio="none" href="data:image/png;base64,${fs.readFileSync(f).toString('base64')}"/>` }); } catch { /* the block keeps its name */ } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+    try { const { w, h, vb, inner } = await vectorOf(t, pool, Math.trunc(+q.page || 0), trail); out.set(k, { w, h, vb, inner: ownIds(inner, 'b' + trail.length + '-' + out.size + '-') }); } catch { /* the block keeps its name */ }
   }
   return out;
+}
+const ownIds = (svg, pre) => svg.replace(/(\sid=")([^"]+)"/g, `$1${pre}$2"`).replace(/url\((["']|&quot;)?#([^)"'&]+)(["']|&quot;)?\)/g, `url(#${pre}$2)`).replace(/(\s(?:xlink:)?href=")#([^"]+)"/g, `$1#${pre}$2"`);   // two diagrams on one page may use the same names
+async function vectorOf(s, pool, page, trail) {   // a tab as plain svg
+  if (s.kind === 'free') { const list = freePages(s, { pool, pics: await blockPics(s, pool, [...trail, s]) }); return list.find((p) => p.i === page) || list[0]; }
+  const [p] = await pictures(s, pool, trail), code = `<script>addEventListener('load',()=>{const r=(${Core.svgSnapshot.toString()})(document.querySelector('.diagram-container svg')),t=document.createElement('script');t.type='application/json';t.id='spc-snap';t.textContent=JSON.stringify({w:r.w,h:r.h,vb:r.vb,inner:r.inner}).replace(/</g,'\\u003c');document.body.replaceChildren(t)})</script>`;
+  const m = /<script type="application\/json" id="spc-snap">([\s\S]*?)<\/script>/.exec(chrome(p.html.replace('</body>', () => code + '</body>'), () => ['--window-size=1400,900', '--dump-dom'])); if (!m) throw new Error('Chrome không đọc được hình'); return JSON.parse(m[1]);
 }
 async function pictures(s, pool, trail = []) {   // [{name, w, h, html}]: a page with nothing but the diagram in it
   if (s.kind === 'free') return freePages(s, { pool, pics: await blockPics(s, pool, [...trail, s]) }).map((p) => ({ name: p.name, w: p.w, h: p.h, html: shell('', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${p.vb}" font-family='${p.font}'>${p.inner}</svg>`) }));
@@ -59,10 +64,10 @@ const shell = (styles, body, preset = 'classic') => `<!doctype html><html data-t
 export function chromePath() {
   return [process.env.ARCHIFY_CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].filter(Boolean).find((p) => fs.existsSync(p));
 }
-function chrome(html, args, out) {   // runs in a folder of its own, removed afterwards
+function chrome(html, args, out) {   // runs in a folder of its own, removed afterwards; without a file to make it returns what Chrome printed
   const bin = chromePath(); if (!bin) throw new Error('Không thấy Chrome. Đặt biến ARCHIFY_CHROME trỏ tới Chrome, hoặc xuất html');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-mcp-')), page = path.join(dir, 'p.html');
-  try { fs.writeFileSync(page, html); const r = spawnSync(bin, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--user-data-dir=${path.join(dir, 'u')}`, '--virtual-time-budget=4000', ...args(out), 'file://' + page], { encoding: 'utf8', timeout: 90000 }); if (!fs.existsSync(out)) throw new Error('Chrome không tạo được tệp. ' + String(r.stderr || '').slice(0, 300)); } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+  try { fs.writeFileSync(page, html); const r = spawnSync(bin, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--user-data-dir=${path.join(dir, 'u')}`, '--virtual-time-budget=4000', ...args(out), 'file://' + page], { encoding: 'utf8', timeout: 90000, maxBuffer: 1 << 28 }); if (!out) return String(r.stdout || ''); if (!fs.existsSync(out)) throw new Error('Chrome không tạo được tệp. ' + String(r.stderr || '').slice(0, 300)); } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 }
 const PAPERS = { A5: [148, 210], A4: [210, 297], A3: [297, 420], A2: [420, 594], Letter: [215.9, 279.4], Legal: [215.9, 355.6], Tabloid: [279.4, 431.8] };
 export async function pdfOf(sheets, pool, a, file, notes) {

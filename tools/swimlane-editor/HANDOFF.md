@@ -63,10 +63,7 @@ Không sửa tay file `.html` đã dựng.
 
 ## Việc nên làm tiếp (theo thứ tự)
 
-3. **Ghi chú theo cột.** Trang mẫu có chữ "Nguồn" dài và ghi chú theo cột, nhưng schema chỉ có `name/type/key/references`.
-   Hiện ghi chú đặt trong `type`. Cân nhắc mở rộng schema (`description` cho cột, `sublabel` hiển thị trong header).
-5. **Chức năng kiểu draw.io còn thiếu:** lưu thẳng vào thư mục người dùng, căn lề và lưới hút cho tab Lưu đồ (bước nằm theo ô nên chưa cần).
-6. ~~Giao diện tiếng Việt cho trang archify~~ đã có: `archify/locales/vi.json` (`meta.locale: vi`), chưa có người bản ngữ rà.
+Không còn mục nào treo từ các đợt trước.
 
 ## Quy tắc khi làm
 
@@ -213,4 +210,4 @@ Lưu ý khi sửa nhiều tab: `storeSheet()` chép trạng thái đang mở đ�
 
 An toàn: giá trị đọc từ tệp không được đưa thẳng vào SVG. Dùng `safeShape`, `color`, `num`, `xesc`, `cleanSvg`, `safeUrl`, `normFree` cho mọi phần vẽ hoặc nhập mới.
 
-Chưa làm: thu gọn nhánh của sơ đồ cây khi xem trang HTML xuất ra. Khối `embed` trong PDF và ảnh xuất qua MCP là ảnh PNG cỡ gấp đôi (mỗi khối một lượt Chrome), không phải nét vectơ.
+Sơ đồ cây: `foldTree` (`browser-entry.mjs`) gập các nhánh có `collapsed` ngay trong svg, dùng cho hình đang sửa, ảnh và PDF; trang HTML tự gập bằng mã của archify. Bấm dấu trừ, cộng cạnh nút để gập, mở; tìm tới một nút đang bị ẩn thì nhánh tự mở. Khối `embed` xuất qua MCP là nét vectơ (`vectorOf`), mỗi khối một lượt Chrome.

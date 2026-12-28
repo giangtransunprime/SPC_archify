@@ -89,6 +89,19 @@ let renderQueue = Promise.resolve();
 // write (without the delivery gates of `archify finalize`) plus the bare svg. Renders run one at a time because
 // the scripts share one input slot. With { report: true } the script runs a second time in --layout-json mode
 // and its layout report is returned too (null for types that have none).
+// The page folds a tree with its own script; the bare svg has none, so the branches marked "collapsed" are folded here.
+function foldTree(svg, nodes) {
+  const shut = new Set((nodes || []).filter((n) => n.collapsed && nodes.some((k) => k.parent === n.id)).map((n) => n.id));
+  if (!shut.size) return svg;
+  return svg.replace(/<(?:g|path)\b[^>]*>/g, (tag) => {
+    const above = /data-tree-ancestors="([^"]*)"/.exec(tag), toggle = /data-tree-toggle="([^"]*)"/.exec(tag), node = /data-node-id="([^"]*)"/.exec(tag);
+    let more = above && above[1].split(' ').some((id) => shut.has(id)) ? ' data-tree-hidden=""' : '';
+    if (toggle && shut.has(toggle[1])) tag = tag.replace('aria-expanded="true"', 'aria-expanded="false"');
+    if (node && shut.has(node[1])) more += ' data-tree-collapsed=""';
+    return more ? tag.replace(/\/?>$/, (end) => more + end) : tag;
+  });
+}
+
 export function buildDiagramPage(type, diagram, { report = false } = {}) {
   const next = renderQueue.then(async () => {
     const run = RUNNERS[type];
@@ -123,7 +136,7 @@ export function buildDiagramPage(type, diagram, { report = false } = {}) {
       const { printed } = await once(['--layout-json']);
       try { layout = JSON.parse(printed[printed.length - 1]); } catch { layout = null; }
     }
-    return { html, svg, report: layout };
+    return { html, svg: type === 'tree' ? foldTree(svg, diagram.nodes) : svg, report: layout };
   });
   renderQueue = next.catch(() => {});
   return next;

@@ -197,4 +197,7 @@ test('built editor draws the other archify types exactly as their command-line r
   const tree = JSON.parse(fs.readFileSync(path.join(archify, 'examples', examples.tree), 'utf8'));
   await assert.rejects(browser.buildDiagramPage('tree', { ...tree, nodes: [...tree.nodes, { id: 'lost', label: 'Lost', parent: 'nobody' }] }), /nobody/);
   assert.match((await browser.buildDiagramPage('tree', tree)).svg, /<svg/);
+  const top = tree.nodes.find((n) => !n.parent), branch = tree.nodes.find((n) => n.parent === top.id && tree.nodes.some((k) => k.parent === n.id)), kid = tree.nodes.find((n) => n.parent === branch.id);
+  const hidden = (svg, id) => new RegExp(`<g[^>]*data-node-id="${id}"[^>]*data-tree-hidden`).test(svg), fold = async (shut) => (await browser.buildDiagramPage('tree', { ...tree, nodes: tree.nodes.map((n) => ({ ...n, collapsed: shut && n.id === branch.id })) })).svg;
+  const closed = await fold(true), open = await fold(false); assert.equal(hidden(closed, kid.id), true); assert.equal(hidden(closed, branch.id), false); assert.equal(hidden(open, kid.id), false);
 });
