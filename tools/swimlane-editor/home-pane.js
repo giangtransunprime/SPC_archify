@@ -295,5 +295,7 @@ document.querySelectorAll('.bar [data-dd]').forEach((b) => { b.onclick = () => d
 document.querySelectorAll('[data-tool]').forEach((b) => { b.onclick = b.dataset.tool === 'over' ? drawOver : toEditable; });
 
 // ---------- what the desktop window and the other editor call ----------
-Object.assign(window, { spcSave, spcSaveAs, spcOpenFiles, spcLoadProject, spcCopyOut, spcPasteIn, spcHome: () => showHome(), spcToggleSide: () => toggleUi('side'), spcTogglePal: () => toggleUi('pal'), spcToggleHome: () => toggleUi('hs'), spcOpenJson: (name, text, path) => openEntries([{ name, text, path: path || null }], false) });
+Object.assign(window, { spcSave, spcSaveAs, spcOpenFiles, spcLoadProject, spcCopyOut, spcPasteIn, spcHome: () => showHome(), spcToggleSide: () => toggleUi('side'), spcTogglePal: () => toggleUi('pal'), spcToggleHome: () => toggleUi('hs'), spcOpenJson: (name, text, path) => openEntries([{ name, text, path: path || null }], false), spcOpenEntries: (list) => openEntries(list, false),
+  // leaving the app: the project is kept inside it first; → '' nothing to ask, '!' could not be kept, or the name of the linked file that is behind
+  spcQuitState: async () => { if (!P) return ''; commitField(); closeInline(true); await projectSave(); const s = pSnapshot(); if (s !== pSaved && !(s === pInit && !P.persisted)) return '!'; return P.file && behindFile(P) ? shortPath(P.file) : ''; }, spcQuitSave: () => writeToDisk(false) });
 window.__ready = true; projectBoot();

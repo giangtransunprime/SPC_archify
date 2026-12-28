@@ -509,7 +509,7 @@ $('freeSvg').addEventListener('wheel', (ev) => { ev.preventDefault(); if (inline
 let fPinch = 1; $('freeSvg').addEventListener('gesturestart', (ev) => { ev.preventDefault(); fPinch = fvp.k; }); $('freeSvg').addEventListener('gesturechange', (ev) => { ev.preventDefault(); freeZoomAt(fPinch * ev.scale, ev.clientX, ev.clientY); });
 
 // ---------- keyboard and clipboard ----------
-let fPasteT = 0;
+let fPasteT = 0, fCutT = 0;
 document.addEventListener('keydown', (ev) => {
   if (tab !== 'free' || typing()) return; const mod = ev.ctrlKey || ev.metaKey, key = ev.key.toLowerCase(), one = fSel.size === 1 ? fObj([...fSel][0]) : null, stop = () => ev.preventDefault();
   if (ev.key === ' ' && !mod) { stop(); fSpace = true; $('freeSvg').style.cursor = 'grab'; return; }
@@ -517,7 +517,7 @@ document.addEventListener('keydown', (ev) => {
   if (fDrag) return; if (commonKeys(ev)) return;
   if (ev.key === 'Delete' || ev.key === 'Backspace') { stop(); delFree(); return; }
   if (mod && key === 'a') { stop(); selectAll(); return; } if (mod && ev.altKey && ev.code === 'KeyC') { stop(); copyStyle(); return; } if (mod && ev.altKey && ev.code === 'KeyV') { stop(); pasteStyle(); return; }
-  if (mod && key === 'c') { freeCopy(); return; } if (mod && key === 'x') { if (freeCopy()) setTimeout(delFree, 0); return; }
+  if (mod && key === 'c') { freeCopy(); return; } if (mod && key === 'x') { clearTimeout(fCutT); if (freeCopy()) fCutT = setTimeout(delFree, 150); return; }   // the cut event below does it with the system clipboard; without one it is done here
   if (mod && key === 'v') { clearTimeout(fPasteT); fPasteT = setTimeout(() => freePaste(), 120); return; }   // the paste event below brings the system clipboard; without one the last copy made here is used
   if (mod && key === 'd') { stop(); freeDuplicate(); return; } if (mod && key === 'g') { stop(); if (ev.shiftKey) ungroupSel(); else groupSel(); return; }
   if (mod && (ev.key === ']' || ev.key === '[')) { stop(); freeOrder(ev.key === ']' ? (ev.shiftKey ? 'front' : 'up') : ev.shiftKey ? 'back' : 'down'); return; }
@@ -532,7 +532,7 @@ document.addEventListener('keyup', (ev) => { if (ev.key === ' ') { fSpace = fals
 const fKeys = () => tab === 'free' && !typing();
 for (const t of ['beforecopy', 'beforecut', 'beforepaste']) document.addEventListener(t, (ev) => { if (fKeys()) ev.preventDefault(); });   // WebKit sends copy and paste events without a text selection only when asked to
 const clipHtml = (c) => `<meta charset="utf-8"><span data-spc="${btoa(unescape(encodeURIComponent(JSON.stringify(c))))}">${c.shapes.map((s) => esc(s.text || '')).filter(Boolean).join('<br>')}</span>`;
-for (const t of ['copy', 'cut']) document.addEventListener(t, (ev) => { if (!fKeys() || !fSel.size || !ev.clipboardData) return; const c = freeCopy(); if (!c) return; ev.preventDefault(); ev.clipboardData.setData('text/plain', c.shapes.map((s) => s.text || '').filter(Boolean).join('\n') || ' '); ev.clipboardData.setData('text/html', clipHtml(c)); if (t === 'cut' && fSel.size) delFree(); });
+for (const t of ['copy', 'cut']) document.addEventListener(t, (ev) => { if (!fKeys() || !fSel.size || !ev.clipboardData) return; const c = freeCopy(); if (!c) return; ev.preventDefault(); ev.clipboardData.setData('text/plain', c.shapes.map((s) => s.text || '').filter(Boolean).join('\n') || ' '); ev.clipboardData.setData('text/html', clipHtml(c)); if (t === 'cut') { clearTimeout(fCutT); delFree(); } });
 document.addEventListener('paste', (ev) => {   // from this app, a picture, cells from a spreadsheet, or plain text
   if (!fKeys() || !ev.clipboardData) return; clearTimeout(fPasteT); const cd = ev.clipboardData, own = /data-spc="([A-Za-z0-9+/=]+)"/.exec(cd.getData('text/html') || ''); ev.preventDefault();
   if (own) { try { const c = JSON.parse(decodeURIComponent(escape(atob(own[1])))); if (JSON.stringify(c) !== JSON.stringify(fClip)) { fClip = c; fPasteN = 0; } freePaste(); return; } catch (e) { /* not ours after all */ } }

@@ -37,18 +37,63 @@ final class FileHandler: NSObject, WKScriptMessageHandlerWithReply {
     private func mtime(_ url: URL) -> Double {
         ((try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date)?.timeIntervalSince1970 ?? -1
     }
-    private func entry(_ url: URL) -> [String: Any]? {
-        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        return ["path": url.path, "name": url.lastPathComponent, "text": text, "mtime": mtime(url)]
+    /// What the page gets for a file: text, or base64 for the kinds that are not text (pictures, spreadsheets).
+    func entry(_ url: URL) -> [String: Any]? {
+        guard let data = try? Data(contentsOf: url), data.count < 80_000_000 else { return nil }
+        var e: [String: Any] = ["path": url.path, "name": url.lastPathComponent, "mtime": mtime(url)]
+        if FileHandler.binary.contains(url.pathExtension.lowercased()) { e["b64"] = data.base64EncodedString() }
+        else if let text = String(data: data, encoding: .utf8) { e["text"] = text }
+        else { return nil }
+        return e
     }
+    static let binary: Set<String> = ["png", "xlsx", "xlsm", "xls", "csv", "tsv"]
+    static let readable: [UTType] = [.json, .xml, .png, .svg, .commaSeparatedText, .tabSeparatedText, .plainText] + ["drawio", "xlsx", "xlsm", "xls", "mmd", "mermaid", "md", "sql", "dbml"].compactMap { UTType(filenameExtension: $0) }
+
+    // The page may only touch files the user picked in a panel or opened from Finder. The list is kept between runs;
+    // a file linked before this rule existed is asked about once.
+    private static let key = "allowedFiles"
+    private var refused: Set<String> = []
+    private var waiting: [String: [(Bool) -> Void]] = [:]
+    private func clean(_ path: String) -> String { URL(fileURLWithPath: path).standardizedFileURL.path }
+    func allow(_ url: URL) {
+        let path = clean(url.path)
+        var list = (UserDefaults.standard.stringArray(forKey: FileHandler.key) ?? []).filter { $0 != path }
+        list.append(path)
+        UserDefaults.standard.set(Array(list.suffix(1000)), forKey: FileHandler.key)
+        refused.remove(path)
+    }
+    private func permitted(_ raw: String, _ done: @escaping (Bool) -> Void) {
+        let path = clean(raw)
+        if (UserDefaults.standard.stringArray(forKey: FileHandler.key) ?? []).contains(path) { done(true); return }
+        guard !refused.contains(path), let w = window() else { done(false); return }
+        if waiting[path] != nil { waiting[path]?.append(done); return }
+        waiting[path] = [done]
+        let alert = NSAlert()
+        alert.messageText = "Cho phép đọc và ghi tệp \((path as NSString).lastPathComponent)?"
+        alert.informativeText = "Dự án đang mở lưu vào tệp này:\n\(path)\n\nỨng dụng chỉ hỏi một lần cho mỗi tệp."
+        alert.addButton(withTitle: "Cho phép")
+        alert.addButton(withTitle: "Không")
+        alert.beginSheetModal(for: w) { r in
+            let ok = r == .alertFirstButtonReturn
+            if ok { self.allow(URL(fileURLWithPath: path)) } else { self.refused.insert(path) }
+            let calls = self.waiting.removeValue(forKey: path) ?? []
+            calls.forEach { $0(ok) }
+        }
+    }
+    private let noAccess = "ứng dụng chưa được phép dùng tệp này. Hãy mở tệp bằng lệnh Mở hoặc lưu bằng Lưu thành"
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
         guard let d = message.body as? [String: Any], let op = d["op"] as? String else { replyHandler(nil, "bad message"); return }
         switch op {
         case "open":
             let panel = NSOpenPanel()
             panel.allowsMultipleSelection = true
-            panel.allowedContentTypes = [.json, .xml] + (UTType(filenameExtension: "drawio").map { [$0] } ?? [])
-            let done: (NSApplication.ModalResponse) -> Void = { r in replyHandler(r == .OK ? panel.urls.compactMap { self.entry($0) } : [], nil) }
+            panel.allowedContentTypes = FileHandler.readable
+            let done: (NSApplication.ModalResponse) -> Void = { r in
+                guard r == .OK else { replyHandler([], nil); return }
+                panel.urls.forEach(self.allow)
+                let list = panel.urls.compactMap { self.entry($0) }
+                if list.isEmpty { replyHandler(nil, "tệp không đọc được") } else { replyHandler(list, nil) }
+            }
             if let w = window() { panel.beginSheetModal(for: w, completionHandler: done) } else { done(panel.runModal()) }
         case "saveAs":
             let panel = NSSavePanel()
@@ -58,20 +103,23 @@ final class FileHandler: NSObject, WKScriptMessageHandlerWithReply {
             let text = (d["text"] as? String) ?? ""
             let done: (NSApplication.ModalResponse) -> Void = { r in
                 guard r == .OK, let url = panel.url else { replyHandler(nil, nil); return }
-                do { try text.write(to: url, atomically: true, encoding: .utf8); replyHandler(["path": url.path, "mtime": self.mtime(url)], nil) }
+                do { try text.write(to: url, atomically: true, encoding: .utf8); self.allow(url); replyHandler(["path": url.path, "mtime": self.mtime(url)], nil) }
                 catch { replyHandler(nil, error.localizedDescription) }
             }
             if let w = window() { panel.beginSheetModal(for: w, completionHandler: done) } else { done(panel.runModal()) }
         case "write":
             guard let path = d["path"] as? String, let text = d["text"] as? String else { replyHandler(nil, "bad args"); return }
-            do { try text.write(to: URL(fileURLWithPath: path), atomically: true, encoding: .utf8); replyHandler(mtime(URL(fileURLWithPath: path)), nil) }
-            catch { replyHandler(nil, error.localizedDescription) }
+            permitted(path) { ok in
+                guard ok else { replyHandler(nil, self.noAccess); return }
+                do { try text.write(to: URL(fileURLWithPath: path), atomically: true, encoding: .utf8); replyHandler(self.mtime(URL(fileURLWithPath: path)), nil) }
+                catch { replyHandler(nil, error.localizedDescription) }
+            }
         case "read":
             guard let path = d["path"] as? String else { replyHandler(nil, "bad args"); return }
-            replyHandler(entry(URL(fileURLWithPath: path)) ?? NSNull(), nil)
+            permitted(path) { ok in ok ? replyHandler(self.entry(URL(fileURLWithPath: path)) ?? NSNull(), nil) : replyHandler(nil, self.noAccess) }
         case "stat":
             guard let path = d["path"] as? String else { replyHandler(nil, "bad args"); return }
-            replyHandler(mtime(URL(fileURLWithPath: path)), nil)
+            permitted(path) { ok in ok ? replyHandler(self.mtime(URL(fileURLWithPath: path)), nil) : replyHandler(nil, self.noAccess) }
         case "widen":   // side-by-side needs room: grow the window to at least 1500 pt, kept on screen
             if let w = window(), let screen = w.screen ?? NSScreen.main {
                 var f = w.frame; let vis = screen.visibleFrame
@@ -106,8 +154,11 @@ final class FileHandler: NSObject, WKScriptMessageHandlerWithReply {
             window()?.toggleFullScreen(nil)
             replyHandler("ok", nil)
         case "reveal":
-            if let path = d["path"] as? String { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-            replyHandler("ok", nil)
+            guard let path = d["path"] as? String else { replyHandler(nil, "bad args"); return }
+            permitted(path) { ok in
+                if ok { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                replyHandler("ok", nil)
+            }
         default: replyHandler(nil, "unknown op")
         }
     }
@@ -218,16 +269,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
-    // MARK: Asking before unsaved work is lost
+    // MARK: Leaving. Work is always kept inside the app; the question is only about the linked file on disk
     func askIfDirty(_ done: @escaping (Bool) -> Void) {
-        web.evaluateJavaScript("window.spcDirty && window.spcDirty()") { [weak self] result, _ in
-            guard let self = self, (result as? Bool) == true else { done(true); return }
+        guard loaded else { done(true); return }
+        page("return window.spcQuitState ? await spcQuitState() : ''") { [weak self] value in
+            guard let self = self, let state = value as? String, !state.isEmpty else { done(true); return }
             let alert = NSAlert()
-            alert.messageText = "Thoát mà chưa lưu?"
-            alert.informativeText = "Sơ đồ đang sửa chưa được xuất hoặc lưu. Thoát bây giờ sẽ mất các thay đổi."
+            if state == "!" {
+                alert.messageText = "Thoát mà chưa lưu?"
+                alert.informativeText = "Chưa lưu được dự án vào bộ nhớ của ứng dụng. Thoát bây giờ sẽ mất các thay đổi mới nhất."
+                alert.addButton(withTitle: "Ở lại")
+                alert.addButton(withTitle: "Thoát không lưu")
+                alert.beginSheetModal(for: self.window) { done($0 == .alertSecondButtonReturn) }
+                return
+            }
+            alert.messageText = "Lưu vào \(state) trước khi thoát?"
+            alert.informativeText = "Tệp chưa có các thay đổi mới nhất. Nếu không lưu, các thay đổi vẫn được giữ trong ứng dụng."
+            alert.addButton(withTitle: "Lưu rồi thoát")
+            alert.addButton(withTitle: "Thoát, giữ trong ứng dụng")
             alert.addButton(withTitle: "Ở lại")
-            alert.addButton(withTitle: "Thoát không lưu")
-            alert.beginSheetModal(for: self.window) { done($0 == .alertSecondButtonReturn) }
+            alert.beginSheetModal(for: self.window) { answer in
+                if answer == .alertSecondButtonReturn { done(true); return }
+                guard answer == .alertFirstButtonReturn else { done(false); return }
+                self.page("return await spcQuitSave()") { done(($0 as? Bool) == true) }   // a file changed elsewhere is asked about in the page, so the app stays
+            }
+        }
+    }
+    /// Runs an async script in the page and waits for its value; nil when it failed.
+    func page(_ code: String, _ args: [String: Any] = [:], _ done: @escaping (Any?) -> Void = { _ in }) {
+        web.callAsyncJavaScript(code, arguments: args, in: nil, in: .page) { r in
+            if case .success(let v) = r { done(v) } else { done(nil) }
         }
     }
     func windowShouldClose(_ sender: NSWindow) -> Bool {
@@ -251,19 +322,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     // MARK: Opening files from Finder
     func application(_ application: NSApplication, open urls: [URL]) {
-        if loaded { urls.forEach(openJSON) } else { queuedFiles += urls }
+        urls.forEach(fileHandler.allow)
+        if loaded { openFiles(urls) } else { queuedFiles += urls }
     }
-    func openJSON(_ url: URL) {
-        guard let text = try? String(contentsOf: url, encoding: .utf8),
-              let name = try? JSONEncoder().encode(url.lastPathComponent),
-              let body = try? JSONEncoder().encode(text) else { return }
-        let path = (try? JSONEncoder().encode(url.path)).map { String(decoding: $0, as: UTF8.self) } ?? "null"
-        let js = "window.spcOpenJson(\(String(decoding: name, as: UTF8.self)), \(String(decoding: body, as: UTF8.self)), \(path))"
-        web.evaluateJavaScript(js, completionHandler: nil)
+    func openFiles(_ urls: [URL]) {
+        let list = urls.compactMap { fileHandler.entry($0) }
+        if !list.isEmpty { page("await spcOpenEntries(list)", ["list": list]) }
+        if list.count < urls.count { js("say('Có tệp không đọc được', true)") }
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loaded = true
-        queuedFiles.forEach(openJSON)
+        if !queuedFiles.isEmpty { openFiles(queuedFiles) }
         queuedFiles = []
     }
 
@@ -326,7 +395,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = parameters.allowsMultipleSelection
-        panel.allowedContentTypes = [.json, .xml] + (UTType(filenameExtension: "drawio").map { [$0] } ?? [])
+        panel.allowedContentTypes = FileHandler.readable + [.image]
         panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
     }
 
@@ -395,6 +464,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     // shortcuts (copy, paste and undo of tables and steps), which listen for keydown.
     @objc func edit(_ sender: NSMenuItem) {
         guard let name = sender.representedObject as? String else { return }
+        if let key = NSApp.keyWindow, key !== window { NSApp.sendAction(Selector(name + ":"), to: nil, from: nil); return }   // a field in a native dialog
         let probe = "(function(){var a=document.activeElement;while(a&&a.tagName==='IFRAME'&&a.contentDocument)a=a.contentDocument.activeElement;var t=a&&a.tagName;return t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!!(a&&a.isContentEditable);})()"
         web.evaluateJavaScript(probe) { [weak self] result, _ in
             guard let self = self else { return }
@@ -403,7 +473,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             } else {
                 let keys = ["cut": "x", "copy": "c", "paste": "v", "selectAll": "a", "undo": "z", "redo": "z"]
                 let shift = name == "redo" ? "true" : "false"
-                self.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'\(keys[name] ?? "")',metaKey:true,shiftKey:\(shift),bubbles:true,cancelable:true}))")
+                // as in a browser: the key first, then the clipboard event unless the page took the key
+                let code = "(function(){return document.dispatchEvent(new KeyboardEvent('keydown',{key:'\(keys[name] ?? "")',metaKey:true,shiftKey:\(shift),bubbles:true,cancelable:true}));})()"
+                self.web.evaluateJavaScript(code) { free, _ in
+                    if (free as? Bool) == true, ["cut", "copy", "paste"].contains(name) { NSApp.sendAction(Selector(name + ":"), to: self.web, from: nil) }
+                }
             }
         }
     }
