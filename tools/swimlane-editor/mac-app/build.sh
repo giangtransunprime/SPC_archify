@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds "SPC Flowchart.app" next to this script (no Xcode needed, only the Swift command line tools).
 #   ./build.sh            build, ad-hoc sign
-#   ./build.sh --install  also copy it to /Applications and open it (replaces the old copy: only the newest stays)
+#   ./build.sh --install  also copy it to /Applications and open it (replaces the old copy and removes the one in build/: one app stays)
 #   ./build.sh --zip      also make build/SPC-Flowchart-<version>.zip (older zips are deleted)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -48,7 +48,10 @@ case " $* " in *" --install "*)
   rm -rf "$DEST"
   ditto "$APP" "$DEST"
   xattr -cr "$DEST" || true
-  echo "Đã cài: $DEST"
+  # Only the installed copy stays: a second app in build/ would show up in Spotlight under the same name.
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$APP" >/dev/null 2>&1 || true
+  rm -rf "$APP"
+  echo "Đã cài: $DEST (đã xóa bản dựng trong build/)"
   open "$DEST"
   ;;
 esac
