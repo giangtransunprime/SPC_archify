@@ -53,7 +53,7 @@ Cách làm và ràng buộc đã kiểm bằng `archify finalize erd` (qua đủ
 - `drive-pane.js`: `P.file = "gdrive:<mã tệp>"`, `diskCall(p, m)` chọn giữa `fileCall` (macOS) và `driveCall` (Drive); `mtime` là `version` của Drive. Ghi tự động: `projectSave` → `driveSoon` → `writeToDisk(…, quiet)`.
 - Quyền xin là `drive.file`: chỉ thấy tệp do ứng dụng tạo hoặc người dùng đã chọn trong cửa sổ của Google. Tài liệu Google không nói chọn một thư mục có cho thấy tệp bên trong hay không, nên ứng dụng không dựa vào điều đó.
 - Drive không có ghi kèm điều kiện: ứng dụng đọc lại tệp ngay trước khi ghi, vẫn còn khe hở rất ngắn. Bản cũ có trong lịch sử phiên bản của Drive.
-- Chưa thử với Google thật và trên iPhone thật (cửa sổ đăng nhập mở từ biểu tượng trên màn hình chính).
+- Đã thử với Google thật trên Chrome máy tính ngày 29/12/2026: đăng nhập, lưu mới, tự lưu, nhận bản sửa từ nơi khác, chọn tệp, đăng nhập lại. Chưa thử: iPhone thật (cửa sổ đăng nhập mở từ biểu tượng trên màn hình chính), hai tài khoản khác nhau, tệp chỉ có quyền xem.
 - Cấu hình: `web-app/google.json`, cách tạo ở `web-app/README.md`.
 
 ## Bản iPhone, iPad (4.4.0)
