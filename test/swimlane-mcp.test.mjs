@@ -217,3 +217,33 @@ test('a picture of a drawing page shows the diagrams inside its blocks', { skip:
   await say('spc_edit', { tab: 'Vẽ', items: [{ id: 'n1', set: { src: 'Vẽ' } }] }); const empty = await size();   // a page showing itself stays a card
   assert.ok(full > empty * 2, `${full} against ${empty}`);
 }));
+
+test('MCP picks a chart for a question, draws it from a table and says what to improve', () => project(async ({ c, say, no, read }) => {
+  const months = [['', 'Doanh thu'], ['T1', 820.5], ['T2', 1.234], ['T3', 905], ['T4', 980]];
+  const help = async (a) => (await c.call('spc_chart_help', a)).content[0].text;
+  assert.match(await help({ goal: 'Khách hàng nào nợ nhiều nhất' }), /1\. bar /); assert.match(await help({ rows: months }), /1\. line /); assert.match(await help({ goal: 'từ doanh thu đến lợi nhuận' }), /1\. waterfall /);
+  assert.match(await help({ type: 'sankey' }), /không có dòng tiêu đề, các cột: Từ \| Đến \| Số/); assert.match(await help({}), /Tiêu đề nói kết luận/);
+  await say('spc_project_create', { sheets: [{ kind: 'flow', title: 'Quy trình' }] });
+  const t = await say('spc_chart', { charts: [{ rows: months, title: 'Doanh thu', unit: 'Triệu đồng' }, { type: 'pie', title: 'Cơ cấu', rows: [['Mục', 'Tỷ lệ'], ['A', '50%'], ['B', '30%']], note: 'Nguồn: thử' }, { type: 'kpi', rows: [['Doanh thu', 980, 905, 1000, '']] }] });
+  assert.match(t, /Đường \(tự chọn\)/); assert.match(t, /mới là tên chỉ tiêu/); assert.match(t, /cộng lại là 80%/); assert.match(t, /Chưa ghi nguồn/);
+  let s = read().sheets; assert.deepEqual(s.map((q) => q.kind), ['flow', 'free']); const [a, b, k] = s[1].data.pages[0].shapes;
+  assert.deepEqual(a.data.rows.map((r) => r[1]), ['Doanh thu', '820,5', '1,2340', '905', '980'], 'a decimal must not turn into a thousand'); assert.ok(b.x >= a.x + a.w && k.y >= a.y + a.h, 'charts must not overlap');
+  assert.match(await say('spc_validate', { tab: 1 }), /cộng lại là 80%/);
+  const u = await say('spc_chart', { tab: 1, charts: [{ id: a.id, title: 'Doanh thu tháng 4 đạt 980 triệu đồng', note: 'Nguồn: sổ kế toán' }] }); assert.match(u, /Đã cập nhật/); assert.doesNotMatch(u, /Sai|Cần xem|Gợi ý/);
+  s = read().sheets[1].data.pages[0].shapes; assert.equal(s.length, 3); assert.equal(s[0].opts.unit, 'Triệu đồng'); assert.equal(s[0].data.rows.length, 5);
+  await no('spc_chart', { tab: 0, charts: [{ rows: months }] }); await no('spc_chart', { tab: 1, charts: [{ type: 'bar', rows: months, options: { mau: 1 } }] }); await no('spc_chart', { tab: 1, charts: [{ type: 'bar', rows: [['', 'x'], ['A', 'chữ']] }] }); await no('spc_chart', { tab: 1, charts: [{ id: 'zz', title: 'x' }] }); await no('spc_chart', { tab: 1, charts: [{ title: 'thiếu số' }] });
+}));
+
+test('every chart type has guidance, and its sample is drawn by spc_chart', () => project(async ({ say, read }) => {
+  const { CHART } = await import('../tools/swimlane-editor/core/charts.mjs'), { CHART_USE, chartHelp } = await import('../tools/swimlane-editor/core/chart-guide.mjs');
+  assert.deepEqual(Object.keys(CHART_USE).sort(), Object.keys(CHART).sort()); for (const id in CHART) assert.ok(!/undefined/.test(chartHelp(id)), id);
+  await say('spc_project_create', { sheets: [{ kind: 'free', title: 'Trang' }] }); const t = await say('spc_chart', { columns: 4, charts: Object.values(CHART).map((k) => ({ type: k.id, title: k.title, rows: k.sample.rows, unit: 'x', note: 'y' })) });
+  assert.doesNotMatch(t, /Sai:/); assert.equal((t.match(/số liệu mẫu/g) || []).length, Object.keys(CHART).length); assert.equal(read().sheets[0].data.pages[0].shapes.length, Object.keys(CHART).length);
+}));
+
+test('MCP offers ready-made requests', async () => {
+  const c = client(); try {
+    assert.ok((await c.rpc('initialize', {})).result.capabilities.prompts); const l = (await c.rpc('prompts/list', {})).result.prompts; assert.ok(l.length >= 5 && l.every((p) => /^[a-z_]+$/.test(p.name) && p.description));
+    const g = await c.rpc('prompts/get', { name: 'bieu_do', arguments: { so_lieu: 'A 1, B 2' } }); assert.match(g.result.messages[0].content.text, /A 1, B 2[\s\S]*spc_chart/); assert.match((await c.rpc('prompts/get', { name: 'bieu_do' })).error.message, /so_lieu/); assert.ok((await c.rpc('prompts/get', { name: 'khong' })).error);
+  } finally { c.close(); }
+});

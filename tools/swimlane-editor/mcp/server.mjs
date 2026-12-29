@@ -10,6 +10,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as Core from '../core/index.mjs';
 import { GALLERY, GALLERY_FAMS, galleryDoc, galleryEntry, gallerySearch } from '../core/gallery.mjs';
+import { CHART_RULES, cellText, chartHelp, chartTable, checkChart, suggestCharts } from '../core/chart-guide.mjs';
 import { MODELS, archifyDoc, check, chromePath, docxOf, face, htmlOf, pdfOf, pngOf, xlsxOf } from './draw.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -128,8 +129,9 @@ const GUIDE = {
 Cách nhanh nhất: spc_gallery tìm mẫu gần giống (${GALLERY.length} mẫu) rồi sửa bằng spc_edit; hoặc spc_from_text với mã Mermaid, bảng bước dán từ Excel, câu lệnh SQL, dàn ý.
 Lưu đồ từ đầu: spc_project_create -> spc_flow_add_steps / spc_flow_connect. Bảng CSDL: spc_erd_add_tables. Sau đó spc_validate -> spc_export -> spc_open.
 Sửa: spc_edit theo id (spc_sheet_get để xem id), spc_find để tìm và thay cả dự án, spc_tab để thêm, đổi tên, xóa, sắp tab, spc_link để nối tab, spc_note để nhận xét.
+Biểu đồ số liệu (cột, đường, thác nước, thẻ chỉ số...): spc_chart_help để chọn loại, spc_chart để vẽ từ bảng số.
 Kho mẫu của người dùng: spc_library_list, spc_library_use, spc_library_save.
-Tab chọn bằng số thứ tự (0, 1...) hoặc tên; bỏ trống là tab đang xem. spc_guide topic=<loại tab>|free_erd|export|link để xem chi tiết.`,
+Tab chọn bằng số thứ tự (0, 1...) hoặc tên; bỏ trống là tab đang xem. spc_guide topic=<loại tab>|chart|app|free_erd|export|link để xem chi tiết.`,
   flow: `flow: lanes[{id,label}], steps[{id,lane,row,span? (trải nhiều làn),label,shape?,description?,system?,cells?,tables?}], edges[{from,to,label?}].
 shape: step (mặc định) | decision | terminator (bước đầu và cuối) | subprocess. row là số hàng, tăng dần từ 1. Mỗi ô (làn, hàng) một bước.
 Cột phụ (thời gian, biểu mẫu): layout.columns[{id,title,width,spans?}], rồi mỗi bước điền cells:{<id cột>:"chữ"}. steps[].tables: id bảng CSDL bước đó đọc ghi.
@@ -141,8 +143,15 @@ Có sẵn câu lệnh CREATE TABLE hoặc mã dbdiagram: spc_from_text format=sq
   free: `free: spc_free_add shapes[{key,type,text,x?,y?,w?,h?,fill?,stroke?,link?}], edges[{from,to,label?,kind,arrow}]. Bỏ trống x, y thì tự xếp theo mũi tên (layout: d từ trên xuống, r từ trái sang).
 type là mã hình (${Core.PALETTE.length} hình). Hay dùng: ${['rect', 'rounded', 'diamond', 'ellipse', 'terminator', 'parallelogram', 'cylinder', 'document', 'hexagon', 'note', 'text', 'actor', 'cloud', 'frame'].filter((t) => Core.SHAPE[t]).join(', ')}. Nhóm hình: ${Object.entries(Core.SHAPE_CATS).map(([k, v]) => k + '=' + v).join(', ')}; spc_guide topic=shapes để xem mọi mã.
 Khối của tab khác trên trang: {type:"embed", src:"<tên tab>"}; bấm vào thì mở tab đó.
-Biểu đồ và sơ đồ tự vẽ (tư duy, Gantt, cột, tròn, ma trận...): lấy từ spc_gallery rồi sửa data bằng spc_edit.`,
+Biểu đồ số liệu: spc_chart. Sơ đồ tự vẽ (tư duy, Gantt, ma trận...): lấy từ spc_gallery rồi sửa data bằng spc_edit.`,
   shapes: Object.entries(Core.SHAPE_CATS).map(([k, v]) => v + ': ' + Core.PALETTE.filter((p) => p.cat === k).map((p) => p.id + ' (' + p.name + ')').join(', ')).join('\n'),
+  chart: () => CHART_RULES + '\n\nCác loại:\n' + chartTable() + '\n\nChi tiết một loại: spc_chart_help type=<mã>. Vẽ: spc_chart.',
+  app: `Người dùng tự làm trong ứng dụng SPC Flowchart:
+Thêm biểu đồ: mở tab vẽ tự do (hoặc + Tab, chọn trang vẽ), mở menu "Chèn ▾" trên thanh công cụ, bấm "Biểu đồ số liệu…", chọn loại; hoặc kéo từ nhóm "Biểu đồ số liệu" ở khay hình bên trái.
+Nhập số: nhấp đúp vào biểu đồ (hoặc nút "Sửa dữ liệu…" ở khung bên phải), chép vùng ô trong Excel rồi dán vào bảng. Đổi loại ở ô "Kiểu" trong cùng hộp thoại, số liệu giữ nguyên.
+Đơn vị, nguồn, màu, đường mục tiêu: các ô bên cạnh bảng số. Kéo góc biểu đồ để đổi cỡ.
+Sơ đồ khác: + Tab để chọn mẫu hoặc dán mã Mermaid. Nối sơ đồ: chọn một bước, đặt tab cần mở ở khung bên phải. Trình chiếu: Cmd+Enter. Tìm và thay: Cmd+F. Chép thành ảnh: Cmd+Shift+C.
+Khôi phục: Trang chủ, mục "Bản sao lưu". Tệp do Claude sửa: ứng dụng tự nạp bản mới; nếu bạn cũng đang sửa thì ứng dụng hỏi giữ bản nào.`,
   free_erd: `Bảng CSDL trong tab vẽ tự do (kéo thả, sửa trường, nối trường với trường như Power BI): dùng spc_free_erd (bảng + quan hệ "Bang.cot", card 1:1|1:N|N:1|N:N, line solid|dash|dot|dashdot, mỗi quan hệ tự có màu) và spc_field_note (ý nghĩa, ai cấp, ví dụ, dùng nối). Trong app: rê vào trường để xem ghi chú, nhấp đúp để ghim sáng cả chuỗi quan hệ, chú giải quan hệ ở bảng bên phải cho ẩn hoặc hiện từng đường.`,
   link: `spc_link nối tab với tab: links:[{tab, id, to}] với to = tên tab đích; hoặc url = địa chỉ web, thư, tệp. Trong app và trong trang HTML xuất ra: bấm vào đối tượng thì sơ đồ kia hiện trong cửa sổ nhỏ ngay trên trang, kèm nút mở hẳn tab; how="tab" thì sang tab luôn. Trên trang vẽ tự do còn đặt được khối của tab khác: spc_free_add shapes:[{type:"embed", src:"<tên tab>"}].`,
   export: `spc_export format: html (một tệp, nhiều tab, bấm được liên kết), pdf (khổ A5,A4,A3,A2,Letter,Legal,Tabloid hoặc width_mm x height_mm; lề mm; orientation auto|landscape|portrait), docx (lưu đồ thành văn bản quy trình, CSDL thành từ điển dữ liệu), xlsx (các bảng), sql (tab erd; dialect mssql|mysql|postgres), png (một ảnh mỗi tab). pdf, png và hình trong docx cần Chrome: đặt ARCHIFY_CHROME nếu Chrome không ở chỗ mặc định.`,
@@ -302,6 +311,26 @@ const TOOLS = [
       pg.shapes.push(...made); for (const { e, A, B } of links) pg.edges.push({ id: fresh('e'), ly, a: { shape: A }, b: { shape: B }, kind: e.kind || 'elbow', arrow: e.arrow || 'end', color: '#1d1d1f', sw: 1.5, ...(e.label ? { label: e.label } : {}) });
       s.data = Core.normFree(s.data); return saveSheet(f, j, s, `Đã thêm ${made.length} hình (${made.map((n) => { const k = Object.keys(keys).find((q) => keys[q] === n.id && !/^\d+$/.test(q)); return k ? k + ' = ' + n.id : n.id; }).join(', ') || 'không'}), ${links.length} đường nối.`);
     } },
+  { name: 'spc_chart_help', description: 'Chọn biểu đồ và biết cách dùng. goal = câu hỏi cần trả lời (kèm rows nếu có số liệu) -> gợi ý loại phù hợp và lý do; type = mã loại -> khi nào dùng, cách đọc, dạng bảng số, tùy chọn. Bỏ trống: nguyên tắc trình bày và danh sách loại. Gọi trước spc_chart nếu chưa chắc.', inputSchema: { type: 'object', properties: { goal: { type: 'string', description: 'Ví dụ: "khách hàng nào nợ nhiều nhất"' }, rows: { type: 'array', items: { type: 'array' }, description: 'Bảng số, dòng đầu là tiêu đề' }, type: { type: 'string', enum: Object.keys(Core.CHART) } } },
+    run: async (a) => {
+      if (a.type) return { text: chartHelp(a.type) }; if (!a.goal && !a.rows) return { text: GUIDE.chart() };
+      const l = suggestCharts(a.goal, a.rows); return { text: 'Nên dùng:\n' + l.map((q, i) => `${i + 1}. ${q.id} (${Core.CHART[q.id].name}): ${q.why}`).join('\n') + '\n\n' + chartHelp(l[0].id) };
+    } },
+  { name: 'spc_chart', description: 'Vẽ một hoặc nhiều biểu đồ số liệu từ bảng số lên trang vẽ tự do, tự xếp chỗ, rồi soát và báo điểm cần sửa. charts: [{type (bỏ trống thì chọn theo goal và rows), goal?, title (câu kết luận), rows (dòng đầu là tiêu đề; waterfall, sankey, kpi, gauge, bullet, breakeven, candle không có tiêu đề), unit, note (nguồn, kỳ), options?, w?, h?}]. Sửa biểu đồ đã có: thêm id của nó, chỉ ghi phần cần đổi. Bỏ trống tab: dùng tab đang xem nếu là trang vẽ, không thì thêm tab mới.', inputSchema: { type: 'object', required: ['path', 'charts'], properties: { path: pathProp, tab: tabProp, new_tab: { type: 'string', description: 'Tên tab mới để đặt các biểu đồ' }, columns: { type: 'number', description: 'Số biểu đồ mỗi hàng, mặc định 2' }, charts: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, type: { type: 'string', enum: Object.keys(Core.CHART) }, goal: { type: 'string' }, title: { type: 'string' }, rows: { type: 'array', items: { type: 'array' } }, unit: { type: 'string' }, note: { type: 'string' }, options: { type: 'object' }, w: { type: 'number' }, h: { type: 'number' } } } } } },
+    run: async (a) => {
+      if (!a.charts.length) throw new Error('charts đang trống'); const { f, j } = readProject(a.path); let s = a.new_tab ? null : pickSheet(j, a.tab);
+      if (s && s.kind !== 'free') { if (a.tab !== undefined) throw new Error(`Tab "${s.title}" không phải trang vẽ tự do. Bỏ trống tab hoặc dùng new_tab.`); if (a.charts.some((q) => q.id)) throw new Error('Sửa biểu đồ thì cần nêu tab chứa nó'); s = null; } if (!s) s = pushSheet(j, { ...blank('free'), title: a.new_tab || 'Biểu đồ' });
+      const pg = freePage(s.data), fresh = newId(pg), made = [], lines = [], per = Math.max(1, Math.min(6, Math.round(a.columns) || 2)); let y = pg.shapes.length ? Math.max(...pg.shapes.map((n) => n.y + n.h)) + 40 : 40;
+      for (const [i, q] of a.charts.entries()) {
+        const old = q.id && pg.shapes.find((n) => n.id === q.id); if (q.id && old?.type !== 'chart') throw new Error(`Không có biểu đồ id "${q.id}" trên trang này`); if (!old && !q.rows) throw new Error(`charts[${i}] cần rows`);
+        const rows = q.rows?.map((r) => r.map(cellText)), type = q.type || old?.chart || suggestCharts(q.goal || q.title, q.rows)[0].id, k = Core.CHART[type], own = k.opts.map((o) => o.f), odd = Object.keys(q.options || {}).filter((o) => !own.includes(o)); if (odd.length) throw new Error(`${type} không có tùy chọn ${odd.join(', ')}. Có: ${own.join(', ')}`);
+        const opts = { ...(old?.opts || { unit: '' }), ...(q.options || {}), ...(q.unit !== undefined ? { unit: q.unit } : {}), ...(q.note !== undefined ? { note: q.note } : {}) }, n = old || { ...Core.chartShape(type, 0, 0), id: fresh('n'), ly: s.data.curLayer };
+        Object.assign(n, { chart: type, opts, ...(rows ? { data: { rows } } : {}), ...(q.title !== undefined ? { text: q.title } : old ? {} : { text: '' }), ...(q.w ? { w: q.w } : {}), ...(q.h ? { h: q.h } : {}) }); try { Core.chartBody(n); } catch (e) { throw new Error(`charts[${i}] (${type}): ${e.message}. Dạng bảng: spc_chart_help type=${type}`); }
+        if (!old) made.push(n); const look = checkChart(n); lines.push(`${n.id}: ${k.name}${q.type || old ? '' : ' (tự chọn)'}${n.text ? ', "' + n.text + '"' : ''}` + look.map((w) => `\n  ${['', 'Sai', 'Cần xem', 'Gợi ý'][w.level]}: ${w.text}`).join(''));
+      }
+      for (let i = 0; i < made.length; i += per) { let x = 40; const row = made.slice(i, i + per); for (const n of row) { n.x = x; n.y = y; x += n.w + 24; } y += Math.max(...row.map((n) => n.h)) + 24; } pg.shapes.push(...made);
+      const r = await saveSheet(f, j, s, made.length ? `Đã vẽ ${made.length} biểu đồ.` : 'Đã cập nhật biểu đồ.'); return r.isError ? r : { text: r.text + '\n' + lines.join('\n') };
+    } },
   { name: 'spc_free_erd', description: 'Thêm bảng CSDL (có trường) và quan hệ trường-với-trường vào tab vẽ tự do, trộn được với hình lưu đồ trong cùng trang. tables: [{key?, text, sub? (ghi nguồn), x, y, w?, attrs:[{name, type?, key? (pk|fk|uk), note? (ý nghĩa), who? (ai cấp), ex? (ví dụ), use? (ok|mid|no = dùng nối)}]}]; relations: [{from:"Bang.cot", to:"Bang.cot", card? (1:1|1:N|N:1|N:N, mặc định N:1), line? (solid|dash|dot|dashdot), color?, label?}]. Bảng trong relations tìm theo key hoặc tên bảng, kể cả bảng đã có trên trang. Mỗi quan hệ tự có màu riêng nếu không chỉ định color.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp, tables: { type: 'array', items: { type: 'object', required: ['text', 'x', 'y'], properties: { key: { type: 'string' }, text: { type: 'string' }, sub: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, fill: { type: 'string' }, stroke: { type: 'string' }, attrs: { type: 'array', items: { type: 'object', required: ['name'], properties: { name: { type: 'string' }, type: { type: 'string' }, key: { type: 'string', enum: ['', 'pk', 'fk', 'uk'] }, note: { type: 'string' }, who: { type: 'string' }, ex: { type: 'string' }, use: { type: 'string', enum: ['', 'ok', 'mid', 'no'] } } } } } } }, relations: { type: 'array', items: { type: 'object', required: ['from', 'to'], properties: { from: { type: 'string' }, to: { type: 'string' }, card: { type: 'string', enum: ['1:1', '1:N', 'N:1', 'N:N'] }, line: { type: 'string', enum: ['solid', 'dash', 'dot', 'dashdot'] }, color: { type: 'string' }, label: { type: 'string' } } } } } },
     run: async (a) => {
       const { f, j } = readProject(a.path), s = pickSheet(j, a.tab); if (s.kind !== 'free') throw new Error('Tab này không phải vẽ tự do');
@@ -350,7 +379,7 @@ const TOOLS = [
   { name: 'spc_validate', description: 'Kiểm tra dự án: vẽ thử từng tab bằng bộ vẽ thật và soát lỗi nội dung (bước cụt, nhánh thiếu nhãn, khóa ngoại sai, liên kết hỏng...). Nhanh, không cần Chrome.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp } },
     run: async (a) => {
       const { j } = readProject(a.path), list = a.tab === undefined ? j.sheets : [pickSheet(j, a.tab)], out = [], ctx = { titles: j.sheets.map((s) => s.title), tables: j.sheets.filter((s) => s.kind === 'erd').flatMap((s) => (s.data.entities || []).map((t) => t.id)) }; let bad = false;
-      for (const s of list) { const e = await check(s); if (e.length) bad = true; let look = []; if (known(s)) try { look = { flow: Core.checkFlow, erd: Core.checkErd, free: Core.checkFree, dia: Core.checkDia }[s.kind](s.data, ctx); } catch { /* cannot be read at all: the reason is above */ } out.push(`${s.title} [${kindName(s)}]: ${e.length ? 'KHÔNG VẼ ĐƯỢC ' + [...new Set(e)].slice(0, 5).join(' | ') : look.some((q) => q.level === 1) ? 'vẽ được, có lỗi nội dung' : look.some((q) => q.level === 2) ? 'vẽ được, có chỗ cần xem' : 'đạt'}` + look.slice(0, 12).map((q) => `\n  ${['', 'Sai', 'Cần xem', 'Gợi ý'][q.level]}: ${q.text}${q.ids?.length ? ' [' + q.ids.slice(0, 5).join(', ') + ']' : ''}`).join('') + (look.length > 12 ? `\n  (còn ${look.length - 12} mục)` : '')); } return { text: out.join('\n'), isError: bad };
+      for (const s of list) { const e = await check(s); if (e.length) bad = true; let look = []; if (known(s)) try { look = { flow: Core.checkFlow, erd: Core.checkErd, free: Core.checkFree, dia: Core.checkDia }[s.kind](s.data, ctx); if (s.kind === 'free') look = [...look, ...s.data.pages.flatMap((p) => p.shapes).filter((n) => n.type === 'chart').flatMap((n) => checkChart(n).filter((w) => w.level < 3).map((w) => ({ ...w, ids: [n.id] })))].sort((x, y) => x.level - y.level); } catch { /* cannot be read at all: the reason is above */ } out.push(`${s.title} [${kindName(s)}]: ${e.length ? 'KHÔNG VẼ ĐƯỢC ' + [...new Set(e)].slice(0, 5).join(' | ') : look.some((q) => q.level === 1) ? 'vẽ được, có lỗi nội dung' : look.some((q) => q.level === 2) ? 'vẽ được, có chỗ cần xem' : 'đạt'}` + look.slice(0, 12).map((q) => `\n  ${['', 'Sai', 'Cần xem', 'Gợi ý'][q.level]}: ${q.text}${q.ids?.length ? ' [' + q.ids.slice(0, 5).join(', ') + ']' : ''}`).join('') + (look.length > 12 ? `\n  (còn ${look.length - 12} mục)` : '')); } return { text: out.join('\n'), isError: bad };
     } },
   { name: 'spc_finalize', description: 'Chạy đủ 4 cổng kiểm của archify (validate, deliver, check, browser-check) cho một tab (mọi loại trừ vẽ tự do). Cần Chrome. Dùng trước khi giao bản chính thức.', inputSchema: { type: 'object', required: ['path'], properties: { path: pathProp, tab: tabProp, out_dir: { type: 'string' } } },
     run: async (a) => {
@@ -401,6 +430,16 @@ const send = (m) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }
 let queue = Promise.resolve();   // one call at a time: two edits of one file would otherwise lose the first
 // The arguments against the tool's own schema, before anything is read or changed: a wrong type never reaches a file.
 const TYPE_VI = { string: 'chữ', number: 'số', boolean: 'true hoặc false', array: 'danh sách [...]', object: 'đối tượng {...}' }, typeOf = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
+// ---------- ready-made requests: the user picks one from the client's menu ----------
+const ask = (name, title, args, text) => ({ name, title, args: args.map(([n, description, required]) => ({ name: n, description, required: !!required })), text });
+const FILE = ['tep', 'Đường dẫn tệp .spcproj.json; bỏ trống thì tạo mới'], on = (a) => (a.tep ? 'Dùng dự án ' + a.tep + '.' : 'Hỏi tôi chỗ lưu nếu chưa rõ, rồi tạo dự án mới.'), END = 'Xong thì chạy spc_validate, sửa mục "Sai" và "Cần xem", rồi spc_open.';
+const PROMPTS = [
+  ask('bieu_do', 'Vẽ biểu đồ từ số liệu, tự chọn loại phù hợp', [['so_lieu', 'Bảng số dán vào, hoặc đường dẫn tệp Excel, CSV', true], ['cau_hoi', 'Điều người xem cần biết'], FILE], (a) => `Vẽ biểu đồ bằng SPC Flowchart. Số liệu: ${a.so_lieu}\nCâu hỏi cần trả lời: ${a.cau_hoi || 'chưa nêu, hãy hỏi tôi nếu số liệu không tự nói lên'}. ${on(a)}\nGọi spc_chart_help với goal và rows để chọn loại, nói ngắn vì sao chọn, rồi vẽ bằng spc_chart. Tiêu đề là câu kết luận lấy đúng từ số liệu; ghi đơn vị, nguồn, kỳ. Không tự thêm số. ${END}`),
+  ask('trang_tong_hop', 'Trang tổng hợp nhiều biểu đồ', [['so_lieu', 'Bảng số hoặc đường dẫn tệp', true], ['nguoi_xem', 'Ai xem và cần quyết định gì'], FILE], (a) => `Làm một trang tổng hợp bằng SPC Flowchart. Số liệu: ${a.so_lieu}\nNgười xem: ${a.nguoi_xem || 'hãy hỏi tôi'}. ${on(a)}\nĐọc spc_guide topic=chart. Chọn 3 đến 5 chỉ số chính, rồi vẽ bằng spc_chart vào một tab: kpi trên cùng, xu hướng ở giữa, chi tiết theo nhóm bên dưới; 4 đến 6 khối. Đối chiếu tổng với số gốc. ${END}`),
+  ask('quy_trinh', 'Vẽ lưu đồ quy trình theo bộ phận', [['mo_ta', 'Mô tả quy trình hoặc bảng các bước', true], FILE], (a) => `Vẽ lưu đồ làn dọc bằng SPC Flowchart cho quy trình: ${a.mo_ta}\n${on(a)} Tìm mẫu gần giống bằng spc_gallery trước; không có thì spc_from_text format=table hoặc spc_flow_add_steps. Nhánh rẽ phải có nhãn. ${END}`),
+  ask('co_so_du_lieu', 'Vẽ sơ đồ bảng CSDL từ SQL hoặc mô tả', [['noi_dung', 'Câu lệnh CREATE TABLE hoặc mô tả các bảng', true], FILE], (a) => `Vẽ sơ đồ bảng CSDL bằng SPC Flowchart từ: ${a.noi_dung}\n${on(a)} Có SQL thì spc_from_text format=sql, không thì spc_erd_add_tables và spc_erd_relate. ${END}`),
+  ask('huong_dan', 'Hướng dẫn tự thao tác trong ứng dụng', [['viec', 'Việc muốn làm']], (a) => `Đọc spc_guide topic=app (và spc_chart_help nếu là biểu đồ), rồi hướng dẫn tôi tự làm trong ứng dụng SPC Flowchart, từng bước ngắn: ${a.viec || 'các thao tác cơ bản và cách thêm biểu đồ'}. Không tự sửa tệp nào.`),
+];
 function misfit(v, q, at) {
   const want = q.type ? [].concat(q.type) : [], got = typeOf(v), name = at || 'Tham số';
   if (want.length && (!want.includes(got) || (got === 'number' && !Number.isFinite(v)))) return `${name} phải là ${want.map((t) => TYPE_VI[t]).join(' hoặc ')}`;
@@ -415,10 +454,15 @@ function misfit(v, q, at) {
 }
 async function handle(msg) {
   const { id, method, params } = msg;
-  if (method === 'initialize') return send({ id, result: { protocolVersion: params?.protocolVersion || '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'spc-flowchart', version: VERSION }, instructions: 'Tạo và chỉnh lưu đồ, sơ đồ bảng CSDL, trang vẽ và nhiều loại sơ đồ khác trong tệp .spcproj.json của ứng dụng SPC Flowchart. Gọi spc_guide nếu chưa rõ định dạng.' } });
+  if (method === 'initialize') return send({ id, result: { protocolVersion: params?.protocolVersion || '2024-11-05', capabilities: { tools: {}, prompts: {} }, serverInfo: { name: 'spc-flowchart', version: VERSION }, instructions: 'Tạo và chỉnh lưu đồ, sơ đồ bảng CSDL, trang vẽ và nhiều loại sơ đồ khác trong tệp .spcproj.json của ứng dụng SPC Flowchart. Gọi spc_guide nếu chưa rõ định dạng. Có số liệu cần trình bày: spc_chart_help để chọn loại biểu đồ, spc_chart để vẽ.' } });
   if (method === 'notifications/initialized' || method?.startsWith('notifications/')) return;
   if (method === 'ping') return send({ id, result: {} });
   if (method === 'tools/list') return send({ id, result: { tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) } });
+  if (method === 'prompts/list') return send({ id, result: { prompts: PROMPTS.map(({ name, title, args }) => ({ name, title, description: title, arguments: args })) } });
+  if (method === 'prompts/get') {
+    const q = PROMPTS.find((x) => x.name === params?.name), a = params?.arguments || {}, lack = q?.args.find((x) => x.required && !String(a[x.name] ?? '').trim()); if (!q || lack) return send({ id, error: { code: -32602, message: q ? 'Thiếu ' + lack.name + ': ' + lack.description : 'Không có mẫu yêu cầu ' + params?.name } });
+    return send({ id, result: { description: q.title, messages: [{ role: 'user', content: { type: 'text', text: q.text(a) } }] } });
+  }
   if (method === 'tools/call') {
     const t = TOOLS.find((x) => x.name === params?.name);
     if (!t) return send({ id, error: { code: -32602, message: 'Không có công cụ ' + params?.name } });

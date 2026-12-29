@@ -220,3 +220,8 @@ Lưu ý khi sửa nhiều tab: `storeSheet()` chép trạng thái đang mở đ�
 An toàn: giá trị đọc từ tệp không được đưa thẳng vào SVG. Dùng `safeShape`, `color`, `num`, `xesc`, `cleanSvg`, `safeUrl`, `normFree` cho mọi phần vẽ hoặc nhập mới.
 
 Sơ đồ cây: `foldTree` (`browser-entry.mjs`) gập các nhánh có `collapsed` ngay trong svg, dùng cho hình đang sửa, ảnh và PDF; trang HTML tự gập bằng mã của archify. Bấm dấu trừ, cộng cạnh nút để gập, mở; tìm tới một nút đang bị ẩn thì nhánh tự mở. Khối `embed` xuất qua MCP là nét vectơ (`vectorOf`), mỗi khối một lượt Chrome.
+
+## MCP biểu đồ (sau 4.2.0, chỉ đổi MCP, không đổi ứng dụng)
+- `core/chart-guide.mjs`: hướng dẫn từng loại (`CHART_USE`), gợi ý loại theo câu hỏi và bảng số (`suggestCharts`), soát biểu đồ (`checkChart`). Tệp này chưa đưa vào `core/index.mjs`, nên trình sửa chưa dùng; muốn hiện gợi ý trong app thì xuất nó ở đó và dựng lại.
+- Công cụ `spc_chart_help`, `spc_chart`, chủ đề `spc_guide` `chart` và `app`, năm mẫu yêu cầu (`prompts`). Số thập phân từ JSON phải qua `cellText`, vì chữ "1.234" được đọc là một nghìn hai trăm ba mươi tư.
+- Nguyên tắc viết bằng lời của dự án, không chép nội dung sách. Không đưa tệp sách hoặc ghi chú sách vào kho công khai này.

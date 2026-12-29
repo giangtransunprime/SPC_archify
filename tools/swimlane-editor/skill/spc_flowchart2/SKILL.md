@@ -5,7 +5,7 @@ description: Vẽ và sửa sơ đồ cho SunPrime bằng ứng dụng SPC Flowc
 
 # SPC Flowchart 2
 
-Bản mở rộng của `spc-flowchart`, dùng nhánh `feat/erd-editor` của repo `giangtransunprime/SPC_archify` (bản fork của `tt-a1i/archify`).
+Bản mở rộng của `spc-flowchart`, dùng nhánh `main` của repo `giangtransunprime/SPC_archify` (bản fork của `tt-a1i/archify`).
 
 ## Chuẩn bị
 
@@ -48,6 +48,8 @@ Nếu công cụ `spc_*` có sẵn (máy chủ MCP `spc-flowchart`, xem `tools/s
 4. Quy trình nhắc tới quy trình khác hoặc tới dữ liệu: mỗi sơ đồ một tab, nối bằng `spc_link` (bấm vào bước thì sơ đồ kia hiện ngay trên trang), hoặc đặt khối `embed` của tab đó lên trang vẽ tự do.
 5. `spc_validate`, xem các mục "Sai" và "Cần xem", rồi `spc_export` (html, pdf, docx, xlsx, sql, png) và `spc_open`.
 
+- Biểu đồ số liệu: `spc_chart_help` (goal và rows) để chọn loại, `spc_chart` để vẽ, sửa hết mục "Sai" và "Cần xem" nó báo. Tiêu đề là câu kết luận lấy đúng từ số liệu, ghi đơn vị, nguồn, kỳ; không tự thêm số. Cần làm báo cáo sâu hơn thì đọc thêm skill `spc_dashboard` nếu có.
+- Người dùng hỏi cách tự làm trong ứng dụng: `spc_guide topic=app`.
 - Bước do nhiều bộ phận cùng làm: `span` (số làn trải ra, tính từ làn của bước sang phải, có thể lẻ như 1.5) và `offset` (dịch phải, 0 đến 1); các ô nó phủ không được có bước khác.
 - Bảng CSDL trên trang vẽ tự do, nối trường với trường: `spc_free_erd`, ghi chú từng trường bằng `spc_field_note`.
 - Người dùng nhận xét trong app: đọc bằng `spc_note`, sửa xong thì `op=done`.
