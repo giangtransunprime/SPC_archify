@@ -259,6 +259,9 @@ body.phone .lbody{grid-template-columns:1fr;max-height:none}body.phone .shb{bott
 body.phone .hm,body.phone .hmain,body.phone .start.home .startbox{height:100%}body.phone .hh{flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;gap:10px}body.phone .hact{flex-wrap:wrap;width:100%}body.phone .hsearch{flex:1 1 100%;height:38px}body.phone .hsearch input{font-size:16px}body.phone .hact button{flex:1;height:40px;white-space:nowrap}body.phone .hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:8px 16px calc(env(safe-area-inset-bottom) + 30px)}body.phone .quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body.phone .quick .gth{height:64px}body.phone #hSb,body.phone .hck,body.phone .hcap{display:none}
 .phnav{display:none}body.phone .phnav{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none}body.phone .phnav button{flex:none;height:34px;border-radius:99px}body.phone .phnav button.on{background:var(--accent-soft);color:var(--accent)}
 @media screen{#printRoot{display:none}}
+#gdHi{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+#gdHi .gdc{width:min(420px,100%);display:flex;flex-direction:column;gap:12px}#gdHi h2{margin:0;font-size:26px;text-align:center}#gdHi p{margin:0;text-align:center;opacity:.75}
+#gdHi button{display:flex;align-items:center;gap:14px;width:100%;height:auto;min-height:44px;padding:14px 16px;text-align:left;white-space:normal;border-radius:12px}#gdHi button svg{flex:none;font-size:24px}#gdHi button span{display:flex;flex-direction:column;gap:3px}#gdHi small{font-weight:400;font-size:13px;opacity:.85}#gdHi #gdOther{justify-content:center;background:none;border:0;box-shadow:none}#gdHi #gdErr{color:#c0392b;opacity:1;min-height:1.3em}
 </style>
 </head>
 <body>
@@ -346,7 +349,7 @@ function say(t, bad, act) {   // a short message at the bottom of the window; ac
   if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act[0]; b.onclick = () => { m.textContent = ''; act[1](); }; m.appendChild(b); }
   sayTimer = setTimeout(() => { m.textContent = ''; }, Math.min(15000, (bad || act ? 7000 : 4000) + String(t).length * 35));
 }
-function save(name, text, type) { if (shareOut(name, new Blob([text], { type }))) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function save(name, text, type) { const sent = shareOut(name, new Blob([text], { type })); if (sent) return sent; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 /*__KINDS_PANE__*/
 /*__GRID_PANE__*/
 /*__FLOW_PANE__*/
@@ -362,6 +365,7 @@ function save(name, text, type) { if (shareOut(name, new Blob([text], { type }))
 /*__EXPORT_PANE__*/
 /*__LIBRARY_PANE__*/
 /*__GALLERY_PANE__*/
+/*__DRIVE_PANE__*/
 /*__TOUCH_PANE__*/
 /*__HOME_PANE__*/
 /*__BACKUP_PANE__*/

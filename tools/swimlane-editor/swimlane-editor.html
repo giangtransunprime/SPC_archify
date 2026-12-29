@@ -259,6 +259,9 @@ body.phone .lbody{grid-template-columns:1fr;max-height:none}body.phone .shb{bott
 body.phone .hm,body.phone .hmain,body.phone .start.home .startbox{height:100%}body.phone .hh{flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;gap:10px}body.phone .hact{flex-wrap:wrap;width:100%}body.phone .hsearch{flex:1 1 100%;height:38px}body.phone .hsearch input{font-size:16px}body.phone .hact button{flex:1;height:40px;white-space:nowrap}body.phone .hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:8px 16px calc(env(safe-area-inset-bottom) + 30px)}body.phone .quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body.phone .quick .gth{height:64px}body.phone #hSb,body.phone .hck,body.phone .hcap{display:none}
 .phnav{display:none}body.phone .phnav{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none}body.phone .phnav button{flex:none;height:34px;border-radius:99px}body.phone .phnav button.on{background:var(--accent-soft);color:var(--accent)}
 @media screen{#printRoot{display:none}}
+#gdHi{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+#gdHi .gdc{width:min(420px,100%);display:flex;flex-direction:column;gap:12px}#gdHi h2{margin:0;font-size:26px;text-align:center}#gdHi p{margin:0;text-align:center;opacity:.75}
+#gdHi button{display:flex;align-items:center;gap:14px;width:100%;height:auto;min-height:44px;padding:14px 16px;text-align:left;white-space:normal;border-radius:12px}#gdHi button svg{flex:none;font-size:24px}#gdHi button span{display:flex;flex-direction:column;gap:3px}#gdHi small{font-weight:400;font-size:13px;opacity:.85}#gdHi #gdOther{justify-content:center;background:none;border:0;box-shadow:none}#gdHi #gdErr{color:#c0392b;opacity:1;min-height:1.3em}
 </style>
 </head>
 <body>
@@ -326,7 +329,7 @@ body.phone .hm,body.phone .hmain,body.phone .start.home .startbox{height:100%}bo
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 4.4.0</p>
+    <p class="startver">Phiên bản 4.5.0</p>
   </div>
 </div>
 <div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
@@ -84571,7 +84574,7 @@ function say(t, bad, act) {   // a short message at the bottom of the window; ac
   if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act[0]; b.onclick = () => { m.textContent = ''; act[1](); }; m.appendChild(b); }
   sayTimer = setTimeout(() => { m.textContent = ''; }, Math.min(15000, (bad || act ? 7000 : 4000) + String(t).length * 35));
 }
-function save(name, text, type) { if (shareOut(name, new Blob([text], { type }))) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function save(name, text, type) { const sent = shareOut(name, new Blob([text], { type })); if (sent) return sent; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 /* Shared parts of the editor, inlined before the other panes.
    KIND        registry of the kinds of tab; every pane adds its own entry and no other code lists the kinds by hand
    setTab      shows one kind: its toolbar, its stage, then its own show()
@@ -87804,14 +87807,14 @@ $('tabL').onclick = () => $('docTabs').scrollBy({ left: -240, behavior: 'smooth'
 // ----- saving in the app -----
 let saveTimer = 0;
 function autosave(now) { clearTimeout(saveTimer); ddSoon(); if (now) return projectSave(); saveTimer = setTimeout(projectSave, 700); return undefined; }
-const bodyOf = (p) => ({ id: p.id, name: p.name, created: p.created, updated: p.updated, active: p.active, sheets: p.sheets, file: p.file || null, fileMtime: p.fileMtime || 0, fileHash: p.fileHash || '', fileClean: p.fileClean || '', fileSeenHash: p.fileSeenHash || '', pinned: !!p.pinned, source: p.source || null });
+const bodyOf = (p) => ({ id: p.id, name: p.name, created: p.created, updated: p.updated, active: p.active, sheets: p.sheets, file: p.file || null, fileName: p.fileName || '', fileRO: !!p.fileRO, fileMtime: p.fileMtime || 0, fileHash: p.fileHash || '', fileClean: p.fileClean || '', fileSeenHash: p.fileSeenHash || '', pinned: !!p.pinned, source: p.source || null });
 async function projectSave() {   // runs one at a time; a change made while a save is under way is saved right after it
   while (pSaving) await pSaving; if (!P) return;
   storeSheet(); fileMark(); const snap = pSnapshot(), p = P; if (snap === pSaved || (snap === pInit && !p.persisted)) return;
   pSaving = (async () => {
     p.updated = Date.now(); p.persisted = true; const body = JSON.parse(JSON.stringify(bodyOf(p)));
     const ok = await kv.set('p:' + p.id, body); await kv.set('i:' + p.id, indexOf(body));
-    if (ok) { pSaved = snap; backupSoon(body); } else say('Chưa lưu được vào bộ nhớ của ứng dụng (có thể đã đầy). Hãy lưu dự án ra tệp.', true);
+    if (ok) { pSaved = snap; backupSoon(body); driveSoon(); } else say('Chưa lưu được vào bộ nhớ của ứng dụng (có thể đã đầy). Hãy lưu dự án ra tệp.', true);
     if (p === P) { emStale(); peek.refresh(); } if (p === P && snap !== lastVerSnap && Date.now() - lastVerAt > AUTO_EVERY_MS) await createVersion('Tự động', true);
   })();
   try { await pSaving; } finally { pSaving = null; }
@@ -87847,7 +87850,7 @@ function startProject(p, fresh) {
   peek.closeAll(); wayBack = { ids: [], at: '' }; P = p; for (const k of Object.keys(PH)) delete PH[k]; closedTab = null; P.active = clamp(P.active || 0, 0, P.sheets.length - 1);
   P.sheets.forEach((sh, i) => { if (i === P.active) return; const k = kindOf(sh.kind); try { k.load(clone(sh.data)); sh.data = k.data(); } catch (e) { /* its own tab says what is wrong */ } });   // every tab in its normal form, so looking at one later does not count as a change
   loadSheet(P.sheets[P.active]); storeSheet(); drawDocTabs();
-  pSaved = pSnapshot(); pInit = fresh ? pSaved : ''; lastVerSnap = pSaved; lastVerAt = Date.now(); hideFileBanner(); fileMark();
+  pSaved = pSnapshot(); pInit = fresh ? pSaved : ''; lastVerSnap = pSaved; lastVerAt = Date.now(); hideFileBanner(); fileMark(); gdWarned = false; driveNote();
 }
 async function beginProject(p, keep) {   // keep: listed in Trang chủ at once, otherwise only after its first change
   await leaveProject(); startProject(p, !keep); if (keep) { pSaved = ''; await projectSave(); }
@@ -87898,7 +87901,7 @@ const openDemo = () => beginProject(makeProject('Ví dụ', demoSheets()), false
 async function projectBoot() {
   const own = JSON.parse($('seedProject').textContent); if (own) { startProject(importProject(own, ''), true); return; }
   startProject(makeProject('Dự án mẫu', demoSheets()), true);
-  if (!window.__noStart) showHome(); setTimeout(backupSweep, 1500);
+  if (!window.__noStart) { showHome(); driveWelcome(); } setTimeout(backupSweep, 1500);
 }
 
 /* Diagrams inside diagrams. A step, table, node or shape may lead to other tabs of the project (stored as core/links.mjs says).
@@ -88754,6 +88757,109 @@ function wireQuick(root) {
   const box = root.querySelector('.quick'); if (box) box.querySelectorAll('.gcard').forEach((c) => { c.onclick = () => (c.dataset.id ? galCreate(c.dataset.id, 'project') : openGallery('project')); });
 }
 
+/* Projects kept as files in Google Drive (the web version only). The page has no server: each person signs in with their own Google
+   account and Drive decides who may read or change a file. window.SPC_GOOGLE {clientId, apiKey, appId} comes from web-app/google.json;
+   without it nothing of this shows.
+   Permission asked for: drive.file, which covers only files this app made or files the person picked in Google's own file window. So a
+   file shared by a colleague has to be picked once; after that it is in the list. The access token lives about an hour, stays in
+   memory only, and a new one needs a click.
+   A project in Drive has file = "gdrive:<file id>" and goes through the same steps as a file on the disk (home-pane.js), with
+   driveCall in place of fileCall; "mtime" is Drive's version number. Kept under the key "gd": {hint, folder: {id, name}} */
+const GD_SCOPE = 'https://www.googleapis.com/auth/drive.file', GD_API = 'https://www.googleapis.com/drive/v3/files', GD_POLL_MS = 15000, GD_WRITE_MS = 4000;
+let gd = null, gdToken = null, gdClient = null, gdAsk = null, gdTimer = 0, gdLook = 0, gdWarned = false;
+const gdConf = () => (window.__embed || nativeFiles() ? null : window.SPC_GOOGLE || null), isDrive = (p) => /^gdrive:/.test(p?.file || ''), gdLive = () => !!gdToken && gdToken.until > Date.now();
+const reachable = (p) => (isDrive(p) ? !!gdConf() : nativeFiles()), diskCall = (p, m) => (isDrive(p) ? driveCall(m) : fileCall(m));
+const fileLabel = (p) => (p.file && !isDrive(p) ? shortPath(p.file) : p.fileName || ''), whereOf = (p) => (isDrive(p) ? 'Google Drive' : 'đĩa');
+const gdScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('không tải được phần đăng nhập của Google, hãy kiểm tra mạng')); }; document.head.appendChild(s); });
+let gdReady = null;
+function driveReady() {   // fetched ahead of the click: a browser lets the sign-in window open only straight from one
+  return (gdReady ||= (async () => { gd ||= (await kv.get('gd')) || {}; if (!window.google?.accounts?.oauth2) await gdScript('https://accounts.google.com/gsi/client'); if (!window.gapi) await gdScript('https://apis.google.com/js/api.js'); })().catch((e) => { gdReady = null; throw e; }));
+}
+function driveLogin() {   // call it first thing in a click
+  if (gdLive()) return Promise.resolve(); if (gdAsk) return gdAsk; if (!window.google?.accounts?.oauth2) return driveReady().then(() => { throw new Error('phần đăng nhập vừa tải xong, hãy bấm lại một lần nữa'); });
+  gdAsk = new Promise((ok, no) => {
+    gdClient = google.accounts.oauth2.initTokenClient({ client_id: gdConf().clientId, scope: GD_SCOPE, login_hint: gd?.hint || undefined, callback: (r) => { if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, GD_SCOPE)) { no(new Error('chưa được cấp quyền dùng Google Drive')); return; } gdToken = { value: r.access_token, until: Date.now() + (Number(r.expires_in) - 60) * 1000 }; gdWarned = false; ok(); }, error_callback: (e) => no(new Error(e.type === 'popup_failed_to_open' ? 'trình duyệt chặn cửa sổ đăng nhập' : 'cửa sổ đăng nhập đã đóng')) });
+    gdClient.requestAccessToken({ prompt: '' });
+  }).then(async () => { if (!gd.hint) { const a = await driveFetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').then((r) => r.json()).catch(() => null); if (a?.user?.emailAddress) { gd.hint = a.user.emailAddress; await kv.set('gd', gd); } } }).finally(() => { gdAsk = null; });
+  return gdAsk;
+}
+async function driveFetch(url, o = {}) {
+  if (!gdLive()) throw Object.assign(new Error('cần kết nối lại Google Drive'), { login: true });
+  let r; try { r = await fetch(url, { ...o, headers: { ...(o.headers || {}), Authorization: 'Bearer ' + gdToken.value } }); } catch (e) { throw new Error('không có mạng'); }
+  if (r.ok) return r; if (r.status === 401) { gdToken = null; throw Object.assign(new Error('cần kết nối lại Google Drive'), { login: true }); }
+  const why = (await r.json().catch(() => null))?.error; throw Object.assign(new Error(r.status === 404 ? 'không còn tệp này, hoặc bạn không còn được chia sẻ' : r.status === 403 && /insufficient|permission/i.test(why?.message || '') ? 'bạn không có quyền sửa tệp này' : 'Google Drive báo lỗi ' + r.status), { status: r.status });
+}
+const GD_FIELDS = 'id,name,version,trashed,modifiedTime,capabilities(canEdit),lastModifyingUser(displayName,me)', gdUrl = (id, q) => `${GD_API}/${encodeURIComponent(id)}?supportsAllDrives=true&${q}`;
+const driveMeta = async (id) => (await driveFetch(gdUrl(id, 'fields=' + GD_FIELDS))).json();
+async function driveCall(m) {   // the same questions the macOS app answers for a file on the disk
+  const id = String(m.path || '').slice(7);
+  if (m.op === 'stat') { let f; try { f = await driveMeta(id); } catch (e) { if (e.status === 404) return -1; throw e; } if (f.trashed) return -1; if (P && P.file === m.path) { P.fileName = f.name; P.fileRO = !f.capabilities?.canEdit; P.fileBy = f.lastModifyingUser?.me ? '' : f.lastModifyingUser?.displayName || ''; } return +f.version; }
+  if (m.op === 'read') { const f = await driveMeta(id); if (f.trashed) throw new Error('tệp đã bị bỏ vào thùng rác của Google Drive'); return { text: await (await driveFetch(gdUrl(id, 'alt=media'))).text(), mtime: +f.version, name: f.name, canEdit: !!f.capabilities?.canEdit }; }
+  if (m.op === 'write') return +(await (await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(id)}?uploadType=media&supportsAllDrives=true&fields=version`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: m.text })).json()).version;
+  throw new Error('không hỗ trợ ' + m.op);
+}
+async function driveCreate(meta, text) {
+  const cut = 'spc' + puid('b').replace(/\W/g, ''), body = `--${cut}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${cut}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${text}\r\n--${cut}--`;
+  return (await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,name,version', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + cut }, body })).json();
+}
+async function driveFolder() {   // the folder new files go to; the first time the app makes its own
+  if (gd.folder) return gd.folder; const r = await (await driveFetch(GD_API + '?fields=id,name', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'SPC Flowchart', mimeType: 'application/vnd.google-apps.folder' }) })).json();
+  gd.folder = { id: r.id, name: r.name }; await kv.set('gd', gd); return gd.folder;
+}
+async function driveSaveNew(p, text) { const dir = await driveFolder(), f = await driveCreate({ name: (slugT(p.name) || 'du-an') + '.spcproj.json', parents: [dir.id], mimeType: 'application/json' }, text); return { file: 'gdrive:' + f.id, fileName: f.name, fileRO: false, fileMtime: +f.version }; }
+function drivePick(folders) {   // Google's own file window; picking a file is what lets this app read it
+  return new Promise((ok, no) => gapi.load('picker', { onerror: () => no(new Error('không mở được cửa sổ chọn tệp của Google')), callback: () => {
+    const g = google.picker, c = gdConf(), view = new g.DocsView(folders ? g.ViewId.FOLDERS : g.ViewId.DOCS).setMode(g.DocsViewMode.LIST);
+    if (folders) view.setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes('application/vnd.google-apps.folder'); else { view.setIncludeFolders(true).setQuery('.spcproj.json'); }
+    const b = new g.PickerBuilder().setAppId(c.appId).setDeveloperKey(c.apiKey).setOAuthToken(gdToken.value).setLocale('vi').setTitle(folders ? 'Chọn thư mục lưu dự án' : 'Chọn dự án được chia sẻ').addView(view).setCallback((r) => { if (r.action === g.Action.PICKED) ok(r.docs); else if (r.action === g.Action.CANCEL) ok([]); }); if (!folders) b.enableFeature(g.Feature.MULTISELECT_ENABLED);
+    b.setSize(Math.min(innerWidth - 20, 900), Math.min(innerHeight - 40, 600)).build().setVisible(true);
+  } }));
+}
+const driveOops = (what, e) => say(what + ': ' + (e?.message || e), true);
+async function driveOpen(files) {   // [{id, name}]
+  const list = []; for (const f of files) { try { const r = await driveCall({ op: 'read', path: 'gdrive:' + f.id }); list.push({ name: r.name, text: r.text, path: 'gdrive:' + f.id, mtime: r.mtime, canEdit: r.canEdit }); } catch (e) { driveOops('Không mở được "' + f.name + '"', e); } }
+  if (list.length) await openEntries(list, false); if (P && isDrive(P)) driveNote();
+}
+async function openDrive() {
+  const box = openDialog('Google Drive', '<div id="gdB"></div>', 620), at = box.querySelector('#gdB'), act = (sel, fn) => { const b = at.querySelector(sel); if (b) b.onclick = fn; };
+  const login = () => { at.innerHTML = `<p style="line-height:1.55;margin:0 0 12px">Đăng nhập bằng tài khoản Google của bạn để mở và lưu dự án trên Google Drive. Ứng dụng chỉ thấy các tệp do nó tạo hoặc tệp bạn đã chọn, không đọc phần còn lại của Drive.</p><div class="xfoot"><button type="button" id="gdL" class="primary">Kết nối Google Drive</button></div>`; act('#gdL', () => driveLogin().then(show, (e) => driveOops('Chưa kết nối được', e))); };
+  const show = async () => {
+    if (!box.isConnected) return; at.innerHTML = '<p class="svnote">Đang đọc danh sách…</p>'; let files = [];
+    try { const q = encodeURIComponent("trashed = false and mimeType != 'application/vnd.google-apps.folder' and name contains 'spcproj'"); files = (await (await driveFetch(`${GD_API}?q=${q}&orderBy=modifiedTime desc&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true&fields=files(${GD_FIELDS})`)).json()).files || []; } catch (e) { if (e.login) login(); else at.innerHTML = `<p class="svnote">${esc('Không đọc được danh sách: ' + e.message)}</p>`; return; }
+    if (!box.isConnected) return;
+    at.innerHTML = `<div class="svrow" style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="svl">Thư mục lưu</span><span class="svv">${esc(gd.folder?.name || 'SPC Flowchart (tạo khi lưu lần đầu)')}</span> <button type="button" id="gdF">Đổi…</button>${gd.folder ? ` <a href="https://drive.google.com/drive/folders/${encodeURIComponent(gd.folder.id)}" target="_blank" rel="noopener">Mở và chia sẻ trên Drive</a>` : ''}</div>
+      <div class="bkl">${files.length ? files.map((f, i) => `<div class="bkr"><div><b>${esc(f.name.replace(/\.spcproj\.json$/i, ''))}</b><small>${esc(fmtWhen(Date.parse(f.modifiedTime)))}${f.lastModifyingUser?.displayName ? ' · ' + esc(f.lastModifyingUser.me ? 'bạn sửa' : f.lastModifyingUser.displayName) : ''}${f.capabilities?.canEdit ? '' : ' · chỉ xem'}</small></div><button type="button" data-o="${i}">Mở</button></div>`).join('') : '<p class="svnote">Chưa có dự án nào ở đây.</p>'}</div>
+      <p class="svnote">Dự án người khác chia sẻ cho bạn cần được chọn một lần, sau đó sẽ có trong danh sách này.</p><div class="xfoot"><button type="button" id="gdP" class="primary">Chọn dự án được chia sẻ…</button></div>`;
+    at.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => { box.close(); driveOpen([files[+b.dataset.o]]); }; });
+    act('#gdP', () => drivePick(false).then((d) => { if (d.length) { box.close(); return driveOpen(d); } return null; }).catch((e) => driveOops('Chưa mở được', e)));
+    act('#gdF', () => drivePick(true).then(async (d) => { if (!d.length) return; gd.folder = { id: d[0].id, name: d[0].name }; await kv.set('gd', gd); show(); }).catch((e) => driveOops('Chưa đổi được thư mục', e)));
+  };
+  at.innerHTML = '<p class="svnote">Đang chuẩn bị…</p>'; try { await driveReady(); } catch (e) { at.innerHTML = `<p class="svnote">${esc('Chưa dùng được Google Drive: ' + e.message)}</p>`; return; } if (gdLive()) show(); else login();
+}
+
+// ---------- the first screen of the web version: where to work ----------
+async function driveWelcome() {   // Google opens its window only from a click, so this is one tap and not none; without a network it goes straight to what is on the device
+  if (!gdConf() || !navigator.onLine || $('gdHi')) return; gd = (await kv.get('gd')) || {};
+  const el = document.createElement('div'); el.id = 'gdHi'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Đăng nhập');
+  el.innerHTML = `<div class="gdc"><h2>SPC Flowchart</h2><p>Chọn nơi làm việc</p><button type="button" id="gdIn" class="primary">${ic('cloud')}<span><b>${gd.hint ? 'Tiếp tục với Google Drive' : 'Đăng nhập Google Drive'}</b><small>${gd.hint ? esc(gd.hint) : 'Mở và lưu dự án trên Drive, làm chung với người được chia sẻ'}</small></span></button><button type="button" id="gdOff">${ic('folder')}<span><b>Làm việc trên máy này</b><small>Dùng được khi không có mạng, dự án chỉ nằm trên máy này</small></span></button>${gd.hint ? '<button type="button" id="gdOther">Dùng tài khoản Google khác</button>' : ''}<p id="gdErr" role="alert"></p></div>`;
+  document.body.appendChild(el); const q = (s) => el.querySelector(s), close = () => { el.remove(); if (P) driveNote(); };
+  const go = () => { q('#gdErr').textContent = ''; driveLogin().then(() => { el.remove(); if (P) driveNote(); if (!$('start').hidden) openDrive(); }, (e) => { q('#gdErr').textContent = 'Chưa kết nối được: ' + (e?.message || e); }); };
+  q('#gdIn').onclick = go; q('#gdOff').onclick = close; if (gd.hint) q('#gdOther').onclick = async () => { delete gd.hint; delete gd.folder; kv.set('gd', gd); go(); }; q('#gdIn').focus();
+  driveReady().catch((e) => { if (el.isConnected) q('#gdErr').textContent = 'Chưa dùng được Google Drive: ' + (e?.message || e); });
+}
+
+// ---------- the open project ----------
+function driveNote() {   // what the person has to know about the open Drive file
+  if (!P || !isDrive(P) || !gdConf()) return; const b = $('fileBanner'), put = (text, label, fn) => { b.hidden = false; b.dataset.gd = '1'; b.innerHTML = `<span>${text}</span><span>${label ? `<button type="button" id="fbGo" class="primary">${label}</button>` : ''}<button type="button" id="fbNo">Đóng</button></span>`; if (label) b.querySelector('#fbGo').onclick = fn; b.querySelector('#fbNo').onclick = hideFileBanner; };
+  if (!gdLive()) { driveReady().catch(() => {}); if (!gdWarned) { gdWarned = true; put('Dự án này nằm trên Google Drive. Kết nối để nhận bản mới và lưu lên Drive.', 'Kết nối', () => driveLogin().then(async () => { hideFileBanner(); await fileWatchTick(true); driveSoon(0); }, (e) => { gdWarned = false; driveOops('Chưa kết nối được', e); })); } } else if (P.fileRO) put('Bạn chỉ có quyền xem tệp này. Thay đổi của bạn chỉ nằm trên máy này.', 'Lưu thành bản riêng…', () => { hideFileBanner(); spcSaveAs(); }); else if (b.dataset.gd) hideFileBanner();
+}
+function driveSoon(ms = GD_WRITE_MS) { if (!P || !isDrive(P) || !gdConf()) return; clearTimeout(gdTimer); gdTimer = setTimeout(driveAuto, ms); }
+async function driveAuto() {   // changes go up by themselves; when someone else changed the file, the banner asks
+  const p = P; if (!p || !isDrive(p) || p.fileRO || !behindFile(p)) return; if (!gdLive()) { driveNote(); return; } if (typing() || inlineBox) { driveSoon(); return; }
+  if (!$('fileBanner').hidden && !$('fileBanner').dataset.gd) return; await writeToDisk(false, null, false, true);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { gdLook = 0; fileWatchTick(true); } });
+
 // ---------- fingers: phones and tablets ----------
 /* The drawing panes only know a mouse. touchOn() listens in front of them, decides what the fingers mean and then plays the
    matching mouse events:
@@ -88868,11 +88974,11 @@ $('phShow').onclick = () => startShow(); $('phFind').onclick = () => openFind();
 $('freePal').addEventListener('click', (ev) => { if (isPhone() && ev.target.closest('button,[data-p]')) setTimeout(() => { document.body.classList.remove('over-pal'); phoneSync(); }, 0); });
 tabHooks.push(() => { touchMany = false; document.body.classList.remove('over-side'); setTimeout(phoneSync, 0); });
 setInterval(phoneSync, 600); window.addEventListener('resize', phoneFit); coarse.addEventListener('change', phoneFit); phoneFit();
-/* Files leave a phone through the share sheet (Tệp, AirDrop, Zalo...). → false when this device has none, and the browser downloads as usual. */
+/* Files leave a phone through the share sheet (Tệp, AirDrop, Zalo...). → a promise, or false when this device has none, and the browser downloads as usual. */
 function shareOut(name, blob) {
   if (!coarse.matches || !navigator.canShare) return false; const f = new File([blob], name, { type: blob.type || 'application/octet-stream' }); if (!navigator.canShare({ files: [f] })) return false;
-  const go = () => navigator.share({ files: [f] }).catch((e) => { if (e.name === 'AbortError') return; if (e.name !== 'NotAllowedError' || go.asked) { say('Chưa chia sẻ được tệp: ' + e.message, true); return; } go.asked = true; const box = openDialog('Tệp đã sẵn sàng', `<p>${esc(name)}</p><div class="row"><button type="button" class="primary" data-a="go">Lưu hoặc chia sẻ</button></div>`, 420); box.querySelector('[data-a=go]').onclick = () => { box.close(); go(); }; });   // the share sheet must follow a tap closely; a slow export needs a second one
-  go(); return true;
+  const go = () => navigator.share({ files: [f] }).then(() => true, (e) => { if (e.name === 'AbortError') return false; if (e.name !== 'NotAllowedError' || go.asked) { say('Chưa chia sẻ được tệp: ' + e.message, true); return false; } go.asked = true; return new Promise((done) => { const box = openDialog('Tệp đã sẵn sàng', `<p>${esc(name)}</p><div class="row"><button type="button" class="primary" data-a="go">Lưu hoặc chia sẻ</button></div>`, 420); box.onclosed = () => done(false); box.querySelector('[data-a=go]').onclick = () => { box.onclosed = null; box.close(); done(go()); }; }); });   // the share sheet must follow a tap closely; a slow export needs a second one
+  return go();   // → true once the file was handed over, false when the sheet was closed
 }
 function printHere(html) {   // Safari on a phone prints the page itself, never a frame inside it
   document.querySelectorAll('.prt').forEach((q) => q.remove()); const d = new DOMParser().parseFromString(html, 'text/html'), root = document.createElement('div'); root.className = 'prt'; root.id = 'printRoot'; root.innerHTML = d.body.innerHTML;
@@ -88882,7 +88988,7 @@ function printHere(html) {   // Safari on a phone prints the page itself, never 
 
 /* Home (recent projects), files on disk, the version browser, two windows side by side, the show and hide state of the
    side panels, and drawing on top of a diagram. The last pane: it starts the app with projectBoot(). */
-const ICONS = { book: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pin: '<path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', dot: '<circle cx="12" cy="12" r="5" fill="currentColor"/>', sbl: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', sbr: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M14.5 5v14"/>' };
+const ICONS = { cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5a3.8 3.8 0 0 1-.5 7.5z"/>', book: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pin: '<path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', dot: '<circle cx="12" cy="12" r="5" fill="currentColor"/>', sbl: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', sbr: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M14.5 5v14"/>' };
 const ic = (n, c) => `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 const fmtWhen = (t) => {
   const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -88909,61 +89015,65 @@ function diffSummary(diff) {
   if (add.size) parts.push('+' + text(add)); if (del.size) parts.push('−' + text(del)); if (mod) parts.push('sửa ' + mod + ' mục'); if (tabs) parts.push(tabs + ' tab đổi');
   return parts.length ? parts.join(', ') : 'không đổi';
 }
-const indexOf = (p) => ({ id: p.id, name: p.name, updated: p.updated, tabs: p.sheets.map((s) => [s.kind, s.title, kindInfo(s).label]), file: p.file || null, pinned: !!p.pinned, dirty: !!p.file && behindFile(p) });
+const indexOf = (p) => ({ id: p.id, name: p.name, updated: p.updated, tabs: p.sheets.map((s) => [s.kind, s.title, kindInfo(s).label]), file: p.file || null, fileName: p.fileName || '', pinned: !!p.pinned, dirty: !!p.file && behindFile(p) });
 
 // ---------- the project file on disk ----------
 /* fileHash  text of the file when it was last read or written, to notice a change made elsewhere
    fileClean the project text at that moment, to know whether the app holds newer work (looking at another tab is not a change)
    Both are needed: another program may write the same project with other spacing. */
 const fileBridge = () => window.webkit?.messageHandlers?.spcFile, nativeFiles = () => !!fileBridge(), fileCall = (m) => fileBridge().postMessage(m);
-const fileSlug = (p) => (slugT(p.name) || 'du-an') + '.spcproj.json', shortPath = (f) => String(f || '').split('/').pop();
+const fileSlug = (p) => p.fileName || (slugT(p.name) || 'du-an') + '.spcproj.json', shortPath = (f) => String(f || '').split('/').pop();
 const contentHash = (p) => hashText(projectFileText({ ...p, active: 0 }));
 const behindFile = (p) => !!p.fileHash && (p.fileClean ? contentHash(p) !== p.fileClean : hashText(projectFileText(p)) !== p.fileHash);
-function fileMark() { const b = !!P && behindFile(P); $('pSave').classList.toggle('behind', b); $('pSave').title = (b ? 'Tệp ' + shortPath(P.file) + ' chưa có các thay đổi mới nhất. ' : '') + 'Lưu ra tệp (Cmd hoặc Ctrl + S), mỗi lần lưu tạo một phiên bản'; }
+function fileMark() { const b = !!P && behindFile(P); $('pSave').classList.toggle('behind', b); $('pSave').title = (b ? 'Tệp ' + fileLabel(P) + ' chưa có các thay đổi mới nhất. ' : '') + 'Lưu ra tệp (Cmd hoặc Ctrl + S), mỗi lần lưu tạo một phiên bản'; }
 const linkFile = (p, r) => Object.assign(p, r, { fileSeenHash: r.fileHash, fileMissing: false, diskText: null });
 async function keepProject() { pSaved = ''; await projectSave(); }   // also stores what the snapshot leaves out: the file link, the pin
-async function writeToDisk(saveAs, versionName, pin) {
-  commitField(); closeInline(true); storeSheet(); const p = P, text = projectFileText(p), hash = hashText(text);
+let gdQuiet = false;   // the last quiet write failed and the person was told
+async function writeToDisk(saveAs, versionName, pin, quiet) {   // saveAs: true or 'drive' for a new file; quiet: written by itself, no version and no message
+  if (!quiet) { commitField(); closeInline(true); } storeSheet(); const p = P, text = projectFileText(p), hash = hashText(text), clean = contentHash(p);   // taken now: what is typed while the file is being written still has to go out
   try {
-    if (!nativeFiles()) { save(fileSlug(p), text, 'application/json'); p.fileHash = hash; p.fileClean = contentHash(p); }
-    else if (!p.file || saveAs) { const r = await fileCall({ op: 'saveAs', name: fileSlug(p), text }); if (!r) return false; linkFile(p, { file: r.path, fileMtime: r.mtime, fileHash: hash, fileClean: contentHash(p) }); }
+    if (saveAs === 'drive') { linkFile(p, { ...(await driveSaveNew(p, text)), fileHash: hash, fileClean: clean }); }
+    else if (!nativeFiles() && (saveAs || !isDrive(p))) { const name = fileSlug(p), sent = save(name, text, 'application/json'); if (sent && !(await sent)) return false; p.fileHash = hash; p.fileClean = clean; if (coarse.matches) p.fileName = name; }
+    else if (!p.file || saveAs) { const r = await fileCall({ op: 'saveAs', name: fileSlug(p), text }); if (!r) return false; linkFile(p, { file: r.path, fileMtime: r.mtime, fileHash: hash, fileClean: clean }); }
     else {
-      const disk = await fileCall({ op: 'read', path: p.file }), now = disk?.text ? hashText(disk.text) : '';
-      if (now && now !== p.fileHash && now !== hash && now !== p.fileSeenHash) { p.diskText = disk.text; p.fileDiskHash = now; p.fileMtime = disk.mtime; askClash(versionName, pin); return false; }
-      const mt = await fileCall({ op: 'write', path: p.file, text }); linkFile(p, { fileMtime: mt, fileHash: hash, fileClean: contentHash(p) });
+      const disk = await diskCall(p, { op: 'read', path: p.file }), now = disk?.text ? hashText(disk.text) : '';
+      if (now && now !== p.fileHash && now !== hash && now !== p.fileSeenHash) { p.diskText = disk.text; p.fileDiskHash = now; p.fileMtime = disk.mtime; if (p !== P) return false; if (quiet) showFileBanner('changed'); else askClash(versionName, pin); return false; }
+      if (quiet && (p !== P || typing() || inlineBox)) { driveSoon(); return false; }
+      const mt = await diskCall(p, { op: 'write', path: p.file, text }); linkFile(p, { fileMtime: mt, fileHash: hash, fileClean: clean });
     }
-  } catch (e) { say('Chưa ghi được tệp: ' + (e?.message || e), true); return false; }
+  } catch (e) { if (e?.login) { gdWarned = false; driveNote(); return false; } if (!quiet || !gdQuiet) say((isDrive(p) || saveAs === 'drive' ? 'Chưa lưu được lên Google Drive: ' : 'Chưa ghi được tệp: ') + (e?.message || e), true); if (quiet) { gdQuiet = true; driveSoon(30000); } return false; }
+  if (quiet) { gdQuiet = false; if (p === P) { await keepProject(); fileMark(); } else { const b = bodyOf(p); await kv.set('p:' + p.id, b); await kv.set('i:' + p.id, indexOf(b)); } return true; }
   if (p !== P) return true;
   const key = await createVersion(versionName || null, false, 'save', pin); p.persisted = true; await keepProject(); hideFileBanner(); fileMark();
-  const info = key ? await kv.get('vi:' + key) : null; say((p.file ? 'Đã lưu ' + shortPath(p.file) : 'Đã lưu dự án vào thư mục Tải về') + (info?.sum && info.sum !== 'không đổi' ? ' · ' + info.sum : ''));
+  const info = key ? await kv.get('vi:' + key) : null; say((p.file ? 'Đã lưu ' + fileLabel(p) + (isDrive(p) ? ' lên Google Drive' : '') : coarse.matches ? 'Đã lưu ' + p.fileName : 'Đã lưu dự án vào thư mục Tải về') + (info?.sum && info.sum !== 'không đổi' ? ' · ' + info.sum : ''));
   return true;
 }
 function askClash(versionName, pin) {   // the file was changed elsewhere since it was read: nothing is overwritten without asking
-  const box = openDialog('Tệp trên đĩa đã thay đổi', `<p style="margin:0 0 6px;line-height:1.5"><b>${esc(shortPath(P.file))}</b> vừa được sửa ở nơi khác (ví dụ Claude qua MCP) sau lần lưu trước. Chưa ghi gì vào tệp.</p><div class="xfoot"><button type="button" data-a="cmp">So sánh</button><button type="button" data-a="as">Lưu thành tệp khác…</button><button type="button" data-a="load">Lấy bản trên đĩa</button><button type="button" data-a="over" class="primary">Ghi đè bằng bản của tôi</button></div>`, 620);
+  const box = openDialog('Tệp trên ' + whereOf(P) + ' đã thay đổi', `<p style="margin:0 0 6px;line-height:1.5"><b>${esc(fileLabel(P))}</b> vừa được ${P.fileBy ? esc(P.fileBy) + ' sửa' : 'sửa ở nơi khác'} sau lần lưu trước. Chưa ghi gì vào tệp.</p><div class="xfoot"><button type="button" data-a="cmp">So sánh</button><button type="button" data-a="as">Lưu thành tệp khác…</button><button type="button" data-a="load">Lấy bản trên ${whereOf(P)}</button><button type="button" data-a="over" class="primary">Ghi đè bằng bản của tôi</button></div>`, 620);
   const on = (a, fn) => { box.querySelector(`[data-a=${a}]`).onclick = fn; };
   on('cmp', compareWithDisk); on('as', () => { box.close(); spcSaveAs(); }); on('load', () => { box.close(); reloadFromDisk(P.diskText); }); on('over', () => { box.close(); P.fileSeenHash = P.fileDiskHash; writeToDisk(false, versionName, pin); });
 }
 function saveSheetDialog(saveAs) {
-  storeSheet(); const first = saveAs || !P.file;
-  const box = openDialog(first ? 'Lưu "' + P.name + '"' : 'Lưu vào ' + shortPath(P.file), `
-    <div class="sv"><div class="svrow"><span class="svl">Vị trí</span><span class="svv">${!first ? esc(P.file) : nativeFiles() || coarse.matches ? 'Chọn ở bước tiếp theo' : 'Thư mục Tải về của trình duyệt'}</span></div>
+  storeSheet(); const first = saveAs || !P.file, cloud = first && !!gdConf(); if (cloud) driveReady().catch(() => {});
+  const box = openDialog(first ? 'Lưu "' + P.name + '"' : 'Lưu vào ' + fileLabel(P), `
+    <div class="sv"><div class="svrow"><span class="svl">Vị trí</span><span class="svv">${cloud ? '<select id="vAt" aria-label="Vị trí"><option value="drive">Google Drive</option><option value="file">Tệp trên máy này</option></select>' : !first ? esc(isDrive(P) ? 'Google Drive: ' + fileLabel(P) : P.file) : nativeFiles() || coarse.matches ? 'Chọn ở bước tiếp theo' : 'Thư mục Tải về của trình duyệt'}</span></div>
     <label class="svl" for="vName">Tên phiên bản (không bắt buộc)</label><input id="vName" type="text" placeholder="Ví dụ: Bản gửi khách duyệt">
     <label class="svck"><input id="vPin" type="checkbox"> Ghim phiên bản này, giữ mãi</label>
     <p class="svnote">Mỗi lần lưu tạo một phiên bản kèm tóm tắt thay đổi. Giữ ${AUTO_KEEP} phiên bản tự động và ${SAVE_KEEP} phiên bản lưu gần nhất; phiên bản có tên hoặc được ghim giữ mãi.</p></div>
     <div class="xfoot"><button type="button" id="vNo">Hủy</button><button type="button" id="vGo" class="primary">Lưu</button></div>`, 460), name = box.querySelector('#vName');
-  const go = async () => { const n = name.value.trim(), pin = box.querySelector('#vPin').checked; box.close(); await writeToDisk(saveAs, n, pin); };
+  const go = async () => { const n = name.value.trim(), pin = box.querySelector('#vPin').checked, drive = box.querySelector('#vAt')?.value === 'drive', signed = drive ? driveLogin() : null; if (drive) { try { await signed; } catch (e) { driveOops('Chưa kết nối được', e); return; } } box.close(); await writeToDisk(drive ? 'drive' : saveAs, n, pin); };
   box.querySelector('#vNo').onclick = box.close; box.querySelector('#vGo').onclick = go; name.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); go(); } }; name.focus();
 }
-async function spcSave() { if (!P) return; if (P.file && nativeFiles()) await writeToDisk(false); else saveSheetDialog(false); }
+async function spcSave() { if (!P) return; if (P.file && reachable(P) && !P.fileRO) { if (isDrive(P) && !gdLive()) { try { await driveLogin(); } catch (e) { driveOops('Chưa kết nối được', e); return; } } await writeToDisk(false); } else saveSheetDialog(!!P.file); }
 async function spcSaveAs() { if (P) saveSheetDialog(true); }
 
 // ---------- opening files, several at once ----------
 let opening = Promise.resolve();   // one batch at a time: files opened from Finder can arrive together
 const openEntries = (list, asTabs) => (opening = opening.then(() => openNow(list, asTabs)).catch((e) => say('Không mở được tệp: ' + e.message, true)));
 async function linkedProject(e) {   // the project this app already keeps for that file
-  if (!e.path) return null; if (P && P.file === e.path) await projectSave();
+  const phone = !e.path && coarse.matches && /\.json$/i.test(e.name); if (!e.path && !phone) return null; if (P) await projectSave();
   for (const k of await kv.keys('i:')) {
-    const ix = await kv.get(k); if (!ix || ix.file !== e.path) continue; const p = await kv.get('p:' + ix.id); if (!p) continue; p.persisted = true;
+    const ix = await kv.get(k); if (!ix || (phone ? ix.fileName !== e.name : ix.file !== e.path)) continue; const p = await kv.get('p:' + ix.id); if (!p) continue; p.persisted = true;
     return { p, disk: hashText(e.text) === p.fileHash ? 'same' : behindFile(p) ? 'clash' : 'newer' };
   }
   return null;
@@ -88977,13 +89087,13 @@ async function openNow(list, asTabs) {
     try {
       const have = await linkedProject(e); if (have) { made.push({ ...have, text: e.text }); continue; }
       const r = await readFile(e.name, e.text);
-      if (r.project) { if (e.path) linkFile(r.project, { file: e.path, fileMtime: e.mtime || 0, fileHash: hashText(e.text) }); made.push({ p: r.project, disk: 'new' }); } else parts.push({ ...r, path: e.path });
+      if (r.project) { if (!e.path && coarse.matches) Object.assign(r.project, { fileName: e.name, fileHash: hashText(e.text), fileClean: contentHash(r.project) }); if (e.path) linkFile(r.project, { file: e.path, fileMtime: e.mtime || 0, fileHash: hashText(e.text) }); if (isDrive(r.project)) Object.assign(r.project, { fileName: e.name, fileRO: !e.canEdit }); made.push({ p: r.project, disk: 'new' }); } else parts.push({ ...r, path: e.path });
     } catch (err) { bad.push(e.name + ': ' + err.message); }
   }
   if (asTabs && !made.length) for (const t of parts) addSheet(t.kind, t.data, t.title); else for (const t of parts) made.push({ p: makeProject(t.title, [makeSheet(t.kind, t.data, t.title)], { source: t.path || null }), disk: 'new' });
   if (made.length) {
     hideStart(); const first = made[0]; await beginProject(first.p, true); if (first.disk === 'new' && P.file) { P.fileClean = contentHash(P); await keepProject(); }
-    if (first.disk === 'newer') await reloadFromDisk(first.text, true); else if (first.disk === 'clash') { P.diskText = first.text; P.fileDiskHash = hashText(first.text); showFileBanner('changed'); }
+    if (first.disk === 'newer') await reloadFromDisk(first.text, true); else if (first.disk === 'clash' && !P.file) { const q = importProject(JSON.parse(first.text), ''); q.name += ' (bản trong tệp)'; Object.assign(q, { fileHash: '', fileClean: '' }); await beginProject(q, true); say('Dự án này đã sửa ở cả hai nơi. Bản trong tệp được mở riêng, bản cũ còn trong Trang chủ.', true); } else if (first.disk === 'clash') { P.diskText = first.text; P.fileDiskHash = hashText(first.text); showFileBanner('changed'); }
     for (const m of made.slice(1)) if (m.disk === 'new') { m.p.persisted = true; await kv.set('p:' + m.p.id, bodyOf(m.p)); await kv.set('i:' + m.p.id, indexOf(m.p)); }
     if (made.length > 1) await openSplitWith(made[1].p); if (made.length > 2) say('Đã mở ' + made.length + ' dự án. Hai dự án đầu ở hai khung, các dự án khác có trong Trang chủ.');
   } else if (parts.length) { hideStart(); say(parts.length > 1 ? 'Đã mở ' + parts.length + ' tệp thành tab mới' : 'Đã mở "' + parts[0].title + '" thành tab mới'); }
@@ -88999,30 +89109,33 @@ $('fLoad').onchange = async (ev) => { const files = [...ev.target.files], asTabs
 // ---------- the file was changed outside the app ----------
 function hideFileBanner() { $('fileBanner').hidden = true; }
 async function fileWatchTick(force) {
-  const p = P; if (!p || !p.file || !nativeFiles()) return;
+  const p = P; if (!p || !p.file || !reachable(p)) return; if (isDrive(p)) { if (!gdLive() || document.hidden || (!force && Date.now() - gdLook < GD_POLL_MS)) { if (gdToken && !gdLive()) driveNote(); return; } gdLook = Date.now(); }
   try {
-    const mt = await fileCall({ op: 'stat', path: p.file }); if (p !== P) return;
-    if (mt < 0) { if (!p.fileMissing) { p.fileMissing = true; showFileBanner('missing'); } return; } if (p.fileMissing) { p.fileMissing = false; hideFileBanner(); }
-    if (!force && mt === p.fileMtime) return; const r = await fileCall({ op: 'read', path: p.file }); if (!r || !r.text || p !== P) return; p.fileMtime = r.mtime;
+    const ro = p.fileRO, mt = await diskCall(p, { op: 'stat', path: p.file }); if (p !== P) return;
+    if (mt < 0) { if (!p.fileMissing) { p.fileMissing = true; showFileBanner('missing'); } return; } if (p.fileMissing) { p.fileMissing = false; hideFileBanner(); } if (ro !== p.fileRO) driveNote();
+    if (!force && mt === p.fileMtime) return; const r = await diskCall(p, { op: 'read', path: p.file }); if (!r || !r.text || p !== P) return; p.fileMtime = r.mtime;
     const h = hashText(r.text); if (h === p.fileHash || h === p.fileSeenHash) return; storeSheet(); p.diskText = r.text; p.fileDiskHash = h;
     if (!behindFile(p) && !typing() && !inlineBox) await reloadFromDisk(r.text, true); else showFileBanner('changed');
   } catch (e) { /* the next tick tries again */ }
 }
-async function reloadFromDisk(text, auto) {   // tabs keep their id by name, so the view, the links and the version history follow them
-  const p = P; let q; try { q = importProject(JSON.parse(text), p.file); } catch (e) { say('Không đọc được tệp trên đĩa: ' + e.message, true); return; }
-  storeSheet(); const before = p.sheets.map((s) => ({ ...s })), cur = p.sheets[p.active]?.title; await createVersion('Trước khi tải lại từ đĩa', true); if (p !== P) return;
-  const free = [...p.sheets]; for (const s of q.sheets) { const i = free.findIndex((o) => o.kind === s.kind && sameTitle(o.title, s.title)); if (i >= 0) s.id = free.splice(i, 1)[0].id; }
+function keepIds(old, now) { const free = [...old]; for (const s of now) { const i = free.findIndex((o) => o.kind === s.kind && sameTitle(o.title, s.title)); if (i >= 0) s.id = free.splice(i, 1)[0].id; } }   // tabs keep their id by name, so the view, the links and the version history follow them
+async function replaceProject(q, label) {   // other content for the open project; the state before it becomes a version
+  const p = P; storeSheet(); const cur = p.sheets[p.active]?.title; await createVersion(label, true); if (p !== P) return false; keepIds(p.sheets, q.sheets);
   for (const id of Object.keys(PH)) PH[id] = { h: [], f: [], v: PH[id].v }; const at = q.sheets.findIndex((s) => sameTitle(s.title, cur));
-  p.name = q.name || p.name; p.sheets = q.sheets; p.active = at >= 0 ? at : q.active; loadSheet(p.sheets[p.active]); storeSheet();
+  p.name = q.name || p.name; p.sheets = q.sheets; p.active = at >= 0 ? at : q.active; loadSheet(p.sheets[p.active]); storeSheet(); drawDocTabs(); return true;
+}
+async function reloadFromDisk(text, auto) {
+  const p = P; let q; try { q = importProject(JSON.parse(text), p.file); } catch (e) { say('Không đọc được tệp trên đĩa: ' + e.message, true); return; }
+  storeSheet(); const before = p.sheets.map((s) => ({ ...s })); if (!(await replaceProject(q, 'Trước khi tải lại từ đĩa'))) return;
   linkFile(p, { fileHash: hashText(text), fileClean: contentHash(p) }); drawDocTabs(); await keepProject(); hideFileBanner();
-  say(auto ? shortPath(p.file) + ' vừa được sửa ở nơi khác, đã nạp bản mới.' : 'Đã tải lại từ đĩa. Bản trước đó giữ trong Phiên bản.', false, ['Xem thay đổi', () => openCompareDialog('Trước đó', before, 'Bản mới', p.sheets)]);
+  say(auto ? fileLabel(p) + (p.file ? ' vừa được sửa ở nơi khác, đã nạp bản mới.' : ' mới hơn bản trong ứng dụng, đã nạp bản mới.') : 'Đã tải lại từ đĩa. Bản trước đó giữ trong Phiên bản.', false, ['Xem thay đổi', () => openCompareDialog('Trước đó', before, 'Bản mới', p.sheets)]);
 }
 const compareWithDisk = () => { try { storeSheet(); openCompareDialog('Bản trong ứng dụng', P.sheets, 'Tệp trên đĩa', importProject(JSON.parse(P.diskText), '').sheets.map((s) => ({ ...s, id: '' }))); } catch (e) { say('Không đọc được tệp trên đĩa: ' + e.message, true); } };
 function showFileBanner(kind) {
-  const b = $('fileBanner'); b.hidden = false; const name = shortPath(P.file), on = (id, fn) => { b.querySelector(id).onclick = fn; };
+  const b = $('fileBanner'); b.hidden = false; delete b.dataset.gd; const name = fileLabel(P), on = (id, fn) => { b.querySelector(id).onclick = fn; };
   if (kind === 'missing') { b.innerHTML = `<span><b>${esc(name)}</b> không còn ở vị trí cũ. Dự án vẫn được giữ trong ứng dụng.</span><span><button type="button" id="fbAs">Lưu thành…</button><button type="button" id="fbNo">Bỏ qua</button></span>`; on('#fbAs', () => { hideFileBanner(); spcSaveAs(); }); on('#fbNo', hideFileBanner); return; }
-  b.innerHTML = `<span><b>${esc(name)}</b> vừa được sửa ở nơi khác (ví dụ Claude qua MCP).${behindFile(P) ? ' Trong ứng dụng cũng có thay đổi chưa lưu vào tệp.' : ''}</span><span><button type="button" id="fbCmp">So sánh</button><button type="button" id="fbLoad" class="primary">Lấy bản trên đĩa</button><button type="button" id="fbKeep">Giữ bản của tôi</button></span>`;
-  on('#fbCmp', compareWithDisk); on('#fbLoad', () => reloadFromDisk(P.diskText)); on('#fbKeep', () => { P.fileSeenHash = P.fileDiskHash; hideFileBanner(); keepProject(); say('Giữ bản của bạn. Lần lưu sau sẽ ghi đè tệp trên đĩa.'); });
+  b.innerHTML = `<span><b>${esc(name)}</b> vừa được ${P.fileBy ? esc(P.fileBy) + ' sửa' : 'sửa ở nơi khác'}.${behindFile(P) ? ' Trong ứng dụng cũng có thay đổi chưa lưu vào tệp.' : ''}</span><span><button type="button" id="fbCmp">So sánh</button><button type="button" id="fbLoad" class="primary">Lấy bản trên ${whereOf(P)}</button><button type="button" id="fbKeep">Giữ bản của tôi</button></span>`;
+  on('#fbCmp', compareWithDisk); on('#fbLoad', () => reloadFromDisk(P.diskText)); on('#fbKeep', () => { P.fileSeenHash = P.fileDiskHash; hideFileBanner(); keepProject(); say('Giữ bản của bạn. Lần lưu sau sẽ ghi đè tệp trên ' + whereOf(P) + '.'); driveSoon(); });
 }
 setInterval(() => fileWatchTick(false), 3000);
 
@@ -89094,9 +89207,9 @@ async function buildHome() {
   const my = ++homeTurn; if (P) await projectSave(); let list = await recentProjects(); const counts = {}, vk = await kv.keys('vi:'); for (const k of vk) { const id = k.split(':')[1]; counts[id] = (counts[id] || 0) + 1; } if (my !== homeTurn || $('start').hidden) return;
   const el = $('start'); el.classList.add('home'); el.classList.toggle('picking', homePick); const words = plainText(homeQuery).split(/\s+/).filter(Boolean), pass = (p) => (homeNav === 'pinned' ? p.pinned : homeNav === 'app' ? !p.file : homeNav === 'disk' ? !!p.file : true) && words.every((w) => plainText(p.name + ' ' + p.tabs.map((t) => t[1] + ' ' + (t[2] || '')).join(' ')).includes(w)), total = list.length;
   list = list.filter(pass); homeSel = new Set([...homeSel].filter((id) => list.some((p) => p.id === id)));
-  $('startBody').innerHTML = `<div class="hm"><aside class="hs"><div class="hbrand"><i></i>SPC Flowchart</div>${NAVS.map(([k, t, i]) => `<button type="button" class="hnav${homeNav === k ? ' on' : ''}" data-n="${k}">${ic(i)}<span>${t}</span></button>`).join('')}<button type="button" class="hnav" id="hLib">${ic('grid')}<span>Kho mẫu</span></button><button type="button" class="hnav" id="hKb">${ic('book')}<span>Kho tri thức</span></button>${nativeFiles() ? `<button type="button" class="hnav" id="hBk">${ic('clock')}<span>Bản sao lưu</span></button>` : ''}${P && P.persisted ? `<div class="hsec">Đang mở</div><button type="button" class="hnav" id="hOpen">${ic('dot', 'dotc')}<span>${esc(P.name)}</span></button>` : ''}<div class="hver">Phiên bản ${esc(document.querySelector('.startver').textContent.replace(/^\D+/, ''))}</div></aside>
-    <section class="hmain"><header class="hh"><div class="lead"><button type="button" id="hSb" class="hbtn" title="Ẩn hoặc hiện thanh bên" aria-label="Thanh bên">${ic('sbl')}</button><h1>${homePick ? 'Chọn dự án cho khung phải' : esc(NAVS.find((n) => n[0] === homeNav)[1])}</h1></div><div class="hact"><label class="hsearch">${ic('search')}<input id="hQ" placeholder="Tìm dự án, tên tab" value="${esc(homeQuery)}"></label>${homePick ? '<button type="button" id="hBack">Hủy</button>' : `<button type="button" id="hOpenF">Mở tệp…</button><button type="button" id="hNew" class="primary">Tạo sơ đồ mới</button>${P ? '<button type="button" id="hBack">Quay lại</button>' : ''}`}</div><div class="phnav">${NAVS.map(([k, t]) => `<button type="button" class="${homeNav === k ? 'on' : ''}" data-n="${k}">${t}</button>`).join('')}<button type="button" id="hLib2">Kho mẫu</button><button type="button" id="hKb2">Kho tri thức</button></div></header>
-    <div class="hgrid">${homePick || homeNav !== 'recent' || words.length ? '' : quickHtml()}${list.length ? list.map((p) => { const st = p.file ? (p.dirty ? ['warn', 'Chưa lưu ra tệp'] : ['ok', 'Khớp tệp trên đĩa']) : ['mute', 'Chỉ trong ứng dụng']; return `<div class="hc${homeSel.has(p.id) ? ' sel' : ''}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}"><div class="ht"><span class="hpic" data-pic="${esc(p.id)}"></span><button type="button" class="hck" title="Chọn" aria-label="Chọn">${ic('check')}</button><button type="button" class="hmore" title="Lệnh khác" aria-label="Lệnh khác">${ic('dots')}</button></div><div class="hn" title="${esc(p.name)}">${p.pinned ? ic('pin', 'pinc') : ''}${esc(p.name)}</div><div class="hmt" title="${esc(p.tabs.map((t) => t[1]).join(', '))}">${esc(fmtWhen(p.updated))} · ${p.tabs.length} tab</div><div class="hf"><span class="hst ${st[0]}"><i></i>${st[1]}</span><button type="button" class="hv">${counts[p.id] || 0} phiên bản</button></div></div>`; }).join('') : `<div class="hempty"><b>${total ? 'Không có dự án nào khớp' : 'Chưa có dự án nào'}</b><span>${total ? 'Thử từ khác hoặc chọn "Gần đây" ở bên trái.' : homePick ? 'Có thể mở bản sao của dự án đang làm, hoặc dự án ví dụ, ở khung phải.' : 'Bấm "Tạo sơ đồ mới" để bắt đầu, hoặc "Mở tệp…" để chọn một hay nhiều tệp.'}</span>${total ? '' : (homePick ? '<button type="button" id="hTwin" class="primary">Bản sao của dự án đang làm</button> ' : '') + '<button type="button" id="hDemo">Xem ví dụ</button>'}</div>`}</div>
+  $('startBody').innerHTML = `<div class="hm"><aside class="hs"><div class="hbrand"><i></i>SPC Flowchart</div>${NAVS.map(([k, t, i]) => `<button type="button" class="hnav${homeNav === k ? ' on' : ''}" data-n="${k}">${ic(i)}<span>${t}</span></button>`).join('')}<button type="button" class="hnav" id="hLib">${ic('grid')}<span>Kho mẫu</span></button><button type="button" class="hnav" id="hKb">${ic('book')}<span>Kho tri thức</span></button>${gdConf() ? `<button type="button" class="hnav" id="hGd">${ic('cloud')}<span>Google Drive</span></button>` : ''}${nativeFiles() ? `<button type="button" class="hnav" id="hBk">${ic('clock')}<span>Bản sao lưu</span></button>` : ''}${P && P.persisted ? `<div class="hsec">Đang mở</div><button type="button" class="hnav" id="hOpen">${ic('dot', 'dotc')}<span>${esc(P.name)}</span></button>` : ''}<div class="hver">Phiên bản ${esc(document.querySelector('.startver').textContent.replace(/^\D+/, ''))}</div></aside>
+    <section class="hmain"><header class="hh"><div class="lead"><button type="button" id="hSb" class="hbtn" title="Ẩn hoặc hiện thanh bên" aria-label="Thanh bên">${ic('sbl')}</button><h1>${homePick ? 'Chọn dự án cho khung phải' : esc(NAVS.find((n) => n[0] === homeNav)[1])}</h1></div><div class="hact"><label class="hsearch">${ic('search')}<input id="hQ" placeholder="Tìm dự án, tên tab" value="${esc(homeQuery)}"></label>${homePick ? '<button type="button" id="hBack">Hủy</button>' : `<button type="button" id="hOpenF">Mở tệp…</button><button type="button" id="hNew" class="primary">Tạo sơ đồ mới</button>${P ? '<button type="button" id="hBack">Quay lại</button>' : ''}`}</div><div class="phnav">${gdConf() ? '<button type="button" id="hGd2">Google Drive</button>' : ''}${NAVS.map(([k, t]) => `<button type="button" class="${homeNav === k ? 'on' : ''}" data-n="${k}">${t}</button>`).join('')}<button type="button" id="hLib2">Kho mẫu</button><button type="button" id="hKb2">Kho tri thức</button></div></header>
+    <div class="hgrid">${homePick || homeNav !== 'recent' || words.length ? '' : quickHtml()}${list.length ? list.map((p) => { const st = p.file ? (isDrive(p) ? (p.dirty ? ['warn', 'Chưa lên Google Drive'] : ['ok', 'Trên Google Drive']) : p.dirty ? ['warn', 'Chưa lưu ra tệp'] : ['ok', 'Khớp tệp trên đĩa']) : ['mute', 'Chỉ trong ứng dụng']; return `<div class="hc${homeSel.has(p.id) ? ' sel' : ''}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}"><div class="ht"><span class="hpic" data-pic="${esc(p.id)}"></span><button type="button" class="hck" title="Chọn" aria-label="Chọn">${ic('check')}</button><button type="button" class="hmore" title="Lệnh khác" aria-label="Lệnh khác">${ic('dots')}</button></div><div class="hn" title="${esc(p.name)}">${p.pinned ? ic('pin', 'pinc') : ''}${esc(p.name)}</div><div class="hmt" title="${esc(p.tabs.map((t) => t[1]).join(', '))}">${esc(fmtWhen(p.updated))} · ${p.tabs.length} tab</div><div class="hf"><span class="hst ${st[0]}"><i></i>${st[1]}</span><button type="button" class="hv">${counts[p.id] || 0} phiên bản</button></div></div>`; }).join('') : `<div class="hempty"><b>${total ? 'Không có dự án nào khớp' : 'Chưa có dự án nào'}</b><span>${total ? 'Thử từ khác hoặc chọn "Gần đây" ở bên trái.' : homePick ? 'Có thể mở bản sao của dự án đang làm, hoặc dự án ví dụ, ở khung phải.' : 'Bấm "Tạo sơ đồ mới" để bắt đầu, hoặc "Mở tệp…" để chọn một hay nhiều tệp.'}</span>${total ? '' : (homePick ? '<button type="button" id="hTwin" class="primary">Bản sao của dự án đang làm</button> ' : '') + '<button type="button" id="hDemo">Xem ví dụ</button>'}</div>`}</div>
     <div class="hcap" hidden><span></span><span class="hcb"></span></div></section></div>`;
   wireHome(list); syncHome(); const hm = document.querySelector('.hm'); hm.insertAdjacentHTML('beforeend', '<div class="rz" id="rzHs" title="Kéo để đổi cỡ thanh bên, nhấp đúp để về mặc định"></div>'); makeResizer($('rzHs'), hm, 'hs', 'left', 160, 340);
 }
@@ -89112,7 +89225,7 @@ async function editStored(id, fn) {   // rename or pin a project that may be the
 }
 function wireHome(list) {
   const root = $('startBody'), on = (id, fn) => { if ($(id)) $(id).onclick = fn; };
-  root.querySelectorAll('.hnav[data-n],.phnav [data-n]').forEach((n) => { n.onclick = () => { homeNav = n.dataset.n; buildHome(); }; }); on('hLib', openLibrary); on('hLib2', openLibrary); on('hKb2', () => openKnowledge()); on('hKb', () => openKnowledge()); on('hBk', openBackups); on('hOpen', hideStart); on('hBack', hideStart); on('hOpenF', spcOpenFiles); on('hNew', () => openGallery('project')); on('hSb', () => toggleUi('hs')); on('hTwin', () => { storeSheet(); openSplitWith(bodyOf(P)); }); on('hDemo', async () => { if (homePick) { await openSplitWith(makeProject('Ví dụ', demoSheets())); return; } hideStart(); await openDemo(); });
+  root.querySelectorAll('.hnav[data-n],.phnav [data-n]').forEach((n) => { n.onclick = () => { homeNav = n.dataset.n; buildHome(); }; }); on('hLib', openLibrary); on('hLib2', openLibrary); on('hKb2', () => openKnowledge()); on('hKb', () => openKnowledge()); on('hBk', openBackups); on('hGd', openDrive); on('hGd2', openDrive); on('hOpen', hideStart); on('hBack', hideStart); on('hOpenF', spcOpenFiles); on('hNew', () => openGallery('project')); on('hSb', () => toggleUi('hs')); on('hTwin', () => { storeSheet(); openSplitWith(bodyOf(P)); }); on('hDemo', async () => { if (homePick) { await openSplitWith(makeProject('Ví dụ', demoSheets())); return; } hideStart(); await openDemo(); });
   $('hQ').oninput = (e) => { homeQuery = e.target.value; clearTimeout(buildHome.t); buildHome.t = setTimeout(async () => { await buildHome(); const i = $('hQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 180); };
   wireQuick(root); if (wireHome.io) wireHome.io.disconnect(); wireHome.io = lazyPics(root, null, async (el, id) => { if (el.closest('.quick')) { galFill(el, id); return; } const b = P && P.id === id ? P : await kv.get('p:' + id), sh = b && b.sheets[Math.min(b.active || 0, b.sheets.length - 1)]; if (sh) fillPic(el, sh, undefined, b.sheets); });
   root.querySelectorAll('.hc').forEach((c) => {

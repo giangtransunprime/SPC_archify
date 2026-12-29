@@ -48,6 +48,14 @@ Cách làm và ràng buộc đã kiểm bằng `archify finalize erd` (qua đủ
 - Skill `/spc_flowchart2`: nguồn ở `tools/swimlane-editor/skill/spc_flowchart2/SKILL.md`; chép thư mục đó vào `~/.claude/skills/`.
 - Giao diện editor kiểu macOS nằm trong khối `<style>` của `swimlane-editor.src.html` (biến màu `--glass`, `--accent`...).
 
+## Dự án trên Google Drive (4.5.0, chỉ bản web)
+
+- `drive-pane.js`: `P.file = "gdrive:<mã tệp>"`, `diskCall(p, m)` chọn giữa `fileCall` (macOS) và `driveCall` (Drive); `mtime` là `version` của Drive. Ghi tự động: `projectSave` → `driveSoon` → `writeToDisk(…, quiet)`.
+- Quyền xin là `drive.file`: chỉ thấy tệp do ứng dụng tạo hoặc người dùng đã chọn trong cửa sổ của Google. Tài liệu Google không nói chọn một thư mục có cho thấy tệp bên trong hay không, nên ứng dụng không dựa vào điều đó.
+- Drive không có ghi kèm điều kiện: ứng dụng đọc lại tệp ngay trước khi ghi, vẫn còn khe hở rất ngắn. Bản cũ có trong lịch sử phiên bản của Drive.
+- Chưa thử với Google thật và trên iPhone thật (cửa sổ đăng nhập mở từ biểu tượng trên màn hình chính).
+- Cấu hình: `web-app/google.json`, cách tạo ở `web-app/README.md`.
+
 ## Bản iPhone, iPad (4.4.0)
 
 - Không có vỏ Swift cho iOS. Bản điện thoại là trang web thêm vào màn hình chính (`web-app/`, đọc `web-app/README.md`), chạy ngoại tuyến bằng service worker.

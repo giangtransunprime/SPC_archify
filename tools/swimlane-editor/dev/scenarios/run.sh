@@ -38,6 +38,8 @@ act-dia.mjs timeline
 act-dia.mjs waterfall
 act-dia.mjs others
 act-dia.mjs view
+act-drive.mjs
+act-drive.mjs phone
 home.mjs
 dlg.mjs home
 dlg.mjs ver

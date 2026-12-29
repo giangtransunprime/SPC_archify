@@ -112,11 +112,11 @@ $('phShow').onclick = () => startShow(); $('phFind').onclick = () => openFind();
 $('freePal').addEventListener('click', (ev) => { if (isPhone() && ev.target.closest('button,[data-p]')) setTimeout(() => { document.body.classList.remove('over-pal'); phoneSync(); }, 0); });
 tabHooks.push(() => { touchMany = false; document.body.classList.remove('over-side'); setTimeout(phoneSync, 0); });
 setInterval(phoneSync, 600); window.addEventListener('resize', phoneFit); coarse.addEventListener('change', phoneFit); phoneFit();
-/* Files leave a phone through the share sheet (Tệp, AirDrop, Zalo...). → false when this device has none, and the browser downloads as usual. */
+/* Files leave a phone through the share sheet (Tệp, AirDrop, Zalo...). → a promise, or false when this device has none, and the browser downloads as usual. */
 function shareOut(name, blob) {
   if (!coarse.matches || !navigator.canShare) return false; const f = new File([blob], name, { type: blob.type || 'application/octet-stream' }); if (!navigator.canShare({ files: [f] })) return false;
-  const go = () => navigator.share({ files: [f] }).catch((e) => { if (e.name === 'AbortError') return; if (e.name !== 'NotAllowedError' || go.asked) { say('Chưa chia sẻ được tệp: ' + e.message, true); return; } go.asked = true; const box = openDialog('Tệp đã sẵn sàng', `<p>${esc(name)}</p><div class="row"><button type="button" class="primary" data-a="go">Lưu hoặc chia sẻ</button></div>`, 420); box.querySelector('[data-a=go]').onclick = () => { box.close(); go(); }; });   // the share sheet must follow a tap closely; a slow export needs a second one
-  go(); return true;
+  const go = () => navigator.share({ files: [f] }).then(() => true, (e) => { if (e.name === 'AbortError') return false; if (e.name !== 'NotAllowedError' || go.asked) { say('Chưa chia sẻ được tệp: ' + e.message, true); return false; } go.asked = true; return new Promise((done) => { const box = openDialog('Tệp đã sẵn sàng', `<p>${esc(name)}</p><div class="row"><button type="button" class="primary" data-a="go">Lưu hoặc chia sẻ</button></div>`, 420); box.onclosed = () => done(false); box.querySelector('[data-a=go]').onclick = () => { box.onclosed = null; box.close(); done(go()); }; }); });   // the share sheet must follow a tap closely; a slow export needs a second one
+  return go();   // → true once the file was handed over, false when the sheet was closed
 }
 function printHere(html) {   // Safari on a phone prints the page itself, never a frame inside it
   document.querySelectorAll('.prt').forEach((q) => q.remove()); const d = new DOMParser().parseFromString(html, 'text/html'), root = document.createElement('div'); root.className = 'prt'; root.id = 'printRoot'; root.innerHTML = d.body.innerHTML;

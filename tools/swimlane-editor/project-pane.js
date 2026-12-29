@@ -112,14 +112,14 @@ $('tabL').onclick = () => $('docTabs').scrollBy({ left: -240, behavior: 'smooth'
 // ----- saving in the app -----
 let saveTimer = 0;
 function autosave(now) { clearTimeout(saveTimer); ddSoon(); if (now) return projectSave(); saveTimer = setTimeout(projectSave, 700); return undefined; }
-const bodyOf = (p) => ({ id: p.id, name: p.name, created: p.created, updated: p.updated, active: p.active, sheets: p.sheets, file: p.file || null, fileMtime: p.fileMtime || 0, fileHash: p.fileHash || '', fileClean: p.fileClean || '', fileSeenHash: p.fileSeenHash || '', pinned: !!p.pinned, source: p.source || null });
+const bodyOf = (p) => ({ id: p.id, name: p.name, created: p.created, updated: p.updated, active: p.active, sheets: p.sheets, file: p.file || null, fileName: p.fileName || '', fileRO: !!p.fileRO, fileMtime: p.fileMtime || 0, fileHash: p.fileHash || '', fileClean: p.fileClean || '', fileSeenHash: p.fileSeenHash || '', pinned: !!p.pinned, source: p.source || null });
 async function projectSave() {   // runs one at a time; a change made while a save is under way is saved right after it
   while (pSaving) await pSaving; if (!P) return;
   storeSheet(); fileMark(); const snap = pSnapshot(), p = P; if (snap === pSaved || (snap === pInit && !p.persisted)) return;
   pSaving = (async () => {
     p.updated = Date.now(); p.persisted = true; const body = JSON.parse(JSON.stringify(bodyOf(p)));
     const ok = await kv.set('p:' + p.id, body); await kv.set('i:' + p.id, indexOf(body));
-    if (ok) { pSaved = snap; backupSoon(body); } else say('Chưa lưu được vào bộ nhớ của ứng dụng (có thể đã đầy). Hãy lưu dự án ra tệp.', true);
+    if (ok) { pSaved = snap; backupSoon(body); driveSoon(); } else say('Chưa lưu được vào bộ nhớ của ứng dụng (có thể đã đầy). Hãy lưu dự án ra tệp.', true);
     if (p === P) { emStale(); peek.refresh(); } if (p === P && snap !== lastVerSnap && Date.now() - lastVerAt > AUTO_EVERY_MS) await createVersion('Tự động', true);
   })();
   try { await pSaving; } finally { pSaving = null; }
@@ -155,7 +155,7 @@ function startProject(p, fresh) {
   peek.closeAll(); wayBack = { ids: [], at: '' }; P = p; for (const k of Object.keys(PH)) delete PH[k]; closedTab = null; P.active = clamp(P.active || 0, 0, P.sheets.length - 1);
   P.sheets.forEach((sh, i) => { if (i === P.active) return; const k = kindOf(sh.kind); try { k.load(clone(sh.data)); sh.data = k.data(); } catch (e) { /* its own tab says what is wrong */ } });   // every tab in its normal form, so looking at one later does not count as a change
   loadSheet(P.sheets[P.active]); storeSheet(); drawDocTabs();
-  pSaved = pSnapshot(); pInit = fresh ? pSaved : ''; lastVerSnap = pSaved; lastVerAt = Date.now(); hideFileBanner(); fileMark();
+  pSaved = pSnapshot(); pInit = fresh ? pSaved : ''; lastVerSnap = pSaved; lastVerAt = Date.now(); hideFileBanner(); fileMark(); gdWarned = false; driveNote();
 }
 async function beginProject(p, keep) {   // keep: listed in Trang chủ at once, otherwise only after its first change
   await leaveProject(); startProject(p, !keep); if (keep) { pSaved = ''; await projectSave(); }
@@ -206,5 +206,5 @@ const openDemo = () => beginProject(makeProject('Ví dụ', demoSheets()), false
 async function projectBoot() {
   const own = JSON.parse($('seedProject').textContent); if (own) { startProject(importProject(own, ''), true); return; }
   startProject(makeProject('Dự án mẫu', demoSheets()), true);
-  if (!window.__noStart) showHome(); setTimeout(backupSweep, 1500);
+  if (!window.__noStart) { showHome(); driveWelcome(); } setTimeout(backupSweep, 1500);
 }
