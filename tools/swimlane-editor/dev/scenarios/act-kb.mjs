@@ -1,0 +1,20 @@
+// Knowledge store: a question picks the chart, comments name the book, a new rule changes both, books can be switched off.
+import { start } from './lib.mjs';
+const t = await start(), nap = (n = 300) => t.sleep(n), J = (js) => t.eval(`JSON.stringify(${js})`).then((v) => (v === undefined ? undefined : JSON.parse(v)));
+const stop = async (e) => { console.log('DỪNG', String(e?.stack || e).slice(0, 700)); await t.done().catch(() => {}); process.exit(1); }; process.on('uncaughtException', stop); process.on('unhandledRejection', stop);
+const set = (id, v, ev = 'input') => t.eval(`(()=>{const e=document.getElementById('${id}');e.value=${JSON.stringify(v)};e.dispatchEvent(new Event('${ev}',{bubbles:true}))})()`), press = (sel) => t.eval(`document.querySelector(${JSON.stringify(sel)}).click()`), text = (sel) => J(`document.querySelector(${JSON.stringify(sel)})?.innerText||''`);
+await t.eval("galCreate('blank:free','project')"); await nap(600);
+await press('#bFAsk'); await nap(500); await set('kbGoal', 'Khách hàng nào nợ nhiều nhất?'); await nap(500);
+t.check('câu hỏi so sánh ra thanh ngang, có tên sách', /Thanh ngang/i.test(await text('.kbo h3')) && /Storytelling/.test(await text('.kbo')), await text('.kbo')); await t.pic('kb-ask');
+await press('.kbo [data-id]'); await nap(700); t.check('đặt được lên trang', (await J("F.pages[F.cur].shapes.filter(s=>s.type==='chart').map(s=>s.chart+'|'+s.text)")).join() === 'bar|Khách hàng nào nợ nhiều nhất', await J('F.pages[F.cur].shapes'));
+t.check('có nhận xét', /đang là câu hỏi/.test(await text('.deda')), await text('.deda')); await t.pic('kb-advice');
+await set('dedKind', 'pie', 'change'); await nap(400); t.check('hình tròn bị nhắc', /Tránh hình tròn/.test(await text('.deda')), await text('.deda')); await press('.deda [data-to=bar]'); await nap(400); t.check('đổi loại một lần bấm', (await J("F.pages[F.cur].shapes[0].chart")) === 'bar'); await press('#dedOk'); await nap(300);
+await t.eval('openKnowledge()'); await nap(500); t.check('đủ quyển có sẵn', (await J("document.querySelectorAll('.kbk[data-b]').length")) === 5); await t.pic('kb-store');
+await press('[data-a=rule]'); await nap(300); await set('krTitle', 'Quy định nội bộ'); await set('krText', 'So sánh công nợ khách hàng dùng ô vuông tỷ trọng.'); await set('krHow', 'prefer', 'change'); await set('krWhen', 'nợ nhiều'); await set('krType', 'treemap', 'change'); await t.pic('kb-form'); await press('.kbf ~ .xfoot [data-a=ok]'); await nap(500);
+t.check('sách mới vào kho', /Quy định nội bộ/.test(await text('.kbb')), await text('.kbb')); t.check('gợi ý đổi theo sách mới', (await J("Core.suggestCharts('Khách hàng nào nợ nhiều nhất?',null,kbOwn)[0].id")) === 'treemap');
+t.check('lưu bền', JSON.parse(await t.eval("kv.get('knowledge')")).rules.length === 1);
+await press('.kbk[data-b^=b-] input'); await nap(400); t.check('tắt sách thì về như cũ', (await J("Core.suggestCharts('Khách hàng nào nợ nhiều nhất?',null,kbOwn)[0].id")) === 'bar');
+await set('kbFind', 'thời gian'); await nap(200); t.check('tìm được', (await J("document.querySelectorAll('.kbr').length")) > 0);
+await press('[data-a=book]'); await nap(300); t.check('hướng dẫn thêm sách', /spc_knowledge_add/.test(await J("[...document.querySelectorAll('.dlg textarea')].at(-1).value"))); await t.pic('kb-book'); await t.key('Escape'); await nap(200); await t.key('Escape'); await nap(200);
+await t.eval("kv.set('knowledge','{hỏng')"); await nap(100); await t.eval("kbChange(o=>{}).catch(e=>{window.__e=e.message})"); await nap(200); t.check('tệp hỏng không bị ghi đè', (await t.eval("kv.get('knowledge')")) === '{hỏng' && /hỏng/.test(await t.eval('window.__e')));
+await t.eval("kv.set('knowledge','')"); await t.eval('showHome()'); await nap(600); t.check('có ở Trang chủ', !!(await J("!!document.getElementById('hKb')"))); await t.done();

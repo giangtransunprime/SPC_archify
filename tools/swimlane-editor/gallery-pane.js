@@ -23,7 +23,7 @@ function galDialog(o) {
   function pick(id, focus) {
     cur = id; cards.querySelectorAll('.gcard').forEach((c) => c.classList.toggle('on', c.dataset.id === id)); const g = galEntry(id), pane = q('.galp'); if (!g) { pane.innerHTML = '<p class="gk">Chọn một loại ở giữa để xem trước. Nhấp đúp để tạo ngay.</p>'; return; }
     const by = id.split(':')[0], kind = by === 'blank' ? '' : by === 'smart' ? 'Dựng từ dữ liệu: sửa bảng hoặc danh sách, hình tự vẽ lại' : by === 'chart' ? 'Biểu đồ từ bảng số liệu, dán được từ Excel' : 'Mở ở tab ' + kindInfo(galDoc(id)).label;
-    pane.innerHTML = `<div class="gth"></div><h3>${esc(g.name)}</h3><p>${esc(g.about || '')}</p>${kind ? `<p class="gk">${esc(kind)}</p>` : ''}<div class="row">${o.actions.map((a, i) => `<button type="button" data-a="${i}"${i ? '' : ' class="primary"'}>${esc(a[0])}</button>`).join('')}</div>`; galFill(pane.firstElementChild, id); pane.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => run(+b.dataset.a, cur); });
+    pane.innerHTML = `<div class="gth"></div><h3>${esc(g.name)}</h3><p>${esc(g.about || '')}</p>${kind ? `<p class="gk">${esc(kind)}</p>` : ''}${by === 'chart' ? kbAbout(id.slice(6).split('/')[0]) : ''}<div class="row">${o.actions.map((a, i) => `<button type="button" data-a="${i}"${i ? '' : ' class="primary"'}>${esc(a[0])}</button>`).join('')}</div>`; galFill(pane.firstElementChild, id); pane.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => run(+b.dataset.a, cur); });
     if (focus) cards.querySelector(`.gcard[data-id="${CSS.escape(id)}"]`)?.focus();
   }
   function list() {
@@ -63,7 +63,7 @@ function openGallery(where) {
 }
 function pickObject(kind) {
   const cats = kind === 'smart' ? Core.SMART_CATS : Core.CHART_CATS, cat = (id) => (kind === 'smart' ? Core.SMART : Core.CHART)[id.split(/[:/]/)[1]].cat, items = Gal.GALLERY.filter((g) => g.id.startsWith(kind + ':')).map((g) => ({ ...g, fam: cat(g.id) }));
-  return galDialog({ title: kind === 'smart' ? 'Chèn sơ đồ dựng từ dữ liệu' : 'Chèn biểu đồ số liệu', hint: kind === 'smart' ? 'Tìm: sơ đồ tư duy, SWOT, RACI, Gantt, chữ T…' : 'Tìm: cột, đường, tròn, thác nước, Pareto…', groups: Object.entries(cats), items, search: (t) => { const hit = new Set(Gal.gallerySearch(t).map((g) => g.id)); return items.filter((g) => hit.has(g.id)); }, actions: [['Chèn và nhập dữ liệu', galInsert]] });
+  return galDialog({ title: kind === 'smart' ? 'Chèn sơ đồ dựng từ dữ liệu' : 'Chèn biểu đồ số liệu', hint: kind === 'smart' ? 'Tìm: sơ đồ tư duy, SWOT, RACI, Gantt, chữ T…' : 'Tìm: cột, đường, tròn, thác nước, Pareto…', groups: Object.entries(cats), items, more: kind === 'chart' ? [['Chọn theo câu hỏi…', () => openChartAsk()], ['Kho tri thức…', () => openKnowledge()]] : null, search: (t) => { const hit = new Set(Gal.gallerySearch(t).map((g) => g.id)), said = kind === 'chart' ? kbSaid(t) : [], first = said.map((c) => items.find((g) => g.id.split(/[:/]/)[1] === c)).filter(Boolean); return [...first, ...items.filter((g) => hit.has(g.id) && !first.includes(g))]; }, actions: [['Chèn và nhập dữ liệu', galInsert]] });
 }
 
 const QUICK = [['blank:flow', 'flow:duyet-chi'], ['blank:free', 'free:luu-do'], ['blank:erd', 'erd:ban-hang'], ['smart:orgtree'], ['smart:mindmap'], ['smart:gantt'], ['smart:taccounts']];   // [what it creates, whose picture it shows]

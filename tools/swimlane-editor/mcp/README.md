@@ -17,6 +17,8 @@ claude mcp add --scope user spc-flowchart -e ARCHIFY_CHROME="/Applications/Googl
 | `spc_guide` | Hướng dẫn rất ngắn; `topic` là loại tab (kèm ví dụ dữ liệu tối thiểu), `shapes`, `free_erd`, `link`, `export` |
 | `spc_chart_help` | Chọn biểu đồ theo câu hỏi hoặc bảng số; khi nào dùng, cách đọc, dạng bảng của từng loại |
 | `spc_chart` | Vẽ một hoặc nhiều biểu đồ từ bảng số, tự chọn loại và xếp chỗ, báo điểm cần sửa; sửa biểu đồ đã có theo `id` |
+| `spc_knowledge` | Kho tri thức: xem sách, tìm quy tắc, bật tắt, xóa phần đã thêm |
+| `spc_knowledge_add` | Dạy ứng dụng từ sách mới: ghi các quy tắc rút ra; `preview` để xem trước, báo chỗ trùng và chỗ trái |
 | `spc_gallery` | Tìm trong danh mục mẫu có sẵn, trả về id để tạo tab |
 | `spc_project_create`, `spc_project_info` | Tạo dự án với tab trống hoặc tab từ mẫu; xem nhanh các tab (ít token) |
 | `spc_tab` | Thêm, đổi tên (liên kết tự đổi theo), nhân bản, chuyển chỗ, chọn, xóa tab |
@@ -42,7 +44,7 @@ Thao tác sửa nội dung một tab được vẽ thử trước khi lưu; khô
 
 ## Yêu cầu soạn sẵn
 
-Máy chủ có sẵn năm mẫu yêu cầu (MCP prompts). Trong Claude Code gõ `/spc-flowchart` rồi chọn: `bieu_do` (vẽ biểu đồ từ số liệu), `trang_tong_hop` (nhiều biểu đồ một trang), `quy_trinh`, `co_so_du_lieu`, `huong_dan` (chỉ cách tự làm trong ứng dụng). Cũng có thể nói bằng lời, ví dụ "vẽ biểu đồ nợ quá hạn theo khách hàng từ bảng này".
+Máy chủ có sẵn sáu mẫu yêu cầu (MCP prompts). Trong Claude Code gõ `/spc-flowchart` rồi chọn: `bieu_do` (vẽ biểu đồ từ số liệu), `trang_tong_hop` (nhiều biểu đồ một trang), `quy_trinh`, `co_so_du_lieu`, `hoc_sach` (dạy ứng dụng từ một quyển sách), `huong_dan` (chỉ cách tự làm trong ứng dụng). Cũng có thể nói bằng lời, ví dụ "vẽ biểu đồ nợ quá hạn theo khách hàng từ bảng này".
 
 ## Biểu đồ số liệu
 

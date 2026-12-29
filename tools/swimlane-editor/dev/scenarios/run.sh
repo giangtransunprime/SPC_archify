@@ -12,6 +12,7 @@ one() {
 }
 export -f one
 cat <<'L' | grep -E "${1:-.}" | xargs -P 3 -I{} bash -c 'one {}' | tee "$SPC_SCENARIO_OUT/summary.txt"
+act-kb.mjs
 act-low.mjs
 act-ver5.mjs
 act-rep.mjs

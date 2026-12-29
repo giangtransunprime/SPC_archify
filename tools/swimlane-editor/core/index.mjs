@@ -30,3 +30,5 @@ export * from './print.mjs';
 export * from './find.mjs';
 export * from './info.mjs';
 export * from './sql.mjs';
+export * from './knowledge.mjs';
+export * from './chart-guide.mjs';

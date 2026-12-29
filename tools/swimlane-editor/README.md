@@ -27,7 +27,7 @@ Lịch sử kho nặng khoảng 600 MB; `--filter=blob:none` chỉ tải phần 
 | Chỗ | Việc |
 |---|---|
 | `swimlane-editor.src.html` | Giao diện, kiểu dáng, khung trang. **Sửa tệp này, không sửa `swimlane-editor.html`** (tệp dựng ra) |
-| `*-pane.js` | Từng phần của trình sửa, được ghép vào chung một thẻ `<script>`: `flow-pane.js` lưu đồ, `erd-pane.js` bảng CSDL, `canvas-pane.js` và `canvas-panel.js` vẽ tự do, `diagram-pane.js` chín loại archify, `project-pane.js` dự án và tab, `home-pane.js` trang chủ, tệp, phiên bản, `backup-pane.js` sao lưu, `export-pane.js` xuất |
+| `*-pane.js` | Từng phần của trình sửa, được ghép vào chung một thẻ `<script>`: `flow-pane.js` lưu đồ, `erd-pane.js` bảng CSDL, `canvas-pane.js` và `canvas-panel.js` vẽ tự do, `diagram-pane.js` chín loại archify, `project-pane.js` dự án và tab, `home-pane.js` trang chủ, tệp, phiên bản, `backup-pane.js` sao lưu, `knowledge-pane.js` kho tri thức, `export-pane.js` xuất |
 | `core/` | Phần tính toán không đụng tới trang web, dùng chung cho trình sửa và MCP |
 | `browser-entry.mjs`, `build.mjs` | Gói bộ vẽ archify và ghép mọi thứ thành một tệp HTML |
 | `mac-app/` | Ứng dụng macOS, xem [mac-app/README.md](mac-app/README.md) |
@@ -62,3 +62,12 @@ vào Cài đặt hệ thống, mục Quyền riêng tư và bảo mật, bấm V
 Dự án nằm trong bộ nhớ của ứng dụng trên từng máy, không nằm trong kho mã. Bản sao lưu tự động và kho mẫu ở
 `~/Library/Application Support/SPC Flowchart/`. Khi thử ứng dụng, đặt biến `SPC_FLOWCHART_BACKUP` và `SPC_FLOWCHART_LIBRARY` sang chỗ khác
 để không ghi lẫn vào dữ liệu thật. Không đưa tệp dự án của khách hàng vào kho này.
+
+## Kho tri thức
+
+Ứng dụng có sẵn 60 quy tắc chọn và trình bày biểu đồ: 45 quy tắc rút từ ba quyển *Storytelling with Data*, *Let's Practice!*, *Storytelling with You* (viết lại bằng lời của mình), 15 quy tắc riêng của ứng dụng. Mở ở Trang chủ, mục **Kho tri thức**.
+
+- **Khi vẽ:** *Chèn → Biểu đồ theo câu hỏi…* đề xuất loại biểu đồ kèm nguồn; cửa sổ dữ liệu của biểu đồ có phần *Nhận xét theo kho tri thức*.
+- **Thêm sách:** Claude Code đọc sách rồi ghi quy tắc vào kho qua MCP (mẫu yêu cầu `hoc_sach`). Ứng dụng không tự đọc sách.
+- **Kho riêng** nằm ở `~/Library/Application Support/SPC Flowchart/knowledge.json`, mỗi máy một tệp; chuyển sang máy khác bằng *Xuất kho riêng* và *Nhập từ tệp…*.
+- Kho mã này công khai: không đưa tệp sách, bản trích hay kho riêng vào đây.

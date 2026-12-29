@@ -7,9 +7,10 @@ import test from 'node:test';
 import { chromePath } from '../tools/swimlane-editor/mcp/draw.mjs';
 
 const server = path.resolve('tools/swimlane-editor/mcp/server.mjs');
+const NOWHERE = path.join(os.tmpdir(), 'spc-no-library-' + process.pid, 'library.json');   // never the library or the knowledge store of whoever runs the tests
 
 function client(env = {}) {
-  const p = spawn('node', [server], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, ...env } });
+  const p = spawn('node', [server], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, SPC_FLOWCHART_LIBRARY: NOWHERE, ...env } });
   let buf = ''; const waiters = {}; let n = 0;
   p.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); waiters[m.id]?.(m); } });
   const rpc = (method, params) => new Promise((res) => { const id = ++n; waiters[id] = res; p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); });
@@ -246,4 +247,25 @@ test('MCP offers ready-made requests', async () => {
     assert.ok((await c.rpc('initialize', {})).result.capabilities.prompts); const l = (await c.rpc('prompts/list', {})).result.prompts; assert.ok(l.length >= 5 && l.every((p) => /^[a-z_]+$/.test(p.name) && p.description));
     const g = await c.rpc('prompts/get', { name: 'bieu_do', arguments: { so_lieu: 'A 1, B 2' } }); assert.match(g.result.messages[0].content.text, /A 1, B 2[\s\S]*spc_chart/); assert.match((await c.rpc('prompts/get', { name: 'bieu_do' })).error.message, /so_lieu/); assert.ok((await c.rpc('prompts/get', { name: 'khong' })).error);
   } finally { c.close(); }
+});
+
+test('MCP learns from a new book: rules change the choice and the comments, repeats and contradictions are told', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spc-kb-')), c = client({ SPC_FLOWCHART_LIBRARY: path.join(dir, 'library.json') }), file = path.join(dir, 'knowledge.json');
+  const run = async (name, a) => { const r = await c.call(name, a); return (r.isError ? 'LỖI ' : '') + r.content[0].text; }, first = async () => /1\. (\w+) /.exec(await run('spc_chart_help', { goal: 'Cơ cấu chi phí' }))[1];
+  try {
+    assert.match(await run('spc_knowledge', {}), /swd1 \|[\s\S]*swd2 \|[\s\S]*swd3 \|/); assert.equal(await first(), 'segment');
+    const book = { title: 'Sách thử', author: 'Tác giả' }, rules = [{ text: 'Cơ cấu có nhiều cấp nên dùng ô vuông tỷ trọng.', ref: 'ch. 2', prefer: { when: ['cơ cấu'], charts: ['treemap'] } }, { text: 'Đường chỉ nên có hai chuỗi khi người xem bận.', limit: { charts: ['line'], what: 'series', max: 2 } }, { text: 'Biểu đồ nào cũng có tiêu đề.' }];
+    assert.match(await run('spc_knowledge_add', { book, rules, preview: true }), /chưa ghi[\s\S]*2 quy tắc mới[\s\S]*trùng[\s\S]*Trái với/); assert.ok(!fs.existsSync(file)); assert.equal(await first(), 'segment');
+    await run('spc_knowledge_add', { book, rules }); assert.equal(await first(), 'treemap'); assert.match(await run('spc_chart_help', { goal: 'Cơ cấu chi phí' }), /Sách thử, ch\. 2/);
+    assert.match(await run('spc_knowledge_add', { book, rules }), /0 quy tắc mới/); assert.match(await run('spc_knowledge', { query: 'hai chuoi' }), /b-sach-thu\.2 /);
+    await run('spc_knowledge', { op: 'off', id: 'b-sach-thu' }); assert.equal(await first(), 'segment'); await run('spc_knowledge', { op: 'on', id: 'b-sach-thu' }); assert.equal(await first(), 'treemap');
+    for (const bad of [{ text: 'ngắn' }, { text: 'x'.repeat(401) }, { text: 'Loại biểu đồ không có thật.', prefer: { when: ['abc'], charts: ['khong-co'] } }]) assert.match(await run('spc_knowledge_add', { book, rules: [bad] }), /^LỖI/);
+    assert.match(await run('spc_knowledge', { op: 'remove', id: 'swd1' }), /^LỖI/); await run('spc_knowledge', { op: 'remove', id: 'b-sach-thu' }); assert.equal(await first(), 'segment');
+    fs.writeFileSync(file, '{hỏng'); assert.match(await run('spc_knowledge_add', { book, rules }), /^LỖI/); assert.equal(fs.readFileSync(file, 'utf8'), '{hỏng', 'a damaged store is never written over');
+  } finally { c.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the built-in knowledge is sound: usable rules, unique ids, short own words', async () => {
+  const { BUILTIN, kbRule } = await import('../tools/swimlane-editor/core/knowledge.mjs'); assert.equal(new Set(BUILTIN.rules.map((r) => r.id)).size, BUILTIN.rules.length);
+  for (const r of BUILTIN.rules) { assert.ok(BUILTIN.books.some((b) => b.id === r.book), r.id); kbRule(r); } for (const b of BUILTIN.books) assert.ok(BUILTIN.rules.filter((r) => r.book === b.id).length >= 5, b.id);
 });

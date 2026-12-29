@@ -145,6 +145,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .plist{display:flex;flex-wrap:wrap;gap:6px}.plist button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:28px;padding:0 11px;font-size:12.5px}.plist .add{color:var(--accent);background:transparent;border-color:transparent;box-shadow:none}.pickl{max-height:170px;overflow:auto;padding:2px 9px 8px;border-radius:8px;background:var(--fill)}
 .unk{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;color:#6e6e73;padding:24px}.unk b{color:#1d1d1f;font-size:15px}.unk .row{justify-content:center;margin-top:8px}.unk small{color:#8e8e93}
 .bkl{max-height:min(420px,52vh);overflow:auto}.bkr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 2px;border-top:1px solid var(--line)}.bkr:first-child{border-top:0}.bkr>div{min-width:0}.bkr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkr small{color:var(--muted)}.bkr select{width:auto;max-width:190px}
+.kb{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;height:min(62vh,600px)}.kbb{overflow:auto;border-right:1px solid var(--line);padding-right:12px;display:flex;flex-direction:column;gap:2px}.kbk{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:8px;border-radius:9px;cursor:pointer}.kbk:hover{background:var(--fill)}.kbk.on{background:var(--accent-soft)}.kbk b{display:block;font-size:13px;line-height:1.3}.kbk small,.kbr small,.deda small,.galp .kbw small{color:var(--muted);font-size:11.5px}.kbk input,.kbr input{margin:2px 0 0;width:auto}.kbm{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}.kbs{display:grid;grid-template-columns:1fr 170px 170px;gap:8px}.kbl{overflow:auto;flex:1}.kbr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:9px 2px;border-top:1px solid var(--line);line-height:1.45}.kbr:first-child{border-top:0}.kbr.off>div{opacity:.5}.kbt{display:inline-block;background:var(--fill);border-radius:6px;padding:0 6px;font-size:11px;margin-right:5px;color:var(--muted)}.kbt.hot{background:var(--accent-soft);color:var(--accent)}
+.deda:empty{display:none}.deda{flex:none;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:12.5px;line-height:1.45}.deda b.dh{display:block;margin-bottom:4px}.deda p{margin:0 0 6px;padding-left:16px;position:relative}.deda p::before{content:"";position:absolute;left:2px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--muted)}.deda p.l1::before{background:var(--danger)}.deda p.l2::before{background:#e08600}.deda button{padding:1px 8px;font-size:12px;margin-left:4px}.deda details{margin-top:4px}.deda summary{cursor:pointer;color:var(--muted)}.galp .kbw{font-size:12px;margin:0 0 6px}
+.kba{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.1fr);gap:16px;height:min(62vh,600px)}.kbq{min-height:0;display:flex;flex-direction:column;gap:8px}.kbq textarea.kbg{height:58px;resize:none;flex:none}.kbc{overflow:auto;display:flex;flex-direction:column;gap:10px}.kbo{display:grid;grid-template-columns:190px 1fr;gap:12px;border:1px solid var(--line);border-radius:11px;padding:10px;background:var(--panel)}.kbo:first-child{border-color:var(--accent)}.kbo .pic{height:125px;background:#fff;border-radius:7px;overflow:hidden}.kbo svg{width:100%;height:100%}.kbo h3{margin:0 0 4px;font-size:14px}.kbo p{margin:0 0 6px;line-height:1.4;font-size:12.5px}.kbf{display:grid;grid-template-columns:130px 1fr;gap:9px 12px;align-items:center}.kbf textarea{height:76px;resize:vertical}
+@media (max-width:980px){.kb,.kba{grid-template-columns:1fr;height:auto}.kbb{border-right:0;max-height:170px}.kbl{max-height:46vh}.kbs{grid-template-columns:1fr}.kbq .dgrid{height:240px}}
 .zpill{position:absolute;right:12px;bottom:12px;z-index:8;display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--shadow)}
 .zpill button{border:0;background:transparent;box-shadow:none;border-radius:8px;padding:2px 9px;height:26px;font-size:12px;color:var(--text)}.zpill button:hover{background:var(--accent-soft)}#zPct{min-width:50px;font-variant-numeric:tabular-nums}
 .grp{display:inline-flex;gap:2px}
@@ -220,7 +224,7 @@ body.viewing .side{opacity:1}
 .dgw td.in{background:var(--accent-soft)}.dgw td.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--panel)}.dged{position:absolute;z-index:4;margin:0;padding:3px 7px;border:2px solid var(--accent);border-radius:3px;background:var(--panel);color:var(--text);font-size:12.5px;line-height:1.45;resize:none;overflow:hidden;opacity:0;pointer-events:none;outline:0}.dged.editing{opacity:1;pointer-events:auto;box-shadow:var(--shadow)}.dgsel{position:absolute;z-index:5;font-size:12.5px;border:2px solid var(--accent);border-radius:3px;background:var(--panel)}
 .dgf{display:flex;align-items:center;gap:6px;padding:7px 0 0;flex:none}.dgf button{padding:2px 9px;font-size:12px}.dgf small{color:var(--muted);margin-left:4px}
 .ded{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.1fr);gap:16px;height:min(62vh,600px)}.dedl{min-width:0;min-height:0;display:flex;flex-direction:column}.dedl .hint{margin:8px 0 0}.dedt{flex:1;min-height:0;width:100%;resize:none;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--panel);color:var(--text);tab-size:2}
-.dedr{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}.dedp{flex:1 0 240px;border:1px solid var(--line);border-radius:9px;background:#fff;display:grid;place-items:center;overflow:hidden;min-height:0}.dedp svg{width:100%;height:100%}.dedo{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-items:end}.dedo label{font-size:11.5px;color:var(--muted);grid-column:1}.dedo label+*{grid-column:2}.dedo label.tk{grid-column:1/-1}.dedo .hint{grid-column:1/-1;margin:0}.dedo input:not([type=checkbox]),.dedo select{width:100%;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:var(--fill)}
+.dedr{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}.dedp{flex:1 0 240px;border:1px solid var(--line);border-radius:9px;background:#fff;display:grid;place-items:center;overflow:hidden;min-height:0}.dedp svg{width:100%;height:100%}.dedo{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-items:end}.dedo label{font-size:11.5px;color:var(--muted);grid-column:1}.dedo label+*{grid-column:2}.dedo label+label{grid-column:1}.dedo label.tk{grid-column:1/-1}.dedo .hint{grid-column:1/-1;margin:0}.dedo input:not([type=checkbox]),.dedo select{width:100%;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:var(--fill)}
 /* ---- catalogue of diagrams ---- */
 .gal{display:grid;grid-template-columns:196px minmax(0,1fr) 300px;gap:16px;height:min(70vh,680px)}.galn{overflow:auto;display:flex;flex-direction:column;gap:1px;padding-right:4px}.galn button{display:flex;justify-content:space-between;gap:8px;border:0;background:transparent;box-shadow:none;text-align:left;padding:6px 10px;border-radius:8px;line-height:1.3}.galn button small{color:var(--muted);font-variant-numeric:tabular-nums}.galn button:hover{background:var(--fill)}.galn button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}.galn hr{border:0;border-top:1px solid var(--line);width:calc(100% - 16px);margin:6px 8px}
 .galm{display:flex;flex-direction:column;min-width:0;min-height:0}.gals{flex:none;margin-bottom:10px}.gals input{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.galc{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;align-content:start;padding:3px}.galh{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--muted);margin:8px 2px 0}.galh:first-child{margin-top:0}
@@ -269,7 +273,7 @@ body.viewing .side{opacity:1}
     <span class="mnu"><button class="mbtn" type="button">Công cụ ▾</button><div class="pop" id="diaTools"><button type="button" data-ddk="#check" title="Đối tượng chưa nối, trùng tên, liên kết hỏng...">Kiểm tra lỗi</button><button type="button" data-ddk="#notes" title="Góp ý cho từng đối tượng hoặc cả sơ đồ, đánh dấu đã xong">Nhận xét</button><button type="button" data-docinfo title="Mã số, lần ban hành, người duyệt, mục đích, phạm vi">Thông tin tài liệu…</button><hr><button type="button" data-tool="over" title="Mở một trang vẽ tự do, lấy sơ đồ này làm nền. Sửa sơ đồ gốc thì nền tự đổi theo">Vẽ thêm lên sơ đồ</button><button type="button" data-tool="shapes" title="Chuyển sơ đồ thành các hình rời trong một tab mới. Tab này vẫn giữ nguyên">Chuyển thành hình vẽ tự do</button></div></span>
     </span>
     <span id="barFree" style="display:none">
-    <span class="mnu"><button class="mbtn" type="button">Chèn ▾</button><div class="pop"><button id="bFSmart" title="Sơ đồ tư duy, SWOT, RACI, Gantt, lịch... tự dựng từ bảng dữ liệu">Sơ đồ dựng từ dữ liệu…</button><button id="bFChart" title="Biểu đồ cột, đường, tròn, thác nước... từ bảng số liệu">Biểu đồ số liệu…</button><button id="bFTab" title="Hiện một tab khác của dự án ngay trong trang này; nội dung luôn theo tab gốc">Sơ đồ từ tab khác…</button><button id="bFImg" title="Chèn ảnh từ máy (cũng kéo thả hoặc dán được ảnh vào trang)">Ảnh từ máy…</button><input type="file" id="fImg" accept="image/*" hidden></div></span>
+    <span class="mnu"><button class="mbtn" type="button">Chèn ▾</button><div class="pop"><button id="bFSmart" title="Sơ đồ tư duy, SWOT, RACI, Gantt, lịch... tự dựng từ bảng dữ liệu">Sơ đồ dựng từ dữ liệu…</button><button id="bFChart" title="Biểu đồ cột, đường, tròn, thác nước... từ bảng số liệu">Biểu đồ số liệu…</button><button id="bFAsk" title="Nêu câu hỏi, dán bảng số; ứng dụng chọn loại biểu đồ theo kho tri thức">Biểu đồ theo câu hỏi…</button><button id="bFTab" title="Hiện một tab khác của dự án ngay trong trang này; nội dung luôn theo tab gốc">Sơ đồ từ tab khác…</button><button id="bFImg" title="Chèn ảnh từ máy (cũng kéo thả hoặc dán được ảnh vào trang)">Ảnh từ máy…</button><input type="file" id="fImg" accept="image/*" hidden></div></span>
     <button id="bFLink" title="Bật rồi kéo từ một trường sang trường của bảng khác để tạo quan hệ" hidden>➜ Nối trường</button>
     <button id="bFDel" title="Xóa đối tượng đang chọn (phím Delete)">Xóa</button>
     <span class="mnu"><button class="mbtn" type="button">Bố trí ▾</button><div class="pop" id="freeTools"><button id="bFLayR" title="Xếp lại các hình đang chọn (hoặc cả trang) theo chiều mũi tên">Tự xếp từ trái sang phải</button><button id="bFLayD" title="Xếp lại các hình đang chọn (hoặc cả trang) theo chiều mũi tên">Tự xếp từ trên xuống</button><hr><button id="bFRel" title="Bảng kê các quan hệ giữa những bảng CSDL trên trang">Quan hệ giữa các bảng…</button><button type="button" data-ddk="#check" title="Liên kết hỏng, đường nối hở, hình trùng nhau">Kiểm tra lỗi</button><button type="button" data-ddk="#notes" title="Góp ý cho từng đối tượng hoặc cả sơ đồ, đánh dấu đã xong">Nhận xét</button><button type="button" data-docinfo title="Mã số, lần ban hành, người duyệt, mục đích, phạm vi">Thông tin tài liệu…</button><hr><label title="Hút theo lưới 10 và hiện lưới"><input type="checkbox" id="cFGrid" checked> hiện lưới và hút lưới</label><label title="Đường nối vẽ cầu vượt nhỏ ở chỗ cắt nhau"><input type="checkbox" id="cFJump"> cầu vượt ở chỗ đường cắt nhau</label></div></span>
@@ -279,7 +283,7 @@ body.viewing .side{opacity:1}
     <span class="mnu"><button class="mbtn" type="button">Tệp ▾</button><div class="pop"><button id="bStart" title="Dự án gần đây, phiên bản, kho mẫu">Trang chủ</button><button id="bLoad" title="Dự án .spcproj.json, sơ đồ JSON của archify, .drawio, .xml, bảng Excel hoặc CSV">Mở tệp…</button><button id="bMmd" title="Dán mã Mermaid để có sơ đồ sửa được">Từ mã Mermaid…</button><button id="bSaveF" title="Lưu dự án ra tệp (Cmd hoặc Ctrl + S)">Lưu dự án</button><button id="bHtml" title="Một tệp HTML gồm trình sửa này và toàn bộ dự án, gửi cho người khác mở bằng trình duyệt">Lưu kèm trình sửa (HTML)</button><input type="file" id="fLoad" accept=".json,.drawio,.xml,.png,.svg,.mmd,.mermaid,.xlsx,.xlsm,.csv,.tsv,application/json,text/xml" multiple hidden></div></span>
     </span>
   </div>
-  <div class="projbar" id="projBar"><button id="pPal" class="ibtn" title="Ẩn hoặc hiện bảng hình (kéo mép để đổi cỡ)" aria-label="Bảng hình" hidden></button><button id="pHome" title="Trang chủ: tệp gần đây, phiên bản">Trang chủ</button><input id="pName" title="Tên dự án" spellcheck="false"><button id="tabL" class="ibtn tabarrow" title="Xem các tab bên trái" aria-label="Xem các tab bên trái" hidden>‹</button><div id="docTabs" role="tablist"></div><button id="tabR" class="ibtn tabarrow" title="Xem các tab bên phải" aria-label="Xem các tab bên phải" hidden>›</button><button id="pAdd" title="Chọn trong danh mục biểu đồ để thêm một tab">＋ Tab</button><span class="sep"></span><span class="mnu"><button class="mbtn" type="button">Dự án ▾</button><div class="pop"><button id="pShow" title="Lần lượt từng sơ đồ trên cả màn hình (Cmd hoặc Ctrl + Enter)">Trình chiếu</button><button id="pFind" title="Tìm chữ trong mọi tab, thay hàng loạt (Cmd hoặc Ctrl + F)">Tìm và thay…</button><button id="pOver" title="Một trang hiện mọi sơ đồ của dự án và các liên kết giữa chúng">Trang tổng hợp</button><hr><button id="pSplit" title="Chia đôi: mở thêm một dự án bên phải để so sánh hoặc chép qua lại">Chia đôi màn hình</button><button id="pVer" title="Lịch sử, so sánh và khôi phục phiên bản">Phiên bản…</button><button id="pLib" title="Kho mẫu: nhóm cấp 1, 2, 3; dùng lại mẫu đã lưu">Kho mẫu…</button><button id="pTpl" title="Lưu tab đang xem hoặc cả dự án thành mẫu trong kho">Lưu làm mẫu…</button></div></span><button id="pSideT" class="ibtn" title="Ẩn hoặc hiện bảng thuộc tính bên phải (kéo mép để đổi cỡ)" aria-label="Bảng thuộc tính"></button><button id="pSave" class="primary" title="Lưu ra tệp (Cmd+S), mỗi lần lưu tạo một phiên bản">Lưu</button></div>
+  <div class="projbar" id="projBar"><button id="pPal" class="ibtn" title="Ẩn hoặc hiện bảng hình (kéo mép để đổi cỡ)" aria-label="Bảng hình" hidden></button><button id="pHome" title="Trang chủ: tệp gần đây, phiên bản">Trang chủ</button><input id="pName" title="Tên dự án" spellcheck="false"><button id="tabL" class="ibtn tabarrow" title="Xem các tab bên trái" aria-label="Xem các tab bên trái" hidden>‹</button><div id="docTabs" role="tablist"></div><button id="tabR" class="ibtn tabarrow" title="Xem các tab bên phải" aria-label="Xem các tab bên phải" hidden>›</button><button id="pAdd" title="Chọn trong danh mục biểu đồ để thêm một tab">＋ Tab</button><span class="sep"></span><span class="mnu"><button class="mbtn" type="button">Dự án ▾</button><div class="pop"><button id="pShow" title="Lần lượt từng sơ đồ trên cả màn hình (Cmd hoặc Ctrl + Enter)">Trình chiếu</button><button id="pFind" title="Tìm chữ trong mọi tab, thay hàng loạt (Cmd hoặc Ctrl + F)">Tìm và thay…</button><button id="pOver" title="Một trang hiện mọi sơ đồ của dự án và các liên kết giữa chúng">Trang tổng hợp</button><hr><button id="pSplit" title="Chia đôi: mở thêm một dự án bên phải để so sánh hoặc chép qua lại">Chia đôi màn hình</button><button id="pVer" title="Lịch sử, so sánh và khôi phục phiên bản">Phiên bản…</button><button id="pLib" title="Kho mẫu: nhóm cấp 1, 2, 3; dùng lại mẫu đã lưu">Kho mẫu…</button><button id="pKb" title="Nguyên tắc chọn và trình bày biểu đồ rút từ sách">Kho tri thức…</button><button id="pTpl" title="Lưu tab đang xem hoặc cả dự án thành mẫu trong kho">Lưu làm mẫu…</button></div></span><button id="pSideT" class="ibtn" title="Ẩn hoặc hiện bảng thuộc tính bên phải (kéo mép để đổi cỡ)" aria-label="Bảng thuộc tính"></button><button id="pSave" class="primary" title="Lưu ra tệp (Cmd+S), mỗi lần lưu tạo một phiên bản">Lưu</button></div>
   <div id="fileBanner" class="fbar" hidden></div>
   <div class="main">
     <div class="stage" id="stage"><iframe id="pv" title="Lưu đồ" hidden></iframe>
@@ -302,7 +306,7 @@ body.viewing .side{opacity:1}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 4.2.0</p>
+    <p class="startver">Phiên bản 4.3.0</p>
   </div>
 </div>
 <div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
@@ -15703,9 +15707,12 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
   // tools/swimlane-editor/core/index.mjs
   var core_exports = {};
   __export(core_exports, {
+    BUILTIN: () => BUILTIN,
     CATALOG: () => CATALOG,
     CHART: () => CHART,
     CHART_CATS: () => CHART_CATS,
+    CHART_RULES: () => CHART_RULES,
+    CHART_USE: () => CHART_USE,
     DIALECTS: () => DIALECTS,
     EDGE_LOOK: () => EDGE_LOOK,
     EMBED_FITS: () => EMBED_FITS,
@@ -15717,6 +15724,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     FONT: () => FONT,
     HUES: () => HUES,
     INFO: () => INFO,
+    KB_TOPICS: () => KB_TOPICS,
     KIND_ICON: () => KIND_ICON,
     LABEL_ROOM: () => LABEL_ROOM,
     LEGEND: () => LEGEND,
@@ -15759,11 +15767,16 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     cardOf: () => cardOf,
     cellMax: () => cellMax,
     cellOf: () => cellOf,
+    cellText: () => cellText2,
     cellsText: () => cellsText,
     chartBody: () => chartBody,
+    chartHelp: () => chartHelp,
     chartIcon: () => chartIcon,
     chartOpts: () => chartOpts,
     chartShape: () => chartShape,
+    chartTable: () => chartTable,
+    chartWisdom: () => chartWisdom,
+    checkChart: () => checkChart,
     checkDia: () => checkDia,
     checkErd: () => checkErd,
     checkFlow: () => checkFlow,
@@ -15840,6 +15853,23 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     isMermaid: () => isMermaid,
     isRelation: () => isRelation,
     isoDate: () => isoDate,
+    kbActive: () => kbActive,
+    kbAll: () => kbAll,
+    kbBooks: () => kbBooks,
+    kbClash: () => kbClash,
+    kbEmpty: () => kbEmpty,
+    kbFind: () => kbFind,
+    kbForget: () => kbForget,
+    kbFrom: () => kbFrom,
+    kbHit: () => kbHit,
+    kbHow: () => kbHow,
+    kbLearn: () => kbLearn,
+    kbOff: () => kbOff,
+    kbPlain: () => kbPlain,
+    kbRead: () => kbRead,
+    kbRule: () => kbRule,
+    kbSwitch: () => kbSwitch,
+    kbTypes: () => kbTypes,
     keyOf: () => keyOf,
     keysIn: () => keysIn,
     kindIconOf: () => kindIconOf,
@@ -15961,6 +15991,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     stepCols: () => stepCols,
     stepRows: () => stepRows,
     stripOwn: () => stripOwn,
+    suggestCharts: () => suggestCharts,
     svgFile: () => svgFile,
     svgSnapshot: () => svgSnapshot,
     tableCols: () => tableCols,
@@ -16206,8 +16237,8 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
     let body = "";
     if (q?.live) body = `<svg data-live="${xesc(s.src)}" data-live-page="${Math.trunc(num(s.page, 0, 0, 999))}" data-live-fit="${s.fit === "w" ? r2(num(s.oy, 0, 0, 1)) : ""}" x="8" y="${EMBED_HEAD + 4}" width="${r2(bw)}" height="${r2(bh)}"></svg>`;
     else if (q?.pic) {
-      const p = q.pic, v = String(p.vb || "").trim().split(/[\s,]+/).map(Number), [vx, vy, vw, vh] = v.length === 4 && v[2] > 0 && v[3] > 0 ? v : [0, 0, Math.max(1, num(p.w, 1)), Math.max(1, num(p.h, 1))], seen = s.fit === "w" ? Math.min(vh, vw * bh / bw) : vh, top = vy + (vh - seen) * num(s.oy, 0, 0, 1);
-      body = `<svg x="8" y="${EMBED_HEAD + 4}" width="${r2(bw)}" height="${r2(bh)}" viewBox="${r2(vx)} ${r2(top)} ${r2(vw)} ${r2(seen)}" preserveAspectRatio="xMidY${s.fit === "w" ? "Min" : "Mid"} meet" font-family='${FONT}'>${p.node ? `<image data-em="${xesc(p.node)}" x="${r2(vx)}" y="${r2(vy)}" width="${r2(vw)}" height="${r2(vh)}" preserveAspectRatio="none" pointer-events="none"/>` : p.inner}</svg>`;
+      const p = q.pic, v = String(p.vb || "").trim().split(/[\s,]+/).map(Number), [vx, vy, vw, vh] = v.length === 4 && v[2] > 0 && v[3] > 0 ? v : [0, 0, Math.max(1, num(p.w, 1)), Math.max(1, num(p.h, 1))], seen2 = s.fit === "w" ? Math.min(vh, vw * bh / bw) : vh, top = vy + (vh - seen2) * num(s.oy, 0, 0, 1);
+      body = `<svg x="8" y="${EMBED_HEAD + 4}" width="${r2(bw)}" height="${r2(bh)}" viewBox="${r2(vx)} ${r2(top)} ${r2(vw)} ${r2(seen2)}" preserveAspectRatio="xMidY${s.fit === "w" ? "Min" : "Mid"} meet" font-family='${FONT}'>${p.node ? `<image data-em="${xesc(p.node)}" x="${r2(vx)}" y="${r2(vy)}" width="${r2(vw)}" height="${r2(vh)}" preserveAspectRatio="none" pointer-events="none"/>` : p.inner}</svg>`;
     } else body = say(cutText(why(s, q), w - 24, 12), w / 2, EMBED_HEAD + bh / 2 + 6, 12, "#8e8e93", ' text-anchor="middle"');
     const r = Math.min(10, w / 2, h / 2);
     return `<rect width="${r2(w)}" height="${r2(h)}" rx="${r2(r)}" ${box2}/><path d="M${r2(r)} 0H${r2(w - r)}a${r2(r)} ${r2(r)} 0 0 1 ${r2(r)} ${r2(r)}V${EMBED_HEAD}H0V${r2(r)}a${r2(r)} ${r2(r)} 0 0 1 ${r2(r)} ${r2(-r)}Z" fill="${c}" fill-opacity=".09"/>${icon(q, c, 10, 6, 16)}${say(cutText(name, room2, 12.5, true), 32, 18.6, 12.5, ink, bold)}${side2 ? say(side2, w - 32, 18.4, 10.5, "#8e8e93", ' text-anchor="end"') : ""}${open}${body}`;
@@ -16215,7 +16246,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
 
   // tools/swimlane-editor/core/peek.mjs
   function peekKit(host) {
-    const NS2 = "http://www.w3.org/2000/svg", wins = [], esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), lim = (v, a, b) => Math.max(a, Math.min(b, v)), same3 = (a, b) => String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
+    const NS2 = "http://www.w3.org/2000/svg", wins = [], esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), lim = (v, a, b) => Math.max(a, Math.min(b, v)), same4 = (a, b) => String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
     const pic = (inner, color2, size2) => `<svg viewBox="0 0 16 16" width="${size2}" height="${size2}" fill="none" stroke="${color2}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="${color2}" aria-hidden="true">${inner}</svg>`;
     const ICON2 = { back: '<path d="M10 3L5 8l5 5"/>', fit: '<path d="M2.500 6V2.500H6M10 2.500h3.500V6M13.500 10v3.500H10M6 13.500H2.500V10"/>', max: '<rect x="2.500" y="3.500" width="11" height="9" rx="1.500"/>', pin: '<path d="M5.500 2h5M6.500 2v4.200L4.300 9h7.400L9.500 6.200V2M8 9v5"/>', x: '<path d="M4 4l8 8M12 4l-8 8"/>', web: '<path d="M6.700 9.300a2.700 2.700 0 0 0 3.800 0l2.300-2.300a2.700 2.700 0 0 0-3.800-3.800l-.9.9M9.300 6.700a2.700 2.700 0 0 0-3.800 0L3.200 9A2.700 2.700 0 0 0 7 12.800l.9-.9"/>', file: '<path d="M4 1.800h5l3.200 3.200v9.200H4zM9 1.800V5h3.200"/>', mail: '<rect x="2" y="3.500" width="12" height="9" rx="1.200"/><path d="M2.500 4.500L8 9l5.500-4.500"/>' };
     function urlName(u) {
@@ -16461,7 +16492,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
         host.say(`Kh\xF4ng th\u1EA5y s\u01A1 \u0111\u1ED3 "${title}".`);
         return null;
       }
-      let w = wins.find((q) => same3(cur(q).title, title));
+      let w = wins.find((q) => same4(cur(q).title, title));
       if (w) {
         front(w);
         if (at2 && at2.length) {
@@ -16491,7 +16522,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
         return;
       }
       keepLook(w);
-      if (same3(cur(w).title, title)) {
+      if (same4(cur(w).title, title)) {
         if (at2.length) show(w, at2);
         return;
       }
@@ -16743,7 +16774,7 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
       }
     }
     function renamed(old, title) {
-      for (const w of wins) for (const q of w.trail) if (same3(q.title, old)) q.title = title;
+      for (const w of wins) for (const q of w.trail) if (same4(q.title, old)) q.title = title;
     }
     window.addEventListener("resize", () => {
       for (const w of wins) {
@@ -16894,8 +16925,8 @@ ${card2.items.map((item) => `          <li>${escapeHtml(item)}</li>`).join("\n")
           q = null;
         }
         if (!q || !q.inner) continue;
-        const [x, y, w, h] = q.vb.trim().split(/[\s,]+/).map(Number), fit = g.getAttribute("data-live-fit"), seen = fit === "" ? h : Math.min(h, w * g.getAttribute("height") / g.getAttribute("width"));
-        g.setAttribute("viewBox", [x, y + (h - seen) * (+fit || 0), w, seen].join(" "));
+        const [x, y, w, h] = q.vb.trim().split(/[\s,]+/).map(Number), fit = g.getAttribute("data-live-fit"), seen2 = fit === "" ? h : Math.min(h, w * g.getAttribute("height") / g.getAttribute("width"));
+        g.setAttribute("viewBox", [x, y + (h - seen2) * (+fit || 0), w, seen2].join(" "));
         g.setAttribute("preserveAspectRatio", "xMidY" + (fit === "" ? "Mid" : "Min") + " meet");
         g.innerHTML = q.inner;
       }
@@ -20500,11 +20531,11 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
       for (const e of d2.relationships || []) if (at2[e.from] && at2[e.to]) b.E(at2[e.from], at2[e.to], line("", e.label, { arrow: "none", ...END[e.kind] || END.association }));
     },
     tree(d2, b, at2) {
-      const nodes = d2.nodes || [], right = d2.layout?.direction === "right", kids = (id) => nodes.filter((n) => (n.parent || "") === id), W = 158, H = Math.max(42, ...nodes.map((n) => tall(words2(n), W))), G = right ? 14 : 22, L = right ? W + 60 : H + 50, seen = /* @__PURE__ */ new Set();
+      const nodes = d2.nodes || [], right = d2.layout?.direction === "right", kids = (id) => nodes.filter((n) => (n.parent || "") === id), W = 158, H = Math.max(42, ...nodes.map((n) => tall(words2(n), W))), G = right ? 14 : 22, L = right ? W + 60 : H + 50, seen2 = /* @__PURE__ */ new Set();
       let next = 0;
       const walk = (n, depth) => {
-        if (seen.has(n.id)) return 0;
-        seen.add(n.id);
+        if (seen2.has(n.id)) return 0;
+        seen2.add(n.id);
         const own = kids(n.id).map((k) => walk(k, depth + 1)), c = own.length ? (own[0] + own[own.length - 1]) / 2 : next++ * ((right ? H : W) + G);
         at2[n.id] = right ? b.S("rounded", depth * L, c, W, H, words2(n), depth ? { stroke: "#475569" } : { fill: "#1e3a5f", stroke: "#1e3a5f", color: "#ffffff", bold: true }) : b.S("rounded", c, depth * L, W, H, words2(n), depth ? { stroke: "#475569" } : { fill: "#1e3a5f", stroke: "#1e3a5f", color: "#ffffff", bold: true });
         return c;
@@ -20731,21 +20762,21 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     if (type === "timeline" || type === "waterfall") d2.meta.evidence ||= "illustrative";
     if (type === "timeline") d2.meta.timezone ||= "Asia/Ho_Chi_Minh";
     if (type === "waterfall") d2.meta.unit ||= "ms";
-    const seen = /* @__PURE__ */ new Set();
+    const seen2 = /* @__PURE__ */ new Set();
     nodesOf(d2).forEach((n) => {
-      if (!okId(n.id) || seen.has(n.id)) {
+      if (!okId(n.id) || seen2.has(n.id)) {
         delete n.id;
         n.id = freshId(d2, "n");
       }
-      seen.add(n.id);
+      seen2.add(n.id);
       if (t.field && !n[t.field] && type !== "timeline" && type !== "waterfall") n[t.field] = t.kind;
     });
     for (const e of edgesOf(d2)) {
-      if (!okId(e.id) || seen.has(e.id)) {
+      if (!okId(e.id) || seen2.has(e.id)) {
         delete e.id;
         e.id = freshId(d2, "e");
       }
-      seen.add(e.id);
+      seen2.add(e.id);
       if (type === "class" && !e.kind) e.kind = "association";
     }
     for (const k of ["lanes", "phases", "groups"]) for (const l of d2[k] || []) if (!okId(l.id)) {
@@ -20767,7 +20798,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     if (type === "workflow" && d2.mainPath) {
       const col = (id) => nodeOf(d2, id).col, ok = (a, b) => col(b) >= col(a) && d2.edges?.some((e) => e.from === a && e.to === b);
       let best = [], run12 = [];
-      for (const id of d2.mainPath.filter((q) => seen.has(q))) {
+      for (const id of d2.mainPath.filter((q) => seen2.has(q))) {
         if (run12.length && !ok(run12[run12.length - 1], id)) run12 = [];
         run12.push(id);
         if (run12.length > best.length) best = [...run12];
@@ -21057,8 +21088,8 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     if (o.variant) e.variant = o.variant;
     if (type === "sequence") {
       e.label ||= "n\u1ED9i dung trao \u0111\u1ED5i";
-      const after = o.after ? all.findIndex((q) => q.id === o.after) : -1;
-      all.splice(after < 0 ? all.length : after + 1, 0, e);
+      const after2 = o.after ? all.findIndex((q) => q.id === o.after) : -1;
+      all.splice(after2 < 0 ? all.length : after2 + 1, 0, e);
       spaceMessages(d2, true);
       return e.id;
     }
@@ -22468,13 +22499,13 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     if (/^(trong ngay|cung ngay|1 buoi sang va chieu)$/.test(t)) return 8;
     if (/^(ngay|ngay lap tuc|tuc thoi)$/.test(t)) return 0;
     if (/^(nua ngay|(1|mot) buoi)$/.test(t)) return 4;
-    let sum = 0, seen = false;
+    let sum = 0, seen2 = false;
     const re = /(\d+(?:[.,]\d+)?)(?:\s*(?:-|den|toi|~)\s*(\d+(?:[.,]\d+)?))?\s*(phut|minutes?|mins?|gio|tieng|hours?|h\b|ngay|days?|tuan|weeks?|thang|months?)/g;
     for (const m of t.matchAll(re)) {
       sum += parseFloat((m[2] || m[1]).replace(",", ".")) * UNIT2.find((u) => u[0].test(m[3]))[1];
-      seen = true;
+      seen2 = true;
     }
-    return seen ? sum : null;
+    return seen2 ? sum : null;
   }
   function hoursText(h) {
     if (h === null || h === void 0) return "";
@@ -22783,32 +22814,32 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     else if (all.length > 1) {
       for (const s of all) if (!ins(s.id).length && !outs(s.id).length) add(1, N(s) + " ch\u01B0a n\u1ED1i v\u1EDBi b\u01B0\u1EDBc n\xE0o", [s.id]);
       const joined2 = all.filter((s) => ins(s.id).length || outs(s.id).length), first = joined2[0]?.shape === "terminator" && outs(joined2[0].id).length ? joined2[0] : null, starts = joined2.filter((s) => s === first || !ins(s.id).length), ends = joined2.filter((s) => !outs(s.id).length), walk = (from, next) => {
-        const seen2 = new Set(from), todo = [...from];
-        while (todo.length) for (const id of next(todo.pop())) if (!seen2.has(id)) {
-          seen2.add(id);
+        const seen3 = new Set(from), todo = [...from];
+        while (todo.length) for (const id of next(todo.pop())) if (!seen3.has(id)) {
+          seen3.add(id);
           todo.push(id);
         }
-        return seen2;
+        return seen3;
       };
       if (!starts.length) add(1, "Kh\xF4ng c\xF3 b\u01B0\u1EDBc b\u1EAFt \u0111\u1EA7u: b\u01B0\u1EDBc n\xE0o c\u0169ng c\xF3 m\u0169i t\xEAn \u0111i v\xE0o");
       else if (starts.length > 1) add(2, "L\u01B0u \u0111\u1ED3 c\xF3 " + starts.length + " \u0111i\u1EC3m b\u1EAFt \u0111\u1EA7u: b\u01B0\u1EDBc " + num2(starts), starts.map((s) => s.id));
       else if (starts[0].shape !== "terminator") add(3, N(starts[0]) + " l\xE0 b\u01B0\u1EDBc \u0111\u1EA7u, n\xEAn d\xF9ng h\xECnh B\u1EAFt \u0111\u1EA7u ho\u1EB7c k\u1EBFt th\xFAc", [starts[0].id]);
       if (!ends.length) add(1, "Kh\xF4ng c\xF3 b\u01B0\u1EDBc k\u1EBFt th\xFAc: b\u01B0\u1EDBc n\xE0o c\u0169ng d\u1EABn t\u1EDBi b\u01B0\u1EDBc kh\xE1c");
       for (const s of ends) if (s.shape !== "terminator") add(2, N(s) + " kh\xF4ng d\u1EABn t\u1EDBi b\u01B0\u1EDBc n\xE0o. N\u1EBFu l\xE0 b\u01B0\u1EDBc cu\u1ED1i, ch\u1ECDn h\xECnh B\u1EAFt \u0111\u1EA7u ho\u1EB7c k\u1EBFt th\xFAc", [s.id]);
-      const seen = walk(starts.map((s) => s.id), (id) => outs(id).map((e) => e.to)), back = walk(ends.map((s) => s.id), (id) => ins(id).map((e) => e.from));
-      const cut = starts.length ? joined2.filter((s) => !seen.has(s.id)) : [], stuck = ends.length ? joined2.filter((s) => !back.has(s.id)) : [], named2 = (l) => l.length > 1 ? "c\xE1c b\u01B0\u1EDBc " + listed(l.map((s) => codes[s.id])) : n(l[0]);
+      const seen2 = walk(starts.map((s) => s.id), (id) => outs(id).map((e) => e.to)), back = walk(ends.map((s) => s.id), (id) => ins(id).map((e) => e.from));
+      const cut = starts.length ? joined2.filter((s) => !seen2.has(s.id)) : [], stuck = ends.length ? joined2.filter((s) => !back.has(s.id)) : [], named2 = (l) => l.length > 1 ? "c\xE1c b\u01B0\u1EDBc " + listed(l.map((s) => codes[s.id])) : n(l[0]);
       if (cut.length) add(1, "T\u1EEB b\u01B0\u1EDBc b\u1EAFt \u0111\u1EA7u kh\xF4ng c\xF3 \u0111\u01B0\u1EDDng n\xE0o t\u1EDBi " + named2(cut), cut.map((s) => s.id));
       if (stuck.length) add(1, "T\u1EEB " + named2(stuck) + " kh\xF4ng c\xF3 \u0111\u01B0\u1EDDng n\xE0o t\u1EDBi b\u01B0\u1EDBc k\u1EBFt th\xFAc", stuck.map((s) => s.id));
     }
     for (const s of all) {
-      const go = outs(s.id), same3 = groups(go, (e) => plain(e.label).trim());
+      const go = outs(s.id), same4 = groups(go, (e) => plain(e.label).trim());
       if (s.shape === "decision") {
         if (go.length === 1) add(2, "B\u01B0\u1EDBc quy\u1EBFt \u0111\u1ECBnh " + short3(s.label) + " ch\u1EC9 c\xF3 m\u1ED9t nh\xE1nh ra", [s.id]);
         else if (go.length > 1) {
           for (const e of go) if (!e.label) add(2, "Nh\xE1nh t\u1EEB " + n(s) + " t\u1EDBi " + n(of.get(e.to)) + " ch\u01B0a ghi \u0111i\u1EC1u ki\u1EC7n", [s.id], { edge: edges.indexOf(e) });
         }
-        for (const l of same3) add(2, "B\u01B0\u1EDBc " + short3(s.label) + ' c\xF3 hai nh\xE1nh c\xF9ng ghi "' + l[0].label + '"', [s.id]);
-      } else if (go.length > 1 && !same3.length && go.filter((e) => e.variant !== "dashed").length > 1) add(3, N(s) + " c\xF3 " + go.length + " m\u0169i t\xEAn ra m\xE0 kh\xF4ng ph\u1EA3i b\u01B0\u1EDBc quy\u1EBFt \u0111\u1ECBnh", [s.id]);
+        for (const l of same4) add(2, "B\u01B0\u1EDBc " + short3(s.label) + ' c\xF3 hai nh\xE1nh c\xF9ng ghi "' + l[0].label + '"', [s.id]);
+      } else if (go.length > 1 && !same4.length && go.filter((e) => e.variant !== "dashed").length > 1) add(3, N(s) + " c\xF3 " + go.length + " m\u0169i t\xEAn ra m\xE0 kh\xF4ng ph\u1EA3i b\u01B0\u1EDBc quy\u1EBFt \u0111\u1ECBnh", [s.id]);
     }
     for (const l of groups(edges, (e) => e.from + ">" + e.to)) if (of.has(l[0].from) && of.has(l[0].to)) add(2, "C\xF3 hai m\u0169i t\xEAn gi\u1ED1ng nhau t\u1EEB " + n(of.get(l[0].from)) + " t\u1EDBi " + n(of.get(l[0].to)), [l[0].from, l[0].to], { edge: edges.indexOf(l[1]) });
     for (const l of groups(all, (s) => plain(bareLabel(s.label)).trim())) add(2, "C\xF3 " + l.length + " b\u01B0\u1EDBc c\xF9ng t\xEAn " + short3(bareLabel(l[0].label)), l.map((s) => s.id));
@@ -22822,8 +22853,8 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     const cols2 = stepCols(d2), rows2 = stepRows(d2), time = timeColumn(d2), form = formColumn(d2);
     for (const c of cols2) {
       if (c.k !== "description" && c.k !== "c:" + time && c.k !== "c:" + form) continue;
-      const i = cols2.indexOf(c), blank = rows2.filter((r) => !r.v[i].trim());
-      if (blank.length && blank.length < rows2.length) add(3, blank.length + " b\u01B0\u1EDBc ch\u01B0a ghi " + c.label.charAt(0).toLowerCase() + c.label.slice(1) + ": " + listed(blank.map((r) => codes[r.k]), 8), blank.map((r) => r.k));
+      const i = cols2.indexOf(c), blank2 = rows2.filter((r) => !r.v[i].trim());
+      if (blank2.length && blank2.length < rows2.length) add(3, blank2.length + " b\u01B0\u1EDBc ch\u01B0a ghi " + c.label.charAt(0).toLowerCase() + c.label.slice(1) + ": " + listed(blank2.map((r) => codes[r.k]), 8), blank2.map((r) => r.k));
     }
     if (time) {
       const u = flowStats(d2).unread;
@@ -22873,8 +22904,8 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
         if (a.type && c.type && base(a.type) !== base(c.type)) add(2, who + " ki\u1EC3u " + a.type + ", kh\xE1c ki\u1EC3u " + c.type + " c\u1EE7a " + q.label + "." + c.name, [t.id, q.id]);
       }
     }
-    const typed = all.flatMap((t) => (t.attributes || []).map((a) => [t, a])), blank = typed.filter(([, a]) => !a.type);
-    if (blank.length && blank.length < typed.length) add(3, blank.length + " c\u1ED9t ch\u01B0a ghi ki\u1EC3u d\u1EEF li\u1EC7u: " + listed(blank.map(([t, a]) => t.label + "." + a.name)), [...new Set(blank.map(([t]) => t.id))]);
+    const typed = all.flatMap((t) => (t.attributes || []).map((a) => [t, a])), blank2 = typed.filter(([, a]) => !a.type);
+    if (blank2.length && blank2.length < typed.length) add(3, blank2.length + " c\u1ED9t ch\u01B0a ghi ki\u1EC3u d\u1EEF li\u1EC7u: " + listed(blank2.map(([t, a]) => t.label + "." + a.name)), [...new Set(blank2.map(([t]) => t.id))]);
     if (all.length > 1) {
       for (const t of all) if (!(d2.relationships || []).some((r) => r.from === t.id || r.to === t.id) && !all.some((q) => (q.attributes || []).some((a) => String(a.references || "").startsWith(t.id + ".") || q === t && a.references))) add(3, T(t) + " ch\u01B0a c\xF3 quan h\u1EC7 v\u1EDBi b\u1EA3ng n\xE0o", [t.id]);
     }
@@ -22891,6 +22922,9 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
         for (const q of linksOf(s.type === "embed" ? null : s.link)) if (q.to && !known.has(plain(q.to))) add(1, "H\xECnh " + short3(s.text) + ' d\u1EABn t\u1EDBi tab "' + q.to + '" kh\xF4ng c\xF2n trong d\u1EF1 \xE1n' + on3, [s.id], { page: page3 });
       }
       for (const l of groups((p.shapes || []).filter((s) => s.type !== "embed"), (s) => s.w > 0 ? [s.type, s.x, s.y, s.w, s.h, s.text].join("|") : "")) add(2, "C\xF3 " + l.length + " h\xECnh gi\u1ED1ng h\u1EC7t nhau n\u1EB1m ch\u1ED3ng l\xEAn nhau: " + short3(l[0].text) + on3, l.map((s) => s.id), { page: page3 });
+      if (o.chart) {
+        for (const s of (p.shapes || []).filter((q) => q.type === "chart")) for (const w of o.chart(s)) if (w.level < 3) add(w.level, "Bi\u1EC3u \u0111\u1ED3 " + short3(s.text || "") + ": " + w.text + (w.from ? " (" + w.from + ")" : "") + on3, [s.id], { page: page3 });
+      }
     });
     return out.sort((a, b) => a.level - b.level);
   }
@@ -23632,13 +23666,13 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return { kind: "erd", data: { meta: { title: p.title || "B\u1EA3ng CSDL" }, entities: list2, relationships: rels }, title: "" };
   }
   function cls(p, skipped) {
-    const id = ids("Lop"), types = /* @__PURE__ */ new Map(), links = [];
+    const id = ids("Lop"), types2 = /* @__PURE__ */ new Map(), links = [];
     let cur = null;
     const gen = (t) => t.replace(/~([^~]+)~/g, "<$1>"), type = (raw, label2) => {
       const k = raw.trim().replace(/^`|`$/g, "").replace(/~.*~$/, "");
-      if (!types.has(k)) types.set(k, { id: id(k), kind: "class", text: gen(raw.trim().replace(/`/g, "")), a: [], m: [] });
-      if (label2) types.get(k).text = say2(label2);
-      return types.get(k);
+      if (!types2.has(k)) types2.set(k, { id: id(k), kind: "class", text: gen(raw.trim().replace(/`/g, "")), a: [], m: [] });
+      if (label2) types2.get(k).text = say2(label2);
+      return types2.get(k);
     };
     const KIND = { interface: "interface", abstract: "abstract", enumeration: "enum", enum: "enum", record: "record" }, member2 = (t, s) => {
       let q = s.trim().replace(/[$*]$/, ""), m;
@@ -23700,8 +23734,8 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
       }
       skipped.push(s);
     }
-    need(types.size, "M\xE3 kh\xF4ng c\xF3 l\u1EDBp n\xE0o");
-    const list2 = [...types.values()], at2 = layered(list2.map((t) => ({ id: t.id, w: 100, h: 60 })), links.map(([a, b, k]) => /inheritance|realization/.test(k) ? [b, a] : [a, b]), { dir: "d" }), rows2 = [];
+    need(types2.size, "M\xE3 kh\xF4ng c\xF3 l\u1EDBp n\xE0o");
+    const list2 = [...types2.values()], at2 = layered(list2.map((t) => ({ id: t.id, w: 100, h: 60 })), links.map(([a, b, k]) => /inheritance|realization/.test(k) ? [b, a] : [a, b]), { dir: "d" }), rows2 = [];
     for (const t of list2) (rows2[at2.get(t.id).rank] ||= []).push(t);
     const lines3 = rows2.filter(Boolean).flatMap((r) => {
       r.sort((a, b) => at2.get(a.id).x - at2.get(b.id).x);
@@ -23771,7 +23805,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
   }
   function gantt(p, skipped) {
     let title = "", fmt = "YYYY-MM-DD", last = null;
-    const rows2 = [], seen = /* @__PURE__ */ new Map(), DAY = 864e5, pad = (n) => String(n).padStart(2, "0"), show = (d2) => pad(d2.getUTCDate()) + "/" + pad(d2.getUTCMonth() + 1) + "/" + d2.getUTCFullYear();
+    const rows2 = [], seen2 = /* @__PURE__ */ new Map(), DAY = 864e5, pad = (n) => String(n).padStart(2, "0"), show = (d2) => pad(d2.getUTCDate()) + "/" + pad(d2.getUTCMonth() + 1) + "/" + d2.getUTCFullYear();
     const day2 = (t) => {
       const v = {};
       let re = fmt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -23819,7 +23853,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
       if (q.length > 1) {
         const a = /^after\s+(.+)$/i.exec(q[0]);
         if (a) {
-          const got = a[1].split(/\s+/).map((k) => seen.get(k)).filter(Boolean);
+          const got = a[1].split(/\s+/).map((k) => seen2.get(k)).filter(Boolean);
           from = got.length ? new Date(Math.max(...got.map((g) => +g.end + DAY))) : last;
           dep = got.map((g) => g.row).join(", ");
         } else from = day2(q[0]);
@@ -23837,7 +23871,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
       }
       if (!n) to = new Date(Math.max(+from, +to - DAY));
       rows2.push([say2(m[1]), show(from), tags.includes("milestone") ? "m\u1ED1c" : show(to), tags.includes("done") ? "100" : "", "", dep]);
-      if (key) seen.set(key, { end: to, row: rows2.length });
+      if (key) seen2.set(key, { end: to, row: rows2.length });
       last = new Date(+to + DAY);
     }
     need(rows2.some((r) => r[1]), "Bi\u1EC3u \u0111\u1ED3 Gantt ch\u01B0a c\xF3 c\xF4ng vi\u1EC7c n\xE0o");
@@ -24060,8 +24094,8 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return out;
   }
   var findText = (kind, d2, q, o) => textsOf(kind, d2).map((p) => ({ ...p, spans: matchText(p.text, q, o) })).filter((p) => p.spans.length);
-  function replaceText(kind, d2, q, to, o = {}, only2) {
-    const keep = only2 && new Set(only2.map((p) => p.join("\0")));
+  function replaceText(kind, d2, q, to, o = {}, only3) {
+    const keep = only3 && new Set(only3.map((p) => p.join("\0")));
     let n = 0;
     for (const p of findText(kind, d2, q, o)) {
       if (keep && !keep.has(p.path.join("\0"))) continue;
@@ -24347,7 +24381,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     return (ALIAS[base] || base) + (m?.[2] || "").replace(/\s/g, "");
   };
   function compareStructure(d2, list2) {
-    const strict = list2.some((t) => t.cols.some((c) => /^(n(var)?char|datetime2|bit|uniqueidentifier|n?text|(small)?money)\b/i.test(c.type))), alike = (a, b) => typeKey(a) === typeKey(b) || !strict && (!a || ["mysql", "postgres"].some((l) => typeKey(typeFor(a, l)) === typeKey(typeFor(b, l))));
+    const strict = list2.some((t) => t.cols.some((c) => /^(n(var)?char|datetime2|bit|uniqueidentifier|n?text|(small)?money)\b/i.test(c.type))), alike2 = (a, b) => typeKey(a) === typeKey(b) || !strict && (!a || ["mysql", "postgres"].some((l) => typeKey(typeFor(a, l)) === typeKey(typeFor(b, l))));
     const out = [], pair2 = /* @__PURE__ */ new Map(), add = (kind, t, id, col, text2) => out.push({ kind, table: t?.name || "", id: id || "", col, text: text2 }), keys2 = (l) => ["pk", "uk", "fk"].filter((k) => l.includes(k)).join(", ").toUpperCase() || "kh\xF4ng c\xF3 kh\xF3a", T = (n) => 'B\u1EA3ng "' + n + '"';
     for (const t of list2) {
       const T0 = byName(d2, t.name);
@@ -24357,15 +24391,15 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
     const used = /* @__PURE__ */ new Set([...pair2.values()]);
     for (const e of d2.entities) if (!used.has(e)) out.push({ kind: "table-", table: "", id: e.id, col: "", text: T(e.label || e.id) + " c\xF3 trong s\u01A1 \u0111\u1ED3, kh\xF4ng c\xF3 trong CSDL" });
     for (const [t, e] of pair2) {
-      const at2 = (n) => e.attributes.find((a) => a.name === n) || e.attributes.find((a) => same2(a.name, n)), seen = /* @__PURE__ */ new Set(), N = (c) => e.label + "." + c;
+      const at2 = (n) => e.attributes.find((a) => a.name === n) || e.attributes.find((a) => same2(a.name, n)), seen2 = /* @__PURE__ */ new Set(), N = (c) => e.label + "." + c;
       for (const c of t.cols) {
         const a = at2(c.name);
         if (!a) {
           add("col+", t, e.id, c.name, "C\u1ED9t " + N(c.name) + (c.type ? " (" + c.type + ")" : "") + " c\xF3 trong CSDL, ch\u01B0a c\xF3 trong s\u01A1 \u0111\u1ED3");
           continue;
         }
-        seen.add(a);
-        if (c.type && !alike(a.type || "", c.type)) add("type", t, e.id, c.name, "C\u1ED9t " + N(a.name) + ": s\u01A1 \u0111\u1ED3 ghi ki\u1EC3u " + (a.type || "(tr\u1ED1ng)") + ", CSDL l\xE0 " + c.type);
+        seen2.add(a);
+        if (c.type && !alike2(a.type || "", c.type)) add("type", t, e.id, c.name, "C\u1ED9t " + N(a.name) + ": s\u01A1 \u0111\u1ED3 ghi ki\u1EC3u " + (a.type || "(tr\u1ED1ng)") + ", CSDL l\xE0 " + c.type);
         const ka = keysIn(a), kb = [...c.keys, ...c.ref ? ["fk"] : []];
         if (["pk", "fk"].some((k) => ka.includes(k) !== kb.includes(k))) add("key", t, e.id, c.name, "C\u1ED9t " + N(a.name) + ": s\u01A1 \u0111\u1ED3 ghi " + keys2(ka) + ", CSDL l\xE0 " + keys2(kb));
         else if (c.ref && a.references) {
@@ -24373,7 +24407,7 @@ H\xE0ng tr\xEAn: b\u1EAFt \u0111\u1EA7u s\u1EDBm, th\u1EDDi gian, k\u1EBFt th\xF
           if (to && (!(same2(to.label, c.ref[0]) || same2(to.id, c.ref[0])) || c.ref[1] && !same2(a.references.slice(i + 1), c.ref[1]))) add("ref", t, e.id, c.name, "C\u1ED9t " + N(a.name) + ": s\u01A1 \u0111\u1ED3 tham chi\u1EBFu t\u1EDBi " + to.label + a.references.slice(i) + ", CSDL t\u1EDBi " + c.ref.filter(Boolean).join("."));
         }
       }
-      for (const a of e.attributes) if (!seen.has(a)) add("col-", t, e.id, a.name, "C\u1ED9t " + N(a.name) + " c\xF3 trong s\u01A1 \u0111\u1ED3, kh\xF4ng c\xF3 trong CSDL");
+      for (const a of e.attributes) if (!seen2.has(a)) add("col-", t, e.id, a.name, "C\u1ED9t " + N(a.name) + " c\xF3 trong s\u01A1 \u0111\u1ED3, kh\xF4ng c\xF3 trong CSDL");
     }
     return out;
   }
@@ -24542,6 +24576,386 @@ WHERE c.relkind IN ('r', 'p') AND n.nspname = current_schema()
 ORDER BY c.relname, a.attnum;`
   };
 
+  // tools/swimlane-editor/core/knowledge.mjs
+  var KB_TOPICS = { muc: "M\u1EE5c \u0111\xEDch v\xE0 ng\u01B0\u1EDDi xem", chon: "Ch\u1ECDn bi\u1EC3u \u0111\u1ED3", don: "Gi\u1EA3m nhi\u1EC5u", mau: "M\xE0u v\xE0 \u0111i\u1EC3m nh\u1EA5n", chu: "Ti\xEAu \u0111\u1EC1 v\xE0 ch\u1EEF", bo: "B\u1ED1 c\u1EE5c", ke: "K\u1EC3 chuy\u1EC7n, tr\xECnh b\xE0y", so: "S\u1ED1 li\u1EC7u trung th\u1EF1c" };
+  var kbPlain = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim();
+  var CKN = "Cole Nussbaumer Knaflic";
+  var BARS2 = ["column", "bar", "stack", "barstack"];
+  var PIES = ["pie", "donut"];
+  var BOOKS = [{ id: "swd1", title: "Storytelling with Data", author: CKN }, { id: "swd2", title: "Storytelling with Data: Let's Practice!", author: CKN }, { id: "swd3", title: "Storytelling with You", author: CKN }, { id: "app", title: "Quy t\u1EAFc c\xF3 s\u1EB5n c\u1EE7a \u1EE9ng d\u1EE5ng", note: "Th\xF4ng l\u1EC7 chung, cho c\xE1c lo\u1EA1i bi\u1EC3u \u0111\u1ED3 m\xE0 ba quy\u1EC3n s\xE1ch kh\xF4ng b\xE0n t\u1EDBi." }];
+  var pf = (when, ...charts) => ({ prefer: { when: when.split("|"), charts } });
+  var av = (charts, ...instead) => ({ avoid: { charts, instead } });
+  var lm = (charts, what, o) => ({ limit: { charts, what, ...o } });
+  var RULES = [
+    // ids are made from the order inside a book: add new rules at the end of their book, never in between
+    // ---- book 1
+    ["swd1", "ch. 1", "muc", 'Tr\u01B0\u1EDBc khi v\u1EBD, tr\u1EA3 l\u1EDDi: ai xem, h\u1ECD c\u1EA7n bi\u1EBFt ho\u1EB7c l\xE0m g\xEC, s\u1ED1 li\u1EC7u n\xE0o ch\u1EE9ng minh. Ng\u01B0\u1EDDi xem l\xE0 m\u1ED9t nh\xF3m c\u1EE5 th\u1EC3, kh\xF4ng ph\u1EA3i "m\u1ECDi ng\u01B0\u1EDDi".'],
+    ["swd1", "ch. 1", "muc", "Vi\u1EBFt \xFD ch\xEDnh th\xE0nh m\u1ED9t c\xE2u tr\u1ECDn v\u1EB9n, c\xF3 quan \u0111i\u1EC3m v\xE0 c\xF3 \u0111i\u1EC1u \u0111\u01B0\u1EE3c ho\u1EB7c m\u1EA5t, r\u1ED3i m\u1EDBi ch\u1ECDn s\u1ED1 li\u1EC7u."],
+    ["swd1", "ch. 1", "muc", "Trang g\u1EEDi ng\u01B0\u1EDDi kh\xE1c l\xE0 \u0111\u1EC3 gi\u1EA3i th\xEDch, kh\xF4ng ph\u1EA3i \u0111\u1EC3 b\xE0y h\u1EBFt nh\u1EEFng g\xEC \u0111\xE3 ph\xE2n t\xEDch. S\u1ED1 kh\xF4ng ph\u1EE5c v\u1EE5 \xFD ch\xEDnh th\xEC b\u1ECF ho\u1EB7c \u0111\u01B0a v\xE0o ph\u1EE5 l\u1EE5c."],
+    ["swd1", "ch. 2", "chon", "Ch\u1EC9 c\xF3 m\u1ED9t hai con s\u1ED1 c\u1EA7n nh\u1EDB th\xEC vi\u1EBFt th\u1EB3ng con s\u1ED1 th\u1EADt to, kh\xF4ng c\u1EA7n bi\u1EC3u \u0111\u1ED3.", pf("con so chinh|tong quan|chi so chinh|the chi so|mot con so", "kpi")],
+    ["swd1", "ch. 2", "chon", "Di\u1EC5n bi\u1EBFn li\xEAn t\u1EE5c theo th\u1EDDi gian d\xF9ng \u0111\u01B0\u1EDDng.", pf("xu huong|dien bien|theo thang|theo quy|theo nam|theo tuan|theo ngay|theo thoi gian|qua cac thang|qua cac quy|qua cac nam|qua cac ky|tang truong|du bao", "line", "area")],
+    ["swd1", "ch. 2", "chon", "So s\xE1nh c\xE1c nh\xF3m d\xF9ng thanh ngang, nh\u1EA5t l\xE0 khi t\xEAn d\xE0i; x\u1EBFp theo gi\xE1 tr\u1ECB \u0111\u1EC3 th\u1EA5y ngay th\u1EE9 h\u1EA1ng.", pf("so sanh|xep hang|cao nhat|thap nhat|top|nhieu nhat|it nhat|lon nhat|nho nhat|theo khach|theo nhom|theo chi nhanh|theo san pham|theo nhan vien|theo bo phan|theo khoan muc", "bar", "column")],
+    ["swd1", "ch. 2", "chon", "Hai m\u1ED1c c\u1EE7a nhi\u1EC1u nh\xF3m: n\u1ED1i hai \u0111i\u1EC3m c\u1EE7a t\u1EEBng nh\xF3m \u0111\u1EC3 th\u1EA5y ngay m\u1EE9c thay \u0111\u1ED5i.", pf("truoc va sau|truoc sau|hai moc|hai thoi diem|hai ky|hai nam|cung ky|chenh lech", "dumbbell", "column")],
+    ["swd1", "ch. 2", "chon", "\u0110i t\u1EEB s\u1ED1 \u0111\u1EA7u t\u1EDBi s\u1ED1 cu\u1ED1i qua c\xE1c kho\u1EA3n t\u0103ng gi\u1EA3m d\xF9ng th\xE1c n\u01B0\u1EDBc.", pf("tu * den|tu * toi|tu * ra |tang giam|giai thich bien dong|cau thanh loi nhuan|dau ky|cuoi ky", "waterfall")],
+    ["swd1", "ch. 2", "chon", "Quan h\u1EC7 gi\u1EEFa hai s\u1ED1 \u0111o d\xF9ng ph\xE2n t\xE1n, th\xEAm \u0111\u01B0\u1EDDng m\u1EE9c trung b\xECnh \u0111\u1EC3 c\xF3 ch\u1ED7 so.", pf("quan he giua|tuong quan|phu thuoc|anh huong giua", "scatter", "bubble")],
+    ["swd1", "ch. 2", "chon", "B\u1EA3ng nhi\u1EC1u s\u1ED1 c\u1EA7n d\u1EABn m\u1EAFt t\u1EDBi ch\u1ED7 cao th\u1EA5p: t\xF4 m\u1ED9t m\xE0u \u0111\u1EADm nh\u1EA1t d\u1EA7n.", pf("hai chieu|mat do|ma tran|theo gio|theo thu", "heatmap")],
+    ["swd1", "ch. 2", "chon", "K\u1EBFt qu\u1EA3 kh\u1EA3o s\xE1t theo m\u1EE9c \u0111\u1ED3ng \xFD d\xF9ng thanh ngang ch\u1ED3ng 100%, v\xEC hai \u0111\u1EA7u thanh c\xF3 g\u1ED1c chung \u0111\u1EC3 so.", pf("khao sat|hai long|dong y|likert", "bar100")],
+    ["swd1", "ch. 2", "chon", "Tr\xE1nh h\xECnh tr\xF2n v\xE0 v\xE0nh khuy\xEAn: m\u1EAFt so g\xF3c v\xE0 di\u1EC7n t\xEDch k\xE9m h\u01A1n so \u0111\u1ED9 d\xE0i.", { ...av(PIES, "bar", "segment"), charts: PIES }],
+    ["swd1", "ch. 2", "chon", "C\u1ED9t v\xE0 thanh lu\xF4n b\u1EAFt \u0111\u1EA7u t\u1EEB 0; c\u1EA7n ph\xF3ng to kho\u1EA3ng dao \u0111\u1ED9ng th\xEC \u0111\u1ED5i sang \u0111\u01B0\u1EDDng v\xE0 ghi r\xF5 tr\u1EE5c kh\xF4ng t\u1EEB 0.", { charts: [...BARS2, "line"] }],
+    ["swd1", "ch. 2", "chon", "Kh\xF4ng \u0111\u1EB7t hai tr\u1EE5c s\u1ED1 kh\xE1c nhau tr\xEAn m\u1ED9t h\xECnh; t\xE1ch th\xE0nh hai h\xECnh chung tr\u1EE5c th\u1EDDi gian.", { charts: ["combo"] }],
+    ["swd1", "ch. 3", "don", "B\u1ECF th\u1EE9 g\xEC m\xE0 b\u1ECF \u0111i ng\u01B0\u1EDDi \u0111\u1ECDc kh\xF4ng m\u1EA5t th\xF4ng tin: khung, l\u01B0\u1EDBi \u0111\u1EADm, ch\xFA gi\u1EA3i th\u1EEBa, s\u1ED1 l\u1EBB v\xF4 ngh\u0129a."],
+    ["swd1", "ch. 4, 9", "don", "Qu\xE1 nhi\u1EC1u \u0111\u01B0\u1EDDng tr\xEAn m\u1ED9t h\xECnh th\xEC r\u1ED1i: gi\u1EEF \xEDt \u0111\u01B0\u1EDDng, ho\u1EB7c t\xE1ch th\xE0nh nhi\u1EC1u h\xECnh nh\u1ECF c\xF9ng tr\u1EE5c.", lm(["line", "areastack"], "series", { max: 4 })],
+    ["swd1", "ch. 4", "mau", "\u0110\u1EC3 m\u1ECDi th\u1EE9 m\xE0u x\xE1m, ch\u1EC9 d\xF9ng m\u1ED9t m\xE0u nh\u1EA5n cho \u0111i\u1EC1u c\u1EA7n ch\xFA \xFD. M\u1ED9t m\xE0u gi\u1EEF m\u1ED9t \xFD ngh\u0129a tr\xEAn c\u1EA3 trang."],
+    ["swd1", "ch. 4", "mau", "Kh\xF4ng \u0111\u1EC3 \u0111\u1ECF v\xE0 xanh l\xE1 t\u1EF1 n\xF3i l\xEAn t\u1ED1t x\u1EA5u; th\xEAm d\u1EA5u, ch\u1EEF, ho\u1EB7c d\xF9ng cam v\xE0 xanh d\u01B0\u01A1ng cho ng\u01B0\u1EDDi m\xF9 m\xE0u."],
+    ["swd1", "ch. 4", "mau", "Ph\xE9p th\u1EED: nh\xECn l\u1EA1i sau khi r\u1EDDi m\u1EAFt, m\u1EAFt d\u1EEBng \u1EDF \u0111\xE2u \u0111\u1EA7u ti\xEAn? Ch\u1ED7 \u0111\xF3 ph\u1EA3i l\xE0 \xFD ch\xEDnh."],
+    ["swd1", "ch. 5", "chu", "Ti\xEAu \u0111\u1EC1 n\xF3i k\u1EBFt lu\u1EADn, kh\xF4ng ch\u1EC9 n\xEAu t\xEAn ch\u1EC9 ti\xEAu.", { need: "conclusion" }],
+    ["swd1", "ch. 5", "chu", "Bi\u1EC3u \u0111\u1ED3 n\xE0o c\u0169ng c\xF3 ti\xEAu \u0111\u1EC1.", { need: "title" }],
+    ["swd1", "ch. 5", "chu", "Tr\u1EE5c v\xE0 con s\u1ED1 ph\u1EA3i c\xF3 \u0111\u01A1n v\u1ECB.", { need: "unit" }],
+    ["swd1", "ch. 8", "chu", "Cu\u1ED1i h\xECnh ghi ngu\u1ED3n, k\u1EF3 s\u1ED1 li\u1EC7u, \u0111\u1ECBnh ngh\u0129a ch\u1EC9 ti\xEAu khi c\u1EA7n.", { need: "note" }],
+    ["swd1", "ch. 4, 5", "bo", "C\u0103n tr\xE1i, ch\u1EEBa kho\u1EA3ng tr\u1EAFng, \u0111\u1EB7t \xFD quan tr\u1ECDng nh\u1EA5t \u1EDF g\xF3c tr\xEAn b\xEAn tr\xE1i."],
+    ["swd1", "ch. 7", "ke", "Chu\u1ED7i h\xECnh \u0111i theo m\u1EA1ch: b\u1ED1i c\u1EA3nh, \u0111i\u1EC1u b\u1EA5t th\u01B0\u1EDDng, vi\u1EC7c c\u1EA7n l\xE0m. \u0110\u1ECDc ri\xEAng c\xE1c ti\xEAu \u0111\u1EC1 ph\u1EA3i th\xE0nh m\u1ED9t c\xE2u chuy\u1EC7n."],
+    ["swd1", "ch. 1", "so", "Kh\xF4ng ch\u1EC9 ch\u1ECDn s\u1ED1 li\u1EC7u \u1EE7ng h\u1ED9 \xFD m\xECnh; n\xEAu c\u1EA3 \u0111i\u1EC1u tr\xE1i chi\u1EC1u."],
+    // ---- book 2
+    ["swd2", "ch. 7", "chon", "M\u1ED7i bi\u1EC3u \u0111\u1ED3 tr\u1EA3 l\u1EDDi m\u1ED9t c\xE2u h\u1ECFi. V\u1EEBa mu\u1ED1n th\u1EA5y t\u1ED5ng v\u1EEBa mu\u1ED1n th\u1EA5y c\u01A1 c\u1EA5u th\xEC t\xE1ch l\xE0m hai h\xECnh.", { charts: ["stack", "stack100"] }],
+    ["swd2", "ch. 7", "chon", "C\u01A1 c\u1EA5u c\u1EE7a m\u1ED9t t\u1ED5ng: thanh t\u1EF7 tr\u1ECDng ho\u1EB7c thanh ch\u1ED3ng 100%; \u0111\u1EB7t ph\u1EA7n c\u1EA7n theo d\xF5i s\xE1t m\xE9p \u0111\u1EC3 d\u1EC5 so.", pf("co cau|ty trong|ty le|phan tram|chiem|thanh phan|gom nhung", "segment", "bar100", "stack100")],
+    ["swd2", "ch. 2", "chon", "H\u1EA1n ch\u1EBF mi\u1EC1n t\xF4 khi di\u1EC7n t\xEDch kh\xF4ng c\xF3 ngh\u0129a, v\xE0 khi c\xE1c mi\u1EC1n che nhau; \u0111\u01B0\u1EDDng r\xF5 h\u01A1n.", { charts: ["area", "areastack"] }],
+    ["swd2", "ch. 3", "don", "Ch\u1ECDn m\u1ED9t: ghi s\u1ED1 l\xEAn h\xECnh ho\u1EB7c gi\u1EEF tr\u1EE5c s\u1ED1. C\u1EA7n s\u1ED1 ch\xEDnh x\xE1c th\xEC ghi s\u1ED1, c\u1EA7n h\xECnh d\u1EA1ng th\xEC gi\u1EEF tr\u1EE5c."],
+    ["swd2", "ch. 7", "don", "S\u1ED1 th\u1EF1c t\u1EBF v\u1EBD n\xE9t li\u1EC1n; n\xE9t \u0111\u1EE9t ch\u1EC9 d\xE0nh cho m\u1EE5c ti\xEAu ho\u1EB7c d\u1EF1 b\xE1o, v\xE0 ph\u1EA3i c\xF3 nh\xE3n."],
+    ["swd2", "ch. 7", "chu", "D\xF9ng l\u1EDDi c\u1EE7a nghi\u1EC7p v\u1EE5, kh\xF4ng d\xF9ng t\xEAn c\u1ED9t trong c\u01A1 s\u1EDF d\u1EEF li\u1EC7u; ch\u1EEF vi\u1EBFt t\u1EAFt gi\u1EA3i th\xEDch m\u1ED9t l\u1EA7n."],
+    ["swd2", "", "bo", "C\xE1c h\xECnh c\u1EA7n so v\u1EDBi nhau ph\u1EA3i c\xF9ng thang s\u1ED1 v\xE0 c\xF9ng th\u1EE9 t\u1EF1 nh\xF3m."],
+    ["swd2", "ch. 6", "ke", 'V\u1EDBi m\u1ED7i h\xECnh, t\u1EF1 h\u1ECFi "v\u1EADy th\xEC sao?". Kh\xF4ng tr\u1EA3 l\u1EDDi \u0111\u01B0\u1EE3c b\u1EB1ng m\u1ED9t c\xE2u th\xEC b\u1ECF h\xECnh \u0111\xF3.'],
+    ["swd2", "ch. 7", "so", "Tr\u01B0\u1EDBc khi b\xE1o \u0111\u1ED9ng m\u1ED9t ch\xEAnh l\u1EC7ch, cho th\u1EA5y quy m\xF4: t\u1EF7 l\u1EC7 cao tr\xEAn l\u01B0\u1EE3ng nh\u1ECF c\xF3 th\u1EC3 kh\xF4ng \u0111\xE1ng k\u1EC3."],
+    ["swd2", "ch. 9", "so", "T\u1ED5ng ph\u1EA3i \u0111\xFAng v\xE0 kh\u1EDBp gi\u1EEFa th\u1EBB ch\u1EC9 s\u1ED1 v\u1EDBi bi\u1EC3u \u0111\u1ED3; nh\u1EDD m\u1ED9t ng\u01B0\u1EDDi ngo\xE0i xem l\u1EA1i tr\u01B0\u1EDBc khi g\u1EEDi."],
+    // ---- book 3
+    ["swd3", "ch. 1", "muc", "Ch\u1ECDn m\u1ED9t ng\u01B0\u1EDDi ra quy\u1EBFt \u0111\u1ECBnh ch\xEDnh. Nhi\u1EC1u nh\xF3m ng\u01B0\u1EDDi xem th\xEC l\xE0m nhi\u1EC1u trang."],
+    ["swd3", "ch. 2", "muc", "Kh\xF4ng n\xEAu \u0111\u01B0\u1EE3c h\xE0nh \u0111\u1ED9ng mong mu\u1ED1n th\xEC c\xE2n nh\u1EAFc c\xF3 n\xEAn l\xE0m trang n\xE0y kh\xF4ng."],
+    ["swd3", "ch. 3", "ke", "Ph\xE1c th\u1EE9 t\u1EF1 c\xE1c h\xECnh tr\xEAn gi\u1EA5y tr\u01B0\u1EDBc, b\u1ECF b\u1EDBt c\xF3 ch\u1EE7 \xFD, r\u1ED3i m\u1EDBi d\u1EF1ng."],
+    ["swd3", "ch. 3", "ke", "Ng\u01B0\u1EDDi xem \u0111\xE3 tin v\xE0 b\u1EADn th\xEC m\u1EDF \u0111\u1EA7u b\u1EB1ng k\u1EBFt lu\u1EADn; ng\u01B0\u1EDDi ch\u01B0a \u0111\u1ED3ng t\xECnh th\xEC d\u1EABn t\u1EEB b\u1EB1ng ch\u1EE9ng t\u1EDBi k\u1EBFt lu\u1EADn."],
+    ["swd3", "ch. 6", "chu", "Ti\xEAu \u0111\u1EC1 g\u1ECDn trong m\u1ED9t d\xF2ng, n\xEAu \u0111i\u1EC1u ng\u01B0\u1EDDi xem c\u1EA7n nh\u1EDB. M\u1EDF \u0111\u1EA7u v\xE0 k\u1EBFt th\xFAc b\u1EB1ng c\xF9ng m\u1ED9t \xFD."],
+    ["swd3", "ch. 7", "chon", "\u01AFu ti\xEAn d\u1EA1ng quen thu\u1ED9c. D\u1EA1ng l\u1EA1 ch\u1EC9 d\xF9ng khi ng\u01B0\u1EDDi xem \u0111\xE3 bi\u1EBFt c\xE1ch \u0111\u1ECDc, v\xE0 gi\u1EA3i th\xEDch t\u1EEBng l\u1EDBp.", { charts: ["radar", "sankey", "box", "treemap"] }],
+    ["swd3", "ch. 7", "mau", "M\u1ED7i h\xECnh nh\u1EA5n nhi\u1EC1u nh\u1EA5t m\u1ED9t hai ch\u1ED7. Nh\u1EA5n nhi\u1EC1u n\u01A1i th\xEC kh\xF4ng c\xF2n ch\u1ED7 n\xE0o n\u1ED5i b\u1EADt."],
+    ["swd3", "ph\u1EA7n tr\xECnh b\xE0y", "so", "N\xF3i r\xF5 s\u1ED1 n\xE0o \u0111\xE3 x\xE1c minh, s\u1ED1 n\xE0o l\xE0 \u01B0\u1EDBc t\xEDnh."],
+    ["swd3", "ph\u1EA7n tr\xECnh b\xE0y", "ke", "Khi so s\xE1nh, \u0111\u1EB7t tr\u01B0\u1EDBc ho\u1EB7c k\u1EBF ho\u1EA1ch b\xEAn tr\xE1i, sau ho\u1EB7c th\u1EF1c t\u1EBF b\xEAn ph\u1EA3i."],
+    // ---- the app's own
+    ["app", "", "chon", "Th\u1EF1c hi\u1EC7n so v\u1EDBi k\u1EBF ho\u1EA1ch c\u1EE7a nhi\u1EC1u ch\u1EC9 ti\xEAu: thanh th\u1EF1c hi\u1EC7n k\xE8m v\u1EA1ch k\u1EBF ho\u1EA1ch.", pf("ke hoach|muc tieu|chi tieu|hoan thanh|ngan sach", "bullet", "dumbbell")],
+    ["app", "", "chon", "T\xECm \xEDt nguy\xEAn nh\xE2n g\xE2y ph\u1EA7n l\u1EDBn v\u1EA5n \u0111\u1EC1: Pareto.", pf("pareto|80/20|80 20|nguyen nhan chinh|nguyen nhan chu yeu|nguyen nhan nao|loi nao", "pareto")],
+    ["app", "", "chon", "S\u1ED1 c\xF2n l\u1EA1i qua t\u1EEBng b\u01B0\u1EDBc n\u1ED1i ti\u1EBFp: ph\u1EC5u.", pf("pheu|chuyen doi|roi rung|qua cac buoc|qua cac giai doan", "funnel")],
+    ["app", "", "chon", "D\xF2ng ti\u1EC1n, d\xF2ng h\xE0ng t\u1EEB ngu\u1ED3n t\u1EDBi \u0111\xEDch: Sankey.", pf("dong tien|dong chay|dong hang|di dau|tu dau", "sankey")],
+    ["app", "", "chon", "Theo d\xF5i m\u1ED9t ch\u1EC9 s\u1ED1 c\xF3 \u1ED5n \u0111\u1ECBnh kh\xF4ng: bi\u1EC3u \u0111\u1ED3 ki\u1EC3m so\xE1t v\u1EDBi gi\u1EDBi h\u1EA1n 3 sigma.", pf("kiem soat|on dinh|bat thuong|spc|vuot gioi han", "control", "line")],
+    ["app", "", "chon", "Bi\u1EC3u \u0111\u1ED3 ki\u1EC3m so\xE1t c\u1EA7n \xEDt nh\u1EA5t 10 l\u1EA7n \u0111o \u0111\u1EC3 gi\u1EDBi h\u1EA1n \u0111\xE1ng tin.", lm(["control"], "rows", { min: 10 })],
+    ["app", "", "chon", "M\u1ED9t s\u1ED1 \u0111o ph\xE2n b\u1ED1 ra sao: ph\xE2n ph\u1ED1i, ho\u1EB7c h\u1ED9p v\xE0 r\xE2u khi so nhi\u1EC1u nh\xF3m.", pf("phan bo|phan phoi|tan suat|bao nhieu lan", "histogram", "box")],
+    ["app", "", "chon", "T\xECm s\u1EA3n l\u01B0\u1EE3ng h\xF2a v\u1ED1n: \u0111\u01B0\u1EDDng doanh thu c\u1EAFt \u0111\u01B0\u1EDDng chi ph\xED.", pf("hoa von|break even|break-even", "breakeven")],
+    ["app", "", "chon", "H\u1ED3 s\u01A1 nhi\u1EC1u ti\xEAu ch\xED c\xF9ng thang \u0111i\u1EC3m: m\u1EA1ng nh\u1EC7n, t\u1ED1i \u0111a hai chu\u1ED7i.", { ...pf("nang luc|ky nang|danh gia nhieu mat", "radar"), ...lm(["radar"], "series", { max: 2 }) }],
+    ["app", "", "chon", "Gi\xE1 theo phi\xEAn giao d\u1ECBch: n\u1EBFn.", pf("co phieu|chung khoan|gia mo cua", "candle")],
+    ["app", "", "chon", "N\u1EBFu v\u1EABn d\xF9ng h\xECnh tr\xF2n, gi\u1EEF t\u1ED1i \u0111a 4 ph\u1EA7n.", lm(PIES, "rows", { max: 4 })],
+    ["app", "", "chon", "Ki\u1EC3u \u0111\u1ED3ng h\u1ED3 t\u1ED1n ch\u1ED7 v\xE0 kh\xF3 so nhi\u1EC1u ch\u1EC9 ti\xEAu.", av(["gauge"], "bullet")],
+    ["app", "", "chon", 'C\u1ED9t ch\u1ED3ng qu\xE1 nhi\u1EC1u ph\u1EA7n th\xEC ph\u1EA7n gi\u1EEFa kh\xF4ng so \u0111\u01B0\u1EE3c: g\u1ED9p ph\u1EA7n nh\u1ECF th\xE0nh "Kh\xE1c".', lm(["stack", "barstack", "stack100", "bar100"], "series", { max: 5 })],
+    ["app", "", "chon", "Nhi\u1EC1u c\u1ED9t s\xE1t nhau trong m\u1ED9t nh\xF3m r\u1EA5t kh\xF3 so: b\u1EDBt chu\u1ED7i ho\u1EB7c \u0111\u1ED5i sang b\u1EA3ng t\xF4 m\xE0u.", { ...lm(["column", "bar"], "series", { max: 3 }) }],
+    ["app", "", "bo", "M\u1ED9t d\u1EA3i th\u1EBB ch\u1EC9 s\u1ED1 n\xEAn c\xF3 3 \u0111\u1EBFn 5 th\u1EBB.", lm(["kpi"], "rows", { max: 5 })]
+  ];
+  var seen = {};
+  var BUILTIN = { version: 1, books: BOOKS, rules: RULES.map(([book, ref, topic, text2, more]) => ({ id: book + "-" + (seen[book] = (seen[book] || 0) + 1), book, ...ref ? { ref } : {}, topic, text: text2, ...more })), off: [] };
+  var kbEmpty = () => ({ version: 1, books: [], rules: [], off: [] });
+  function kbRead(text2) {
+    let j;
+    try {
+      j = typeof text2 === "string" ? JSON.parse(text2) : text2;
+    } catch {
+      return kbEmpty();
+    }
+    const p = kbEmpty(), own = (id) => typeof id === "string" && id && !BUILTIN.books.some((b) => b.id === id);
+    if (!j || typeof j !== "object") return p;
+    for (const b of Array.isArray(j.books) ? j.books : []) if (b && own(b.id) && b.title && !p.books.some((q) => q.id === b.id)) p.books.push({ ...b, title: String(b.title) });
+    for (const r of Array.isArray(j.rules) ? j.rules : []) if (r && r.id && p.books.some((b) => b.id === r.book) && !p.rules.some((q) => q.id === r.id)) try {
+      p.rules.push({ ...kbRule(r), id: String(r.id), book: r.book });
+    } catch {
+    }
+    p.off = [...new Set((Array.isArray(j.off) ? j.off : []).filter((x) => typeof x === "string"))];
+    return p;
+  }
+  var strings = (v, what) => {
+    const l = (Array.isArray(v) ? v : v === void 0 ? [] : [v]).map((x) => String(x ?? "").trim()).filter(Boolean);
+    if (!l.length) throw new Error(what + " \u0111ang tr\u1ED1ng");
+    return l;
+  };
+  var types = (v, what) => strings(v, what).map((t) => {
+    if (!CHART[t]) throw new Error(`${what}: kh\xF4ng c\xF3 lo\u1EA1i bi\u1EC3u \u0111\u1ED3 "${t}". C\xE1c lo\u1EA1i: ${Object.keys(CHART).join(", ")}`);
+    return t;
+  });
+  function kbRule(r) {
+    const text2 = String(r.text ?? "").replace(/\s+/g, " ").trim(), out = { topic: r.topic || "chon", text: text2 };
+    if (text2.length < 10) throw new Error("quy t\u1EAFc c\u1EA7n text r\xF5 ngh\u0129a");
+    if (text2.length > 400) throw new Error("text d\xE0i qu\xE1 400 k\xFD t\u1EF1: vi\u1EBFt g\u1ECDn b\u1EB1ng l\u1EDDi c\u1EE7a m\xECnh, kh\xF4ng ch\xE9p nguy\xEAn \u0111o\u1EA1n s\xE1ch");
+    if (!KB_TOPICS[out.topic]) throw new Error(`topic ph\u1EA3i l\xE0 ${Object.keys(KB_TOPICS).join(", ")}`);
+    if (r.ref) out.ref = String(r.ref).slice(0, 60);
+    if (r.charts) out.charts = types(r.charts, "charts");
+    if (r.prefer) {
+      out.prefer = { when: strings(r.prefer.when, "prefer.when").map(kbPlain), charts: types(r.prefer.charts, "prefer.charts") };
+      if (out.prefer.when.some((w) => w.replace(/\*/g, "").trim().length < 3)) throw new Error("prefer.when: t\u1EEB kh\xF3a qu\xE1 ng\u1EAFn");
+    }
+    if (r.avoid) out.avoid = { charts: types(r.avoid.charts, "avoid.charts"), ...r.avoid.instead?.length ? { instead: types(r.avoid.instead, "avoid.instead") } : {} };
+    if (r.limit) {
+      const l = r.limit, n = (v) => v === void 0 || Number.isFinite(v) && v > 0;
+      if (!["rows", "series"].includes(l.what) || !n(l.min) || !n(l.max) || l.min === void 0 && l.max === void 0) throw new Error("limit c\u1EA7n what (rows ho\u1EB7c series) v\xE0 min ho\u1EB7c max");
+      out.limit = { charts: types(l.charts, "limit.charts"), what: l.what, ...l.min !== void 0 ? { min: l.min } : {}, ...l.max !== void 0 ? { max: l.max } : {} };
+    }
+    if (r.need) {
+      if (!["title", "conclusion", "unit", "note"].includes(r.need)) throw new Error("need ph\u1EA3i l\xE0 title, conclusion, unit ho\u1EB7c note");
+      out.need = r.need;
+    }
+    return out;
+  }
+  var kbBooks = (own) => [...own?.books || [], ...BUILTIN.books];
+  var kbOff = (own, id) => !!own?.off?.includes(id);
+  var kbAll = (own) => [...own?.rules || [], ...BUILTIN.rules];
+  var kbActive = (own) => kbAll(own).filter((r) => !kbOff(own, r.id) && !kbOff(own, r.book));
+  var kbFrom = (own, r) => {
+    const b = kbBooks(own).find((q) => q.id === r.book);
+    return (b?.title || r.book) + (r.ref ? ", " + r.ref : "");
+  };
+  var kbTypes = (r) => [.../* @__PURE__ */ new Set([...r.charts || [], ...r.prefer?.charts || [], ...r.avoid?.charts || [], ...r.limit?.charts || []])];
+  function kbFind(own, q = {}) {
+    const w = kbPlain(q.query).split(" ").filter(Boolean);
+    return kbAll(own).filter((r) => (!q.book || r.book === q.book) && (!q.topic || r.topic === q.topic) && (!q.chart || kbTypes(r).includes(q.chart)) && w.every((x) => (kbPlain(r.text) + " " + kbTypes(r).map((t) => t + " " + kbPlain(CHART[t]?.name)).join(" ") + " " + (r.prefer?.when.join(" ") || "")).includes(x)));
+  }
+  var hits = /* @__PURE__ */ new Map();
+  function kbHit(rule, goal) {
+    const g = " " + kbPlain(goal).replace(/[?.,;:!()"]/g, " ").replace(/\s+/g, " ") + " ";
+    return rule.prefer.when.some((w) => {
+      let re = hits.get(w);
+      if (!re) hits.set(w, re = new RegExp("[ /-]" + w.trim().split("*").map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".+") + "[ /-]"));
+      return re.test(g);
+    });
+  }
+  var words4 = (t) => new Set(kbPlain(t).replace(/[^a-z0-9 ]/g, " ").split(" ").filter((x) => x.length > 1));
+  var alike = (a, b) => {
+    const A = words4(a), B = words4(b);
+    let n = 0;
+    for (const x of A) if (B.has(x)) n++;
+    return n / Math.max(1, Math.min(A.size, B.size));
+  };
+  var kbClash = (own, r) => kbActive(own).filter((q) => q.id !== r.id && (r.prefer && q.avoid && r.prefer.charts[0] && q.avoid.charts.includes(r.prefer.charts[0]) || r.avoid && q.prefer && r.avoid.charts.includes(q.prefer.charts[0]) || r.limit && q.limit && r.limit.what === q.limit.what && r.limit.max !== void 0 && q.limit.max !== void 0 && r.limit.max !== q.limit.max && r.limit.charts.some((c) => q.limit.charts.includes(c))));
+  function kbLearn(own, book, rules) {
+    const title = String(book?.title ?? "").trim();
+    if (!title) throw new Error("C\u1EA7n t\xEAn s\xE1ch (book.title)");
+    if (!Array.isArray(rules) || !rules.length) throw new Error("C\u1EA7n rules");
+    const ok = rules.map((r, i) => {
+      try {
+        return kbRule(r || {});
+      } catch (e) {
+        throw new Error(`rules[${i}]: ${e.message}`);
+      }
+    });
+    if (BUILTIN.books.some((b2) => kbPlain(b2.title) === kbPlain(title))) throw new Error('"' + title + '" \u0111\xE3 c\xF3 s\u1EB5n trong \u1EE9ng d\u1EE5ng. Mu\u1ED1n th\xEAm quy t\u1EAFc ri\xEAng th\xEC \u0111\u1EB7t t\xEAn kh\xE1c, v\xED d\u1EE5 "' + title + ' (b\u1ED5 sung)"');
+    let b = own.books.find((q) => kbPlain(q.title) === kbPlain(title));
+    if (!b) {
+      let id = "b-" + (kbPlain(title).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "sach"), n2 = 2;
+      const base = id;
+      while (own.books.some((q) => q.id === id)) id = base + "-" + n2++;
+      b = { id, title };
+      own.books.push(b);
+    }
+    for (const k of ["author", "note", "added"]) if (book[k]) b[k] = String(book[k]).slice(0, 300);
+    const added = [], twice = [], clash = [];
+    let n = Math.max(0, ...own.rules.filter((r) => r.book === b.id).map((r) => +r.id.split(".").pop() || 0));
+    for (const r of ok) {
+      const old = kbAll(own).find((q) => q.book === b.id && alike(q.text, r.text) > 0.85 || kbPlain(q.text) === kbPlain(r.text));
+      if (old) {
+        twice.push({ rule: r, old });
+        continue;
+      }
+      const z = { id: b.id + "." + ++n, book: b.id, ...r };
+      own.rules.push(z);
+      added.push(z);
+      for (const q of kbClash(own, z)) clash.push({ rule: z, old: q });
+    }
+    own.off = own.off.filter((x) => x !== b.id);
+    return { book: b, added, twice, clash };
+  }
+  function kbForget(own, id) {
+    if (own.books.some((b) => b.id === id)) {
+      const n = own.rules.filter((r) => r.book === id).length;
+      own.books = own.books.filter((b) => b.id !== id);
+      own.rules = own.rules.filter((r) => r.book !== id);
+      own.off = own.off.filter((x) => x !== id && !x.startsWith(id + "."));
+      return n;
+    }
+    if (own.rules.some((r) => r.id === id)) {
+      own.rules = own.rules.filter((r) => r.id !== id);
+      own.off = own.off.filter((x) => x !== id);
+      return 1;
+    }
+    if (kbAll(own).some((r) => r.id === id) || BUILTIN.books.some((b) => b.id === id)) throw new Error("Ph\u1EA7n c\xF3 s\u1EB5n kh\xF4ng x\xF3a \u0111\u01B0\u1EE3c, ch\u1EC9 t\u1EAFt \u0111\u01B0\u1EE3c");
+    throw new Error('Kh\xF4ng c\xF3 s\xE1ch ho\u1EB7c quy t\u1EAFc "' + id + '"');
+  }
+  function kbSwitch(own, id, on3) {
+    if (!kbBooks(own).some((b) => b.id === id) && !kbAll(own).some((r) => r.id === id)) throw new Error('Kh\xF4ng c\xF3 s\xE1ch ho\u1EB7c quy t\u1EAFc "' + id + '"');
+    own.off = own.off.filter((x) => x !== id);
+    if (!on3) own.off.push(id);
+  }
+  var kbHow = (r) => [r.prefer && "ch\u1ECDn", r.avoid && "tr\xE1nh", (r.limit || r.need) && "so\xE1t"].filter(Boolean);
+
+  // tools/swimlane-editor/core/chart-guide.mjs
+  var CHART_USE = {
+    column: { use: "So s\xE1nh v\xE0i nh\xF3m c\xF3 th\u1EE9 t\u1EF1 ho\u1EB7c t\xEAn ng\u1EAFn (qu\xFD, n\u0103m), nhi\u1EC1u nh\u1EA5t 2 \u0111\u1EBFn 3 chu\u1ED7i.", not: "T\xEAn d\xE0i ho\u1EB7c tr\xEAn 8 nh\xF3m: d\xF9ng bar. Nhi\u1EC1u k\u1EF3 li\xEAn ti\u1EBFp: d\xF9ng line.", read: "So chi\u1EC1u cao t\u1EEB g\u1ED1c 0. Tr\u1EE5c lu\xF4n b\u1EAFt \u0111\u1EA7u t\u1EEB 0." },
+    bar: { use: "X\u1EBFp h\u1EA1ng, so s\xE1nh nhi\u1EC1u nh\xF3m ho\u1EB7c t\xEAn d\xE0i (kh\xE1ch h\xE0ng, kho\u1EA3n m\u1EE5c). L\u1EF1a ch\u1ECDn an to\xE0n nh\u1EA5t khi so s\xE1nh.", not: "S\u1ED1 li\u1EC7u theo th\u1EDDi gian: d\xF9ng line ho\u1EB7c column.", read: "\u0110\u1ECDc t\u1EEB tr\xEAn xu\u1ED1ng, thanh d\xE0i nh\u1EA5t tr\u01B0\u1EDBc. \u0110\u1EC3 sort b\u1EADt, tr\u1EEB khi nh\xF3m c\xF3 th\u1EE9 t\u1EF1 ri\xEAng." },
+    stack: { use: "T\u1ED5ng thay \u0111\u1ED5i ra sao v\xE0 g\u1ED3m nh\u1EEFng ph\u1EA7n n\xE0o, t\u1ED1i \u0111a 4 \u0111\u1EBFn 5 ph\u1EA7n.", not: "C\u1EA7n so ch\xEDnh x\xE1c t\u1EEBng ph\u1EA7n \u1EDF gi\u1EEFa: d\xF9ng column nhi\u1EC1u chu\u1ED7i ho\u1EB7c t\xE1ch bi\u1EC3u \u0111\u1ED3.", read: "So \u0111\u01B0\u1EE3c t\u1ED5ng v\xE0 ph\u1EA7n n\u1EB1m s\xE1t tr\u1EE5c; ph\u1EA7n \u1EDF gi\u1EEFa kh\xF3 so. \u0110\u1EB7t ph\u1EA7n quan tr\u1ECDng nh\u1EA5t \u1EDF c\u1ED9t s\u1ED1 \u0111\u1EA7u ti\xEAn." },
+    barstack: { use: "Nh\u01B0 stack, khi t\xEAn nh\xF3m d\xE0i.", not: "Ch\u1EC9 c\u1EA7n t\u1EF7 tr\u1ECDng: d\xF9ng bar100.", read: "So t\u1ED5ng v\xE0 ph\u1EA7n s\xE1t tr\u1EE5c tr\xE1i." },
+    stack100: { use: "C\u01A1 c\u1EA5u thay \u0111\u1ED5i qua c\xE1c k\u1EF3.", not: "Ng\u01B0\u1EDDi xem c\u1EA7n bi\u1EBFt t\u1ED5ng t\u0103ng hay gi\u1EA3m: d\xF9ng stack, v\xEC c\u1ED9t n\xE0o c\u0169ng cao b\u1EB1ng nhau.", read: "So ph\u1EA7n d\u01B0\u1EDBi c\xF9ng v\xE0 ph\u1EA7n tr\xEAn c\xF9ng gi\u1EEFa c\xE1c c\u1ED9t." },
+    bar100: { use: "C\u01A1 c\u1EA5u c\u1EE7a nhi\u1EC1u nh\xF3m, k\u1EBFt qu\u1EA3 kh\u1EA3o s\xE1t theo m\u1EE9c \u0111\u1ED3ng \xFD.", not: "C\xE1c nh\xF3m c\xF3 c\u1EE1 m\u1EABu r\u1EA5t kh\xE1c nhau m\xE0 kh\xF4ng ghi ch\xFA.", read: "So ph\u1EA7n s\xE1t m\xE9p tr\xE1i v\xE0 m\xE9p ph\u1EA3i gi\u1EEFa c\xE1c d\xF2ng." },
+    combo: { use: "M\u1ED9t s\u1ED1 tuy\u1EC7t \u0111\u1ED1i \u0111i c\xF9ng m\u1ED9t t\u1EF7 l\u1EC7 theo c\xF9ng c\xE1c k\u1EF3 (doanh thu v\xE0 t\u1EF7 su\u1EA5t).", not: "Hai s\u1ED1 kh\xF4ng li\xEAn quan: v\u1EBD hai bi\u1EC3u \u0111\u1ED3.", read: "Hai \xF4 x\u1EBFp ch\u1ED3ng d\xF9ng chung tr\u1EE5c th\u1EDDi gian, m\u1ED7i \xF4 m\u1ED9t tr\u1EE5c s\u1ED1, n\xEAn kh\xF4ng b\u1ECB nh\u1EA7m tr\u1EE5c." },
+    mirror: { use: "\u0110\u1ED1i chi\u1EBFu \u0111\xFAng hai ph\xEDa theo c\xF9ng danh s\xE1ch (thu v\xE0 chi, nam v\xE0 n\u1EEF).", not: "C\u1EA7n th\u1EA5y ch\xEAnh l\u1EC7ch: d\xF9ng dumbbell.", read: "So \u0111\u1ED9 d\xE0i hai b\xEAn t\u1EEB tr\u1EE5c gi\u1EEFa." },
+    line: { use: "Xu h\u01B0\u1EDBng theo th\u1EDDi gian, t\u1EEB 4 k\u1EF3 tr\u1EDF l\xEAn, t\u1ED1i \u0111a 4 \u0111\u01B0\u1EDDng.", not: "Nh\xF3m kh\xF4ng c\xF3 th\u1EE9 t\u1EF1: d\xF9ng bar. Tr\xEAn 4 \u0111\u01B0\u1EDDng: t\xE1ch nhi\u1EC1u bi\u1EC3u \u0111\u1ED3 nh\u1ECF.", read: "\u0110\u1ECDc \u0111\u1ED9 d\u1ED1c, \u0111\u1EC9nh, \u0111\xE1y v\xE0 \u0111i\u1EC3m cu\u1ED1i. Tr\u1EE5c c\xF3 th\u1EC3 kh\xF4ng t\u1EEB 0, khi \u0111\xF3 n\xEAn ghi r\xF5." },
+    area: { use: "Kh\u1ED1i l\u01B0\u1EE3ng c\u1EE7a m\u1ED9t chu\u1ED7i theo th\u1EDDi gian.", not: "Nhi\u1EC1u chu\u1ED7i ch\u1ED3ng l\u1EA5p: d\xF9ng line.", read: "\u0110\u1ECDc nh\u01B0 \u0111\u01B0\u1EDDng, ph\u1EA7n t\xF4 nh\u1EA5n \u0111\u1ED9 l\u1EDBn. Tr\u1EE5c t\u1EEB 0." },
+    areastack: { use: "T\u1ED5ng v\xE0 c\xE1c ph\u1EA7n theo nhi\u1EC1u k\u1EF3, t\u1ED1i \u0111a 4 ph\u1EA7n.", not: "C\u1EA7n theo d\xF5i ri\xEAng t\u1EEBng ph\u1EA7n: d\xF9ng line.", read: "M\xE9p tr\xEAn l\xE0 t\u1ED5ng; ch\u1EC9 ph\u1EA7n d\u01B0\u1EDBi c\xF9ng \u0111\u1ECDc \u0111\u01B0\u1EE3c xu h\u01B0\u1EDBng ri\xEAng." },
+    candle: { use: "Gi\xE1 m\u1EDF, cao, th\u1EA5p, \u0111\xF3ng c\u1EEDa theo phi\xEAn.", not: "Ng\u01B0\u1EDDi xem kh\xF4ng quen th\u1ECB tr\u01B0\u1EDDng: d\xF9ng line v\u1EDBi gi\xE1 \u0111\xF3ng c\u1EEDa.", read: "Th\xE2n n\u1EBFn l\xE0 gi\xE1 m\u1EDF v\xE0 \u0111\xF3ng, r\xE2u l\xE0 cao nh\u1EA5t v\xE0 th\u1EA5p nh\u1EA5t." },
+    control: { use: "Theo d\xF5i m\u1ED9t ch\u1EC9 s\u1ED1 c\xF3 \u1ED5n \u0111\u1ECBnh kh\xF4ng, t\xECm \u0111i\u1EC3m b\u1EA5t th\u01B0\u1EDDng (SPC).", not: "D\u01B0\u1EDBi kho\u1EA3ng 10 l\u1EA7n \u0111o: gi\u1EDBi h\u1EA1n ch\u01B0a \u0111\xE1ng tin.", read: "\u0110i\u1EC3m ngo\xE0i gi\u1EDBi h\u1EA1n l\xE0 b\u1EA5t th\u01B0\u1EDDng, c\u1EA7n t\xECm nguy\xEAn nh\xE2n. Trong gi\u1EDBi h\u1EA1n l\xE0 dao \u0111\u1ED9ng th\u01B0\u1EDDng." },
+    pie: { use: "M\u1ED9t t\u1ED5ng chia 2 \u0111\u1EBFn 4 ph\u1EA7n r\u1EA5t kh\xE1c nhau, ng\u01B0\u1EDDi xem ch\u1EC9 c\u1EA7n th\u1EA5y ph\u1EA7n l\u1EDBn nh\u1EA5t.", not: "H\u1EA7u h\u1EBFt tr\u01B0\u1EDDng h\u1EE3p: bar ho\u1EB7c segment d\u1EC5 so h\u01A1n. Kh\xF4ng d\xF9ng \u0111\u1EC3 so hai k\u1EF3.", read: "C\xE1c ph\u1EA7n c\u1ED9ng l\u1EA1i \u0111\xFAng 100%." },
+    donut: { use: "Nh\u01B0 pie.", not: "Nh\u01B0 pie; g\xF3c v\xE0 cung kh\xF3 so h\u01A1n \u0111\u1ED9 d\xE0i.", read: "C\xE1c ph\u1EA7n c\u1ED9ng l\u1EA1i \u0111\xFAng 100%." },
+    segment: { use: "C\u01A1 c\u1EA5u c\u1EE7a m\u1ED9t t\u1ED5ng, t\u1ED1i \u0111a 6 ph\u1EA7n, thay cho h\xECnh tr\xF2n.", not: "Nhi\u1EC1u k\u1EF3 ho\u1EB7c nhi\u1EC1u nh\xF3m: d\xF9ng bar100.", read: "So \u0111\u1ED9 d\xE0i c\xE1c \u0111o\u1EA1n tr\xEAn c\xF9ng m\u1ED9t thanh." },
+    treemap: { use: "T\u1EF7 tr\u1ECDng c\u1EE7a nhi\u1EC1u m\u1EE5c c\xF3 nh\xF3m cha, t\u1EEB kho\u1EA3ng 10 m\u1EE5c.", not: "D\u01B0\u1EDBi 8 m\u1EE5c: d\xF9ng bar.", read: "\xD4 c\xE0ng l\u1EDBn t\u1EF7 tr\u1ECDng c\xE0ng cao; \u0111\u1EC3 nh\xECn t\u1ED5ng th\u1EC3, kh\xF4ng \u0111\u1EC3 so ch\xEDnh x\xE1c." },
+    waterfall: { use: "Gi\u1EA3i th\xEDch t\u1EEB s\u1ED1 \u0111\u1EA7u t\u1EDBi s\u1ED1 cu\u1ED1i qua c\xE1c kho\u1EA3n t\u0103ng, gi\u1EA3m (doanh thu t\u1EDBi l\u1EE3i nhu\u1EADn, s\u1ED1 d\u01B0 \u0111\u1EA7u t\u1EDBi cu\u1ED1i k\u1EF3).", not: "C\xE1c kho\u1EA3n kh\xF4ng c\u1ED9ng tr\u1EEB \u0111\u01B0\u1EE3c v\u1EDBi nhau.", read: "\u0110i t\u1EEB tr\xE1i sang ph\u1EA3i; m\u1ED7i kh\u1ED1i b\u1EAFt \u0111\u1EA7u \u1EDF ch\u1ED7 kh\u1ED1i tr\u01B0\u1EDBc k\u1EBFt th\xFAc." },
+    pareto: { use: "T\xECm s\u1ED1 \xEDt nguy\xEAn nh\xE2n g\xE2y ra ph\u1EA7n l\u1EDBn v\u1EA5n \u0111\u1EC1.", not: "C\xE1c nguy\xEAn nh\xE2n g\u1EA7n b\u1EB1ng nhau: d\xF9ng bar.", read: "Xem \u0111\u01B0\u1EDDng c\u1ED9ng d\u1ED3n ch\u1EA1m kho\u1EA3ng 80% \u1EDF nguy\xEAn nh\xE2n th\u1EE9 m\u1EA5y." },
+    funnel: { use: "S\u1ED1 c\xF2n l\u1EA1i qua c\xE1c b\u01B0\u1EDBc n\u1ED1i ti\u1EBFp, m\u1ED7i b\u01B0\u1EDBc l\xE0 ph\u1EA7n c\u1EE7a b\u01B0\u1EDBc tr\u01B0\u1EDBc.", not: "C\xE1c b\u01B0\u1EDBc kh\xF4ng theo th\u1EE9 t\u1EF1: d\xF9ng bar.", read: "T\xECm b\u01B0\u1EDBc r\u01A1i nhi\u1EC1u nh\u1EA5t." },
+    dumbbell: { use: "Ch\xEAnh l\u1EC7ch gi\u1EEFa hai m\u1ED1c c\u1EE7a nhi\u1EC1u nh\xF3m (tr\u01B0\u1EDBc v\xE0 sau, k\u1EBF ho\u1EA1ch v\xE0 th\u1EF1c t\u1EBF).", not: "Tr\xEAn hai m\u1ED1c: d\xF9ng line.", read: "\u0110\u1ED9 d\xE0i \u0111o\u1EA1n n\u1ED1i l\xE0 m\u1EE9c thay \u0111\u1ED5i." },
+    scatter: { use: "Quan h\u1EC7 gi\u1EEFa hai s\u1ED1 \u0111o, m\u1ED7i \u0111i\u1EC3m m\u1ED9t \u0111\u1ED1i t\u01B0\u1EE3ng.", not: "D\u01B0\u1EDBi kho\u1EA3ng 8 \u0111i\u1EC3m: d\xF9ng b\u1EA3ng.", read: "Nh\xECn d\xE1ng \u0111\xE1m \u0111i\u1EC3m v\xE0 \u0111i\u1EC3m l\u1EA1c. \u0110i c\xF9ng nhau ch\u01B0a ph\u1EA3i l\xE0 nguy\xEAn nh\xE2n." },
+    bubble: { use: "Nh\u01B0 scatter, th\xEAm s\u1ED1 \u0111o th\u1EE9 ba b\u1EB1ng c\u1EE1 b\xF3ng.", not: "C\u1EA7n so ch\xEDnh x\xE1c s\u1ED1 th\u1EE9 ba: di\u1EC7n t\xEDch kh\xF3 so.", read: "\u0110\u1ECDc v\u1ECB tr\xED tr\u01B0\u1EDBc, c\u1EE1 b\xF3ng sau." },
+    radar: { use: "So h\u1ED3 s\u01A1 n\u0103ng l\u1EF1c v\u1EDBi y\xEAu c\u1EA7u, c\xF9ng thang \u0111i\u1EC3m, t\u1ED1i \u0111a 2 chu\u1ED7i.", not: "Ng\u01B0\u1EDDi xem c\u1EA7n so ch\xEDnh x\xE1c: d\xF9ng dumbbell ho\u1EB7c bar.", read: "Ch\u1ED7 hai \u0111\u01B0\u1EDDng c\xE1ch xa nhau l\xE0 ch\xEAnh l\u1EC7ch." },
+    heatmap: { use: "B\u1EA3ng hai chi\u1EC1u nhi\u1EC1u s\u1ED1, c\u1EA7n th\u1EA5y ch\u1ED7 cao v\xE0 th\u1EA5p.", not: "C\u1EA7n so ch\xEDnh x\xE1c v\xE0i s\u1ED1: d\xF9ng bar.", read: "M\xE0u c\xE0ng \u0111\u1EADm s\u1ED1 c\xE0ng l\u1EDBn." },
+    sankey: { use: "D\xF2ng ti\u1EC1n, d\xF2ng h\xE0ng chia v\xE0 g\u1ED9p t\u1EEB ngu\u1ED3n t\u1EDBi \u0111\xEDch.", not: "Tr\xEAn kho\u1EA3ng 15 d\xF2ng ch\u1EA3y: g\u1ED9p b\u1EDBt.", read: "B\u1EC1 r\u1ED9ng d\u1EA3i l\xE0 \u0111\u1ED9 l\u1EDBn." },
+    histogram: { use: "M\u1ED9t s\u1ED1 \u0111o ph\xE2n b\u1ED1 th\u1EBF n\xE0o, t\u1EADp trung \u1EDF kho\u1EA3ng n\xE0o.", not: "D\u01B0\u1EDBi kho\u1EA3ng 20 s\u1ED1 \u0111o.", read: "C\u1ED9t cao l\xE0 kho\u1EA3ng hay g\u1EB7p; \u0111u\xF4i d\xE0i l\xE0 tr\u01B0\u1EDDng h\u1EE3p c\xE1 bi\u1EC7t." },
+    box: { use: "So ph\xE2n b\u1ED1 c\u1EE7a v\xE0i nh\xF3m.", not: "Ng\u01B0\u1EDDi xem kh\xF4ng quen th\u1ED1ng k\xEA: d\xF9ng bar v\u1EDBi trung v\u1ECB.", read: "V\u1EA1ch gi\u1EEFa l\xE0 trung v\u1ECB, h\u1ED9p ch\u1EE9a m\u1ED9t n\u1EEDa s\u1ED1 \u0111o, \u0111i\u1EC3m r\u1EDDi l\xE0 gi\xE1 tr\u1ECB l\u1EA1." },
+    kpi: { use: "M\u1ED9t \u0111\u1EBFn n\u0103m con s\u1ED1 quan tr\u1ECDng nh\u1EA5t, k\xE8m k\u1EF3 tr\u01B0\u1EDBc ho\u1EB7c m\u1EE5c ti\xEAu.", not: "C\u1EA7n th\u1EA5y di\u1EC5n bi\u1EBFn: th\xEAm line b\xEAn d\u01B0\u1EDBi.", read: 'S\u1ED1 l\u1EDBn l\xE0 hi\u1EC7n t\u1EA1i, d\xF2ng nh\u1ECF l\xE0 so v\u1EDBi k\u1EF3 tr\u01B0\u1EDBc. C\u1ED9t cu\u1ED1i ghi "kh\xF4ng" n\u1EBFu t\u0103ng l\xE0 x\u1EA5u.' },
+    gauge: { use: "M\u1ED9t ch\u1EC9 ti\xEAu so v\u1EDBi m\u1EE9c l\u1EDBn nh\u1EA5t, khi \u0111\u01B0\u1EE3c y\xEAu c\u1EA7u ki\u1EC3u \u0111\u1ED3ng h\u1ED3.", not: "Nhi\u1EC1u ch\u1EC9 ti\xEAu: d\xF9ng bullet, g\u1ECDn v\xE0 d\u1EC5 so h\u01A1n.", read: "Kim so v\u1EDBi v\u1EA1ch m\u1EE5c ti\xEAu." },
+    bullet: { use: "Th\u1EF1c hi\u1EC7n so v\u1EDBi k\u1EBF ho\u1EA1ch c\u1EE7a nhi\u1EC1u ch\u1EC9 ti\xEAu.", not: "Theo d\xF5i qua th\u1EDDi gian: d\xF9ng line c\xF3 \u0111\u01B0\u1EDDng m\u1EE5c ti\xEAu (ref).", read: "Thanh ch\u1EA1m ho\u1EB7c v\u01B0\u1EE3t v\u1EA1ch l\xE0 \u0111\u1EA1t." },
+    breakeven: { use: "T\xECm s\u1EA3n l\u01B0\u1EE3ng h\xF2a v\u1ED1n t\u1EEB \u0111\u1ECBnh ph\xED, gi\xE1 b\xE1n, bi\u1EBFn ph\xED.", not: "Nhi\u1EC1u m\u1EB7t h\xE0ng c\xF3 bi\xEAn l\xE3i kh\xE1c nhau.", read: "Giao \u0111i\u1EC3m hai \u0111\u01B0\u1EDDng l\xE0 \u0111i\u1EC3m h\xF2a v\u1ED1n; b\xEAn ph\u1EA3i l\xE0 c\xF3 l\xE3i." }
+  };
+  var plain2 = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
+  var TIME = /^(t|th|thang|q|quy|nam|tuan|ngay|ky|fy)[ ./-]*([0-9]+|[ivx]+)\b|^(19|20)\d\d$|^\d{1,2}[/-]\d{1,2}([/-]\d{2,4})?$|^\d{1,2}[/-](19|20)\d\d$|^(19|20)\d\d[/-]\d{1,2}/;
+  var blank = (v) => String(v ?? "").trim() === "";
+  var allOf = (r) => r.map((_, i) => i);
+  var after = (n) => (r) => allOf(r).slice(n);
+  var only2 = (...l) => (r) => l.filter((i) => i < r.length);
+  var NUMS = { waterfall: only2(1), sankey: only2(2), kpi: only2(1, 2, 3), breakeven: only2(1), pie: only2(1), donut: only2(1), segment: only2(1), treemap: only2(1), funnel: only2(1), pareto: only2(1), scatter: only2(1, 2), bubble: only2(1, 2, 3), histogram: allOf, box: allOf };
+  var numsOf = (id) => NUMS[id] || after(1);
+  var noHead = (id) => !!CHART[id]?.cols;
+  var PIES2 = ["pie", "donut"];
+  var cellText2 = (v) => {
+    if (typeof v !== "number") return v === null || v === void 0 ? "" : String(v);
+    if (!Number.isFinite(v)) return "";
+    let t = String(+v.toFixed(6));
+    if (/e/.test(t)) t = v.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+    const [a, b] = t.split(".");
+    return b ? a + "," + (b.length === 3 ? b + "0" : b) : a;
+  };
+  function chartHelp(id) {
+    const k = CHART[id], u = CHART_USE[id];
+    if (!k) return "";
+    return `${id} (${k.name}, nh\xF3m ${CHART_CATS[k.cat]})
+D\xF9ng khi: ${u.use}
+Kh\xF4ng n\xEAn: ${u.not}
+C\xE1ch \u0111\u1ECDc: ${u.read}
+B\u1EA3ng s\u1ED1 (rows): ${k.cols ? "kh\xF4ng c\xF3 d\xF2ng ti\xEAu \u0111\u1EC1, c\xE1c c\u1ED9t: " + k.cols.join(" | ") : "d\xF2ng \u0111\u1EA7u l\xE0 ti\xEAu \u0111\u1EC1"}. ${k.hint}
+V\xED d\u1EE5: ${JSON.stringify(k.sample.rows.slice(0, 4))}
+T\xF9y ch\u1ECDn (options): ${k.opts.filter((o) => o.f !== "unit" && o.f !== "note").map((o) => o.f + " = " + o.label + (o.list ? " (" + o.list.map((l) => l[0]).join("|") + ")" : "")).join("; ") || "kh\xF4ng c\xF3"}. unit v\xE0 note \u0111\u1EB7t ri\xEAng.`;
+  }
+  var chartTable = () => Object.entries(CHART_CATS).map(([c, name]) => name + ":\n" + Object.values(CHART).filter((k) => k.cat === c).map((k) => `  ${k.id} (${k.name}): ${CHART_USE[k.id].use}`).join("\n")).join("\n");
+  var CHART_RULES = `Tr\u01B0\u1EDBc khi v\u1EBD: ai xem, h\u1ECD c\u1EA7n quy\u1EBFt \u0111\u1ECBnh g\xEC, m\u1ED9t c\xE2u k\u1EBFt lu\u1EADn mu\u1ED1n h\u1ECD nh\u1EDB.
+1. Ch\u1ECDn lo\u1EA1i theo c\xE2u h\u1ECFi: xu h\u01B0\u1EDBng d\xF9ng line; so s\xE1nh, x\u1EBFp h\u1EA1ng d\xF9ng bar; c\u01A1 c\u1EA5u d\xF9ng segment, bar100; m\u1ED9t hai con s\u1ED1 d\xF9ng kpi; gi\u1EA3i th\xEDch t\u0103ng gi\u1EA3m d\xF9ng waterfall; k\u1EBF ho\u1EA1ch v\xE0 th\u1EF1c hi\u1EC7n d\xF9ng bullet.
+2. Ti\xEAu \u0111\u1EC1 n\xF3i k\u1EBFt lu\u1EADn, c\xF3 s\u1ED1: "Chi ph\xED qu\u1EA3n l\xFD t\u0103ng 12% trong qu\xFD IV", kh\xF4ng ch\u1EC9 "Chi ph\xED qu\u1EA3n l\xFD".
+3. M\u1ED7i bi\u1EC3u \u0111\u1ED3 tr\u1EA3 l\u1EDDi m\u1ED9t c\xE2u h\u1ECFi. B\u1ECF chu\u1ED7i kh\xF4ng ph\u1EE5c v\u1EE5 c\xE2u h\u1ECFi \u0111\xF3; qu\xE1 4 chu\u1ED7i th\xEC t\xE1ch.
+4. Ghi \u0111\u01A1n v\u1ECB (unit) v\xE0 ngu\u1ED3n, k\u1EF3 s\u1ED1 li\u1EC7u (note). Kh\xF4ng b\u1ECBa s\u1ED1: thi\u1EBFu th\xEC h\u1ECFi ho\u1EB7c ghi r\xF5 l\xE0 s\u1ED1 minh h\u1ECDa.
+5. M\u1ED9t m\xE0u cho m\u1ED9t \xFD ngh\u0129a tr\xEAn c\u1EA3 trang. Mu\u1ED1n nh\u1EA5n m\u1ED9t bi\u1EC3u \u0111\u1ED3 th\xEC \u0111\u1EC3 c\xE1c bi\u1EC3u \u0111\u1ED3 kh\xE1c m\xE0u x\xE1m (tone #5f6b7a).
+6. Trang t\u1ED5ng h\u1EE3p: kpi \u1EDF tr\xEAn c\xF9ng, xu h\u01B0\u1EDBng \u1EDF gi\u1EEFa, chi ti\u1EBFt theo nh\xF3m b\xEAn d\u01B0\u1EDBi; 4 \u0111\u1EBFn 6 kh\u1ED1i l\xE0 \u0111\u1EE7.
+7. Xem l\u1EA1i: m\u1EAFt nh\xECn v\xE0o \u0111\xE2u tr\u01B0\u1EDBc ti\xEAn, \u0111\xF3 c\xF3 ph\u1EA3i \xFD ch\xEDnh kh\xF4ng.`;
+  function suggestCharts(goal, rows2, own) {
+    const g = kbPlain(goal), rules = kbActive(own), score = /* @__PURE__ */ new Map(), why2 = /* @__PURE__ */ new Map(), add = (id, n, t, from = "") => {
+      score.set(id, (score.get(id) || 0) + n);
+      if (!why2.has(id) || from && !why2.get(id).from) why2.set(id, { why: t, from });
+    };
+    if (g) {
+      const best = /* @__PURE__ */ new Map();
+      for (const r of rules) if (r.prefer && kbHit(r, g)) r.prefer.charts.forEach((id, i) => {
+        const v = 5 - i * 1.5 + (own?.rules?.includes(r) ? 1 : 0), b = best.get(id);
+        best.set(id, b ? { v: Math.max(b.v, v) + 0.4, r: b.v >= v ? b.r : r } : { v, r });
+      });
+      for (const [id, b] of best) add(id, b.v, b.r.text, kbFrom(own, b.r));
+    }
+    const body = (rows2 || []).slice(1).filter((r) => Array.isArray(r) && r.some((v) => !blank(v)));
+    if (body.length) {
+      const cats = body.map((r) => plain2(r[0]).trim()), n = Math.max(...rows2.map((r) => Array.isArray(r) ? r.length : 0)) - 1, time = cats.filter((c) => TIME.test(c)).length >= cats.length * 0.7, long = Math.max(...cats.map((c) => c.length)) > 14;
+      if (n >= 1 && time && body.length >= 4) {
+        add("line", 3, "c\u1ED9t \u0111\u1EA7u l\xE0 c\xE1c k\u1EF3 th\u1EDDi gian");
+        if (n === 1) add("area", 1, "m\u1ED9t chu\u1ED7i theo th\u1EDDi gian");
+      } else if (n >= 1 && time) add("column", 3, "\xEDt k\u1EF3, so t\u1EEBng k\u1EF3");
+      else if (n === 2 && body.length >= 3) {
+        add("dumbbell", 1.5, "m\u1ED7i nh\xF3m c\xF3 hai s\u1ED1");
+        add("bar", 1, "so s\xE1nh c\xE1c nh\xF3m");
+      } else if (n >= 1) add("bar", 2.5, long ? "t\xEAn nh\xF3m d\xE0i" : "so s\xE1nh c\xE1c nh\xF3m");
+      if (time) {
+        for (const id of ["segment", "pie", "bar"]) if (score.has(id)) add(id, -2, "");
+      }
+      if (n > 1) {
+        if (score.has("segment")) add("segment", -3, "");
+      } else for (const id of ["bar100", "stack100", "dumbbell", "bullet", "scatter", "heatmap"]) if (score.has(id)) add(id, -4, "");
+    }
+    for (const r of rules) if (r.avoid) {
+      for (const id of r.avoid.charts) if (score.has(id)) add(id, -3, "");
+    }
+    if (![...score.values()].some((v) => v > 0)) add("bar", 1 - (score.get("bar") || 0), "ch\u01B0a r\xF5 c\xE2u h\u1ECFi; thanh ngang l\xE0 l\u1EF1a ch\u1ECDn an to\xE0n \u0111\u1EC3 so s\xE1nh");
+    return [...score].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => ({ id, ...why2.get(id) }));
+  }
+  var SAYS = /\d|(^| )(tang|giam|cao|thap|vuot|chiem|dat|hon|kem|nhat|gap|chua|khong|can|lo|lai|cham|nhanh|on dinh|du|thieu|hut|lech|dan dau|cai thien|xau|tot|con|mat|phan lon|chu yeu|khi|nen|phai)( |$)/;
+  var same3 = (a, b) => JSON.stringify((a || []).map((r) => [].concat(r).map(String))) === JSON.stringify((b || []).map((r) => [].concat(r).map(String)));
+  function checkChart(s, own) {
+    const out = [], add = (level, text2, r) => out.push({ level, text: text2, ...r ? { from: kbFrom(own, r), rule: r.id } : {} }), id = s.chart, k = CHART[id];
+    if (!k) {
+      add(1, 'Kh\xF4ng c\xF3 lo\u1EA1i bi\u1EC3u \u0111\u1ED3 "' + id + '"');
+      return out;
+    }
+    const rows2 = s.data?.rows || [], o = s.opts || {}, title = String(s.text ?? "").trim(), body = (noHead(id) ? rows2 : rows2.slice(1)).filter((r) => r.some((v) => !blank(v)));
+    if (same3(rows2, k.sample.rows)) add(2, "V\u1EABn l\xE0 s\u1ED1 li\u1EC7u m\u1EABu, ch\u01B0a thay b\u1EB1ng s\u1ED1 th\u1EADt");
+    const wrong = [];
+    for (const r of body) for (const c of numsOf(id)(r)) if (!blank(r[c]) && parseNum(r[c]) === null) wrong.push(String(r[c]));
+    if (wrong.length) add(1, "\xD4 kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c th\xE0nh s\u1ED1: " + wrong.slice(0, 4).map((t) => '"' + t + '"').join(", "));
+    const val = (r, c) => parseNum(r[c]), cats = body.map((r) => plain2(r[0]).trim()), series = Math.max(0, ...rows2.map((r) => r.length)) - 1, times = cats.length > 1 && cats.filter((c) => TIME.test(c)).length >= cats.length * 0.7;
+    if ([...PIES2, "segment", "treemap", "funnel", "pareto"].includes(id) && body.some((r) => val(r, 1) < 0)) add(1, "C\xF3 s\u1ED1 \xE2m, " + k.name.toLowerCase() + " kh\xF4ng th\u1EC3 hi\u1EC7n \u0111\u01B0\u1EE3c: d\xF9ng bar ho\u1EB7c waterfall");
+    if (["stack100", "bar100", "areastack"].includes(id) && body.some((r) => numsOf(id)(r).some((c) => val(r, c) < 0))) add(2, "C\xF3 s\u1ED1 \xE2m trong bi\u1EC3u \u0111\u1ED3 ch\u1ED3ng, d\u1EC5 \u0111\u1ECDc sai: d\xF9ng column ho\u1EB7c bar");
+    if ([...PIES2, "segment"].includes(id) && body.length && body.every((r) => /%\s*$/.test(String(r[1])))) {
+      const t = body.reduce((a, r) => a + (val(r, 1) || 0) * 100, 0);
+      if (Math.abs(t - 100) > 1) add(1, "C\xE1c t\u1EF7 l\u1EC7 c\u1ED9ng l\u1EA1i l\xE0 " + (Math.round(t * 10) / 10).toLocaleString("vi-VN") + "%, kh\xF4ng ph\u1EA3i 100%");
+    }
+    if (["line", "area", "areastack"].includes(id)) {
+      if (cats.length > 1 && !times && !cats.some((c) => /\d/.test(c))) add(2, "C\u1ED9t \u0111\u1EA7u kh\xF4ng ph\u1EA3i th\u1EDDi gian; \u0111\u01B0\u1EDDng n\u1ED1i g\u1EE3i \xFD sai v\u1EC1 th\u1EE9 t\u1EF1: d\xF9ng bar");
+      if (body.length === 2) add(3, "Ch\u1EC9 c\xF3 hai m\u1ED1c: dumbbell ho\u1EB7c column r\xF5 h\u01A1n");
+    }
+    if (id === "bar" && times) add(2, "S\u1ED1 li\u1EC7u theo th\u1EDDi gian: d\xF9ng line ho\u1EB7c column \u0111\u1EC3 \u0111\u1ECDc t\u1EEB tr\xE1i sang ph\u1EA3i");
+    if (id === "column" && !times && (body.length > 8 || cats.some((c) => c.length > 22))) add(3, "Nhi\u1EC1u nh\xF3m ho\u1EB7c t\xEAn d\xE0i: bar d\u1EC5 \u0111\u1ECDc h\u01A1n");
+    const lacks = { title: () => id !== "kpi" && !title && [2, "Ch\u01B0a c\xF3 ti\xEAu \u0111\u1EC1"], conclusion: () => id !== "kpi" && title && /\?|\b(nao|bao nhieu|vi sao|tai sao|o dau|ra sao)\b/.test(plain2(title)) ? [3, "Ti\xEAu \u0111\u1EC1 \u0111ang l\xE0 c\xE2u h\u1ECFi; thay b\u1EB1ng c\xE2u tr\u1EA3 l\u1EDDi, c\xF3 s\u1ED1"] : id !== "kpi" && title && !SAYS.test(plain2(title)) && [3, 'Ti\xEAu \u0111\u1EC1 "' + title + '" m\u1EDBi l\xE0 t\xEAn ch\u1EC9 ti\xEAu; n\xEAn n\xF3i k\u1EBFt lu\u1EADn, c\xF3 s\u1ED1'], unit: () => !["kpi", "gauge", "breakeven"].includes(id) && blank(o.unit) && !rows2.flat().some((v) => /[%₫]|đồng|vnd/i.test(String(v))) && [2, "Ch\u01B0a ghi \u0111\u01A1n v\u1ECB t\xEDnh"], note: () => blank(o.note) && [3, "Ch\u01B0a ghi ngu\u1ED3n v\xE0 k\u1EF3 s\u1ED1 li\u1EC7u"] }, told = /* @__PURE__ */ new Set(), once = (key, level, text2, r) => {
+      if (!told.has(key)) {
+        told.add(key);
+        add(level, text2, r);
+      }
+    }, name = (l) => l.map((t) => CHART[t].name.toLowerCase()).join(" ho\u1EB7c ");
+    for (const r of kbActive(own)) {
+      if (r.need) {
+        const q = lacks[r.need]();
+        if (q) once(r.need, q[0], q[1], r);
+      }
+      if (r.limit?.charts.includes(id)) {
+        const n = r.limit.what === "rows" ? body.length : series, what = r.limit.what === "rows" ? "d\xF2ng s\u1ED1" : "chu\u1ED7i";
+        if (r.limit.max !== void 0 && n > r.limit.max) once("max" + r.limit.what, 2, `C\xF3 ${n} ${what}, n\xEAn t\u1ED1i \u0111a ${r.limit.max}. ${r.text}`, r);
+        else if (r.limit.min !== void 0 && n < r.limit.min) once("min" + r.limit.what, 2, `M\u1EDBi c\xF3 ${n} ${what}, c\u1EA7n \xEDt nh\u1EA5t ${r.limit.min}. ${r.text}`, r);
+      }
+      if (r.avoid?.charts.includes(id)) once("avoid", 3, r.text + (r.avoid.instead?.length ? " Th\u1EED " + name(r.avoid.instead) + "." : ""), r);
+    }
+    return out.sort((a, b) => a.level - b.level);
+  }
+  function chartWisdom(id, own, n = 6) {
+    const all = kbActive(own), about = all.filter((r) => kbTypes(r).includes(id) && !(r.prefer && !r.charts && r.prefer.charts[0] !== id)), mine = all.filter((r) => own?.rules?.includes(r) && !about.includes(r) && !kbTypes(r).length);
+    return [...about, ...mine].slice(0, n).map((r) => ({ text: r.text, from: kbFrom(own, r) }));
+  }
+
   // tools/swimlane-editor/core/gallery.mjs
   var gallery_exports = {};
   __export(gallery_exports, {
@@ -24556,7 +24970,7 @@ ORDER BY c.relname, a.attnum;`
   // tools/swimlane-editor/core/starters-flow.mjs
   var LEGEND2 = { backend: "B\u01B0\u1EDBc th\u1EF1c hi\u1EC7n", security: "Quy\u1EBFt \u0111\u1ECBnh, ki\u1EC3m so\xE1t", database: "Ghi s\u1ED5, l\u01B0u h\u1ED3 s\u01A1", external: "B\xEAn ngo\xE0i th\u1EF1c hi\u1EC7n" };
   var WAYS = { down: { route: "down-first" }, left: { fromSide: "left", toSide: "left" } };
-  var TIME = { columns: [["Th\u1EDDi gian", 110], ["Bi\u1EC3u m\u1EABu", 140]], sub: "Th\u1EDDi gian t\xEDnh theo ng\xE0y l\xE0m vi\u1EC7c, s\u1EEDa theo quy \u0111\u1ECBnh n\u1ED9i b\u1ED9 c\u1EE7a \u0111\u01A1n v\u1ECB" };
+  var TIME2 = { columns: [["Th\u1EDDi gian", 110], ["Bi\u1EC3u m\u1EABu", 140]], sub: "Th\u1EDDi gian t\xEDnh theo ng\xE0y l\xE0m vi\u1EC7c, s\u1EEDa theo quy \u0111\u1ECBnh n\u1ED9i b\u1ED9 c\u1EE7a \u0111\u01A1n v\u1ECB" };
   var POST = { type: "database" };
   var OUT = { type: "external" };
   var CHECK = { type: "security" };
@@ -24578,7 +24992,7 @@ ORDER BY c.relname, a.attnum;`
       [4, "?5. K\xFD duy\u1EC7t", "Gi\xE1m \u0111\u1ED1c k\xFD gi\u1EA5y \u0111\u1EC1 ngh\u1ECB. Kho\u1EA3n chi ngo\xE0i k\u1EBF ho\u1EA1ch ph\u1EA3i ghi r\xF5 l\xFD do duy\u1EC7t.", ["1 ng\xE0y", "\u0110\u1EC1 ngh\u1ECB \u0111\xE3 duy\u1EC7t"]],
       [2, "6. L\u1EADp l\u1EC7nh chi", "L\u1EADp \u1EE7y nhi\u1EC7m chi ho\u1EB7c phi\u1EBFu chi \u0111\xFAng s\u1ED1 ti\u1EC1n, \u0111\xFAng b\xEAn nh\u1EADn ti\u1EC1n \u0111\xE3 duy\u1EC7t, tr\xECnh k\u1EBF to\xE1n tr\u01B0\u1EDFng v\xE0 gi\xE1m \u0111\u1ED1c k\xFD.", ["Trong ng\xE0y", "\u1EE6y nhi\u1EC7m chi, phi\u1EBFu chi"]],
       [2, "(7. Ghi s\u1ED5, l\u01B0u h\u1ED3 s\u01A1", "Ghi gi\u1EA3m 331 ho\u1EB7c ghi chi ph\xED, \u0111\xE1nh d\u1EA5u h\xF3a \u0111\u01A1n \u0111\xE3 thanh to\xE1n, l\u01B0u theo s\u1ED1 ch\u1EE9ng t\u1EEB chi.", ["Trong ng\xE0y", "Phi\u1EBFu k\u1EBF to\xE1n"], POST]
-    ], "1>2, 2>3:\u0110\xFAng, 2>1:Tr\u1EA3 l\u1EA1i!dashed, 3>4:H\u1EE3p l\u1EC7, 3>1:B\u1ED5 sung!dashed, 4>5, 5>6:Duy\u1EC7t, 5>1:Kh\xF4ng duy\u1EC7t!dashed, 6>7", { "5>6": "down", "5>1": "left" }, { ...TIME, layout: { laneWidth: 166, descriptionWidth: 340 } }),
+    ], "1>2, 2>3:\u0110\xFAng, 2>1:Tr\u1EA3 l\u1EA1i!dashed, 3>4:H\u1EE3p l\u1EC7, 3>1:B\u1ED5 sung!dashed, 4>5, 5>6:Duy\u1EC7t, 5>1:Kh\xF4ng duy\u1EC7t!dashed, 6>7", { "5>6": "down", "5>1": "left" }, { ...TIME2, layout: { laneWidth: 166, descriptionWidth: 340 } }),
     "mua-hang": proc("Quy tr\xECnh mua h\xE0ng", ["B\u1ED9 ph\u1EADn \u0111\u1EC1 ngh\u1ECB", "Gi\xE1m \u0111\u1ED1c", "Ph\xF2ng mua h\xE0ng", "Kho", "K\u1EBF to\xE1n"], [
       [0, "(1. \u0110\u1EC1 ngh\u1ECB mua h\xE0ng", "Ghi t\xEAn h\xE0ng, quy c\xE1ch, s\u1ED1 l\u01B0\u1EE3ng, ng\xE0y c\u1EA7n v\xE0 m\u1EE5c \u0111\xEDch s\u1EED d\u1EE5ng. Tr\u01B0\u1EDFng b\u1ED9 ph\u1EADn k\xFD x\xE1c nh\u1EADn.", ["Trong ng\xE0y", "\u0110\u1EC1 ngh\u1ECB mua h\xE0ng"]],
       [2, "2. So s\xE1nh gi\xE1", "G\u1EEDi y\xEAu c\u1EA7u b\xE1o gi\xE1 t\u1EDBi c\xE1c nh\xE0 cung c\u1EA5p trong danh s\xE1ch, l\u1EADp b\u1EA3ng so s\xE1nh gi\xE1, ng\xE0y giao, \u0111i\u1EC1u ki\u1EC7n thanh to\xE1n.", ["3 ng\xE0y", "B\u1EA3ng so s\xE1nh gi\xE1"]],
@@ -24589,7 +25003,7 @@ ORDER BY c.relname, a.attnum;`
       [4, "?7. H\xF3a \u0111\u01A1n kh\u1EDBp?", "So h\xF3a \u0111\u01A1n v\u1EDBi \u0111\u01A1n \u0111\u1EB7t h\xE0ng, phi\u1EBFu nh\u1EADp kho v\u1EC1 s\u1ED1 l\u01B0\u1EE3ng, \u0111\u01A1n gi\xE1, ti\u1EC1n thu\u1EBF. L\u1EC7ch th\xEC ph\xF2ng mua h\xE0ng l\xE0m vi\u1EC7c v\u1EDBi nh\xE0 cung c\u1EA5p.", ["1 ng\xE0y", "B\u1EA3ng \u0111\u1ED1i chi\u1EBFu h\xF3a \u0111\u01A1n"]],
       [4, "8. Ghi c\xF4ng n\u1EE3", "Ghi N\u1EE3 152, 156, 133 v\xE0 C\xF3 331 theo h\xF3a \u0111\u01A1n, phi\u1EBFu nh\u1EADp kho. Nh\u1EADp h\u1EA1n thanh to\xE1n v\xE0o s\u1ED5 chi ti\u1EBFt.", ["Trong ng\xE0y", "S\u1ED5 chi ti\u1EBFt 331"], POST],
       [4, "(9. Thanh to\xE1n", "L\u1EADp \u0111\u1EC1 ngh\u1ECB thanh to\xE1n khi \u0111\u1EBFn h\u1EA1n, tr\xECnh gi\xE1m \u0111\u1ED1c duy\u1EC7t, chi ti\u1EC1n v\xE0 ghi gi\u1EA3m 331.", ["Theo h\u1EE3p \u0111\u1ED3ng", "\u1EE6y nhi\u1EC7m chi"]]
-    ], "1>2, 2>3, 3>4:Duy\u1EC7t, 3>1:Kh\xF4ng duy\u1EC7t!dashed, 4>5, 5>6:\u0110\u1EA1t, 5>4:Kh\xF4ng \u0111\u1EA1t!dashed, 6>7, 7>8:Kh\u1EDBp, 7>4:L\u1EC7ch!dashed, 8>9", { "7>4": "left" }, { ...TIME, layout: { laneWidth: 166, descriptionWidth: 340 } }),
+    ], "1>2, 2>3, 3>4:Duy\u1EC7t, 3>1:Kh\xF4ng duy\u1EC7t!dashed, 4>5, 5>6:\u0110\u1EA1t, 5>4:Kh\xF4ng \u0111\u1EA1t!dashed, 6>7, 7>8:Kh\u1EDBp, 7>4:L\u1EC7ch!dashed, 8>9", { "7>4": "left" }, { ...TIME2, layout: { laneWidth: 166, descriptionWidth: 340 } }),
     "ban-hang": proc("Quy tr\xECnh b\xE1n h\xE0ng v\xE0 thu ti\u1EC1n", ["Kh\xE1ch h\xE0ng", "Ph\xF2ng kinh doanh", "K\u1EBF to\xE1n", "Kho, giao nh\u1EADn"], [
       [0, "(1. Y\xEAu c\u1EA7u b\xE1o gi\xE1", "Kh\xE1ch h\xE0ng g\u1EEDi danh m\u1EE5c h\xE0ng, s\u1ED1 l\u01B0\u1EE3ng, n\u01A1i giao v\xE0 ng\xE0y c\u1EA7n h\xE0ng.", ["Khi ph\xE1t sinh", "Y\xEAu c\u1EA7u b\xE1o gi\xE1"], OUT],
       [1, "2. L\u1EADp b\xE1o gi\xE1", "L\u1EADp theo b\u1EA3ng gi\xE1 \u0111ang \xE1p d\u1EE5ng v\xE0 l\u01B0\u1EE3ng h\xE0ng c\xF2n trong kho. Tr\u01B0\u1EDFng ph\xF2ng k\xFD tr\u01B0\u1EDBc khi g\u1EEDi.", ["1 ng\xE0y", "B\xE1o gi\xE1"]],
@@ -24600,7 +25014,7 @@ ORDER BY c.relname, a.attnum;`
       [2, "7. L\u1EADp h\xF3a \u0111\u01A1n", "L\u1EADp h\xF3a \u0111\u01A1n theo phi\u1EBFu giao h\xE0ng \u0111\xE3 k\xFD. Ghi N\u1EE3 131, C\xF3 511, 3331 v\xE0 N\u1EE3 632, C\xF3 156.", ["Trong ng\xE0y giao h\xE0ng", "H\xF3a \u0111\u01A1n \u0111i\u1EC7n t\u1EED"], POST],
       [0, "8. Thanh to\xE1n", "Kh\xE1ch h\xE0ng chuy\u1EC3n kho\u1EA3n theo h\u1EA1n trong h\u1EE3p \u0111\u1ED3ng, n\u1ED9i dung chuy\u1EC3n kho\u1EA3n ghi s\u1ED1 h\xF3a \u0111\u01A1n.", ["Theo h\u1EE3p \u0111\u1ED3ng", "\u1EE6y nhi\u1EC7m chi"], OUT],
       [2, "(9. Ghi thu, \u0111\u1ED1i chi\u1EBFu", "\u0110\u1ED1i chi\u1EBFu sao k\xEA ng\xE2n h\xE0ng v\u1EDBi t\u1EEBng h\xF3a \u0111\u01A1n, ghi gi\u1EA3m 131. H\u1EB1ng th\xE1ng g\u1EEDi kh\xE1ch h\xE0ng bi\xEAn b\u1EA3n \u0111\u1ED1i chi\u1EBFu c\xF4ng n\u1EE3.", ["Trong ng\xE0y", "Bi\xEAn b\u1EA3n \u0111\u1ED1i chi\u1EBFu c\xF4ng n\u1EE3"], POST]
-    ], "1>2, 2>3, 3>4:\u0110\u1ED3ng \xFD, 3>2:C\u1EA7n s\u1EEDa!dashed, 4>5, 5>6:\u0110\u1EA1t, 5>4:V\u01B0\u1EE3t!dashed, 6>7, 7>8, 8>9", { "3>4": "down" }, { ...TIME, layout: { laneWidth: 166 } }),
+    ], "1>2, 2>3, 3>4:\u0110\u1ED3ng \xFD, 3>2:C\u1EA7n s\u1EEDa!dashed, 4>5, 5>6:\u0110\u1EA1t, 5>4:V\u01B0\u1EE3t!dashed, 6>7, 7>8, 8>9", { "3>4": "down" }, { ...TIME2, layout: { laneWidth: 166 } }),
     "tiep-nhan": proc("Ti\u1EBFp nh\u1EADn v\xE0 x\u1EED l\xFD h\u1ED3 s\u01A1 kh\xE1ch h\xE0ng", ["Kh\xE1ch h\xE0ng", "B\u1ED9 ph\u1EADn ti\u1EBFp nh\u1EADn", "Chuy\xEAn vi\xEAn", "Tr\u01B0\u1EDFng nh\xF3m"], [
       [0, "(1. Y\xEAu c\u1EA7u d\u1ECBch v\u1EE5", "Kh\xE1ch h\xE0ng n\xEAu d\u1ECBch v\u1EE5 c\u1EA7n l\xE0m, th\u1EDDi h\u1EA1n mong mu\u1ED1n v\xE0 g\u1EEDi t\xE0i li\u1EC7u hi\u1EC7n c\xF3.", ["Khi ph\xE1t sinh", "Phi\u1EBFu y\xEAu c\u1EA7u d\u1ECBch v\u1EE5"], OUT],
       [1, "2. Ti\u1EBFp nh\u1EADn, b\xE1o ph\xED", "Ghi s\u1ED5 theo d\xF5i, ki\u1EC3m tra th\xF4ng tin kh\xE1ch h\xE0ng, g\u1EEDi b\xE1o gi\xE1 v\xE0 danh m\u1EE5c h\u1ED3 s\u01A1 ph\u1EA3i n\u1ED9p.", ["Trong ng\xE0y", "B\xE1o gi\xE1, danh m\u1EE5c h\u1ED3 s\u01A1"]],
@@ -24611,7 +25025,7 @@ ORDER BY c.relname, a.attnum;`
       [1, "7. B\xE0n giao", "Giao k\u1EBFt qu\u1EA3 k\xE8m t\xE0i li\u1EC7u g\u1ED1c, tr\xECnh b\xE0y s\u1ED1 li\u1EC7u ch\xEDnh v\xE0 nh\u1EEFng \u0111i\u1EC3m kh\xE1ch h\xE0ng ph\u1EA3i quy\u1EBFt \u0111\u1ECBnh.", ["1 ng\xE0y", "Bi\xEAn b\u1EA3n b\xE0n giao"]],
       [0, "?8. \u0110\u1ED3ng \xFD k\u1EBFt qu\u1EA3?", "Kh\xE1ch h\xE0ng ki\u1EC3m tra k\u1EBFt qu\u1EA3, k\xFD phi\u1EBFu nghi\u1EC7m thu ho\u1EB7c ghi r\xF5 \u0111i\u1EC3m c\u1EA7n s\u1EEDa.", ["3 ng\xE0y", "Phi\u1EBFu nghi\u1EC7m thu"], OUT],
       [1, "(9. Thu ph\xED, l\u01B0u h\u1ED3 s\u01A1", "L\u1EADp h\xF3a \u0111\u01A1n ph\xED d\u1ECBch v\u1EE5, theo d\xF5i thu ti\u1EC1n, l\u01B0u h\u1ED3 s\u01A1 theo m\xE3 kh\xE1ch h\xE0ng v\xE0 n\u0103m.", ["Trong ng\xE0y", "H\xF3a \u0111\u01A1n, phi\u1EBFu l\u01B0u h\u1ED3 s\u01A1"], POST]
-    ], "1>2, 2>3, 3>4, 4>5:\u0110\u1EE7, 4>3:Thi\u1EBFu!dashed, 5>6, 6>7:\u0110\u1EA1t, 6>5:S\u1EEDa l\u1EA1i!dashed, 7>8, 8>9:\u0110\u1ED3ng \xFD, 8>5:C\u1EA7n s\u1EEDa!dashed", { "6>7": "down", "8>5": "left" }, { ...TIME, layout: { laneWidth: 170 } }),
+    ], "1>2, 2>3, 3>4, 4>5:\u0110\u1EE7, 4>3:Thi\u1EBFu!dashed, 5>6, 6>7:\u0110\u1EA1t, 6>5:S\u1EEDa l\u1EA1i!dashed, 7>8, 8>9:\u0110\u1ED3ng \xFD, 8>5:C\u1EA7n s\u1EEDa!dashed", { "6>7": "down", "8>5": "left" }, { ...TIME2, layout: { laneWidth: 170 } }),
     "chung-tu": proc("Lu\xE2n chuy\u1EC3n ch\u1EE9ng t\u1EEB k\u1EBF to\xE1n", ["Ph\xF2ng kinh doanh", "Kho", "K\u1EBF to\xE1n vi\xEAn", "K\u1EBF to\xE1n tr\u01B0\u1EDFng", "Th\u1EE7 qu\u1EF9"], [
       [0, "(1. L\u1EADp l\u1EC7nh xu\u1EA5t h\xE0ng", "L\u1EADp theo \u0111\u01A1n \u0111\u1EB7t h\xE0ng kh\xE1ch h\xE0ng \u0111\xE3 k\xFD, tr\u01B0\u1EDFng ph\xF2ng kinh doanh k\xFD duy\u1EC7t.", ["L\u1EC7nh xu\u1EA5t h\xE0ng", "2 li\xEAn: 1 l\u01B0u n\u01A1i l\u1EADp, 1 chuy\u1EC3n k\u1EBF to\xE1n"]],
       [2, "2. L\u1EADp phi\u1EBFu xu\u1EA5t kho", "\u0110\u1ED1i chi\u1EBFu l\u1EC7nh xu\u1EA5t h\xE0ng v\u1EDBi t\u1ED3n kho tr\xEAn s\u1ED5, l\u1EADp phi\u1EBFu xu\u1EA5t kho c\xF3 s\u1ED1 th\u1EE9 t\u1EF1 li\xEAn t\u1EE5c.", ["Phi\u1EBFu xu\u1EA5t kho", "3 li\xEAn: 1 l\u01B0u n\u01A1i l\u1EADp, 1 cho kho, 1 cho ng\u01B0\u1EDDi nh\u1EADn h\xE0ng"]],
@@ -24651,7 +25065,7 @@ ORDER BY c.relname, a.attnum;`
       [4, "?5. K\xFD duy\u1EC7t", "Gi\xE1m \u0111\u1ED1c so t\u1ED5ng qu\u1EF9 l\u01B0\u01A1ng v\u1EDBi k\u1EBF ho\u1EA1ch, k\xFD b\u1EA3ng thanh to\xE1n l\u01B0\u01A1ng v\xE0 danh s\xE1ch chi tr\u1EA3.", ["Ng\xE0y l\xE0m vi\u1EC7c th\u1EE9 4", "Danh s\xE1ch chi tr\u1EA3"]],
       [2, "6. Chi l\u01B0\u01A1ng", "Chuy\u1EC3n kho\u1EA3n theo danh s\xE1ch \u0111\xE3 duy\u1EC7t, g\u1EEDi phi\u1EBFu l\u01B0\u01A1ng ri\xEAng cho t\u1EEBng ng\u01B0\u1EDDi.", ["Ng\xE0y l\xE0m vi\u1EC7c th\u1EE9 5", "\u1EE6y nhi\u1EC7m chi, phi\u1EBFu l\u01B0\u01A1ng"]],
       [2, "(7. Ghi s\u1ED5, l\u01B0u h\u1ED3 s\u01A1", "Ghi N\u1EE3 622, 627, 641, 642, C\xF3 334, 338, ghi gi\u1EA3m 334 theo s\u1ED1 \u0111\xE3 chi. L\u01B0u h\u1ED3 s\u01A1 l\u01B0\u01A1ng theo th\xE1ng.", ["Ng\xE0y l\xE0m vi\u1EC7c th\u1EE9 5", "Phi\u1EBFu k\u1EBF to\xE1n"], POST]
-    ], "1>2, 2>3:Kh\u1EDBp, 2>1:L\u1EC7ch!dashed, 3>4, 4>5:\u0110\u1EA1t, 4>3:S\u1EEDa l\u1EA1i!dashed, 5>6:Duy\u1EC7t, 5>3:Tr\u1EA3 l\u1EA1i!dashed, 6>7", { "5>6": "down", "5>3": "left" }, { ...TIME, layout: { laneWidth: 166, descriptionWidth: 340 }, sub: "Ng\xE0y t\xEDnh t\u1EEB \u0111\u1EA7u th\xE1ng sau, s\u1EEDa theo l\u1ECBch tr\u1EA3 l\u01B0\u01A1ng c\u1EE7a \u0111\u01A1n v\u1ECB" }),
+    ], "1>2, 2>3:Kh\u1EDBp, 2>1:L\u1EC7ch!dashed, 3>4, 4>5:\u0110\u1EA1t, 4>3:S\u1EEDa l\u1EA1i!dashed, 5>6:Duy\u1EC7t, 5>3:Tr\u1EA3 l\u1EA1i!dashed, 6>7", { "5>6": "down", "5>3": "left" }, { ...TIME2, layout: { laneWidth: 166, descriptionWidth: 340 }, sub: "Ng\xE0y t\xEDnh t\u1EEB \u0111\u1EA7u th\xE1ng sau, s\u1EEDa theo l\u1ECBch tr\u1EA3 l\u01B0\u01A1ng c\u1EE7a \u0111\u01A1n v\u1ECB" }),
     "tuyen-dung": proc("Tuy\u1EC3n d\u1EE5ng nh\xE2n s\u1EF1", ["Gi\xE1m \u0111\u1ED1c", "B\u1ED9 ph\u1EADn \u0111\u1EC1 ngh\u1ECB", "Ph\xF2ng nh\xE2n s\u1EF1", "\u1EE8ng vi\xEAn"], [
       [1, "(1. \u0110\u1EC1 ngh\u1ECB tuy\u1EC3n d\u1EE5ng", "N\xEAu v\u1ECB tr\xED, s\u1ED1 l\u01B0\u1EE3ng, m\xF4 t\u1EA3 c\xF4ng vi\u1EC7c, m\u1EE9c l\u01B0\u01A1ng d\u1EF1 ki\u1EBFn v\xE0 ng\xE0y c\u1EA7n ng\u01B0\u1EDDi. Tr\u01B0\u1EDFng b\u1ED9 ph\u1EADn k\xFD."],
       [0, "?2. Ph\xEA duy\u1EC7t", "Gi\xE1m \u0111\u1ED1c \u0111\u1ED1i chi\u1EBFu v\u1EDBi \u0111\u1ECBnh bi\xEAn v\xE0 qu\u1EF9 l\u01B0\u01A1ng n\u0103m, k\xFD phi\u1EBFu \u0111\u1EC1 ngh\u1ECB tuy\u1EC3n d\u1EE5ng."],
@@ -24673,7 +25087,7 @@ ORDER BY c.relname, a.attnum;`
       [2, "?6. S\u1ED1 li\u1EC7u kh\u1EDBp?", "Ki\u1EC3m tra t\u1ED5ng ph\xE1t sinh N\u1EE3 b\u1EB1ng t\u1ED5ng ph\xE1t sinh C\xF3, s\u1ED1 d\u01B0 s\u1ED5 c\xE1i b\u1EB1ng t\u1ED5ng s\u1ED1 d\u01B0 c\xE1c s\u1ED5 chi ti\u1EBFt.", ["Ng\xE0y l\xE0m vi\u1EC7c th\u1EE9 4", "B\u1EA3ng c\xE2n \u0111\u1ED1i s\u1ED1 ph\xE1t sinh"]],
       [3, "?7. So\xE1t x\xE9t", "So k\u1EBFt qu\u1EA3 v\u1EDBi th\xE1ng tr\u01B0\u1EDBc v\xE0 k\u1EBF ho\u1EA1ch, y\xEAu c\u1EA7u gi\u1EA3i tr\xECnh kho\u1EA3n bi\u1EBFn \u0111\u1ED9ng l\u1EDBn. K\u1EBF to\xE1n tr\u01B0\u1EDFng k\xFD b\xE1o c\xE1o.", ["Ng\xE0y l\xE0m vi\u1EC7c th\u1EE9 5", "B\xE1o c\xE1o th\xE1ng"]],
       [3, "(8. Kh\xF3a k\u1EF3", "Kh\xF3a k\u1EF3 tr\xEAn ph\u1EA7n m\u1EC1m v\xE0 sao l\u01B0u d\u1EEF li\u1EC7u. M\u1EDF l\u1EA1i k\u1EF3 ph\u1EA3i c\xF3 phi\u1EBFu do k\u1EBF to\xE1n tr\u01B0\u1EDFng k\xFD.", ["Ng\xE0y l\xE0m vi\u1EC7c th\u1EE9 5", "Bi\xEAn b\u1EA3n kh\xF3a s\u1ED5"], POST]
-    ], "1>2, 2>3, 3>4, 4>5, 5>6, 6>7:Kh\u1EDBp, 6>3:L\u1EC7ch!dashed, 7>8:Duy\u1EC7t, 7>4:\u0110i\u1EC1u ch\u1EC9nh!dashed", { "6>7": "down", "7>4": "down" }, { ...TIME, layout: { laneWidth: 170 }, sub: "Ng\xE0y t\xEDnh t\u1EEB \u0111\u1EA7u th\xE1ng sau, s\u1EEDa theo l\u1ECBch kh\xF3a s\u1ED5 c\u1EE7a \u0111\u01A1n v\u1ECB" }),
+    ], "1>2, 2>3, 3>4, 4>5, 5>6, 6>7:Kh\u1EDBp, 6>3:L\u1EC7ch!dashed, 7>8:Duy\u1EC7t, 7>4:\u0110i\u1EC1u ch\u1EC9nh!dashed", { "6>7": "down", "7>4": "down" }, { ...TIME2, layout: { laneWidth: 170 }, sub: "Ng\xE0y t\xEDnh t\u1EEB \u0111\u1EA7u th\xE1ng sau, s\u1EEDa theo l\u1ECBch kh\xF3a s\u1ED5 c\u1EE7a \u0111\u01A1n v\u1ECB" }),
     "khieu-nai": proc("X\u1EED l\xFD khi\u1EBFu n\u1EA1i c\u1EE7a kh\xE1ch h\xE0ng", ["Kh\xE1ch h\xE0ng", "Ch\u0103m s\xF3c kh\xE1ch h\xE0ng", "B\u1ED9 ph\u1EADn li\xEAn quan", "!Chuy\u1EC3n c\u1EA5p gi\xE1m \u0111\u1ED1c"], [
       [0, "(1. Khi\u1EBFu n\u1EA1i", "Kh\xE1ch h\xE0ng g\u1EEDi qua \u0111i\u1EC7n tho\u1EA1i, th\u01B0 \u0111i\u1EC7n t\u1EED ho\u1EB7c t\u1EA1i c\u1EEDa h\xE0ng, k\xE8m s\u1ED1 h\xF3a \u0111\u01A1n v\xE0 \u1EA3nh ch\u1EE5p h\xE0ng h\xF3a.", [], OUT],
       [1, "2. Ti\u1EBFp nh\u1EADn, ph\xE2n lo\u1EA1i", "C\u1EA5p m\xE3 theo d\xF5i v\xE0 b\xE1o cho kh\xE1ch h\xE0ng trong ng\xE0y. Ph\xE2n lo\u1EA1i theo ch\u1EA5t l\u01B0\u1EE3ng h\xE0ng, giao h\xE0ng, gi\xE1 ho\u1EB7c c\xF4ng n\u1EE3."],
@@ -26885,10 +27299,10 @@ ${t}`, { w: 172, h: 70, ...TEAL }])
   function gallerySearch(text2, more = []) {
     const flat = (t) => " " + plain(t).replace(/[^\p{L}\p{N}%]+/gu, " ").trim(), q = flat(text2);
     if (q === " ") return [...more, ...GALLERY];
-    const words4 = q.trim().split(" ").map((w) => " " + w);
+    const words5 = q.trim().split(" ").map((w) => " " + w);
     const said = text2.trim().toLowerCase(), rank = (g) => {
       const n = flat(g.name);
-      return !words4.every((w) => g.find.includes(w)) ? 9 : g.name.toLowerCase().includes(said) ? 0 : n.startsWith(q) ? 0.5 : n.includes(q) ? 1 : 3 - words4.filter((w) => n.includes(w)).length / words4.length;
+      return !words5.every((w) => g.find.includes(w)) ? 9 : g.name.toLowerCase().includes(said) ? 0 : n.startsWith(q) ? 0.5 : n.includes(q) ? 1 : 3 - words5.filter((w) => n.includes(w)).length / words5.length;
     };
     return [...more, ...GALLERY].map((g) => [g, rank(g)]).filter((r) => r[1] < 9).sort((a, b) => a[1] - b[1]).map((r) => r[0]);
   }
@@ -63529,14 +63943,14 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
   function validateRelationshipIds(diagramType, diagram) {
     const collection = RELATIONSHIP_COLLECTIONS[diagramType];
     const relationships = collection && Array.isArray(diagram[collection]) ? diagram[collection] : [];
-    const seen = /* @__PURE__ */ new Set();
+    const seen2 = /* @__PURE__ */ new Set();
     const problems = [];
     relationships.forEach((relationship, index) => {
       if (relationship.id === void 0 || relationship.id === null || relationship.id === "") return;
-      if (seen.has(relationship.id)) {
+      if (seen2.has(relationship.id)) {
         problems.push(`/${collection}/${index}/id duplicates relationship id ${JSON.stringify(relationship.id)}`);
       }
-      seen.add(relationship.id);
+      seen2.add(relationship.id);
     });
     if (problems.length) {
       throwDiagnosticProblems("Relationship identity validation failed", problems, {
@@ -63758,7 +64172,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
       seenRoutes.add(identity);
       return true;
     });
-    const hits = [];
+    const hits2 = [];
     const seenLabels = /* @__PURE__ */ new Set();
     const candidateRoutes = createRouteCandidateIndex(routes);
     for (const [fallbackIndex, label2] of asArray(labels).entries()) {
@@ -63787,7 +64201,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
           }
         }
         if (!nearest || nearest.clearance + 1e-4 >= threshold) continue;
-        hits.push({
+        hits2.push({
           label: label2,
           labelRelation: label2?.relation,
           labelRelationIndex: relationIndex,
@@ -63799,7 +64213,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
         });
       }
     }
-    return hits;
+    return hits2;
   }
   function relationshipIdentity(relation, relationIndex) {
     if (relation?.key !== void 0) return `key:${relation.key}`;
@@ -64177,7 +64591,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
         ...entry.targetEndpoint === false ? { targetEndpoint: false } : {}
       };
     }).filter(Boolean);
-    const hits = [];
+    const hits2 = [];
     for (let leftIndex = 0; leftIndex < routed.length; leftIndex += 1) {
       const left = routed[leftIndex];
       for (let rightIndex = leftIndex + 1; rightIndex < routed.length; rightIndex += 1) {
@@ -64217,10 +64631,10 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
             }
           }
         }
-        if (longest) hits.push(longest);
+        if (longest) hits2.push(longest);
       }
     }
-    return hits;
+    return hits2;
   }
   function shortWorkflowTrunk(left, right, leftSegment, rightSegment, length2) {
     if (length2 > 24 + 1e-4) return false;
@@ -64228,9 +64642,9 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
     const variant = (edge) => edge.variant || "default";
     const width = (edge) => edge.width || (variant(edge) === "emphasis" ? 1.8 : 1.4);
     if (variant(a) !== variant(b) || width(a) !== width(b) || (a.role || "") !== (b.role || "")) return false;
-    const same3 = (p2, q2) => Math.abs(p2[0] - q2[0]) < 1e-4 && Math.abs(p2[1] - q2[1]) < 1e-4;
-    const source = left.sourceEndpoint !== false && right.sourceEndpoint !== false && a.from === b.from && leftSegment === 0 && rightSegment === 0 && same3(left.points[0], right.points[0]);
-    const target = left.targetEndpoint !== false && right.targetEndpoint !== false && a.to === b.to && leftSegment === left.points.length - 2 && rightSegment === right.points.length - 2 && same3(left.points.at(-1), right.points.at(-1));
+    const same4 = (p2, q2) => Math.abs(p2[0] - q2[0]) < 1e-4 && Math.abs(p2[1] - q2[1]) < 1e-4;
+    const source = left.sourceEndpoint !== false && right.sourceEndpoint !== false && a.from === b.from && leftSegment === 0 && rightSegment === 0 && same4(left.points[0], right.points[0]);
+    const target = left.targetEndpoint !== false && right.targetEndpoint !== false && a.to === b.to && leftSegment === left.points.length - 2 && rightSegment === right.points.length - 2 && same4(left.points.at(-1), right.points.at(-1));
     if (!source && !target) return false;
     const p = left.points[leftSegment], q = left.points[leftSegment + 1];
     const r = right.points[rightSegment], s = right.points[rightSegment + 1];
@@ -64238,7 +64652,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
   }
   function collectArrowheadCollisions({ routedRelations, allowShortWorkflowTrunks = false }) {
     const incoming = /* @__PURE__ */ new Map();
-    const hits = [];
+    const hits2 = [];
     for (const entry of asArray(routedRelations)) {
       const points = normalizeRoutePoints(entry.points);
       if (points.length < 2 || !entry.relation?.to) continue;
@@ -64262,12 +64676,12 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
           const overlap = collinearAxisOverlap(left.points.at(-2), left.points.at(-1), points.at(-2), tip);
           if (overlap && shortWorkflowTrunk(left, right, left.points.length - 2, points.length - 2, overlap.length)) continue;
         }
-        if (distance2 < minimum - 1e-4) hits.push({ left: sibling, right: current, distance: distance2, minimum });
+        if (distance2 < minimum - 1e-4) hits2.push({ left: sibling, right: current, distance: distance2, minimum });
       }
       siblings.push(current);
       incoming.set(key, siblings);
     }
-    return hits;
+    return hits2;
   }
   function cleanAmbiguousCorridorProblems({
     relations,
@@ -64317,7 +64731,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
     }).filter(Boolean);
   }
   function collectBorderRuns({ routedRelations, frames }) {
-    const hits = [];
+    const hits2 = [];
     for (const routed of asArray(routedRelations)) {
       const routeSegments = Array.isArray(routed?.segments) ? routed.segments : asArray(routed?.points).slice(0, -1).map((start, index) => ({ start, end: routed.points[index + 1] }));
       if (!routeSegments.length) continue;
@@ -64339,7 +64753,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
           if (!overlaps.length) continue;
           const merged = mergeBorderOverlaps(overlaps, border);
           const longest = [...merged].sort((left, right) => right.length - left.length || left.low - right.low)[0];
-          hits.push({
+          hits2.push({
             ...routed,
             frame: frame3,
             frameIndex,
@@ -64352,7 +64766,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
         }
       }
     }
-    return hits;
+    return hits2;
   }
   function cleanBorderRunProblems({
     relations,
@@ -64522,7 +64936,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
     const box2 = asArray(viewBox);
     const [originX, originY, canvasWidth, canvasHeight] = box2.length === 4 ? box2 : [0, 0, box2[0], box2[1]];
     if (!isFinitePoint(originX, originY, canvasWidth, canvasHeight)) return [];
-    const hits = [];
+    const hits2 = [];
     for (const [fallbackIndex, label2] of asArray(labels).entries()) {
       const rect2 = label2?.rect || label2;
       if (!rect2 || !isFinitePoint(rect2.x, rect2.y, rect2.width, rect2.height)) continue;
@@ -64537,7 +64951,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
       };
       const sides = Object.keys(overflow).filter((side2) => overflow[side2] > tolerance);
       if (!sides.length) continue;
-      hits.push({
+      hits2.push({
         label: label2,
         relation: label2?.relation,
         relationIndex: Number.isInteger(label2?.relationIndex) ? label2.relationIndex : fallbackIndex,
@@ -64549,7 +64963,7 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
         tolerance
       });
     }
-    return hits;
+    return hits2;
   }
   function describeLabelCanvasOverflow(hit) {
     return hit.sides.map((side2) => `${side2} edge by ${hit.overflowPx[side2]}px`).join(" and ");
@@ -64987,9 +65401,9 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
         continue;
       }
       const before = [cx - (cx - px) / prevLen * r, cy - (cy - py) / prevLen * r];
-      const after = [cx + (nx - cx) / nextLen * r, cy + (ny - cy) / nextLen * r];
+      const after2 = [cx + (nx - cx) / nextLen * r, cy + (ny - cy) / nextLen * r];
       commands.push(`L ${before[0]} ${before[1]}`);
-      commands.push(`Q ${cx} ${cy} ${after[0]} ${after[1]}`);
+      commands.push(`Q ${cx} ${cy} ${after2[0]} ${after2[1]}`);
     }
     const [endX, endY] = points[points.length - 1];
     commands.push(`L ${endX} ${endY}`);
@@ -65678,12 +66092,12 @@ ${diagnostics.map((entry) => `- ${entry.message}`).join("\n")}`,
       }
       let best = null;
       for (const candidate of list2) {
-        const hits = collisions(candidate.points, from, to);
-        if (hits === 0) {
-          best = { ...candidate, hits };
+        const hits2 = collisions(candidate.points, from, to);
+        if (hits2 === 0) {
+          best = { ...candidate, hits: hits2 };
           break;
         }
-        if (!best || hits < best.hits) best = { ...candidate, hits };
+        if (!best || hits2 < best.hits) best = { ...candidate, hits: hits2 };
       }
       return { edge, from, to, ...best };
     });
@@ -66040,7 +66454,7 @@ ${renderExtraColumns()}` : ""}
     return [columnX + (columnWidth - width) / 2, rowY];
   }
   function validateErGridPlacement(er2, grid, bands, problems) {
-    const seen = /* @__PURE__ */ new Map();
+    const seen2 = /* @__PURE__ */ new Map();
     for (const entity of er2.entities ?? []) {
       const hasPos = Array.isArray(entity.pos) && entity.pos.length === 2;
       if (!hasPos && !grid) {
@@ -66057,10 +66471,10 @@ ${renderExtraColumns()}` : ""}
         continue;
       }
       const key = `${entity.row},${entity.col}`;
-      if (seen.has(key)) {
-        problems.push(`Entities "${seen.get(key)}" and "${entity.id}" share grid cell row ${entity.row} col ${entity.col}.`);
+      if (seen2.has(key)) {
+        problems.push(`Entities "${seen2.get(key)}" and "${entity.id}" share grid cell row ${entity.row} col ${entity.col}.`);
       } else {
-        seen.set(key, entity.id);
+        seen2.set(key, entity.id);
       }
       const [x, y] = resolveEntityPos(entity, grid, bands);
       if (!Number.isFinite(x) || !Number.isFinite(y)) {
@@ -67317,8 +67731,8 @@ ${renderExtraColumns()}` : ""}
         else {
           const direct = Math.abs(chosen.routed.points.at(-1)[0] - chosen.routed.points[0][0]) + Math.abs(chosen.routed.points.at(-1)[1] - chosen.routed.points[0][1]);
           if (routeLength(chosen) > direct * 1.25 + 64) {
-            const plain2 = clearRoute();
-            if (plain2 && routeLength(plain2) * 1.25 + 64 < routeLength(chosen)) chosen = plain2;
+            const plain3 = clearRoute();
+            if (plain3 && routeLength(plain3) * 1.25 + 64 < routeLength(chosen)) chosen = plain3;
           }
         }
         honourReservedLabels = true;
@@ -67754,22 +68168,22 @@ ${renderExtraColumns()}` : ""}
       query(box2) {
         const range = rangeOf2(box2);
         if (!walkable(range)) return items.slice();
-        const seen = /* @__PURE__ */ new Set();
+        const seen2 = /* @__PURE__ */ new Set();
         const found = [];
         for (let x = range.x0; x <= range.x1; x += 1) {
           for (let y = range.y0; y <= range.y1; y += 1) {
             const bucket = buckets.get(keyOf2(x, y));
             if (!bucket) continue;
             for (const item of bucket) {
-              if (seen.has(item)) continue;
-              seen.add(item);
+              if (seen2.has(item)) continue;
+              seen2.add(item);
               found.push(item);
             }
           }
         }
         for (const item of overflow) {
-          if (seen.has(item)) continue;
-          seen.add(item);
+          if (seen2.has(item)) continue;
+          seen2.add(item);
           found.push(item);
         }
         return found;
@@ -68128,29 +68542,29 @@ ${renderExtraColumns()}` : ""}
     const SUBLABEL_BOLD_ADVANCE = 1.08;
     const stripNoteMarks = (text2) => String(text2 ?? "").replace(/\*\*/g, "");
     function noteWords(text2) {
-      const words4 = [];
+      const words5 = [];
       let previousEndsSpace = true;
       String(text2 ?? "").replace(/\s+/g, " ").trim().split("**").forEach((segment2, index) => {
         const bold = index % 2 === 1;
         const tokens = segment2.split(" ");
         tokens.forEach((token, position) => {
           if (!token) return;
-          const glued = position === 0 && !previousEndsSpace && words4.length > 0;
-          if (glued) words4[words4.length - 1].push({ text: token, bold });
-          else words4.push([{ text: token, bold }]);
+          const glued = position === 0 && !previousEndsSpace && words5.length > 0;
+          if (glued) words5[words5.length - 1].push({ text: token, bold });
+          else words5.push([{ text: token, bold }]);
         });
         if (segment2) previousEndsSpace = segment2.endsWith(" ");
       });
-      return words4;
+      return words5;
     }
     const wordText = (word) => word.map((piece) => piece.text).join("");
-    function noteWidth(words4) {
-      const units2 = words4.reduce((sum, word, index) => sum + word.reduce((inner, piece) => inner + textUnits(piece.text) * (piece.bold ? SUBLABEL_BOLD_ADVANCE : 1), 0) + (index ? textUnits(" ") : 0), 0);
+    function noteWidth(words5) {
+      const units2 = words5.reduce((sum, word, index) => sum + word.reduce((inner, piece) => inner + textUnits(piece.text) * (piece.bold ? SUBLABEL_BOLD_ADVANCE : 1), 0) + (index ? textUnits(" ") : 0), 0);
       return units2 * SUBLABEL_FONT * nodeTextFit.widthFactor;
     }
     function wrapSublabel(text2, width) {
-      const words4 = noteWords(text2);
-      if (!words4.length) return [];
+      const words5 = noteWords(text2);
+      if (!words5.length) return [];
       const fits = (list2) => noteWidth(list2) <= width;
       const lines3 = [];
       let line3 = [];
@@ -68158,7 +68572,7 @@ ${renderExtraColumns()}` : ""}
         lines3.push(list2);
         line3 = [];
       };
-      for (const word of words4) {
+      for (const word of words5) {
         if (fits([...line3, word])) {
           line3 = [...line3, word];
           continue;
@@ -68184,9 +68598,9 @@ ${renderExtraColumns()}` : ""}
       kept[SUBLABEL_MAX_LINES - 1] = last;
       return kept;
     }
-    function sublabelMarkup(words4) {
+    function sublabelMarkup(words5) {
       const runs2 = [];
-      words4.forEach((word, index) => {
+      words5.forEach((word, index) => {
         word.forEach((piece, position) => {
           if (index > 0 && position === 0 && runs2.length) runs2[runs2.length - 1].text += " ";
           const last = runs2[runs2.length - 1];
@@ -69678,7 +70092,7 @@ ${TONES2.map((tone2) => `          ${dark} ${node}.c-${tone2} { fill: color-mix(
       problems.push('layout.mode must be "grid" when layout is set (free placement omits layout entirely).');
       return;
     }
-    const seen = /* @__PURE__ */ new Map();
+    const seen2 = /* @__PURE__ */ new Map();
     for (const c of arch.components ?? []) {
       const hasPos = Array.isArray(c.pos) && c.pos.length === 2;
       const hasCell2 = Number.isInteger(c.row) && Number.isInteger(c.col);
@@ -69695,10 +70109,10 @@ ${TONES2.map((tone2) => `          ${dark} ${node}.c-${tone2} { fill: color-mix(
         problems.push(`Component "${c.id}" col ${c.col} exceeds layout.cols ${grid.cols} (valid: 0..${grid.cols - 1}).`);
       }
       const key = `${c.row},${c.col}`;
-      if (seen.has(key)) {
-        problems.push(`Components "${seen.get(key)}" and "${c.id}" share grid cell row ${c.row} col ${c.col}.`);
+      if (seen2.has(key)) {
+        problems.push(`Components "${seen2.get(key)}" and "${c.id}" share grid cell row ${c.row} col ${c.col}.`);
       } else {
-        seen.set(key, c.id);
+        seen2.set(key, c.id);
       }
     }
   }
@@ -71901,14 +72315,14 @@ ${renderLegend2()}
           preferred.push({ fromSide, toSide });
         }
       }
-      const seen = /* @__PURE__ */ new Set();
+      const seen2 = /* @__PURE__ */ new Set();
       const sidePairs = [];
       for (const candidate of preferred) {
         if (authoredFrom && candidate.fromSide !== authoredFrom) continue;
         if (authoredTo && candidate.toSide !== authoredTo) continue;
         const key = `${candidate.fromSide}:${candidate.toSide}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
+        if (seen2.has(key)) continue;
+        seen2.add(key);
         sidePairs.push(candidate);
       }
       const naturalFromSide = authoredFrom || legacyDefaultFromSide(from, to);
@@ -74816,11 +75230,11 @@ ${suggestLabelPairFix(labelRects[i], labelRects[j])}`);
         { fromSide: selected.fromSide, toSide: selected.toSide }
       ];
       const plans = [];
-      const seen = /* @__PURE__ */ new Set();
+      const seen2 = /* @__PURE__ */ new Set();
       for (const [ordinal, { fromSide, toSide }] of pairs.entries()) {
         const key = `${fromSide}:${toSide}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
+        if (seen2.has(key)) continue;
+        seen2.add(key);
         const start = automaticPortCandidates(edge, from, fromSide, anchor(from, fromSide), to)[0];
         const end = automaticPortCandidates(edge, to, toSide, anchor(to, toSide), from)[0];
         const candidate = shortestOrthogonalGridRoute({
@@ -74867,7 +75281,7 @@ ${suggestLabelPairFix(labelRects[i], labelRects[j])}`);
       }
       const naturalFromSide = authoredFrom || legacyDefaultFromSide(from, to);
       const naturalToSide = authoredTo || legacyDefaultToSide(from, to);
-      const seen = /* @__PURE__ */ new Set();
+      const seen2 = /* @__PURE__ */ new Set();
       const plans = [];
       const feedback = [];
       let firstFailure = null;
@@ -74887,9 +75301,9 @@ ${suggestLabelPairFix(labelRects[i], labelRects[j])}`);
         if (authoredFrom && candidateSides.fromSide !== authoredFrom) continue;
         if (authoredTo && candidateSides.toSide !== authoredTo) continue;
         const key = `${candidateSides.fromSide}:${candidateSides.toSide}`;
-        if (seen.has(key)) continue;
-        const pairOrdinal = seen.size;
-        seen.add(key);
+        if (seen2.has(key)) continue;
+        const pairOrdinal = seen2.size;
+        seen2.add(key);
         const primary = pairOrdinal === 0;
         const preferredStart = primaryPorts?.from && primary ? primaryPorts.from : anchor(from, candidateSides.fromSide);
         const preferredEnd = primaryPorts?.to && primary ? primaryPorts.to : anchor(to, candidateSides.toSide);
@@ -75094,13 +75508,13 @@ ${suggestLabelPairFix(labelRects[i], labelRects[j])}`);
           preferredPairs.push({ fromSide, toSide });
         }
       }
-      const seen = /* @__PURE__ */ new Set();
+      const seen2 = /* @__PURE__ */ new Set();
       const sidePairs = preferredPairs.filter(({ fromSide, toSide }) => {
         if (authoredFrom && fromSide !== authoredFrom) return false;
         if (authoredTo && toSide !== authoredTo) return false;
         const key = `${fromSide}:${toSide}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
+        if (seen2.has(key)) return false;
+        seen2.add(key);
         return true;
       });
       const hasAbsoluteRoutePins2 = Array.isArray(edge.via) || edge.channelX !== void 0 || edge.channelY !== void 0;
@@ -75869,11 +76283,11 @@ ${sizing.message}` : error.message);
     const indexes = [diagnostic.subject?.index, diagnostic.evidence?.otherRelationship?.index];
     if (!indexes.every((index) => Number.isInteger(index) && workflow3.edges[index])) return result;
     const groups2 = indexes.map((index) => ["fromSide", "toSide", "route"].filter((field2) => workflow3.edges[index][field2] && workflow3.edges[index][field2] !== "auto").map((field2) => ({ index, field: field2 })));
-    const seen = /* @__PURE__ */ new Set();
+    const seen2 = /* @__PURE__ */ new Set();
     for (const removals of [...groups2, groups2.flat()]) {
       const key = JSON.stringify(removals);
-      if (!removals.length || seen.has(key)) continue;
-      seen.add(key);
+      if (!removals.length || seen2.has(key)) continue;
+      seen2.add(key);
       const candidate = cloneWorkflow(workflow3);
       for (const symbol of Object.getOwnPropertySymbols(workflow3)) candidate[symbol] = workflow3[symbol];
       for (const { index, field: field2 } of removals) delete candidate.edges[index][field2];
@@ -76095,20 +76509,20 @@ ${sizing.message}` : error.message);
       const original = wrapNoteWords(String(text2).match(/\s+|\S+/gu) || [], width);
       if (!/\p{Script=Han}/u.test(text2)) return original;
       noteWordSegmenter ??= new Intl.Segmenter(void 0, { granularity: "word" });
-      const words4 = [];
+      const words5 = [];
       for (const token of String(text2).match(/\s+|\p{Script=Han}[\p{Script=Han}\p{Mark}]*|[^\s\p{Script=Han}]+/gu) || []) {
         if (/\p{Script=Han}/u.test(token)) {
-          for (const { segment: segment2 } of noteWordSegmenter.segment(token)) words4.push(segment2);
-        } else if (/^[、。，；：！？）】》」』]+$/u.test(token) && words4.length) {
-          words4[words4.length - 1] += token;
+          for (const { segment: segment2 } of noteWordSegmenter.segment(token)) words5.push(segment2);
+        } else if (/^[、。，；：！？）】》」』]+$/u.test(token) && words5.length) {
+          words5[words5.length - 1] += token;
         } else {
-          words4.push(token);
+          words5.push(token);
         }
       }
-      const compact = wrapNoteWords(words4, width);
+      const compact = wrapNoteWords(words5, width);
       return compact.length < original.length ? compact : original;
     }
-    function wrapNoteWords(words4, width) {
+    function wrapNoteWords(words5, width) {
       const lines3 = [];
       let line3 = "";
       const flush = () => {
@@ -76116,7 +76530,7 @@ ${sizing.message}` : error.message);
         if (trimmed) lines3.push(trimmed);
         line3 = "";
       };
-      for (const word of words4) {
+      for (const word of words5) {
         if (/^\s+$/u.test(word)) {
           if (line3) line3 += " ";
           continue;
@@ -77087,7 +77501,7 @@ ${renderLegend2()}
         }, gap: 4 }))
       ];
       let probes = 0;
-      const seen = /* @__PURE__ */ new Set();
+      const seen2 = /* @__PURE__ */ new Set();
       search: for (const shape of shapes) {
         for (const segment2 of segments2.filter((segment3) => segment3.relationIndex === label2.relationIndex)) {
           const [a, b] = [segment2.start, segment2.end];
@@ -77105,8 +77519,8 @@ ${renderLegend2()}
             const xs = [...new Set(positions)].filter((x) => x >= low && x <= high2).sort((a2, b2) => Math.abs(a2 + shape.width / 2 - label2.lx) - Math.abs(b2 + shape.width / 2 - label2.lx));
             for (const x of xs) {
               const key = `${x},${y},${shape.width},${shape.height}`;
-              if (seen.has(key)) continue;
-              seen.add(key);
+              if (seen2.has(key)) continue;
+              seen2.add(key);
               if (probes++ >= 64) break search;
               const rect2 = { ...label2, ...shape, x, y, lx: x + shape.width / 2, ly: y + 11 };
               if (!inside(rect2) || obstacles.some((other) => rectsOverlap(rect2, other, 2)) || placed2.some((other, i) => i !== index && rectsOverlap(rect2, other, 2)) || segments2.some((segment3) => masks2(segment3, rect2))) continue;
@@ -77816,8 +78230,8 @@ ${suggestLabelPairFix(labelRects[i], labelRects[j])}`);
           const chosen = options.find(({ flow: flow3, routed }) => {
             const previous = pathCache.get(flow3);
             pathCache.set(flow3, routed);
-            const after = routable.filter((other) => unrelated(other).some((next) => crosses(other, next))).length;
-            if (after < before) return true;
+            const after2 = routable.filter((other) => unrelated(other).some((next) => crosses(other, next))).length;
+            if (after2 < before) return true;
             pathCache.set(flow3, previous);
             return false;
           });
@@ -79606,13 +80020,13 @@ ${renderLegend2()}
       return { ...type, width, height: typeHeight({ ...type, width }) };
     });
     const bands = bandedLayout(measuredTypes, { ...grid, entityW: grid.typeW });
-    const types = new Map(measuredTypes.map((type) => {
+    const types2 = new Map(measuredTypes.map((type) => {
       const [x, top] = resolveEntityPos(type, { ...grid, entityW: grid.typeW }, bands);
       const y = placedByGrid(type) ? top + ((bands.heights.get(type.row) ?? type.height) - type.height) / 2 : top;
       return [type.id, { ...type, x, y, cx: x + type.width / 2, cy: y + type.height / 2 }];
     }));
     {
-      const unplaced = [...types.values()].filter((type) => !Number.isFinite(type.x) || !Number.isFinite(type.y));
+      const unplaced = [...types2.values()].filter((type) => !Number.isFinite(type.x) || !Number.isFinite(type.y));
       if (unplaced.length) {
         throwDiagnosticProblems(
           "Class diagram placement failed",
@@ -79679,7 +80093,7 @@ ${markup.join("\n")}` : "";
     const LEGEND_FONT_SIZE = 10;
     const legendEntries = resolveLegend(cd.meta?.legend, LEGEND_CATALOG, presentKinds).map((entry) => ({ ...entry, swatchWidth: LEGEND_SWATCH }));
     function contentBounds() {
-      const placed2 = [...types.values()].filter((type) => Number.isFinite(type.x) && Number.isFinite(type.y));
+      const placed2 = [...types2.values()].filter((type) => Number.isFinite(type.x) && Number.isFinite(type.y));
       return {
         maxX: Math.max(0, ...placed2.map((type) => type.x + type.width)),
         maxY: Math.max(0, ...placed2.map((type) => type.y + type.height))
@@ -79714,8 +80128,8 @@ ${markup.join("\n")}` : "";
     }
     const viewBox = Array.isArray(cd.meta?.viewBox) ? cd.meta.viewBox : autoViewBox();
     function sideFor(relationship, endpoint) {
-      const from = types.get(relationship.from);
-      const to = types.get(relationship.to);
+      const from = types2.get(relationship.from);
+      const to = types2.get(relationship.to);
       if (!from || !to) return void 0;
       const overlapX = from.x < to.x + to.width && to.x < from.x + from.width;
       const overlapY = from.y < to.y + to.height && to.y < from.y + from.height;
@@ -79726,7 +80140,7 @@ ${markup.join("\n")}` : "";
       return down ? "top" : "bottom";
     }
     function renderableRelationship(relationship) {
-      return types.has(relationship.from) && types.has(relationship.to) && relationship.from !== relationship.to;
+      return types2.has(relationship.from) && types2.has(relationship.to) && relationship.from !== relationship.to;
     }
     const routable = relationships.filter(renderableRelationship);
     const BUS_MIN_GAP = 40;
@@ -79745,9 +80159,9 @@ ${markup.join("\n")}` : "";
       }
       for (const members of groups2.values()) {
         if (members.length < 2) continue;
-        const target = types.get(members[0].to);
+        const target = types2.get(members[0].to);
         const bottom = target.y + target.height;
-        const sources = members.map((relationship) => types.get(relationship.from));
+        const sources = members.map((relationship) => types2.get(relationship.from));
         const firstTop = Math.min(...sources.map((source) => source.y));
         if (firstTop - bottom < BUS_MIN_GAP) continue;
         const busY = Math.round(bottom + (firstTop - bottom) / 2);
@@ -79756,7 +80170,7 @@ ${markup.join("\n")}` : "";
           return Math.abs(source.cx - target.cx) < 0.5 ? [[source.cx, source.y], [target.cx, bottom]] : [[source.cx, source.y], [source.cx, busY], [target.cx, busY], [target.cx, bottom]];
         });
         const clear = paths.every((points, member2) => {
-          const others = [...types.values()].filter((type) => type !== target && type !== sources[member2]);
+          const others = [...types2.values()].filter((type) => type !== target && type !== sources[member2]);
           return points.slice(1).every((point, index) => others.every((type) => !segmentIntersectsRect({ start: points[index], end: point }, type)));
         });
         if (!clear) continue;
@@ -79768,7 +80182,7 @@ ${markup.join("\n")}` : "";
     }
     let separateFallbackRoutes = false;
     function ordinaryRouter() {
-      return createRouter(types, routable.filter((relationship) => !busPaths.has(relationship)), {
+      return createRouter(types2, routable.filter((relationship) => !busPaths.has(relationship)), {
         sideFor,
         maxPortSpacing: PORT_SPACING,
         distinctAutomaticPorts: separateFallbackRoutes,
@@ -79904,7 +80318,7 @@ ${markup.join("\n")}` : "";
         const placed2 = placeAutomaticLabels({
           labels,
           routes: routable.map((relationship) => ({ relationIndex: relationships.indexOf(relationship), points: pathFor(relationship).points })),
-          components: [...types.values(), ...markers],
+          components: [...types2.values(), ...markers],
           titles: [],
           viewBox,
           placementBottom: viewBox[1] - footprint,
@@ -79953,11 +80367,11 @@ ${markup.join("\n")}` : "";
         problems.push(entry.message);
         details.push(entry);
       };
-      const seen = /* @__PURE__ */ new Set();
+      const seen2 = /* @__PURE__ */ new Set();
       const cells = /* @__PURE__ */ new Map();
       for (const [index, type] of asArray(cd.types).entries()) {
-        if (seen.has(type.id)) problems.push(`Type ids must be unique; "${type.id}" is declared twice.`);
-        seen.add(type.id);
+        if (seen2.has(type.id)) problems.push(`Type ids must be unique; "${type.id}" is declared twice.`);
+        seen2.add(type.id);
         if (placedByGrid(type)) {
           if (!Number.isInteger(type.row) || !Number.isInteger(type.col * 2)) {
             problems.push(`Type "${type.id}" needs grid row/col (col may be a half step, e.g. 1.5) or an absolute pos [x,y].`);
@@ -79974,7 +80388,7 @@ ${markup.join("\n")}` : "";
           if (attributeNames.has(attribute.name)) problems.push(`Type "${type.id}" declares attribute "${attribute.name}" twice.`);
           attributeNames.add(attribute.name);
         }
-        const placed2 = types.get(type.id);
+        const placed2 = types2.get(type.id);
         const needed = headerWidth(type);
         if (placed2 && needed > placed2.width) {
           fail(detail(
@@ -79986,8 +80400,8 @@ ${markup.join("\n")}` : "";
           ));
         }
       }
-      for (const type of types.values()) {
-        for (const other of types.values()) {
+      for (const type of types2.values()) {
+        for (const other of types2.values()) {
           if (type.id >= other.id || !rectsOverlap(type, other, 0)) continue;
           problems.push(`Type "${type.id}" overlaps type "${other.id}".
 ${suggestComponentSeparation(type, other)}`);
@@ -79995,8 +80409,8 @@ ${suggestComponentSeparation(type, other)}`);
       }
       for (const [index, relationship] of relationships.entries()) {
         const id = relationship.id ? ` id "${relationship.id}"` : "";
-        const from = types.get(relationship.from);
-        const to = types.get(relationship.to);
+        const from = types2.get(relationship.from);
+        const to = types2.get(relationship.to);
         if (!from || !to) {
           problems.push(`Relationship ${index}${id} references unknown type "${from ? relationship.to : relationship.from}".`);
           continue;
@@ -80040,7 +80454,7 @@ ${suggestComponentSeparation(type, other)}`);
           ["Remove or reverse one inheritance relationship in the cycle."]
         ));
       }
-      for (const [typeId, type] of types) {
+      for (const [typeId, type] of types2) {
         const sides = /* @__PURE__ */ new Map();
         for (const relationship of routable.filter((candidate) => !busPaths.has(candidate))) {
           const { fromSide, toSide } = inferredSides(relationship);
@@ -80065,7 +80479,7 @@ ${suggestComponentSeparation(type, other)}`);
       }
       const shared = {
         relations: routable,
-        endpointIds: new Set(types.keys()),
+        endpointIds: new Set(types2.keys()),
         pathFor,
         diagramType: "class",
         relationCollection: "relationships",
@@ -80079,7 +80493,7 @@ ${suggestComponentSeparation(type, other)}`);
       }));
       problems.push(...cleanFlowProblems({
         relations: routable,
-        obstacles: types.values(),
+        obstacles: types2.values(),
         pathFor,
         diagramType: "class",
         relationCollection: "relationships",
@@ -80096,7 +80510,7 @@ ${suggestComponentSeparation(type, other)}`);
         labels.push({ relation: relationship, relationIndex: index, label: relationship.label, ...relationshipLabelBox(relationship), lx, ly });
       }
       for (const rect2 of labels) {
-        for (const type of types.values()) {
+        for (const type of types2.values()) {
           if (!rectsOverlap(rect2, type, -2)) continue;
           problems.push(`Label "${rect2.label}" overlaps type "${type.id}" \u2014 adjust labelDx/labelDy/labelSegment or set labelAt.
 ${suggestLabelObstacleFix(rect2, rect2.lx, rect2.ly, type, "type")}`);
@@ -80115,7 +80529,7 @@ ${suggestLabelObstacleFix(rect2, rect2.lx, rect2.ly, type, "type")}`);
       return {
         diagram_type: "class",
         viewBox,
-        types: [...types.values()].map((type) => ({
+        types: [...types2.values()].map((type) => ({
           id: type.id,
           label: type.label,
           kind: type.kind,
@@ -80323,7 +80737,7 @@ ${LEGEND_HOVER_RULES}
 ${relationships.map((relationship, index) => renderableRelationship(relationship) ? renderRelationshipPath(relationship, index) : "").filter(Boolean).join("\n")}
 
         <!-- Types -->
-${[...types.values()].map(renderType).join("\n\n")}
+${[...types2.values()].map(renderType).join("\n\n")}
 
         <!-- Relationship labels -->
 ${relationships.map((relationship, index) => renderableRelationship(relationship) ? renderRelationshipLabel(relationship, index) : "").filter(Boolean).join("\n")}
@@ -80885,10 +81299,10 @@ ${all.map(renderToggle).filter(Boolean).join("\n")}
         );
         laneIds.add(lane.id);
       }
-      const seen = /* @__PURE__ */ new Set();
+      const seen2 = /* @__PURE__ */ new Set();
       for (const [index, event] of asArray(tl.events).entries()) {
-        if (seen.has(event.id)) fail("timeline/duplicate-id", `Event id "${event.id}" is declared twice.`, { path: `/events/${index}/id` }, { id: event.id }, ["Give every event a unique id."]);
-        seen.add(event.id);
+        if (seen2.has(event.id)) fail("timeline/duplicate-id", `Event id "${event.id}" is declared twice.`, { path: `/events/${index}/id` }, { id: event.id }, ["Give every event a unique id."]);
+        seen2.add(event.id);
         if (!validCalendarDate(event.at) || !Number.isFinite(Date.parse(event.at))) {
           fail(
             "timeline/invalid-timestamp",
@@ -81112,10 +81526,10 @@ ${all.map(renderToggle).filter(Boolean).join("\n")}
     const laneOf = (event) => asArray(tl.lanes).length ? event.lane : "__all";
     function wrapTitle(text2, maxWidth) {
       const limit = Math.max(6, Math.floor(maxWidth / (layout.titleFont * ADVANCE * 1.05)));
-      const words4 = String(text2).split(/(\s+)/);
+      const words5 = String(text2).split(/(\s+)/);
       const lines3 = [];
       let current = "";
-      for (const word of words4) {
+      for (const word of words5) {
         if (textUnits((current + word).trim()) <= limit) {
           current += word;
           continue;
@@ -86631,7 +87045,7 @@ KIND.free = {
   links: (d) => Object.fromEntries((d.pages || [d]).flatMap((p) => (p.shapes || []).map((s) => [p.id + ':' + s.id, Core.linksOf(s.type === 'embed' ? s.src : s.link)])).filter(([, l]) => l.length)),
   relink(d, fn) { for (const p of d.pages || [d]) for (const s of p.shapes || []) { if (s.type === 'embed') s.src = String(fn(s.src || '') || ''); else if (s.link) { const v = Core.mapLinks(s.link, fn); if (v) s.link = v; else delete s.link; } } if (d.backdrop?.from) d.backdrop.from = fn(d.backdrop.from); },
   reveal(ids) { const i = F.pages.findIndex((p) => ids.some((id) => id.split(':')[0] === p.id)); if (i < 0) return; if (i !== F.cur) switchPage(i); const on = ids.map((id) => id.split(':')[1]).filter(fShape); if (!on.length) return; freeSelect(on); const b = selBox(); if (b) intoView(b); freeOver(); },
-  change: (fn) => fmut(() => fn(F)), check: Core.checkFree, tables: (d) => Core.freeTables(d),
+  change: (fn) => fmut(() => fn(F)), check: (d, o) => Core.checkFree(d, { ...o, chart: (s) => Core.checkChart(s, kbOwn) }), tables: (d) => Core.freeTables(d),
   showFinding(q) { if (!q.ids.length) return true; if (q.page !== undefined && q.page !== F.cur) switchPage(q.page); freeSelect(q.ids); const b = selBox(); if (b) intoView(b); freeOver(); return true; },
   copy: () => freeCopy(), paste(c) { fClip = c; fPasteN = 0; freePaste(); }, zoom: { get: () => fvp.k, set: (k) => freeZoomAt(k), fit: freeFit },
 };
@@ -86781,9 +87195,9 @@ function bindLayers(p) {
 // ---------- the data of a chart or of a self-building diagram ----------
 const sameData = (s) => (s.type === 'chart' ? Object.values(Core.CHART).filter((k) => !k.cols === !kindOfData(s).cols && (!k.cols || k.id === s.chart)) : Object.values(Core.SMART).filter((k) => (s.data.text !== undefined ? k.data === 'outline' : k.id === s.gen)));
 function openDataEditor(id) {   // changes show on the page at once; closing makes them one undo step
-  const s0 = fShape(id); if (!s0?.data) return; const start0 = fNow, outline = s0.data.text !== undefined, box = openDialog(kindOfData(s0).name, `<div class="ded"><div class="dedl"></div><div class="dedr"><div class="dedp"></div><div class="dedo"></div></div></div><div class="xfoot"><button type="button" id="dedNo">Bỏ thay đổi</button><button type="button" id="dedOk" class="primary">Xong</button></div>`, 1120);
+  const s0 = fShape(id); if (!s0?.data) return; const start0 = fNow, outline = s0.data.text !== undefined, box = openDialog(kindOfData(s0).name, `<div class="ded"><div class="dedl"></div><div class="dedr"><div class="dedp"></div><div class="deda"></div><div class="dedo"></div></div></div><div class="xfoot"><button type="button" id="dedNo">Bỏ thay đổi</button><button type="button" id="dedOk" class="primary">Xong</button></div>`, 1120);
   const q = (c) => box.querySelector(c), cur = () => fShape(id), cats = s0.type === 'chart' ? Core.CHART_CATS : Core.SMART_CATS; let grid = null, wait = 0;
-  const preview = () => { const s = cur(); q('.dedp').innerHTML = `<svg viewBox="${-6} ${-6} ${s.w + 12} ${s.h + 12}" preserveAspectRatio="xMidYMid meet">${Core.innerOf(s)}</svg>`; freeDraw(); };
+  const preview = () => { const s = cur(); q('.dedp').innerHTML = `<svg viewBox="${-6} ${-6} ${s.w + 12} ${s.h + 12}" preserveAspectRatio="xMidYMid meet">${Core.innerOf(s)}</svg>`; freeDraw(); if (s.type === 'chart') kbAdvice(q('.deda'), s, sameData(s).map((k) => k.id), (to) => { edit((z) => { z.chart = to; }); options(); q('.dtitle').textContent = kindOfData(cur()).name; }); };
   const edit = (fn, slow) => { const s = cur(); if (!s) { box.close(); return; } const before = clone(s); fn(s); if (s.type === 'smart') try { Core.resizeSmart(s, before); } catch (e) { /* half-typed data: the preview says so */ } clearTimeout(wait); if (slow) wait = setTimeout(preview, 120); else preview(); };
   const options = () => { const s = cur(), k = kindOfData(s), alike = sameData(s); q('.dedo').innerHTML = `${alike.length > 1 ? `<label>Kiểu</label><select id="dedKind">${Object.entries(cats).map(([c, t]) => { const list = alike.filter((x) => x.cat === c); return list.length ? `<optgroup label="${esc(t)}">${optList(list.map((x) => [x.id, x.name]), k.id)}</optgroup>` : ''; }).join('')}</select>` : ''}${s.type === 'chart' ? `<label>Tiêu đề</label><input id="dedTitle" value="${esc(s.text || '')}">` : ''}${dataOpts(s)}<p class="hint">${esc(k.hint || '')}</p>`; if (q('#dedKind')) q('#dedKind').onchange = (ev) => { edit((z) => { if (z.type === 'chart') z.chart = ev.target.value; else { z.gen = ev.target.value; z.opts = {}; } }); options(); q('.dtitle').textContent = kindOfData(cur()).name; }; if (q('#dedTitle')) q('#dedTitle').oninput = (ev) => edit((z) => { z.text = ev.target.value; }, true); q('.dedo').querySelectorAll('[data-o]').forEach((el) => { const run = () => edit((z) => { const v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : +el.value) : el.value; z.opts = { ...(z.opts || {}), [el.dataset.o]: v }; }, el.tagName === 'INPUT' && el.type !== 'checkbox'); if (el.tagName === 'INPUT' && el.type !== 'checkbox') el.oninput = run; else el.onchange = run; }); };
   if (outline) {
@@ -86870,7 +87284,7 @@ function freeTools() { const db = !!F && F.shapes.some((s) => s.type === 'erd');
 $('cFGrid').onchange = () => fmut(() => { F.grid = $('cFGrid').checked; }); $('cFJump').onchange = () => fmut(() => { if ($('cFJump').checked) F.jumps = true; else delete F.jumps; });
 $('bFLink').onclick = () => setLinkMode(!fLinkMode); $('bFRel').onclick = () => openRelDialog(''); $('bFDel').onclick = delFree; $('bFLayR').onclick = () => autoLayout('r'); $('bFLayD').onclick = () => autoLayout('d');
 $('bFImg').onclick = () => $('fImg').click(); $('fImg').onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) addImageFile(f); };
-$('bFSmart').onclick = () => pickObject('smart'); $('bFChart').onclick = () => pickObject('chart');
+$('bFSmart').onclick = () => pickObject('smart'); $('bFChart').onclick = () => pickObject('chart'); $('bFAsk').onclick = () => openChartAsk();
 buildPalette();
 
 /* Tabs for the nine other archify diagrams: architecture, workflow, sequence, dataflow, lifecycle, class, tree, timeline,
@@ -88265,7 +88679,7 @@ function galDialog(o) {
   function pick(id, focus) {
     cur = id; cards.querySelectorAll('.gcard').forEach((c) => c.classList.toggle('on', c.dataset.id === id)); const g = galEntry(id), pane = q('.galp'); if (!g) { pane.innerHTML = '<p class="gk">Chọn một loại ở giữa để xem trước. Nhấp đúp để tạo ngay.</p>'; return; }
     const by = id.split(':')[0], kind = by === 'blank' ? '' : by === 'smart' ? 'Dựng từ dữ liệu: sửa bảng hoặc danh sách, hình tự vẽ lại' : by === 'chart' ? 'Biểu đồ từ bảng số liệu, dán được từ Excel' : 'Mở ở tab ' + kindInfo(galDoc(id)).label;
-    pane.innerHTML = `<div class="gth"></div><h3>${esc(g.name)}</h3><p>${esc(g.about || '')}</p>${kind ? `<p class="gk">${esc(kind)}</p>` : ''}<div class="row">${o.actions.map((a, i) => `<button type="button" data-a="${i}"${i ? '' : ' class="primary"'}>${esc(a[0])}</button>`).join('')}</div>`; galFill(pane.firstElementChild, id); pane.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => run(+b.dataset.a, cur); });
+    pane.innerHTML = `<div class="gth"></div><h3>${esc(g.name)}</h3><p>${esc(g.about || '')}</p>${kind ? `<p class="gk">${esc(kind)}</p>` : ''}${by === 'chart' ? kbAbout(id.slice(6).split('/')[0]) : ''}<div class="row">${o.actions.map((a, i) => `<button type="button" data-a="${i}"${i ? '' : ' class="primary"'}>${esc(a[0])}</button>`).join('')}</div>`; galFill(pane.firstElementChild, id); pane.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => run(+b.dataset.a, cur); });
     if (focus) cards.querySelector(`.gcard[data-id="${CSS.escape(id)}"]`)?.focus();
   }
   function list() {
@@ -88305,7 +88719,7 @@ function openGallery(where) {
 }
 function pickObject(kind) {
   const cats = kind === 'smart' ? Core.SMART_CATS : Core.CHART_CATS, cat = (id) => (kind === 'smart' ? Core.SMART : Core.CHART)[id.split(/[:/]/)[1]].cat, items = Gal.GALLERY.filter((g) => g.id.startsWith(kind + ':')).map((g) => ({ ...g, fam: cat(g.id) }));
-  return galDialog({ title: kind === 'smart' ? 'Chèn sơ đồ dựng từ dữ liệu' : 'Chèn biểu đồ số liệu', hint: kind === 'smart' ? 'Tìm: sơ đồ tư duy, SWOT, RACI, Gantt, chữ T…' : 'Tìm: cột, đường, tròn, thác nước, Pareto…', groups: Object.entries(cats), items, search: (t) => { const hit = new Set(Gal.gallerySearch(t).map((g) => g.id)); return items.filter((g) => hit.has(g.id)); }, actions: [['Chèn và nhập dữ liệu', galInsert]] });
+  return galDialog({ title: kind === 'smart' ? 'Chèn sơ đồ dựng từ dữ liệu' : 'Chèn biểu đồ số liệu', hint: kind === 'smart' ? 'Tìm: sơ đồ tư duy, SWOT, RACI, Gantt, chữ T…' : 'Tìm: cột, đường, tròn, thác nước, Pareto…', groups: Object.entries(cats), items, more: kind === 'chart' ? [['Chọn theo câu hỏi…', () => openChartAsk()], ['Kho tri thức…', () => openKnowledge()]] : null, search: (t) => { const hit = new Set(Gal.gallerySearch(t).map((g) => g.id)), said = kind === 'chart' ? kbSaid(t) : [], first = said.map((c) => items.find((g) => g.id.split(/[:/]/)[1] === c)).filter(Boolean); return [...first, ...items.filter((g) => hit.has(g.id) && !first.includes(g))]; }, actions: [['Chèn và nhập dữ liệu', galInsert]] });
 }
 
 const QUICK = [['blank:flow', 'flow:duyet-chi'], ['blank:free', 'free:luu-do'], ['blank:erd', 'erd:ban-hang'], ['smart:orgtree'], ['smart:mindmap'], ['smart:gantt'], ['smart:taccounts']];   // [what it creates, whose picture it shows]
@@ -88316,7 +88730,7 @@ function wireQuick(root) {
 
 /* Home (recent projects), files on disk, the version browser, two windows side by side, the show and hide state of the
    side panels, and drawing on top of a diagram. The last pane: it starts the app with projectBoot(). */
-const ICONS = { clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pin: '<path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', dot: '<circle cx="12" cy="12" r="5" fill="currentColor"/>', sbl: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', sbr: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M14.5 5v14"/>' };
+const ICONS = { book: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pin: '<path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', dot: '<circle cx="12" cy="12" r="5" fill="currentColor"/>', sbl: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', sbr: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M14.5 5v14"/>' };
 const ic = (n, c) => `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 const fmtWhen = (t) => {
   const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -88528,7 +88942,7 @@ async function buildHome() {
   const my = ++homeTurn; if (P) await projectSave(); let list = await recentProjects(); const counts = {}, vk = await kv.keys('vi:'); for (const k of vk) { const id = k.split(':')[1]; counts[id] = (counts[id] || 0) + 1; } if (my !== homeTurn || $('start').hidden) return;
   const el = $('start'); el.classList.add('home'); el.classList.toggle('picking', homePick); const words = plainText(homeQuery).split(/\s+/).filter(Boolean), pass = (p) => (homeNav === 'pinned' ? p.pinned : homeNav === 'app' ? !p.file : homeNav === 'disk' ? !!p.file : true) && words.every((w) => plainText(p.name + ' ' + p.tabs.map((t) => t[1] + ' ' + (t[2] || '')).join(' ')).includes(w)), total = list.length;
   list = list.filter(pass); homeSel = new Set([...homeSel].filter((id) => list.some((p) => p.id === id)));
-  $('startBody').innerHTML = `<div class="hm"><aside class="hs"><div class="hbrand"><i></i>SPC Flowchart</div>${NAVS.map(([k, t, i]) => `<button type="button" class="hnav${homeNav === k ? ' on' : ''}" data-n="${k}">${ic(i)}<span>${t}</span></button>`).join('')}<button type="button" class="hnav" id="hLib">${ic('grid')}<span>Kho mẫu</span></button>${nativeFiles() ? `<button type="button" class="hnav" id="hBk">${ic('clock')}<span>Bản sao lưu</span></button>` : ''}${P && P.persisted ? `<div class="hsec">Đang mở</div><button type="button" class="hnav" id="hOpen">${ic('dot', 'dotc')}<span>${esc(P.name)}</span></button>` : ''}<div class="hver">Phiên bản ${esc(document.querySelector('.startver').textContent.replace(/^\D+/, ''))}</div></aside>
+  $('startBody').innerHTML = `<div class="hm"><aside class="hs"><div class="hbrand"><i></i>SPC Flowchart</div>${NAVS.map(([k, t, i]) => `<button type="button" class="hnav${homeNav === k ? ' on' : ''}" data-n="${k}">${ic(i)}<span>${t}</span></button>`).join('')}<button type="button" class="hnav" id="hLib">${ic('grid')}<span>Kho mẫu</span></button><button type="button" class="hnav" id="hKb">${ic('book')}<span>Kho tri thức</span></button>${nativeFiles() ? `<button type="button" class="hnav" id="hBk">${ic('clock')}<span>Bản sao lưu</span></button>` : ''}${P && P.persisted ? `<div class="hsec">Đang mở</div><button type="button" class="hnav" id="hOpen">${ic('dot', 'dotc')}<span>${esc(P.name)}</span></button>` : ''}<div class="hver">Phiên bản ${esc(document.querySelector('.startver').textContent.replace(/^\D+/, ''))}</div></aside>
     <section class="hmain"><header class="hh"><div class="lead"><button type="button" id="hSb" class="hbtn" title="Ẩn hoặc hiện thanh bên" aria-label="Thanh bên">${ic('sbl')}</button><h1>${homePick ? 'Chọn dự án cho khung phải' : esc(NAVS.find((n) => n[0] === homeNav)[1])}</h1></div><div class="hact"><label class="hsearch">${ic('search')}<input id="hQ" placeholder="Tìm dự án, tên tab" value="${esc(homeQuery)}"></label>${homePick ? '<button type="button" id="hBack">Hủy</button>' : `<button type="button" id="hOpenF">Mở tệp…</button><button type="button" id="hNew" class="primary">Tạo sơ đồ mới</button>${P ? '<button type="button" id="hBack">Quay lại</button>' : ''}`}</div></header>
     <div class="hgrid">${homePick || homeNav !== 'recent' || words.length ? '' : quickHtml()}${list.length ? list.map((p) => { const st = p.file ? (p.dirty ? ['warn', 'Chưa lưu ra tệp'] : ['ok', 'Khớp tệp trên đĩa']) : ['mute', 'Chỉ trong ứng dụng']; return `<div class="hc${homeSel.has(p.id) ? ' sel' : ''}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}"><div class="ht"><span class="hpic" data-pic="${esc(p.id)}"></span><button type="button" class="hck" title="Chọn" aria-label="Chọn">${ic('check')}</button><button type="button" class="hmore" title="Lệnh khác" aria-label="Lệnh khác">${ic('dots')}</button></div><div class="hn" title="${esc(p.name)}">${p.pinned ? ic('pin', 'pinc') : ''}${esc(p.name)}</div><div class="hmt" title="${esc(p.tabs.map((t) => t[1]).join(', '))}">${esc(fmtWhen(p.updated))} · ${p.tabs.length} tab</div><div class="hf"><span class="hst ${st[0]}"><i></i>${st[1]}</span><button type="button" class="hv">${counts[p.id] || 0} phiên bản</button></div></div>`; }).join('') : `<div class="hempty"><b>${total ? 'Không có dự án nào khớp' : 'Chưa có dự án nào'}</b><span>${total ? 'Thử từ khác hoặc chọn "Gần đây" ở bên trái.' : homePick ? 'Có thể mở bản sao của dự án đang làm, hoặc dự án ví dụ, ở khung phải.' : 'Bấm "Tạo sơ đồ mới" để bắt đầu, hoặc "Mở tệp…" để chọn một hay nhiều tệp.'}</span>${total ? '' : (homePick ? '<button type="button" id="hTwin" class="primary">Bản sao của dự án đang làm</button> ' : '') + '<button type="button" id="hDemo">Xem ví dụ</button>'}</div>`}</div>
     <div class="hcap" hidden><span></span><span class="hcb"></span></div></section></div>`;
@@ -88546,7 +88960,7 @@ async function editStored(id, fn) {   // rename or pin a project that may be the
 }
 function wireHome(list) {
   const root = $('startBody'), on = (id, fn) => { if ($(id)) $(id).onclick = fn; };
-  root.querySelectorAll('.hnav[data-n]').forEach((n) => { n.onclick = () => { homeNav = n.dataset.n; buildHome(); }; }); on('hLib', openLibrary); on('hBk', openBackups); on('hOpen', hideStart); on('hBack', hideStart); on('hOpenF', spcOpenFiles); on('hNew', () => openGallery('project')); on('hSb', () => toggleUi('hs')); on('hTwin', () => { storeSheet(); openSplitWith(bodyOf(P)); }); on('hDemo', async () => { if (homePick) { await openSplitWith(makeProject('Ví dụ', demoSheets())); return; } hideStart(); await openDemo(); });
+  root.querySelectorAll('.hnav[data-n]').forEach((n) => { n.onclick = () => { homeNav = n.dataset.n; buildHome(); }; }); on('hLib', openLibrary); on('hKb', () => openKnowledge()); on('hBk', openBackups); on('hOpen', hideStart); on('hBack', hideStart); on('hOpenF', spcOpenFiles); on('hNew', () => openGallery('project')); on('hSb', () => toggleUi('hs')); on('hTwin', () => { storeSheet(); openSplitWith(bodyOf(P)); }); on('hDemo', async () => { if (homePick) { await openSplitWith(makeProject('Ví dụ', demoSheets())); return; } hideStart(); await openDemo(); });
   $('hQ').oninput = (e) => { homeQuery = e.target.value; clearTimeout(buildHome.t); buildHome.t = setTimeout(async () => { await buildHome(); const i = $('hQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 180); };
   wireQuick(root); if (wireHome.io) wireHome.io.disconnect(); wireHome.io = lazyPics(root, null, async (el, id) => { if (el.closest('.quick')) { galFill(el, id); return; } const b = P && P.id === id ? P : await kv.get('p:' + id), sh = b && b.sheets[Math.min(b.active || 0, b.sheets.length - 1)]; if (sh) fillPic(el, sh, undefined, b.sheets); });
   root.querySelectorAll('.hc').forEach((c) => {
@@ -88650,6 +89064,87 @@ async function openBackups() {
   }; });
 }
 window.addEventListener('blur', () => { backupFlush(); }); window.addEventListener('pagehide', () => { backupFlush(); });
+
+/* The knowledge store (core/knowledge.mjs) in the app: rules learnt from books, used to choose a chart and to comment on it.
+   The three books are built in; the owner's own books are in knowledge.json beside the template library, which the MCP server writes too
+   (Claude reads a new book and hands over rules in its own words: the app itself cannot read a book). In a plain browser the file lives in IndexedDB.
+     openKnowledge()   the store          openChartAsk()   a question and a table → the chart
+     kbAdvice(el, shape, types, change)   comments under the data editor     kbSaid(text), kbAbout(type)   for the chart gallery */
+let kbOwn = Core.kbEmpty(), kbBroken = false;
+async function kbPull() {
+  let text = ''; try { const n = libNative(); text = (n ? await n.postMessage({ op: 'read', file: 'knowledge' }) : await kv.get('knowledge')) || ''; } catch (e) { kbBroken = true; return kbOwn; }
+  kbBroken = false; if (text) try { JSON.parse(text); } catch (e) { kbBroken = true; } kbOwn = Core.kbRead(text || '{}'); return kbOwn;
+}
+async function kbChange(fn) {   // always on the file as it is now: Claude may have added a book meanwhile
+  await kbPull(); if (kbBroken) throw new Error('tệp kho tri thức bị hỏng, chưa ghi gì để giữ nguyên nội dung cũ'); const r = fn(kbOwn), text = JSON.stringify(kbOwn, null, 1), n = libNative();
+  if (n) await n.postMessage({ op: 'write', file: 'knowledge', text }); else await kv.set('knowledge', text); return r;
+}
+const kbTry = async (fn) => { try { return { r: await kbChange(fn) }; } catch (e) { await kbPull(); say('Chưa lưu được: ' + (e?.message || e), true); return null; } };
+
+// ---------- where charts are chosen ----------
+const kbSaid = (t) => (Core.kbActive(kbOwn).some((r) => r.prefer && Core.kbHit(r, t)) ? Core.suggestCharts(t, null, kbOwn).map((x) => x.id) : []);
+const kbAbout = (id) => { const u = Core.CHART_USE[id]; return (u ? `<p class="kbw"><b>Dùng khi:</b> ${esc(u.use)}</p><p class="kbw"><b>Không nên:</b> ${esc(u.not)}</p>` : '') + Core.chartWisdom(id, kbOwn, 3).map((w) => `<p class="kbw">${esc(w.text)} <small>${esc(w.from)}</small></p>`).join(''); };
+function kbAdvice(el, s, types, change) {
+  const list = Core.checkChart(s, kbOwn), u = Core.CHART_USE[s.chart], rules = Core.kbAll(kbOwn), open = el.querySelector('details')?.open;
+  const to = (w) => (rules.find((r) => r.id === w.rule)?.avoid?.instead || []).filter((t) => types.includes(t) && t !== s.chart).map((t) => `<button type="button" data-to="${t}">Đổi sang ${esc(Core.CHART[t].name.toLowerCase())}</button>`).join('');
+  el.innerHTML = `<b class="dh">Nhận xét theo kho tri thức</b>${list.length ? list.map((w) => `<p class="l${w.level}">${esc(w.text)}${w.from ? ` <small>${esc(w.from)}</small>` : ''}${to(w)}</p>`).join('') : '<p>Không có điểm nào cần sửa.</p>'}<details${open ? ' open' : ''}><summary>Cách dùng và cách đọc loại này</summary>${u ? `<p>${esc(u.use)}</p><p>Không nên: ${esc(u.not)}</p><p>Cách đọc: ${esc(u.read)}</p>` : ''}${Core.chartWisdom(s.chart, kbOwn).map((w) => `<p>${esc(w.text)} <small>${esc(w.from)}</small></p>`).join('')}</details>`;
+  el.querySelectorAll('[data-to]').forEach((b) => { b.onclick = () => change(b.dataset.to); });
+}
+async function openChartAsk() {
+  await kbPull(); let rows = [['', ''], ['', ''], ['', ''], ['', ''], ['', '']], wait = 0;
+  const box = openDialog('Biểu đồ theo câu hỏi', `<div class="kba"><div class="kbq"><label for="kbGoal">Bạn muốn trả lời câu hỏi gì?</label><textarea class="kbg" id="kbGoal" placeholder="Ví dụ: Khách hàng nào nợ quá hạn nhiều nhất?"></textarea><label>Bảng số, dòng đầu là tiêu đề. Dán được từ Excel, có thể bỏ trống để nhập sau.</label><div class="kbd"></div></div><div class="kbc" aria-live="polite"></div></div>`, 1080), q = (c) => box.querySelector(c);
+  const full = () => rows.filter((r) => r.some((v) => String(v).trim())), draw = () => {
+    const goal = q('#kbGoal').value.trim(), data = full(), out = q('.kbc'); if (!goal && data.length < 2) { out.innerHTML = '<p class="svnote">Nhập câu hỏi hoặc dán bảng số, ứng dụng sẽ đề xuất loại biểu đồ và nói rõ dựa trên nguyên tắc nào.</p>'; return; }
+    const list = Core.suggestCharts(goal, data.length > 1 ? data : null, kbOwn);
+    out.innerHTML = list.map((x, i) => { const s = kbShape(x.id, data, goal); let pic = ''; try { pic = `<svg viewBox="-6 -6 ${s.w + 12} ${s.h + 12}" preserveAspectRatio="xMidYMid meet">${Core.innerOf(s)}</svg>`; } catch (e) { /* the table does not fit this chart yet */ } return `<div class="kbo"><div class="pic">${pic}</div><div><h3>${i ? '' : 'Nên dùng: '}${esc(Core.CHART[x.id].name)}</h3><p>${esc(x.why.replace(/^./, (c) => c.toUpperCase()))}${x.from ? ` <small>${esc(x.from)}</small>` : ''}</p><button type="button" data-id="${x.id}"${i ? '' : ' class="primary"'}>Vẽ loại này</button></div></div>`; }).join('');
+    out.querySelectorAll('[data-id]').forEach((b) => { b.onclick = async () => { grid.commit(); const s = kbShape(b.dataset.id, full(), goal); box.close(); if (tab !== 'free' || mode !== 'edit' || !P) await galCreate('blank:free', P ? 'tab' : 'project'); if (tab !== 'free') return; const [x, y] = freeSpotAt(s.w, s.h); openDataEditor(addObject(s, x, y)); }; });
+  }, soon = () => { clearTimeout(wait); wait = setTimeout(draw, 150); };
+  const grid = dataGrid(q('.kbd'), { cols: null, rows: () => rows, set: (l) => { rows = l.map((r) => r.v); soon(); } }); q('#kbGoal').oninput = soon; box.onclosed = () => clearTimeout(wait); draw(); setTimeout(() => q('#kbGoal').focus(), 0);
+}
+function kbShape(id, data, goal) {   // the chart with the person's table where there is one, otherwise with the sample
+  const s = clone(Gal.galleryShape('chart:' + id)); if (goal) s.text = goal.replace(/\s+/g, ' ').replace(/[?.\s]+$/, ''); if (data.length > 1) s.data = { rows: clone(Core.CHART[id].cols ? data.slice(1) : data) }; return s;
+}
+
+// ---------- the store itself ----------
+async function openKnowledge() {
+  await kbPull(); let book = ''; const types = Object.values(Core.CHART).map((k) => [k.id, k.name]).sort((a, b) => a[1].localeCompare(b[1], 'vi'));
+  const box = openDialog('Kho tri thức', `<p class="svnote" style="margin:0 0 12px">Nguyên tắc chọn và trình bày biểu đồ, rút từ sách và viết lại ngắn gọn. Ứng dụng và Claude dùng kho này để đề xuất loại biểu đồ và nhận xét biểu đồ đã vẽ. Bỏ dấu chọn để ngừng dùng một quyển hoặc một quy tắc.</p>
+    <div class="kb"><div class="kbb"></div><div class="kbm"><div class="kbs"><input id="kbFind" placeholder="Tìm: xu hướng, màu, tiêu đề…" aria-label="Tìm quy tắc"><select id="kbTopic" aria-label="Chủ đề">${optList([['', 'Mọi chủ đề'], ...Object.entries(Core.KB_TOPICS)], '')}</select><select id="kbType" aria-label="Loại biểu đồ">${optList([['', 'Mọi loại biểu đồ'], ...types], '')}</select></div><div class="kbl"></div></div></div>
+    <div class="xfoot"><button type="button" data-a="exp">Xuất kho riêng</button><button type="button" data-a="imp">Nhập từ tệp…</button><button type="button" data-a="ask">Biểu đồ theo câu hỏi…</button><button type="button" data-a="rule">Thêm quy tắc…</button><button type="button" data-a="book" class="primary">Thêm sách…</button></div>`, 1080), q = (c) => box.querySelector(c), on = (a, f) => { q(`[data-a=${a}]`).onclick = f; };
+  const flip = async (id, yes) => { await kbTry((own) => Core.kbSwitch(own, id, yes)); draw(); }, drop = async (id, what) => { if (!await askYes('Xóa khỏi kho', 'Xóa ' + what + '?', 'Xóa', true)) return; if (await kbTry((own) => Core.kbForget(own, id))) { if (book === id) book = ''; draw(); } };
+  function draw() {
+    const all = Core.kbAll(kbOwn), books = Core.kbBooks(kbOwn), mine = (id) => kbOwn.books.some((b) => b.id === id), off = (id) => Core.kbOff(kbOwn, id);
+    q('.kbb').innerHTML = `<div class="kbk${book ? '' : ' on'}" data-b=""><span></span><div><b>Tất cả</b><small>${Core.kbActive(kbOwn).length} quy tắc đang dùng</small></div></div>` + books.map((b) => `<div class="kbk${book === b.id ? ' on' : ''}" data-b="${esc(b.id)}"><input type="checkbox" data-s="${esc(b.id)}"${off(b.id) ? '' : ' checked'} aria-label="Dùng ${esc(b.title)}"><div><b>${esc(b.title)}</b><small>${[b.author, all.filter((r) => r.book === b.id).length + ' quy tắc', mine(b.id) ? 'đã thêm' + (b.added ? ' ' + b.added : '') : 'có sẵn'].filter(Boolean).map(esc).join(' · ')}</small></div>${mine(b.id) ? `<button type="button" class="ibtn" data-d="${esc(b.id)}" title="Xóa sách này khỏi kho" aria-label="Xóa">✕</button>` : ''}</div>`).join('');
+    const list = Core.kbFind(kbOwn, { query: q('#kbFind').value, topic: q('#kbTopic').value, chart: q('#kbType').value, book });
+    q('.kbl').innerHTML = (kbBroken ? '<p class="svnote">Tệp kho riêng bị hỏng nên chỉ hiện phần có sẵn. Ứng dụng không ghi đè tệp này.</p>' : '') + (list.map((r) => `<div class="kbr${off(r.id) || off(r.book) ? ' off' : ''}"><input type="checkbox" data-s="${esc(r.id)}"${off(r.id) ? '' : ' checked'}${off(r.book) ? ' disabled' : ''} aria-label="Dùng quy tắc này"><div>${esc(r.text)}<br><span class="kbt">${esc(Core.KB_TOPICS[r.topic])}</span>${Core.kbHow(r).map((h) => `<span class="kbt hot">Dùng để ${h}</span>`).join('')}<small>${esc(Core.kbFrom(kbOwn, r))}</small></div>${mine(r.book) ? `<button type="button" class="ibtn" data-d="${esc(r.id)}" title="Xóa quy tắc này" aria-label="Xóa">✕</button>` : '<span></span>'}</div>`).join('') || '<p class="svnote">Không có quy tắc nào khớp.</p>');
+    box.querySelectorAll('[data-b]').forEach((el) => { el.onclick = (ev) => { if (ev.target.closest('input,button')) return; book = el.dataset.b; draw(); }; }); box.querySelectorAll('[data-s]').forEach((el) => { el.onchange = () => flip(el.dataset.s, el.checked); });
+    box.querySelectorAll('[data-d]').forEach((el) => { el.onclick = () => { const b = kbOwn.books.find((x) => x.id === el.dataset.d); drop(el.dataset.d, b ? `sách "${b.title}" và mọi quy tắc của sách` : 'quy tắc này'); }; });
+  }
+  const back = async () => { await kbPull(); draw(); }; window.addEventListener('focus', back); box.onclosed = () => window.removeEventListener('focus', back);   // Claude may just have added a book
+  q('#kbFind').oninput = q('#kbTopic').onchange = q('#kbType').onchange = draw; on('ask', () => { box.close(); openChartAsk(); }); on('book', kbBookHelp); on('rule', () => kbRuleForm(draw));
+  on('exp', () => { if (!kbOwn.rules.length) { say('Kho riêng chưa có quy tắc nào. Phần có sẵn đi kèm ứng dụng nên không cần xuất.', true); return; } save('kho-tri-thuc.spckb.json', JSON.stringify(kbOwn, null, 1), 'application/json'); });
+  on('imp', () => pickFile('.json', async (f) => { let inc; try { const j = JSON.parse(await f.text()); if (!Array.isArray(j?.rules)) throw new Error('không phải tệp kho tri thức'); inc = Core.kbRead(j); if (!inc.rules.length) throw new Error('tệp không có quy tắc nào dùng được'); } catch (e) { say('Không nhập được: ' + e.message, true); return; }
+    const done = await kbTry((own) => inc.books.map((b) => [b, inc.rules.filter((r) => r.book === b.id)]).filter(([, l]) => l.length).reduce((n, [b, l]) => n + Core.kbLearn(own, b, l).added.length, 0)); if (done) { say('Đã nhập ' + done.r + ' quy tắc mới.'); draw(); } }));
+  draw(); return box;
+}
+function kbBookHelp() {
+  const text = 'Dùng MCP spc-flowchart, học quyển sách này vào kho tri thức của SPC Flowchart: [đường dẫn tệp PDF hoặc Word]. Đọc hết sách, rút quy tắc chọn và trình bày biểu đồ, viết bằng lời của mình, ghi chương. Chạy spc_knowledge_add với preview=true cho tôi xem danh sách, chỗ trùng và chỗ trái với sách cũ; tôi đồng ý mới ghi.';
+  const box = openDialog('Thêm sách vào kho tri thức', `<p>Ứng dụng không tự đọc hiểu được sách. Claude đọc sách, rút thành quy tắc rồi ghi vào kho; ứng dụng dùng ngay sau đó.</p><ol style="line-height:1.6;padding-left:20px"><li>Mở Claude Code trên máy này, nơi đã gắn MCP <b>spc-flowchart</b>.</li><li>Dán yêu cầu dưới đây, thay đường dẫn bằng tệp sách của bạn. Tệp quét ảnh cần nhận dạng chữ trước.</li><li>Xem danh sách quy tắc Claude đưa ra, đồng ý thì Claude ghi vào kho.</li><li>Quay lại đây, sách mới hiện trong danh sách.</li></ol><textarea readonly style="width:100%;height:112px">${esc(text)}</textarea><p class="svnote">Kho chỉ lưu quy tắc viết lại, không lưu nội dung sách.</p><div class="xfoot"><button type="button" class="primary" data-a="copy">Chép yêu cầu</button></div>`, 620);
+  box.querySelector('[data-a=copy]').onclick = async () => { say(await copyText(text) ? 'Đã chép. Dán vào Claude Code.' : 'Không chép được, hãy chọn chữ rồi chép.'); };
+}
+function kbRuleForm(done) {
+  const types = Object.values(Core.CHART).map((k) => [k.id, k.name]).sort((a, b) => a[1].localeCompare(b[1], 'vi')), NEW = '+';
+  const box = openDialog('Thêm quy tắc', `<div class="kbf"><label for="krBook">Sách</label><select id="krBook">${optList([...kbOwn.books.map((b) => [b.id, b.title]), [NEW, 'Sách hoặc nguồn mới…']], kbOwn.books[0]?.id || NEW)}</select><label for="krTitle" class="kn">Tên nguồn mới</label><input id="krTitle" class="kn" placeholder="Ví dụ: Quy định nội bộ về báo cáo"><label for="krRef">Chương, trang</label><input id="krRef"><label for="krTopic">Chủ đề</label><select id="krTopic">${optList(Object.entries(Core.KB_TOPICS), 'chon')}</select><label for="krText">Quy tắc</label><textarea id="krText" maxlength="400" placeholder="Viết ngắn gọn bằng lời của bạn"></textarea>
+    <label for="krHow">Ứng dụng dùng để</label><select id="krHow">${optList([['', 'Chỉ tra cứu'], ['prefer', 'Đề xuất khi câu hỏi có từ khóa'], ['avoid', 'Nhắc tránh một loại biểu đồ'], ['limit', 'Nhắc khi quá nhiều chuỗi hoặc dòng']], '')}</select>
+    <label for="krWhen" class="kh prefer">Từ khóa, cách nhau dấu phẩy</label><input id="krWhen" class="kh prefer" placeholder="cơ cấu, tỷ trọng"><label for="krType" class="kh prefer avoid limit">Loại biểu đồ</label><select id="krType" class="kh prefer avoid limit">${optList(types, 'bar')}</select><label for="krInst" class="kh avoid">Nên thay bằng</label><select id="krInst" class="kh avoid">${optList([['', 'Không nêu'], ...types], '')}</select><label for="krWhat" class="kh limit">Đếm</label><select id="krWhat" class="kh limit">${optList([['series', 'Số chuỗi'], ['rows', 'Số dòng']], 'series')}</select><label for="krMax" class="kh limit">Tối đa</label><input id="krMax" class="kh limit" type="number" min="1" value="4"></div><div class="xfoot"><button type="button" class="primary" data-a="ok">Thêm vào kho</button></div>`, 620), v = (id) => box.querySelector('#' + id).value.trim();
+  const show = () => { box.querySelectorAll('.kn').forEach((e) => { e.style.display = v('krBook') === NEW ? '' : 'none'; }); box.querySelectorAll('.kh').forEach((e) => { e.style.display = v('krHow') && e.classList.contains(v('krHow')) ? '' : 'none'; }); }; box.querySelector('#krBook').onchange = box.querySelector('#krHow').onchange = show; show();
+  box.querySelector('[data-a=ok]').onclick = async () => {
+    const how = v('krHow'), t = v('krType'), r = { text: v('krText'), ref: v('krRef') || undefined, topic: v('krTopic'), ...(how === 'prefer' ? { prefer: { when: v('krWhen').split(',').map((x) => x.trim()).filter(Boolean), charts: [t] } } : how === 'avoid' ? { avoid: { charts: [t], instead: v('krInst') ? [v('krInst')] : [] } } : how === 'limit' ? { limit: { charts: [t], what: v('krWhat'), max: +v('krMax') } } : {}) };
+    const b = v('krBook') === NEW ? { title: v('krTitle') } : kbOwn.books.find((x) => x.id === v('krBook')), got = await kbTry((own) => Core.kbLearn(own, b, [r])); if (!got) return; const { twice, clash } = got.r; box.close(); done();
+    say(twice.length ? 'Quy tắc này đã có trong kho.' : clash.length ? 'Đã thêm. Quy tắc này trái với: ' + clash[0].old.text + ' Hãy bỏ chọn bên không dùng.' : 'Đã thêm quy tắc vào kho.', !!twice.length);
+  };
+}
+$('pKb').onclick = () => openKnowledge(); kbPull();
 
 </script>
 </body>

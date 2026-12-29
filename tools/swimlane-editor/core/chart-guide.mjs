@@ -1,8 +1,8 @@
 /* Which chart for which question, how to fill it in, and what to look at before handing it over. Text for people and for the MCP server.
-   The rules are the common ones of data presentation, put in our own words; they follow the notes the owner made from
-   "Storytelling with Data", "Let's Practice!" and "Storytelling with You" (Cole Nussbaumer Knaflic). No text of the books is kept here. */
+   What the books say (which chart to prefer, limits, what must be written) is in knowledge.mjs; here are the types themselves and the arithmetic. */
 import { CHART, CHART_CATS } from './charts.mjs';
 import { parseNum } from './text.mjs';
+import { kbActive, kbFrom, kbHit, kbPlain, kbTypes } from './knowledge.mjs';
 
 // use = the question it answers, not = when another one is better, read = how to read or present it
 export const CHART_USE = {
@@ -64,29 +64,10 @@ export const CHART_RULES = `Trước khi vẽ: ai xem, họ cần quyết địn
 6. Trang tổng hợp: kpi ở trên cùng, xu hướng ở giữa, chi tiết theo nhóm bên dưới; 4 đến 6 khối là đủ.
 7. Xem lại: mắt nhìn vào đâu trước tiên, đó có phải ý chính không.`;
 
-const GOALS = [   // [charts, best first; words of the question; reason]
-  [['waterfall'], /tu .+ (den|toi|ra) |tang giam|bien dong (tu|loi nhuan|so du)|giai thich|anh huong|cau thanh loi nhuan|dau ky|cuoi ky/, 'giải thích từ số đầu tới số cuối'],
-  [['breakeven'], /hoa von|break.?even/, 'tìm điểm hòa vốn'],
-  [['pareto'], /pareto|80.?20|nguyen nhan (chinh|chu yeu|nao)|loi nao/, 'tìm ít nguyên nhân gây phần lớn vấn đề'],
-  [['funnel'], /pheu|chuyen doi|roi rung|qua cac (buoc|giai doan)/, 'số còn lại qua từng bước'],
-  [['bullet', 'dumbbell'], /ke hoach|muc tieu|chi tieu|hoan thanh|kpi dat|ngan sach/, 'thực hiện so với kế hoạch'],
-  [['dumbbell', 'column'], /truoc (va|voi|,)? ?sau|hai (moc|thoi diem|ky|nam)|cung ky|chenh lech/, 'chênh lệch giữa hai mốc'],
-  [['sankey'], /dong (tien|chay|hang)|di dau|tu dau/, 'dòng chảy từ nguồn tới đích'],
-  [['control', 'line'], /kiem soat|on dinh|bat thuong|spc|vuot gioi han/, 'tìm điểm ngoài dao động thường'],
-  [['line', 'area'], /xu huong|dien bien|theo (thang|quy|nam|tuan|ngay|thoi gian)|qua cac (thang|quy|nam|ky)|du bao|tang truong/, 'xu hướng theo thời gian'],
-  [['segment', 'bar100', 'stack100'], /co cau|ty trong|ty le|phan tram|chiem|thanh phan|gom nhung/, 'cơ cấu của một tổng'],
-  [['bar100'], /khao sat|hai long|dong y|likert/, 'kết quả khảo sát theo mức'],
-  [['scatter', 'bubble'], /quan he|tuong quan|anh huong giua|phu thuoc/, 'quan hệ giữa hai số đo'],
-  [['histogram', 'box'], /phan bo|phan phoi|tan suat|bao nhieu lan|dao dong trong khoang/, 'phân bố của một số đo'],
-  [['heatmap'], /theo gio|theo thu|hai chieu|mat do|ma tran/, 'chỗ cao và thấp trong bảng hai chiều'],
-  [['radar'], /nang luc|ky nang|danh gia nhieu mat/, 'hồ sơ nhiều tiêu chí'],
-  [['kpi'], /con so chinh|tong quan|chi so chinh|the chi so|kpi/, 'vài con số quan trọng nhất'],
-  [['candle'], /co phieu|chung khoan|gia mo cua/, 'giá theo phiên'],
-  [['bar', 'column'], /so sanh|xep hang|cao nhat|thap nhat|top|nhieu nhat|it nhat|lon nhat|theo (khach|nhom|chi nhanh|san pham|nhan vien|bo phan|khoan muc)/, 'so sánh, xếp hạng các nhóm'],
-];
-export function suggestCharts(goal, rows) {   // → [{id, why}], best first; rows with a heading line
-  const g = ' ' + plain(goal).replace(/\s+/g, ' ') + ' ', score = new Map(), why = new Map(), add = (id, n, t) => { score.set(id, (score.get(id) || 0) + n); if (!why.has(id)) why.set(id, t); };
-  for (const [ids, re, t] of GOALS) if (re.test(g)) ids.forEach((id, i) => add(id, 5 - i * 1.5, t));
+/* own = the owner's pack of the knowledge store (knowledge.mjs); without it only the built-in rules count. */
+export function suggestCharts(goal, rows, own) {   // → [{id, why, from}], best first; rows with a heading line
+  const g = kbPlain(goal), rules = kbActive(own), score = new Map(), why = new Map(), add = (id, n, t, from = '') => { score.set(id, (score.get(id) || 0) + n); if (!why.has(id) || (from && !why.get(id).from)) why.set(id, { why: t, from }); };
+  if (g) { const best = new Map(); for (const r of rules) if (r.prefer && kbHit(r, g)) r.prefer.charts.forEach((id, i) => { const v = 5 - i * 1.5 + (own?.rules?.includes(r) ? 1 : 0), b = best.get(id); best.set(id, b ? { v: Math.max(b.v, v) + .4, r: b.v >= v ? b.r : r } : { v, r }); }); for (const [id, b] of best) add(id, b.v, b.r.text, kbFrom(own, b.r)); }
   const body = (rows || []).slice(1).filter((r) => Array.isArray(r) && r.some((v) => !blank(v)));
   if (body.length) {
     const cats = body.map((r) => plain(r[0]).trim()), n = Math.max(...rows.map((r) => (Array.isArray(r) ? r.length : 0))) - 1, time = cats.filter((c) => TIME.test(c)).length >= cats.length * .7, long = Math.max(...cats.map((c) => c.length)) > 14;
@@ -94,26 +75,32 @@ export function suggestCharts(goal, rows) {   // → [{id, why}], best first; ro
     else if (n >= 1 && time) add('column', 3, 'ít kỳ, so từng kỳ'); else if (n === 2 && body.length >= 3) { add('dumbbell', 1.5, 'mỗi nhóm có hai số'); add('bar', 1, 'so sánh các nhóm'); } else if (n >= 1) add('bar', 2.5, long ? 'tên nhóm dài' : 'so sánh các nhóm');
     if (time) for (const id of ['segment', 'pie', 'bar']) if (score.has(id)) add(id, -2, ''); if (n > 1) { if (score.has('segment')) add('segment', -3, ''); } else for (const id of ['bar100', 'stack100', 'dumbbell', 'bullet', 'scatter', 'heatmap']) if (score.has(id)) add(id, -4, '');
   }
-  if (!score.size) add('bar', 1, 'chưa rõ câu hỏi; thanh ngang là lựa chọn an toàn để so sánh');
-  return [...score].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => ({ id, why: why.get(id) }));
+  for (const r of rules) if (r.avoid) for (const id of r.avoid.charts) if (score.has(id)) add(id, -3, '');
+  if (![...score.values()].some((v) => v > 0)) add('bar', 1 - (score.get('bar') || 0), 'chưa rõ câu hỏi; thanh ngang là lựa chọn an toàn để so sánh');
+  return [...score].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => ({ id, ...why.get(id) }));
 }
 
 const SAYS = /\d|(^| )(tang|giam|cao|thap|vuot|chiem|dat|hon|kem|nhat|gap|chua|khong|can|lo|lai|cham|nhanh|on dinh|du|thieu|hut|lech|dan dau|cai thien|xau|tot|con|mat|phan lon|chu yeu|khi|nen|phai)( |$)/;
 const same = (a, b) => JSON.stringify((a || []).map((r) => [].concat(r).map(String))) === JSON.stringify((b || []).map((r) => [].concat(r).map(String)));
-export function checkChart(s) {   // an object of type "chart" → [{level: 1 wrong, 2 look at it, 3 advice, text}]
-  const out = [], add = (level, text) => out.push({ level, text }), id = s.chart, k = CHART[id]; if (!k) { add(1, 'Không có loại biểu đồ "' + id + '"'); return out; }
+export function checkChart(s, own) {   // an object of type "chart" → [{level: 1 wrong, 2 look at it, 3 advice, text, from?: the book}]
+  const out = [], add = (level, text, r) => out.push({ level, text, ...(r ? { from: kbFrom(own, r), rule: r.id } : {}) }), id = s.chart, k = CHART[id]; if (!k) { add(1, 'Không có loại biểu đồ "' + id + '"'); return out; }
   const rows = s.data?.rows || [], o = s.opts || {}, title = String(s.text ?? '').trim(), body = (noHead(id) ? rows : rows.slice(1)).filter((r) => r.some((v) => !blank(v)));
   if (same(rows, k.sample.rows)) add(2, 'Vẫn là số liệu mẫu, chưa thay bằng số thật');
   const wrong = []; for (const r of body) for (const c of numsOf(id)(r)) if (!blank(r[c]) && parseNum(r[c]) === null) wrong.push(String(r[c])); if (wrong.length) add(1, 'Ô không đọc được thành số: ' + wrong.slice(0, 4).map((t) => '"' + t + '"').join(', '));
   const val = (r, c) => parseNum(r[c]), cats = body.map((r) => plain(r[0]).trim()), series = Math.max(0, ...rows.map((r) => r.length)) - 1, times = cats.length > 1 && cats.filter((c) => TIME.test(c)).length >= cats.length * .7;
   if ([...PIES, 'segment', 'treemap', 'funnel', 'pareto'].includes(id) && body.some((r) => val(r, 1) < 0)) add(1, 'Có số âm, ' + k.name.toLowerCase() + ' không thể hiện được: dùng bar hoặc waterfall');
   if (['stack100', 'bar100', 'areastack'].includes(id) && body.some((r) => numsOf(id)(r).some((c) => val(r, c) < 0))) add(2, 'Có số âm trong biểu đồ chồng, dễ đọc sai: dùng column hoặc bar');
-  if (PIES.includes(id)) { if (body.length > 4) add(2, body.length + ' phần là nhiều với hình ' + k.name.toLowerCase() + ': dùng bar (xếp hạng) hoặc segment'); else add(3, 'Thanh ngang (bar) hoặc thanh tỷ trọng (segment) thường dễ so hơn hình tròn'); }
   if ([...PIES, 'segment'].includes(id) && body.length && body.every((r) => /%\s*$/.test(String(r[1])))) { const t = body.reduce((a, r) => a + (val(r, 1) || 0) * 100, 0); if (Math.abs(t - 100) > 1) add(1, 'Các tỷ lệ cộng lại là ' + (Math.round(t * 10) / 10).toLocaleString('vi-VN') + '%, không phải 100%'); }
-  if (['line', 'area', 'areastack'].includes(id)) { if (cats.length > 1 && !times && !cats.some((c) => /\d/.test(c))) add(2, 'Cột đầu không phải thời gian; đường nối gợi ý sai về thứ tự: dùng bar'); if (series > 4) add(2, series + ' đường khó phân biệt: tách nhiều biểu đồ nhỏ hoặc giữ tối đa 4'); if (body.length === 2) add(3, 'Chỉ có hai mốc: dumbbell hoặc column rõ hơn'); }
-  if (id === 'bar' && times) add(2, 'Số liệu theo thời gian: dùng line hoặc column để đọc từ trái sang phải'); if (['column', 'bar'].includes(id) && series > 3) add(2, series + ' chuỗi cạnh nhau khó so: tách biểu đồ hoặc dùng heatmap'); if (['stack', 'barstack', 'stack100', 'bar100'].includes(id) && series > 5) add(2, series + ' phần chồng nhau là nhiều: gộp phần nhỏ thành "Khác"');
-  if (id === 'column' && !times && (body.length > 8 || cats.some((c) => c.length > 22))) add(3, 'Nhiều nhóm hoặc tên dài: bar dễ đọc hơn'); if (id === 'gauge' && body.length > 1) add(3, 'Nhiều chỉ tiêu: bullet gọn và dễ so hơn'); if (id === 'control' && body.length < 10) add(2, 'Mới có ' + body.length + ' lần đo, giới hạn kiểm soát chưa đáng tin'); if (id === 'kpi' && body.length > 5) add(3, body.length + ' chỉ số cùng cỡ: chọn 3 đến 5 chỉ số chính');
-  if (id !== 'kpi') { if (!title) add(2, 'Chưa có tiêu đề'); else if (!SAYS.test(plain(title))) add(3, 'Tiêu đề "' + title + '" mới là tên chỉ tiêu; nên nói kết luận, có số'); }
-  if (!['kpi', 'gauge', 'breakeven'].includes(id) && blank(o.unit) && !rows.flat().some((v) => /[%₫]|đồng|vnd/i.test(String(v)))) add(2, 'Chưa ghi đơn vị tính (unit)'); if (blank(o.note)) add(3, 'Chưa ghi nguồn và kỳ số liệu (note)');
+  if (['line', 'area', 'areastack'].includes(id)) { if (cats.length > 1 && !times && !cats.some((c) => /\d/.test(c))) add(2, 'Cột đầu không phải thời gian; đường nối gợi ý sai về thứ tự: dùng bar'); if (body.length === 2) add(3, 'Chỉ có hai mốc: dumbbell hoặc column rõ hơn'); }
+  if (id === 'bar' && times) add(2, 'Số liệu theo thời gian: dùng line hoặc column để đọc từ trái sang phải');
+  if (id === 'column' && !times && (body.length > 8 || cats.some((c) => c.length > 22))) add(3, 'Nhiều nhóm hoặc tên dài: bar dễ đọc hơn');
+  const lacks = { title: () => id !== 'kpi' && !title && [2, 'Chưa có tiêu đề'], conclusion: () => id !== 'kpi' && title && /\?|\b(nao|bao nhieu|vi sao|tai sao|o dau|ra sao)\b/.test(plain(title)) ? [3, 'Tiêu đề đang là câu hỏi; thay bằng câu trả lời, có số'] : id !== 'kpi' && title && !SAYS.test(plain(title)) && [3, 'Tiêu đề "' + title + '" mới là tên chỉ tiêu; nên nói kết luận, có số'], unit: () => !['kpi', 'gauge', 'breakeven'].includes(id) && blank(o.unit) && !rows.flat().some((v) => /[%₫]|đồng|vnd/i.test(String(v))) && [2, 'Chưa ghi đơn vị tính'], note: () => blank(o.note) && [3, 'Chưa ghi nguồn và kỳ số liệu'] }, told = new Set(), once = (key, level, text, r) => { if (!told.has(key)) { told.add(key); add(level, text, r); } }, name = (l) => l.map((t) => CHART[t].name.toLowerCase()).join(' hoặc ');
+  for (const r of kbActive(own)) {
+    if (r.need) { const q = lacks[r.need](); if (q) once(r.need, q[0], q[1], r); }
+    if (r.limit?.charts.includes(id)) { const n = r.limit.what === 'rows' ? body.length : series, what = r.limit.what === 'rows' ? 'dòng số' : 'chuỗi'; if (r.limit.max !== undefined && n > r.limit.max) once('max' + r.limit.what, 2, `Có ${n} ${what}, nên tối đa ${r.limit.max}. ${r.text}`, r); else if (r.limit.min !== undefined && n < r.limit.min) once('min' + r.limit.what, 2, `Mới có ${n} ${what}, cần ít nhất ${r.limit.min}. ${r.text}`, r); }
+    if (r.avoid?.charts.includes(id)) once('avoid', 3, r.text + (r.avoid.instead?.length ? ' Thử ' + name(r.avoid.instead) + '.' : ''), r);
+  }
   return out.sort((a, b) => a.level - b.level);
 }
+/* What the books say about this chart, then what they say about any chart: a few of each, the owner's books first. */
+export function chartWisdom(id, own, n = 6) { const all = kbActive(own), about = all.filter((r) => kbTypes(r).includes(id) && !(r.prefer && !r.charts && r.prefer.charts[0] !== id)), mine = all.filter((r) => own?.rules?.includes(r) && !about.includes(r) && !kbTypes(r).length); return [...about, ...mine].slice(0, n).map((r) => ({ text: r.text, from: kbFrom(own, r) })); }

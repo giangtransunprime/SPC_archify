@@ -64,6 +64,7 @@ export function checkFree(d, o = {}) {
     const on = d.pages.length > 1 ? ' (trang ' + p.name + ')' : '', loose = (p.edges || []).filter((e) => !e.off && (e.a?.shape ? 1 : 0) + (e.b?.shape ? 1 : 0) === 1); if (loose.length) add(3, loose.length + ' đường nối mới gắn một đầu vào hình' + on, loose.map((e) => e.id), { page });
     for (const s of p.shapes || []) if (known) { if (s.type === 'embed' && !(s.src && known.has(plain(s.src)))) add(1, s.src ? 'Khối nhúng trỏ tới tab "' + s.src + '" không còn trong dự án' + on : 'Khối nhúng chưa chọn sơ đồ' + on, [s.id], { page }); for (const q of linksOf(s.type === 'embed' ? null : s.link)) if (q.to && !known.has(plain(q.to))) add(1, 'Hình ' + short(s.text) + ' dẫn tới tab "' + q.to + '" không còn trong dự án' + on, [s.id], { page }); }
     for (const l of groups((p.shapes || []).filter((s) => s.type !== 'embed'), (s) => (s.w > 0 ? [s.type, s.x, s.y, s.w, s.h, s.text].join('|') : ''))) add(2, 'Có ' + l.length + ' hình giống hệt nhau nằm chồng lên nhau: ' + short(l[0].text) + on, l.map((s) => s.id), { page });
+    if (o.chart) for (const s of (p.shapes || []).filter((q) => q.type === 'chart')) for (const w of o.chart(s)) if (w.level < 3) add(w.level, 'Biểu đồ ' + short(s.text || '') + ': ' + w.text + (w.from ? ' (' + w.from + ')' : '') + on, [s.id], { page });
   }); return out.sort((a, b) => a.level - b.level);
 }
 

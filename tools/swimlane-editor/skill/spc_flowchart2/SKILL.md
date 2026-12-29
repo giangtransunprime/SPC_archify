@@ -49,6 +49,7 @@ Nếu công cụ `spc_*` có sẵn (máy chủ MCP `spc-flowchart`, xem `tools/s
 5. `spc_validate`, xem các mục "Sai" và "Cần xem", rồi `spc_export` (html, pdf, docx, xlsx, sql, png) và `spc_open`.
 
 - Biểu đồ số liệu: `spc_chart_help` (goal và rows) để chọn loại, `spc_chart` để vẽ, sửa hết mục "Sai" và "Cần xem" nó báo. Tiêu đề là câu kết luận lấy đúng từ số liệu, ghi đơn vị, nguồn, kỳ; không tự thêm số. Cần làm báo cáo sâu hơn thì đọc thêm skill `spc_dashboard` nếu có.
+- Kho tri thức: đề xuất và nhận xét của hai công cụ trên lấy từ `spc_knowledge` (ba quyển Storytelling with Data có sẵn). Người dùng đưa sách mới thì đọc hết sách, rút quy tắc bằng lời của mình (không chép câu trong sách), chạy `spc_knowledge_add` với `preview=true` cho họ xem, họ đồng ý mới ghi.
 - Người dùng hỏi cách tự làm trong ứng dụng: `spc_guide topic=app`.
 - Bước do nhiều bộ phận cùng làm: `span` (số làn trải ra, tính từ làn của bước sang phải, có thể lẻ như 1.5) và `offset` (dịch phải, 0 đến 1); các ô nó phủ không được có bước khác.
 - Bảng CSDL trên trang vẽ tự do, nối trường với trường: `spc_free_erd`, ghi chú từng trường bằng `spc_field_note`.

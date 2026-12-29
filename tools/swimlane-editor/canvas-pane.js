@@ -582,7 +582,7 @@ KIND.free = {
   links: (d) => Object.fromEntries((d.pages || [d]).flatMap((p) => (p.shapes || []).map((s) => [p.id + ':' + s.id, Core.linksOf(s.type === 'embed' ? s.src : s.link)])).filter(([, l]) => l.length)),
   relink(d, fn) { for (const p of d.pages || [d]) for (const s of p.shapes || []) { if (s.type === 'embed') s.src = String(fn(s.src || '') || ''); else if (s.link) { const v = Core.mapLinks(s.link, fn); if (v) s.link = v; else delete s.link; } } if (d.backdrop?.from) d.backdrop.from = fn(d.backdrop.from); },
   reveal(ids) { const i = F.pages.findIndex((p) => ids.some((id) => id.split(':')[0] === p.id)); if (i < 0) return; if (i !== F.cur) switchPage(i); const on = ids.map((id) => id.split(':')[1]).filter(fShape); if (!on.length) return; freeSelect(on); const b = selBox(); if (b) intoView(b); freeOver(); },
-  change: (fn) => fmut(() => fn(F)), check: Core.checkFree, tables: (d) => Core.freeTables(d),
+  change: (fn) => fmut(() => fn(F)), check: (d, o) => Core.checkFree(d, { ...o, chart: (s) => Core.checkChart(s, kbOwn) }), tables: (d) => Core.freeTables(d),
   showFinding(q) { if (!q.ids.length) return true; if (q.page !== undefined && q.page !== F.cur) switchPage(q.page); freeSelect(q.ids); const b = selBox(); if (b) intoView(b); freeOver(); return true; },
   copy: () => freeCopy(), paste(c) { fClip = c; fPasteN = 0; freePaste(); }, zoom: { get: () => fvp.k, set: (k) => freeZoomAt(k), fit: freeFit },
 };

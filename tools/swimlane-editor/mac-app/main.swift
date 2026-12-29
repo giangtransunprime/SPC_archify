@@ -16,7 +16,7 @@ final class LibraryHandler: NSObject, WKScriptMessageHandlerWithReply {
     }
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
         guard let d = message.body as? [String: Any], let op = d["op"] as? String else { replyHandler(nil, "bad message"); return }
-        let url = LibraryHandler.fileURL
+        let url = d["file"] as? String == "knowledge" ? LibraryHandler.fileURL.deletingLastPathComponent().appendingPathComponent("knowledge.json") : LibraryHandler.fileURL   // the two files the page may name
         if op == "read" {
             replyHandler((try? String(contentsOf: url, encoding: .utf8)) ?? "", nil)
         } else if op == "write", let text = d["text"] as? String {

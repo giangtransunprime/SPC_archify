@@ -225,3 +225,12 @@ Sơ đồ cây: `foldTree` (`browser-entry.mjs`) gập các nhánh có `collapse
 - `core/chart-guide.mjs`: hướng dẫn từng loại (`CHART_USE`), gợi ý loại theo câu hỏi và bảng số (`suggestCharts`), soát biểu đồ (`checkChart`). Tệp này chưa đưa vào `core/index.mjs`, nên trình sửa chưa dùng; muốn hiện gợi ý trong app thì xuất nó ở đó và dựng lại.
 - Công cụ `spc_chart_help`, `spc_chart`, chủ đề `spc_guide` `chart` và `app`, năm mẫu yêu cầu (`prompts`). Số thập phân từ JSON phải qua `cellText`, vì chữ "1.234" được đọc là một nghìn hai trăm ba mươi tư.
 - Nguyên tắc viết bằng lời của dự án, không chép nội dung sách. Không đưa tệp sách hoặc ghi chú sách vào kho công khai này.
+
+## Kho tri thức (4.3.0)
+
+- `core/knowledge.mjs`: dữ liệu và luật của kho, không cần trình duyệt. `BUILTIN` là phần có sẵn (ba quyển sách và quy tắc riêng của ứng dụng); kho riêng của người dùng là `knowledge.json` cạnh `library.json`, ứng dụng và MCP cùng đọc, ghi. Định dạng quy tắc ghi ở đầu tệp.
+- Quy tắc tác động qua bốn trường: `prefer` (từ khóa trong câu hỏi → loại biểu đồ), `avoid`, `limit`, `need`. `suggestCharts` và `checkChart` trong `core/chart-guide.mjs` chỉ đọc kho, nên sửa kho là đổi cả hai. Quy tắc không có bốn trường này chỉ để tra cứu.
+- Kho riêng thắng phần có sẵn khi ngang nhau. Mã quy tắc có sẵn sinh theo thứ tự trong từng sách: chỉ thêm vào cuối sách, không chèn giữa, vì người dùng có thể đã tắt theo mã.
+- Ứng dụng không tự đọc sách. Claude đọc rồi gọi `spc_knowledge_add` (mẫu yêu cầu `hoc_sach`). Kho mã này công khai: chỉ đưa vào quy tắc viết bằng lời của mình, không đưa nội dung sách.
+- Tệp kho hỏng thì cả hai bên từ chối ghi, để không mất nội dung cũ.
+- Giao diện: `knowledge-pane.js`. Kịch bản thử: `dev/scenarios/act-kb.mjs`.
