@@ -69,7 +69,9 @@ Trong [Google Cloud Console](https://console.cloud.google.com/), tên mục có 
 { "clientId": "….apps.googleusercontent.com", "apiKey": "…", "appId": "số dự án" }
 ```
 
-Ba giá trị này nằm trong trang web nên ai cũng xem được; giới hạn ở bước 4 và 5 là thứ ngăn người khác dùng chúng. Không có tệp này thì ứng dụng không hiện Google Drive.
+Ba giá trị này nằm trong trang web nên ai cũng xem được; giới hạn ở bước 4 và 5 là thứ ngăn người khác dùng chúng. Tệp này không đưa vào git; `publish.sh` tự lấy lại từ trang đang chạy khi máy chưa có. Không có thì ứng dụng không hiện Google Drive.
+
+Đã tạo ngày 29/12/2026 trong dự án Google Cloud của chủ kho, đang ở trạng thái Testing: người dùng mới phải được thêm ở **Audience → Test users**.
 
 ## Cách làm
 
