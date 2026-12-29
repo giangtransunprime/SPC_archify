@@ -10,7 +10,13 @@ node tools/swimlane-editor/build.mjs
 node tools/swimlane-editor/web-app/build.mjs    # ra web-app/dist, không đưa vào git
 ```
 
-Đưa thư mục `dist` lên một địa chỉ **https** (GitHub Pages, Cloudflare Pages hoặc máy chủ tệp tĩnh bất kỳ). Địa chỉ `http` mở được
+Bản đang chạy: <https://giangtransunprime.github.io/SPC_archify/> (nhánh `gh-pages`, GitHub Pages). Cập nhật sau mỗi phiên bản:
+
+```bash
+tools/swimlane-editor/web-app/publish.sh
+```
+
+Muốn đặt ở nơi khác thì đưa thư mục `dist` lên một địa chỉ **https** (GitHub Pages, Cloudflare Pages hoặc máy chủ tệp tĩnh bất kỳ). Địa chỉ `http` mở được
 nhưng không chạy ngoại tuyến. Mỗi lần đưa bản mới lên, điện thoại tự tải ở nền và dùng từ lần mở sau.
 
 ## Cài lên iPhone
