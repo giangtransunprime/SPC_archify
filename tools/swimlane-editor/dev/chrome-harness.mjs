@@ -30,7 +30,7 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const KEYS = { Enter: 13, Escape: 27, Backspace: 8, Tab: 9, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Space: 32, Home: 36, End: 35, PageUp: 33, PageDown: 34, F2: 113 };
 const mods = (o = {}) => (o.alt ? 1 : 0) | (o.ctrl ? 2 : 0) | (o.meta ? 4 : 0) | (o.shift ? 8 : 0);
 
-export async function launch({ width = 1440, height = 900, scale = 1, chrome = CHROME } = {}) {
+export async function launch({ width = 1440, height = 900, scale = 1, touch = false, chrome = CHROME } = {}) {   // touch: a phone or tablet, with t.touch for fingers
   if (typeof WebSocket !== 'function') throw new Error('chrome-harness needs Node 22 or newer (global WebSocket)');
   const dir = fs.mkdtempSync(path.join(process.env.SPC_HARNESS_TMP || os.tmpdir(), 'spc-chrome-'));
   const downloadDir = path.join(dir, 'downloads'); fs.mkdirSync(downloadDir);
@@ -72,7 +72,8 @@ export async function launch({ width = 1440, height = 900, scale = 1, chrome = C
     }
   });
   await send('Page.enable'); await send('Runtime.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: touch });
+  if (touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadDir }).catch(() => {});
   let initId = null;
 
@@ -143,6 +144,19 @@ export async function launch({ width = 1440, height = 900, scale = 1, chrome = C
         await t.mouse.up(x2, y2, o); await sleep(o.wait ?? 250);
       },
       async wheel(x, y, dx, dy, o = {}) { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: dx, deltaY: dy, modifiers: mods(o) }); await sleep(100); },
+    },
+    // Fingers: real touch input, needs launch({ touch: true }). Paths are lists of points, one list per finger.
+    touch: {
+      async send(type, pts) { await send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }); },
+      async tap(x, y, o = {}) { await t.touch.send('touchStart', [[x, y]]); await sleep(o.hold ?? 40); await t.touch.send('touchEnd', []); await sleep(o.wait ?? 200); },
+      async double(x, y) { await t.touch.tap(x, y, { wait: 90 }); await t.touch.tap(x, y, { wait: 300 }); },
+      async hold(x, y, ms = 700) { await t.touch.tap(x, y, { hold: ms, wait: 250 }); },
+      async move(from, to, o = {}) {   // from and to: [[x, y], ...], as many fingers as points
+        const n = o.steps || 10; await t.touch.send('touchStart', from); await sleep(o.rest ?? 30);
+        for (let i = 1; i <= n; i++) { await t.touch.send('touchMove', from.map(([x, y], k) => [x + ((to[k][0] - x) * i) / n, y + ((to[k][1] - y) * i) / n])); await sleep(16); }
+        await sleep(o.still ?? 0); await t.touch.send('touchEnd', []); await sleep(o.wait ?? 300);
+      },
+      drag: (x1, y1, x2, y2, o) => t.touch.move([[x1, y1]], [[x2, y2]], o),
     },
     // One key press. key is a character ('a', '1', '?') or a name (Enter, Escape, Backspace, Delete, Tab, Arrow*, Space).
     async key(key, o = {}) {

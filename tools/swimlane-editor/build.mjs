@@ -90,7 +90,7 @@ const result = await esbuild.build({
 // The editor's own script is cut into files that share one scope; the page lists their places in order.
 const PANES = {
   KINDS_PANE: 'kinds-pane.js', GRID_PANE: 'grid-pane.js', FLOW_PANE: 'flow-pane.js', ERD_PANE: 'erd-pane.js', CANVAS_PANE: 'canvas-pane.js', CANVAS_PANEL: 'canvas-panel.js',
-  DIAGRAM_PANE: 'diagram-pane.js', PROJECT_PANE: 'project-pane.js', LINKS_PANE: 'links-pane.js', DOCS_PANE: 'docs-pane.js', FIND_PANE: 'find-pane.js', REVIEW_PANE: 'review-pane.js', EXPORT_PANE: 'export-pane.js', LIBRARY_PANE: 'library-pane.js', GALLERY_PANE: 'gallery-pane.js', HOME_PANE: 'home-pane.js', BACKUP_PANE: 'backup-pane.js', KNOWLEDGE_PANE: 'knowledge-pane.js',
+  TOUCH_PANE: 'touch-pane.js', DIAGRAM_PANE: 'diagram-pane.js', PROJECT_PANE: 'project-pane.js', LINKS_PANE: 'links-pane.js', DOCS_PANE: 'docs-pane.js', FIND_PANE: 'find-pane.js', REVIEW_PANE: 'review-pane.js', EXPORT_PANE: 'export-pane.js', LIBRARY_PANE: 'library-pane.js', GALLERY_PANE: 'gallery-pane.js', HOME_PANE: 'home-pane.js', BACKUP_PANE: 'backup-pane.js', KNOWLEDGE_PANE: 'knowledge-pane.js',
 };
 const read = (name) => fs.readFileSync(path.join(editorDir, name), 'utf8');
 const inScript = (text) => text.replace(/<\/script/gi, '<\\/script'), inJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');

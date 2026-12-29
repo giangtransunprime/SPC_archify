@@ -31,6 +31,7 @@ Lịch sử kho nặng khoảng 600 MB; `--filter=blob:none` chỉ tải phần 
 | `core/` | Phần tính toán không đụng tới trang web, dùng chung cho trình sửa và MCP |
 | `browser-entry.mjs`, `build.mjs` | Gói bộ vẽ archify và ghép mọi thứ thành một tệp HTML |
 | `mac-app/` | Ứng dụng macOS, xem [mac-app/README.md](mac-app/README.md) |
+| `web-app/` | Bản iPhone, iPad: trang web thêm vào màn hình chính, xem [web-app/README.md](web-app/README.md) |
 | `mcp/` | Máy chủ MCP, xem [mcp/README.md](mcp/README.md) |
 | `skill/spc_flowchart2/` | Skill cho Claude Code; chép thư mục vào `~/.claude/skills/` |
 | `dev/` | Điều khiển Chrome và các kịch bản thử bằng chuột, phím |

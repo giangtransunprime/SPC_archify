@@ -176,17 +176,18 @@ function inlineEdit(box, value, opt, done) {
 /* edit(part)  a plain sheet: after a change only the <svg> is replaced, so zoom and scroll position stay
    view(html)  the complete archify page with its own tools
    opt.attach(doc, editing) runs once per loaded page, opt.placed(frame) after every new picture */
-const SHEET_CSS = 'html,body{height:auto!important;min-height:0!important;margin:0;padding:0!important;background:#fff!important;overflow:auto!important}'
+const SHEET_CSS = 'html,body{height:auto!important;min-height:0!important;margin:0;padding:0!important;background:#fff!important;overflow:auto!important}body{overflow:visible!important}'
   + '#sheet{display:block!important;width:max-content!important;max-width:none!important;height:auto!important;margin:0 auto!important;padding:36px 44px 90px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;overflow:visible!important;transform:none!important}'
   + '#sheet>svg{display:block!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;touch-action:none;user-select:none;-webkit-user-select:none}'
-  + '.panning,.panning *{cursor:grabbing!important}';
+  + '.panning,.panning *{cursor:grabbing!important}'
+  + '@media (pointer:coarse){html{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}@media (pointer:coarse) and (max-width:600px),(pointer:coarse) and (max-height:600px){#sheet{padding:14px 12px 80px!important}}';
 const stylesOf = (html) => [...html.matchAll(/<style[^>]*>[\s\S]*?<\/style>/g)].map((m) => m[0]).join('');
 const sheetPage = (css, preset, svg) => `<!doctype html><html lang="vi" data-theme="light" data-preset="${esc(preset || 'classic')}"><head><meta charset="utf-8"><title>Bản vẽ</title>${css}<style>${SHEET_CSS}</style></head><body><div id="sheet" class="diagram-container">${svg || ''}</div></body></html>`;
 function archFrame(el, opt) {
   const me = { el, doc: null, svg: null, w: 1, h: 1, k: 0, auto: true, editing: false };
   let part = null, loading = '', want = null; const soon = [];
   const size = () => { me.svg.style.setProperty('width', me.w * me.k + 'px', 'important'); me.svg.style.setProperty('height', me.h * me.k + 'px', 'important'); };
-  const room = () => [me.doc.documentElement.clientWidth - 88, me.doc.documentElement.clientHeight - 80];
+  const room = () => [me.doc.documentElement.clientWidth - (isPhone() ? 24 : 88), me.doc.documentElement.clientHeight - 80];
   const autoFit = () => { const [rw] = room(); if (rw < 60) return false; me.k = clamp(rw / me.w, 0.45, 1); size(); return true; };   // first look: the full width, never blown up
   function place() {
     const box = me.doc.getElementById('sheet'); box.innerHTML = part.svg; me.svg = box.querySelector('svg'); if (!me.svg) return;
@@ -199,7 +200,7 @@ function archFrame(el, opt) {
     const doc = el.contentDocument, sheet = doc && doc.getElementById('sheet');
     if (!doc || !loading || (loading === 'edit') !== !!sheet) return;   // a page that was replaced while it loaded
     me.doc = doc; me.editing = loading === 'edit'; loading = ''; doc.addEventListener('keydown', globalKeys, true);
-    opt.attach(doc, me.editing);
+    if (me.editing) touchFrame(me); opt.attach(doc, me.editing);
     if (!me.editing) { me.svg = doc.querySelector('.diagram-container svg'); if (me.svg) { opt.placed(me); for (const f of soon.splice(0)) f(); } return; }
     doc.addEventListener('wheel', (ev) => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); me.zoom(me.k * Math.exp(-wheelStep(ev) * 0.01), ev.clientX, ev.clientY); }, { passive: false });
     let g0 = 1; doc.addEventListener('gesturestart', (ev) => { ev.preventDefault(); g0 = me.k; }); doc.addEventListener('gesturechange', (ev) => { ev.preventDefault(); me.zoom(g0 * ev.scale, ev.clientX, ev.clientY); });

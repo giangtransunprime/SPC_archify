@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>SPC Flowchart</title>
 <style>
 /* SPC Flowchart: macOS-like look. Translucent toolbar and inspector, system blue, rounded controls, light and dark. */
@@ -237,8 +237,28 @@ body.viewing .side{opacity:1}
 .lkr{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:5px;margin-bottom:6px}.lkr .row2{gap:5px;margin-top:5px}.lkr .row2 select{padding:4px 5px;font-size:12px}.lkr .hint{margin:4px 6px 2px}.lkr .lkn{flex:1;min-width:0;display:flex;align-items:center;gap:7px;border:0;background:transparent;box-shadow:none;text-align:left;padding:3px 6px;font-weight:600}.lkr .lkn:hover{background:var(--accent-soft)}.lkr .lkn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lkr [data-lkdel],.lkr [data-lkedit]{flex:none;border:0;background:transparent;box-shadow:none;color:var(--muted);padding:3px 8px}
 .tabpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;max-height:56vh;overflow:auto;padding:3px}.tabpick .gth{height:112px}.tabpick .gcard b{display:flex;align-items:center;gap:6px;font-weight:600}.tabpick .more .gth{color:var(--accent);background:var(--accent-soft)}
 /* narrow windows: side panels fold away on their own so the canvas keeps the room (the toggles still work above this width) */
-@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr) 0!important}body:not(.over-side) .side,#rzSide{display:none}body.over-side .side{display:block;position:absolute;z-index:32;top:0;right:0;bottom:0;width:min(290px,84vw);box-sizing:border-box;background:var(--panel)}#freeStage{grid-template-columns:0 minmax(0,1fr)!important}#freeStage>.freepal~*{grid-column:2}body.over-pal .freepal{visibility:visible!important;overflow:auto!important;position:absolute;z-index:31;top:0;left:0;bottom:0;width:min(230px,70vw)!important;box-sizing:border-box;padding:10px 8px 14px!important;border-right:1px solid var(--line)!important;box-shadow:var(--shadow)}.freepal,#rzPal{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}.hm{grid-template-columns:0 minmax(0,1fr)!important}.hs,#rzHs{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}.projbar input#pName{width:110px}}
+@media (max-width:820px),(pointer:coarse) and (max-height:600px){.main{grid-template-columns:minmax(0,1fr) 0!important}body:not(.over-side) .side,#rzSide{display:none}body.over-side .side{display:block;position:absolute;z-index:32;top:0;right:0;bottom:0;width:min(290px,84vw);box-sizing:border-box;background:var(--panel)}#freeStage{grid-template-columns:0 minmax(0,1fr)!important}#freeStage>.freepal~*{grid-column:2}body.over-pal .freepal{visibility:visible!important;overflow:auto!important;position:absolute;z-index:31;top:0;left:0;bottom:0;width:min(230px,70vw)!important;box-sizing:border-box;padding:10px 8px 14px!important;border-right:1px solid var(--line)!important;box-shadow:var(--shadow)}.freepal,#rzPal{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}.hm{grid-template-columns:0 minmax(0,1fr)!important}.hs,#rzHs{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}.projbar input#pName{width:110px}}
 @media (max-width:560px){.projbar{flex-wrap:wrap}.projbar input#pName{width:90px}}
+/* ---- phone: tools under the thumb, lists as sheets ---- */
+.ph{display:none!important}body.touch{-webkit-touch-callout:none}body.touch .hmore,body.touch .hck{opacity:1}body.touch .side input,body.touch .side select,body.touch .side textarea,body.touch .dlg input,body.touch .dlg select,body.touch .dlg textarea{font-size:16px}
+body.phone{overscroll-behavior:none;position:fixed;inset:0}body.phone .app{height:100%;grid-template-rows:auto auto minmax(0,1fr) auto}body.phone .ph{display:inline-flex!important}body.phone .ph[hidden],body.phone #phPal[hidden]{display:none!important}
+body.phone .projbar{padding:calc(env(safe-area-inset-top) + 6px) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));flex-wrap:wrap;gap:6px}body.phone .projbar input#pName{flex:1 1 0;width:0!important;min-width:60px;font-size:16px;padding:4px 2px}body.phone .projbar>button,body.phone .projbar>.mnu>button{height:34px}
+body.phone #pHome{order:1;font-size:0;width:36px;padding:0}body.phone #pHome:before{content:"‹";font-size:26px;line-height:28px}body.phone #pName{order:2}body.phone #phMode{order:3}body.phone .projbar>.mnu{order:4}body.phone #pSave{order:8}body.phone #docTabs{order:6;flex:1 1 0;min-width:180px}body.phone #pAdd{order:7}
+body.phone .projbar>.sep,body.phone .tabarrow,body.phone #pSideT,body.phone #pPal,body.phone #pSplit,body.phone #zOut,body.phone #zIn,body.phone #bMode,body.phone .brand,body.phone .bar .sep,body.phone .rz,body.phone .dtab .dx,body.phone.looking #pAdd,body.phone.looking .bar .grp,body.phone.looking .phtool,body.phone.looking #barFlow,body.phone.looking #barErd,body.phone.looking #barDia,body.phone.looking #barFree,body.phone:not(.looking) .phlook{display:none!important}
+body.phone .dtab{padding:7px 12px}body.phone .seg3 button{height:30px;padding:0 13px}
+body.phone .bar{order:9;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border:0;border-top:1px solid var(--line);padding:7px max(10px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 7px) max(10px,env(safe-area-inset-left))}body.phone .bar::-webkit-scrollbar{display:none}body.phone .bar button{flex:none;height:40px;white-space:nowrap;font-size:14px}body.phone .bar .ibtn{width:40px}body.phone .bar .grp,body.phone .bar .ph,body.phone .bar .right{flex:none;display:inline-flex;gap:6px}body.phone #phMany.on{background:var(--accent);color:#fff}
+body.phone .stage{margin:0;border-radius:0;border-width:1px 0 0;box-shadow:none}body.phone .zpill{right:10px;bottom:10px}body.phone .zpill button{height:36px}body.phone.looking .freepages button:last-child{display:none}
+body.phone .pop.show{left:8px!important;right:8px;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:62vh!important;padding:8px;border-radius:16px}body.phone .pop button,body.phone .pop label,body.phone .ctx button{min-height:44px;font-size:16px}body.phone .ctx{min-width:240px;max-height:56vh;border-radius:14px}
+body.phone.over-side .side,body.phone.over-pal .freepal{position:absolute!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:min(62%,460px);margin:0;padding:52px 16px 20px!important;border-radius:16px 16px 0 0;background:var(--panel);border:0;border-top:1px solid var(--line)!important;box-shadow:0 -8px 30px rgba(0,0,0,.18);-webkit-overflow-scrolling:touch}body.phone.over-pal .stage{overflow:visible}
+body.phone #phClose{position:absolute;right:12px;bottom:calc(min(62%,460px) - 44px);z-index:40;height:34px;color:var(--accent);border:0;background:transparent;box-shadow:none;font-size:16px;font-weight:600}body.phone:not(.over-side):not(.over-pal) #phClose{display:none!important}body.phone .side button{min-height:36px}
+body.phone #msg{bottom:calc(env(safe-area-inset-bottom) + 126px);width:max-content;max-width:88vw}body.phone .shb button{white-space:nowrap;flex:none}body.phone .shb [data-f]{display:none}body.phone .hf{flex-wrap:wrap;gap:2px 8px}
+body.phone .dlg .startbox{width:100vw!important;max-width:none;height:100%;max-height:none;border-radius:0;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);overflow:auto}body.phone .dlg .startx{top:calc(env(safe-area-inset-top) + 10px);width:40px;height:40px}
+body.phone .gal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:calc(100% - 60px)}body.phone .galn{flex-direction:row;overflow-x:auto;padding:0 0 4px}body.phone .galn button{flex:none}body.phone .galn hr{display:none}body.phone .galc{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.phone .vbmain,body.phone .mmg{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}body.phone .mmg>*{min-height:34vh}body.phone .vbhead{flex-wrap:wrap}body.phone .vbhead .seg3 button{white-space:nowrap}body.phone .vbtabs button{white-space:nowrap}body.phone .vbprev{min-height:40vh}body.phone #ddX{position:sticky;right:-10px;background:var(--panel);width:44px;height:36px}body.phone .ddh button{height:36px;font-size:14px}
+body.phone .lbody{grid-template-columns:1fr;max-height:none}body.phone .shb{bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:96vw;overflow-x:auto}
+body.phone .hm,body.phone .hmain,body.phone .start.home .startbox{height:100%}body.phone .hh{flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;gap:10px}body.phone .hact{flex-wrap:wrap;width:100%}body.phone .hsearch{flex:1 1 100%;height:38px}body.phone .hsearch input{font-size:16px}body.phone .hact button{flex:1;height:40px;white-space:nowrap}body.phone .hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:8px 16px calc(env(safe-area-inset-bottom) + 30px)}body.phone .quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body.phone .quick .gth{height:64px}body.phone #hSb,body.phone .hck,body.phone .hcap{display:none}
+.phnav{display:none}body.phone .phnav{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none}body.phone .phnav button{flex:none;height:34px;border-radius:99px}body.phone .phnav button.on{background:var(--accent-soft);color:var(--accent)}
+@media screen{#printRoot{display:none}}
 </style>
 </head>
 <body>
@@ -306,7 +326,7 @@ body.viewing .side{opacity:1}
     <button id="startClose" class="startx" title="Đóng">✕</button>
     <div class="startbrand"><i></i><div><h1>SPC Flowchart</h1><p>Chọn việc bạn muốn làm</p></div></div>
     <div id="startBody"></div>
-    <p class="startver">Phiên bản 4.3.0</p>
+    <p class="startver">Phiên bản 4.4.0</p>
   </div>
 </div>
 <div id="splitCtl" hidden><button id="scR" title="Chép phần đang chọn sang khung phải" aria-label="Chép sang phải">→</button><button id="scL" title="Chép phần đang chọn sang khung trái" aria-label="Chép sang trái">←</button><button id="scX" title="Đóng khung phải" aria-label="Đóng khung phải">✕</button></div>
@@ -84551,7 +84571,7 @@ function say(t, bad, act) {   // a short message at the bottom of the window; ac
   if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act[0]; b.onclick = () => { m.textContent = ''; act[1](); }; m.appendChild(b); }
   sayTimer = setTimeout(() => { m.textContent = ''; }, Math.min(15000, (bad || act ? 7000 : 4000) + String(t).length * 35));
 }
-function save(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function save(name, text, type) { if (shareOut(name, new Blob([text], { type }))) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 /* Shared parts of the editor, inlined before the other panes.
    KIND        registry of the kinds of tab; every pane adds its own entry and no other code lists the kinds by hand
    setTab      shows one kind: its toolbar, its stage, then its own show()
@@ -84730,17 +84750,18 @@ function inlineEdit(box, value, opt, done) {
 /* edit(part)  a plain sheet: after a change only the <svg> is replaced, so zoom and scroll position stay
    view(html)  the complete archify page with its own tools
    opt.attach(doc, editing) runs once per loaded page, opt.placed(frame) after every new picture */
-const SHEET_CSS = 'html,body{height:auto!important;min-height:0!important;margin:0;padding:0!important;background:#fff!important;overflow:auto!important}'
+const SHEET_CSS = 'html,body{height:auto!important;min-height:0!important;margin:0;padding:0!important;background:#fff!important;overflow:auto!important}body{overflow:visible!important}'
   + '#sheet{display:block!important;width:max-content!important;max-width:none!important;height:auto!important;margin:0 auto!important;padding:36px 44px 90px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;overflow:visible!important;transform:none!important}'
   + '#sheet>svg{display:block!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;touch-action:none;user-select:none;-webkit-user-select:none}'
-  + '.panning,.panning *{cursor:grabbing!important}';
+  + '.panning,.panning *{cursor:grabbing!important}'
+  + '@media (pointer:coarse){html{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}@media (pointer:coarse) and (max-width:600px),(pointer:coarse) and (max-height:600px){#sheet{padding:14px 12px 80px!important}}';
 const stylesOf = (html) => [...html.matchAll(/<style[^>]*>[\s\S]*?<\/style>/g)].map((m) => m[0]).join('');
 const sheetPage = (css, preset, svg) => `<!doctype html><html lang="vi" data-theme="light" data-preset="${esc(preset || 'classic')}"><head><meta charset="utf-8"><title>Bản vẽ</title>${css}<style>${SHEET_CSS}</style></head><body><div id="sheet" class="diagram-container">${svg || ''}</div></body></html>`;
 function archFrame(el, opt) {
   const me = { el, doc: null, svg: null, w: 1, h: 1, k: 0, auto: true, editing: false };
   let part = null, loading = '', want = null; const soon = [];
   const size = () => { me.svg.style.setProperty('width', me.w * me.k + 'px', 'important'); me.svg.style.setProperty('height', me.h * me.k + 'px', 'important'); };
-  const room = () => [me.doc.documentElement.clientWidth - 88, me.doc.documentElement.clientHeight - 80];
+  const room = () => [me.doc.documentElement.clientWidth - (isPhone() ? 24 : 88), me.doc.documentElement.clientHeight - 80];
   const autoFit = () => { const [rw] = room(); if (rw < 60) return false; me.k = clamp(rw / me.w, 0.45, 1); size(); return true; };   // first look: the full width, never blown up
   function place() {
     const box = me.doc.getElementById('sheet'); box.innerHTML = part.svg; me.svg = box.querySelector('svg'); if (!me.svg) return;
@@ -84753,7 +84774,7 @@ function archFrame(el, opt) {
     const doc = el.contentDocument, sheet = doc && doc.getElementById('sheet');
     if (!doc || !loading || (loading === 'edit') !== !!sheet) return;   // a page that was replaced while it loaded
     me.doc = doc; me.editing = loading === 'edit'; loading = ''; doc.addEventListener('keydown', globalKeys, true);
-    opt.attach(doc, me.editing);
+    if (me.editing) touchFrame(me); opt.attach(doc, me.editing);
     if (!me.editing) { me.svg = doc.querySelector('.diagram-container svg'); if (me.svg) { opt.placed(me); for (const f of soon.splice(0)) f(); } return; }
     doc.addEventListener('wheel', (ev) => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); me.zoom(me.k * Math.exp(-wheelStep(ev) * 0.01), ev.clientX, ev.clientY); }, { passive: false });
     let g0 = 1; doc.addEventListener('gesturestart', (ev) => { ev.preventDefault(); g0 = me.k; }); doc.addEventListener('gesturechange', (ev) => { ev.preventDefault(); me.zoom(g0 * ev.scale, ev.clientX, ev.clientY); });
@@ -85117,7 +85138,7 @@ function hit(x, y, scale) {
       if (Math.hypot(x - p1[0], y - p1[1]) < 11 * k) return { t: 'ehandle', index: sel.index, end: 'to' }; }
   }
   if (sel?.kind === 'step') {
-    const s = stepRep(sel.id);
+    const s = stepRep(sel.id); if (s && Math.abs(x - s.x - s.width / 2) < s.width * .3 && Math.abs(y - s.y - s.height / 2) < s.height * .28) return { t: 'step', id: s.id };   // zoomed out, the handles would cover the whole step
     if (s) for (const g of grips(s)) if (Math.abs(x - g.x) < 9 * k && Math.abs(y - g.y) < 9 * k) return { t: 'rz', id: s.id, side: g.side };
     if (s) for (const sd of SIDES) { const [hx, hy] = anchor(s, sd); if (Math.hypot(x - hx, y - hy) < 11 * k) return { t: 'handle', id: s.id, side: sd }; }
   }
@@ -88326,6 +88347,10 @@ const pic = me.svg.getBoundingClientRect(), free = clamp((q('.shc').getBoundingC
   let press = null, idle = 0; const v = q('.shv'), awake = () => { el.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => el.classList.add('idle'), 2600); }; el.addEventListener('pointermove', awake); awake();
   const zoomShow = (f, cx, cy) => { if (!me.svg || !me.now) return; cancelAnimationFrame(me.raf); const pt = new DOMPoint(cx, cy).matrixTransform(me.svg.getScreenCTM().inverse()), [x, y, w, h] = me.now, k = clamp(w * f, me.full[2] / 14, me.full[2] * 1.6) / w; setView([pt.x - (pt.x - x) * k, pt.y - (pt.y - y) * k, w * k, h * k]); };
   v.addEventListener('wheel', (ev) => { ev.preventDefault(); if (ev.ctrlKey || ev.metaKey) zoomShow(Math.exp(wheelStep(ev) * .01), ev.clientX, ev.clientY); else if (me.now) { const k = 1 / me.svg.getScreenCTM().a; setView([me.now[0] + ev.deltaX * k, me.now[1] + ev.deltaY * k, me.now[2], me.now[3]]); } }, { passive: false });
+  const tips = new Map(), two = () => { const [a, b] = [...tips.values()]; return [Math.max(12, Math.hypot(a[0] - b[0], a[1] - b[1])), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }; let was = null;   // two fingers zoom, a swipe over the whole picture turns to the next one
+  v.addEventListener('pointerdown', (ev) => { if (ev.pointerType !== 'touch') return; tips.set(ev.pointerId, [ev.clientX, ev.clientY]); if (tips.size === 2) { press = null; was = two(); } if (tips.size > 1) ev.stopImmediatePropagation(); }, true);
+  v.addEventListener('pointermove', (ev) => { if (!tips.has(ev.pointerId)) return; tips.set(ev.pointerId, [ev.clientX, ev.clientY]); if (tips.size < 2) return; ev.stopImmediatePropagation(); if (!was || !me.now) return; const n = two(); zoomShow(was[0] / n[0], n[1], n[2]); const k = 1 / me.svg.getScreenCTM().a; setView([me.now[0] - (n[1] - was[1]) * k, me.now[1] - (n[2] - was[2]) * k, me.now[2], me.now[3]]); was = n; }, true);
+  for (const k of ['pointerup', 'pointercancel']) v.addEventListener(k, (ev) => { if (!tips.delete(ev.pointerId)) return; const p = press; if (was) { ev.stopImmediatePropagation(); press = null; if (!tips.size) was = null; return; } if (k === 'pointercancel') { press = null; return; } const dx = p ? ev.clientX - p.x : 0; if (p?.moved && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(ev.clientY - p.y) && p.v[2] >= me.full[2] * .98) { ev.stopImmediatePropagation(); press = null; setView(p.v); me.next(dx < 0 ? 1 : -1); } }, true);
   v.addEventListener('pointerdown', (ev) => { if (ev.button) return; press = { x: ev.clientX, y: ev.clientY, v: me.now && [...me.now], moved: false, link: ev.target.closest?.('[data-tab-link]') }; try { v.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic */ } });
   v.addEventListener('pointermove', (ev) => { if (!press?.v) return; const dx = ev.clientX - press.x, dy = ev.clientY - press.y; if (!press.moved && Math.hypot(dx, dy) < 5) return; press.moved = true; cancelAnimationFrame(me.raf); const k = 1 / me.svg.getScreenCTM().a; setView([press.v[0] - dx * k, press.v[1] - dy * k, press.v[2], press.v[3]]); });
   v.addEventListener('pointerup', (ev) => { const p = press; press = null; if (!p || p.moved) return; if (p.link) { let l = []; try { l = JSON.parse(p.link.getAttribute('data-tab-link')); } catch (e) { l = []; } if (l.length) { const r = p.link.getBoundingClientRect(); peek.follow(l, { tab: goKey(ev), x: ev.clientX, y: ev.clientY, near: r }); return; } } if (peek.closeTop()) return; me.next(1); });
@@ -88366,6 +88391,7 @@ function printPage(items, o) {   // o: {paper, cw, ch, orient, margin, fit, zoom
 }
 function sendToPrinter(r) {
   const native = window.webkit?.messageHandlers?.spcPrint; if (native) { native.postMessage({ html: r.html, paperW: r.paperW, paperH: r.paperH, landscape: r.landscape }); return; }
+  if (coarse.matches) { printHere(r.html); return; }
   const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.appendChild(fr); fr.onload = () => { fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => fr.remove(), 4000); }; fr.srcdoc = r.html;
 }
 const htmlBundle = (items) => (items.length > 1 || Core.hasUrl(items[0]) ? Core.bundleHtml(P.name, items) : items[0].html || Core.drawingHtml(items[0].title, items[0].pages));
@@ -88373,7 +88399,7 @@ function missedLinks(idxs) {   // tabs that the chosen ones lead to and that are
   const out = new Set(), walk = (i) => { const sh = P.sheets[i], k = kindOf(sh.kind); let map = {}; try { map = k.links ? k.links(sh.data) : {}; } catch (e) { map = {}; } for (const l of Object.values(map)) for (const q of l) { const j = P.sheets.findIndex((s) => sameTitle(s.title, q.to)); if (j >= 0 && !idxs.includes(j) && !out.has(j)) { out.add(j); walk(j); } } };
   idxs.forEach(walk); return [...out];
 }
-function downloadBlob(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function downloadBlob(name, blob) { if (shareOut(name, blob)) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 function svgToPng(pg, scale, transparent) {
   return new Promise((res, rej) => {
     const w = Math.round(pg.w), h = Math.round(pg.h), img = new Image();
@@ -88698,11 +88724,11 @@ function galDialog(o) {
     if (to === undefined) return; ev.preventDefault(); if (to) pick(to.dataset.id, true); else if (ev.key === 'ArrowUp') input.focus();
   });
   input.oninput = list; input.addEventListener('keydown', (ev) => { if (ev.isComposing) return; if (ev.key === 'ArrowDown') { ev.preventDefault(); const c = cards.querySelector('.gcard.on') || cards.querySelector('.gcard'); if (c) pick(c.dataset.id, true); } else if (ev.key === 'Enter' && cur) { ev.preventDefault(); run(0, cur); } });
-  box.onclosed = () => { if (io) io.disconnect(); }; list(); input.focus(); return box;
+  box.onclosed = () => { if (io) io.disconnect(); }; list(); if (!coarse.matches) input.focus(); return box;
 }
 
 async function galCreate(id, where) {
-  let g; try { g = galDoc(id); } catch (e) { say(e.message, true); return; } hideStart();
+  let g; try { g = galDoc(id); } catch (e) { say(e.message, true); return; } hideStart(); setPhoneEdit(true);
   if (where === 'tab' && P) { addSheet(g.kind, g.data, g.title); say('Đã thêm tab "' + P.sheets[P.active].title + '". Nội dung là ví dụ, sửa trực tiếp trên hình.'); } else { await beginProject(makeProject(g.title, [makeSheet(g.kind, g.data, g.title)]), true); say('Đã tạo dự án "' + P.name + '"' + (id.startsWith('blank:') ? '' : '. Nội dung là ví dụ, sửa trực tiếp trên hình.')); }
 }
 function galInsert(id) {   // onto the open drawing page: loose shapes where that is possible, otherwise a new tab shown in a block
@@ -88726,6 +88752,132 @@ const QUICK = [['blank:flow', 'flow:duyet-chi'], ['blank:free', 'free:luu-do'], 
 const quickHtml = () => `<div class="quick"><div class="galh">Bắt đầu nhanh</div>${QUICK.map(([id, pic]) => [galEntry(id), pic]).filter(([g]) => g).map(([g, pic]) => galCard(g, false, pic)).join('')}<button type="button" class="gcard more"><span class="gth">⋯</span><b>Tất cả ${Gal.GALLERY.length} loại biểu đồ</b></button><div class="galh">Dự án</div></div>`;
 function wireQuick(root) {
   const box = root.querySelector('.quick'); if (box) box.querySelectorAll('.gcard').forEach((c) => { c.onclick = () => (c.dataset.id ? galCreate(c.dataset.id, 'project') : openGallery('project')); });
+}
+
+// ---------- fingers: phones and tablets ----------
+/* The drawing panes only know a mouse. touchOn() listens in front of them, decides what the fingers mean and then plays the
+   matching mouse events:
+     one finger on something selected or on a handle  drags it        one finger anywhere else  moves the view
+     two fingers                                      zoom and move   tap, double tap           click, double click
+     long press                                       the menu
+   touchMany ("Chọn nhiều") adds Shift: taps collect objects, a finger on empty paper draws a frame.
+   Until "Sửa" is on, a phone only looks: every drag moves the view and a tap follows links. */
+const coarse = window.matchMedia('(pointer:coarse)'), TAP = 9, HOLD_MS = 480, TWICE_MS = 380;
+let touchMany = false, phoneEdit = false;
+const isPhone = () => document.body.classList.contains('phone'), looking = () => isPhone() && !phoneEdit;
+/* host: element or document that gets the listeners; o: {root(), probe(cx, cy), pan(dx, dy), zoom(), zoomTo(k, cx, cy), cancel(), look(cx, cy, target)}
+   probe: 'grip' a handle to drag, 'mine' the body of something selected, 'tap' a handle that is only pressed, '' anything else */
+function touchOn(host, o) {
+  const on = new Map(), win = () => (host.defaultView || host.ownerDocument.defaultView); let st = null, last = { t: 0, x: 0, y: 0 }, glide = 0, mute = 0;
+  const play = (type, x, y, target, more) => (target && target.isConnected ? target : o.root()).dispatchEvent(new (win().PointerEvent)(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y, shiftKey: touchMany, ...more }));
+  const under = (x, y) => (host.elementFromPoint ? host : host.ownerDocument).elementFromPoint(x, y);
+  const snap = (x, y, want) => {   // a finger is wider than a handle: look around the point as well
+    const at = o.probe(x, y); if (want.includes(at)) return [0, 0, at]; if (at === 'mine') return null;
+    for (const r of [7, 13, 19]) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, dx = Math.cos(a) * r, dy = Math.sin(a) * r, k = o.probe(x + dx, y + dy); if (want.includes(k) && k !== 'mine') return [dx, dy, k]; } return null;
+  };
+  const stopHold = () => { if (st) clearTimeout(st.hold); }, drop = () => { stopHold(); if (st?.kind === 'drag') { play('pointercancel', st.x, st.y, st.target); o.cancel(); } st = null; };
+  const two = () => { const [a, b] = [...on.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(12, Math.hypot(a.x - b.x, a.y - b.y)) }; };
+  const down = (ev) => {
+    cancelAnimationFrame(glide); on.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (on.size === 2) { drop(); closeInline(true); st = { kind: 'pinch', k0: o.zoom(), from: two(), was: two() }; return; } if (on.size > 2) return;
+    const x = ev.clientX, y = ev.clientY, grab = looking() ? null : snap(x, y, touchMany ? ['grip'] : ['grip', 'mine']);
+    st = { kind: 'wait', x, y, x0: x, y0: y, t: ev.timeStamp, vx: 0, vy: 0, target: ev.target, grab }; const me = st;
+    if (!looking()) st.hold = setTimeout(() => { if (st !== me || me.kind !== 'wait') return; me.kind = 'held'; last.t = 0; mute = Date.now() + 1500; play('contextmenu', x, y, under(x, y), { button: 2, buttons: 0, shiftKey: false }); phoneSync(); }, HOLD_MS);
+  };
+  const move = (ev) => {
+    const p = on.get(ev.pointerId); if (!p) return; const dx = ev.clientX - p.x, dy = ev.clientY - p.y; p.x = ev.clientX; p.y = ev.clientY; if (!st) return;
+    if (st.kind === 'pinch') { if (on.size < 2) return; const n = two(); o.pan(n.x - st.was.x, n.y - st.was.y); o.zoomTo(st.k0 * n.d / st.from.d, n.x, n.y); st.was = n; return; }
+    if (st.kind === 'wait') {
+      if (Math.hypot(p.x - st.x0, p.y - st.y0) < TAP) return; stopHold(); const g = st.grab;
+      lastDown.t = eDown.t = dLast.t = fLast.t = 0;   // a tap and then a drag is not a double click
+      if (g) { st.kind = 'drag'; [st.ox, st.oy] = g; play('pointerdown', st.x0 + st.ox, st.y0 + st.oy, under(st.x0 + st.ox, st.y0 + st.oy)); }
+      else if (touchMany && !looking() && !o.taken(st.x0, st.y0)) { st.kind = 'drag'; st.ox = st.oy = 0; play('pointerdown', st.x0, st.y0, st.target); }
+      else { st.kind = 'pan'; closeInline(true); o.pan(p.x - st.x0, p.y - st.y0); st.t = ev.timeStamp; return; }
+    }
+    if (st.kind === 'drag') { st.x = p.x + st.ox; st.y = p.y + st.oy; play('pointermove', st.x, st.y, st.target); return; }
+    if (st.kind === 'pan') { o.pan(dx, dy); const dt = Math.max(1, ev.timeStamp - st.t); st.t = ev.timeStamp; st.vx = st.vx * .6 + (dx / dt) * .4; st.vy = st.vy * .6 + (dy / dt) * .4; }
+  };
+  const up = (ev, lost) => {
+    if (!on.delete(ev.pointerId)) return; const me = st; if (!me) return; stopHold();
+    if (me.kind === 'pinch') { if (!on.size) st = null; mute = Date.now() + 400; return; } st = null; if (lost) { if (me.kind === 'drag') { play('pointercancel', me.x, me.y, me.target); o.cancel(); } return; }
+    if (me.kind === 'drag') { mute = Date.now() + 400; play('pointerup', me.x, me.y, me.target); phoneSync(); return; }
+    if (me.kind === 'pan') { let { vx, vy } = me, t = performance.now(); mute = Date.now() + 400; if (ev.timeStamp - me.t > 70) return; const run = (n) => { const dt = Math.min(40, n - t); t = n; o.pan(vx * dt, vy * dt); const f = Math.pow(.996, dt); vx *= f; vy *= f; if (Math.hypot(vx, vy) > .03) glide = requestAnimationFrame(run); }; glide = requestAnimationFrame(run); return; }
+    if (me.kind !== 'wait') return;
+    let { x0: x, y0: y } = me; if (looking()) { o.look(x, y, me.target); play('click', x, y, me.target, { buttons: 0, shiftKey: false }); return; }
+    const now = Date.now(); if (now - last.t < TWICE_MS && Math.hypot(x - last.x, y - last.y) < 24) { x = last.x; y = last.y; last.t = 0; } else { const g = snap(x, y, ['grip', 'tap']); if (g && !o.taken(x, y)) { x += g[0]; y += g[1]; } last = { t: now, x, y }; }
+    play('pointerdown', x, y, under(x, y)); const to = under(x, y); play('pointerup', x, y, to); if (to?.closest?.('[data-bd],[data-nt]')) play('click', x, y, to, { buttons: 0, shiftKey: false }); phoneSync();
+  };
+  const wrap = (fn) => (ev) => {
+    if (ev.pointerType !== 'touch' || (!on.has(ev.pointerId) && !(ev.type === 'pointerdown' && o.inside(ev.target)))) return;
+    if (ev.type === 'pointerdown') { document.querySelectorAll('.ctx').forEach(() => closeMenus()); if (host.documentElement) closeMenus(); try { o.root().setPointerCapture(ev.pointerId); } catch (e) { /* lifted already */ } }
+    ev.stopImmediatePropagation(); fn(ev);
+  };
+  host.addEventListener('pointerdown', wrap(down), true); host.addEventListener('pointermove', wrap(move), true); host.addEventListener('pointerup', wrap((ev) => up(ev)), true); host.addEventListener('pointercancel', wrap((ev) => up(ev, true)), true);
+  for (const g of ['gesturestart', 'gesturechange', 'gestureend']) host.addEventListener(g, (ev) => { if (on.size || st) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, { capture: true, passive: false });   // Safari reports a pinch a second time
+  host.addEventListener('contextmenu', (ev) => { if (ev.isTrusted && (on.size || Date.now() < mute)) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+  host.addEventListener('touchend', (ev) => { if (o.inside(ev.target) && ev.cancelable) ev.preventDefault(); }, { capture: true, passive: false });   // no second round of mouse events and clicks from the browser: they would close a menu or a text box that just opened
+}
+
+// ---------- what the finger finds in each kind of drawing ----------
+const goLinks = (links, x, y, near) => { if (!links?.length) return false; peek.follow(links, { x, y, near }); return true; };
+const FRAME_TOUCH = {
+  pv: { probe: (x, y, me) => { const h = hit(...me.point({ clientX: x, clientY: y }), flowScale()); return !h ? '' : ['handle', 'rz', 'ehandle'].includes(h.t) ? 'grip' : h.t.startsWith('lane') ? 'tap' : (h.t === 'step' && selSteps().includes(h.id)) || (h.t === 'lhead' && sel?.kind === 'lane' && sel.id === h.id) ? 'mine' : ''; }, id: (x, y, me) => { const h = hit(...me.point({ clientX: x, clientY: y }), flowScale()); return h && ['step', 'handle', 'rz'].includes(h.t) ? h.id : ''; }, any: (x, y, me) => !!hit(...me.point({ clientX: x, clientY: y }), flowScale()), cancel: () => cancelDrag(), links: () => flowAd.map() },
+  erdPv: { probe: (x, y, me) => { const h = rhit(...me.point({ clientX: x, clientY: y }), 1 / erdScale()); return !h ? '' : ['dot', 'rend', 'rseg'].includes(h.t) ? 'grip' : h.t !== 'rel' && selIds().includes(h.id) ? 'mine' : ''; }, id: (x, y, me) => rhit(...me.point({ clientX: x, clientY: y }), 1 / erdScale())?.id || '', any: (x, y, me) => !!rhit(...me.point({ clientX: x, clientY: y }), 1 / erdScale()), cancel: () => { eDrag = null; erdGhost(''); }, links: () => erdAd.map() },
+  diaPv: { hit: (x, y, me) => { const target = me.doc.elementFromPoint(x, y); return target ? dHit({ target, clientX: x, clientY: y }) : null; }, probe: (x, y, me) => { const h = FRAME_TOUCH.diaPv.hit(x, y, me); return !h ? '' : ['conn', 'tip', 'end'].includes(h.t) ? 'grip' : h.t === 'fold' ? 'tap' : (h.t === 'node' && dIds().includes(h.id)) || (h.t === 'edge' && dSel?.kind === 'edge' && dSel.id === h.id && D.diagram_type === 'sequence') ? 'mine' : ''; }, id: (x, y, me) => { const h = FRAME_TOUCH.diaPv.hit(x, y, me); return h?.t === 'node' ? h.id : ''; }, any: (x, y, me) => !!FRAME_TOUCH.diaPv.hit(x, y, me), cancel: () => { dDrag = null; dGhost(''); }, links: () => diaAd.map() },
+};
+function touchFrame(me) {   // called for every sheet that archFrame loads, before the pane puts its own listeners on it
+  const k = FRAME_TOUCH[me.el.id]; if (!k) return; const v = me.doc.defaultView;
+  touchOn(me.doc, {
+    root: () => me.doc.documentElement, inside: () => true, probe: (x, y) => (me.svg ? k.probe(x, y, me) : ''), taken: (x, y) => !!me.svg && k.any(x, y, me), cancel: k.cancel,
+    pan: (dx, dy) => v.scrollBy(-dx, -dy), zoom: () => me.k, zoomTo: (z, x, y) => me.zoom(z, x, y),
+    look: (x, y, target) => { if (!me.svg || target.closest?.('[data-bd],[data-nt]')) return; const id = k.id(x, y, me), f = me.el.getBoundingClientRect(), n = [...me.doc.querySelectorAll('[data-node-id]')].find((q) => q.getAttribute('data-node-id') === id), r = n?.getBoundingClientRect(); goLinks(k.links()[id], f.left + x, f.top + y, r && { left: f.left + r.left, top: f.top + r.top, width: r.width, height: r.height }); },
+  });
+}
+const freeAt = (x, y) => fworld({ clientX: x, clientY: y });
+touchOn($('freeCanvas'), {
+  root: () => $('freeSvg'), inside: (el) => $('freeSvg').contains(el), cancel: () => { if (fDrag) fRestore(fNow); },
+  probe: (x, y) => { const p = freeAt(x, y), g = gripAt(...p); if (g) return g.g === 'field' ? 'tap' : 'grip'; const h = fhit(...p); if (!h) return ''; if (fLinkMode && h.row >= 0) return 'grip'; return fSel.has(h.id) && h.at !== 'inside' ? 'mine' : ''; },
+  taken: (x, y) => { const h = fhit(...freeAt(x, y)); return !!h && h.at !== 'inside'; },
+  pan: (dx, dy) => { fvp.x += dx; fvp.y += dy; freeView(); }, zoom: () => fvp.k, zoomTo: (k, x, y) => freeZoomAt(k, x, y),
+  look: (x, y, target) => { const said = target.closest?.('[data-nt]')?.getAttribute('data-nt'); if (said) { openNoted(said); return; } const h = fhit(...freeAt(x, y), 'shape'), s = h && fShape(h.id); if (s) goLinks(Core.linksOf(s.type === 'embed' ? s.src : s.link), x, y, freeBox(boxOf(s))); },
+});
+
+// ---------- the phone screen ----------
+/* Tools go to the bottom under the thumb, lists open as sheets from the lower edge. The same buttons as on the desktop are used. */
+document.querySelector('.projbar').insertAdjacentHTML('beforeend', '<span id="phMode" class="seg3 ph"><button type="button" data-e="0">Xem</button><button type="button" data-e="1">Sửa</button></span>');
+document.querySelector('.bar .grp').insertAdjacentHTML('beforebegin', '<span class="ph phlook"><button type="button" id="phShow">Trình chiếu</button><button type="button" id="phFind">Tìm</button><button type="button" id="phNotes">Nhận xét</button></span>');
+document.querySelector('.bar .grp').insertAdjacentHTML('afterend', '<span class="ph phtool"><button type="button" id="phPal">Hình</button><button type="button" id="phText">Sửa chữ</button><button type="button" id="phProps">Thuộc tính</button><button type="button" id="phMany">Chọn nhiều</button></span>');
+document.querySelector('.main').insertAdjacentHTML('beforeend', '<button type="button" id="phClose" class="ph" aria-label="Đóng bảng">Xong</button>');
+const phoneOne = () => (tab === 'flow' ? (sel?.kind === 'step' ? sel.id : '') : tab === 'erd' ? (selIds().length === 1 ? selIds()[0] : '') : tab === 'dia' ? dOne() : tab === 'free' ? (fSel.size === 1 ? [...fSel][0] : '') : '');
+function phoneText() {
+  const id = phoneOne(); if (!id) return;
+  if (tab === 'flow') onDouble({ t: 'step', id }); else if (tab === 'erd') erdDouble({ t: 'head', id }); else if (tab === 'dia') dRename({ t: 'node', id }); else { const s = fObj(id); if (s.type === 'erd') erdEdit(id, -1, 'title'); else if (s.data) openDataEditor(id); else if (s.type !== 'embed') freeEditText(id); }
+}
+function phoneSync() { if (!isPhone()) return; $('phText').disabled = !phoneOne(); $('phPal').hidden = tab !== 'free'; $('phMany').classList.toggle('on', touchMany); }
+function setPhoneEdit(v) {
+  phoneEdit = v; if (!v) { touchMany = false; commitField(); closeInline(true); document.body.classList.remove('over-side', 'over-pal'); } document.body.classList.toggle('looking', looking()); $('pName').readOnly = looking();
+  $('phMode').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.e === '1') === v)); phoneSync();
+}
+function phoneFit() {   // a phone in either direction, or a tablet window as narrow as one
+  const v = coarse.matches && Math.min(innerWidth, innerHeight) <= 600 && !window.__embed, was = isPhone(); document.body.classList.toggle('touch', coarse.matches); if (coarse.matches) $('fLoad')?.removeAttribute('accept');   /* the file list of a phone greys out endings it does not know */ document.body.classList.toggle('phone', v); if (v && mode === 'view') setMode('edit'); if (v !== was || !phoneFit.ran) setPhoneEdit(phoneEdit); phoneFit.ran = true;
+}
+$('phMode').onclick = (ev) => { const b = ev.target.closest('button'); if (b) setPhoneEdit(b.dataset.e === '1'); };
+$('phText').onclick = phoneText; $('phProps').onclick = () => toggleUi('side'); $('phPal').onclick = () => toggleUi('pal'); $('phClose').onclick = () => { commitField(); document.body.classList.remove('over-side', 'over-pal'); };
+$('phMany').onclick = () => { touchMany = !touchMany; phoneSync(); say(touchMany ? 'Chạm từng đối tượng để chọn thêm, hoặc kéo trên nền để khoanh vùng' : ''); };
+$('phShow').onclick = () => startShow(); $('phFind').onclick = () => openFind(); $('phNotes').onclick = () => ddShow('#notes');
+$('freePal').addEventListener('click', (ev) => { if (isPhone() && ev.target.closest('button,[data-p]')) setTimeout(() => { document.body.classList.remove('over-pal'); phoneSync(); }, 0); });
+tabHooks.push(() => { touchMany = false; document.body.classList.remove('over-side'); setTimeout(phoneSync, 0); });
+setInterval(phoneSync, 600); window.addEventListener('resize', phoneFit); coarse.addEventListener('change', phoneFit); phoneFit();
+/* Files leave a phone through the share sheet (Tệp, AirDrop, Zalo...). → false when this device has none, and the browser downloads as usual. */
+function shareOut(name, blob) {
+  if (!coarse.matches || !navigator.canShare) return false; const f = new File([blob], name, { type: blob.type || 'application/octet-stream' }); if (!navigator.canShare({ files: [f] })) return false;
+  const go = () => navigator.share({ files: [f] }).catch((e) => { if (e.name === 'AbortError') return; if (e.name !== 'NotAllowedError' || go.asked) { say('Chưa chia sẻ được tệp: ' + e.message, true); return; } go.asked = true; const box = openDialog('Tệp đã sẵn sàng', `<p>${esc(name)}</p><div class="row"><button type="button" class="primary" data-a="go">Lưu hoặc chia sẻ</button></div>`, 420); box.querySelector('[data-a=go]').onclick = () => { box.close(); go(); }; });   // the share sheet must follow a tap closely; a slow export needs a second one
+  go(); return true;
+}
+function printHere(html) {   // Safari on a phone prints the page itself, never a frame inside it
+  document.querySelectorAll('.prt').forEach((q) => q.remove()); const d = new DOMParser().parseFromString(html, 'text/html'), root = document.createElement('div'); root.className = 'prt'; root.id = 'printRoot'; root.innerHTML = d.body.innerHTML;
+  for (const text of [...[...d.querySelectorAll('style')].map((q) => q.textContent), 'body>*:not(#printRoot){display:none!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}']) { const q = document.createElement('style'); q.className = 'prt'; q.media = 'print'; q.textContent = text; document.head.appendChild(q); }
+  document.body.appendChild(root); setTimeout(() => { window.print(); setTimeout(() => window.addEventListener('pointerdown', () => document.querySelectorAll('.prt').forEach((q) => q.remove()), { once: true, capture: true }), 1000); }, 60);
 }
 
 /* Home (recent projects), files on disk, the version browser, two windows side by side, the show and hide state of the
@@ -88794,7 +88946,7 @@ function askClash(versionName, pin) {   // the file was changed elsewhere since 
 function saveSheetDialog(saveAs) {
   storeSheet(); const first = saveAs || !P.file;
   const box = openDialog(first ? 'Lưu "' + P.name + '"' : 'Lưu vào ' + shortPath(P.file), `
-    <div class="sv"><div class="svrow"><span class="svl">Vị trí</span><span class="svv">${!first ? esc(P.file) : nativeFiles() ? 'Chọn ở bước tiếp theo' : 'Thư mục Tải về của trình duyệt'}</span></div>
+    <div class="sv"><div class="svrow"><span class="svl">Vị trí</span><span class="svv">${!first ? esc(P.file) : nativeFiles() || coarse.matches ? 'Chọn ở bước tiếp theo' : 'Thư mục Tải về của trình duyệt'}</span></div>
     <label class="svl" for="vName">Tên phiên bản (không bắt buộc)</label><input id="vName" type="text" placeholder="Ví dụ: Bản gửi khách duyệt">
     <label class="svck"><input id="vPin" type="checkbox"> Ghim phiên bản này, giữ mãi</label>
     <p class="svnote">Mỗi lần lưu tạo một phiên bản kèm tóm tắt thay đổi. Giữ ${AUTO_KEEP} phiên bản tự động và ${SAVE_KEEP} phiên bản lưu gần nhất; phiên bản có tên hoặc được ghim giữ mãi.</p></div>
@@ -88943,7 +89095,7 @@ async function buildHome() {
   const el = $('start'); el.classList.add('home'); el.classList.toggle('picking', homePick); const words = plainText(homeQuery).split(/\s+/).filter(Boolean), pass = (p) => (homeNav === 'pinned' ? p.pinned : homeNav === 'app' ? !p.file : homeNav === 'disk' ? !!p.file : true) && words.every((w) => plainText(p.name + ' ' + p.tabs.map((t) => t[1] + ' ' + (t[2] || '')).join(' ')).includes(w)), total = list.length;
   list = list.filter(pass); homeSel = new Set([...homeSel].filter((id) => list.some((p) => p.id === id)));
   $('startBody').innerHTML = `<div class="hm"><aside class="hs"><div class="hbrand"><i></i>SPC Flowchart</div>${NAVS.map(([k, t, i]) => `<button type="button" class="hnav${homeNav === k ? ' on' : ''}" data-n="${k}">${ic(i)}<span>${t}</span></button>`).join('')}<button type="button" class="hnav" id="hLib">${ic('grid')}<span>Kho mẫu</span></button><button type="button" class="hnav" id="hKb">${ic('book')}<span>Kho tri thức</span></button>${nativeFiles() ? `<button type="button" class="hnav" id="hBk">${ic('clock')}<span>Bản sao lưu</span></button>` : ''}${P && P.persisted ? `<div class="hsec">Đang mở</div><button type="button" class="hnav" id="hOpen">${ic('dot', 'dotc')}<span>${esc(P.name)}</span></button>` : ''}<div class="hver">Phiên bản ${esc(document.querySelector('.startver').textContent.replace(/^\D+/, ''))}</div></aside>
-    <section class="hmain"><header class="hh"><div class="lead"><button type="button" id="hSb" class="hbtn" title="Ẩn hoặc hiện thanh bên" aria-label="Thanh bên">${ic('sbl')}</button><h1>${homePick ? 'Chọn dự án cho khung phải' : esc(NAVS.find((n) => n[0] === homeNav)[1])}</h1></div><div class="hact"><label class="hsearch">${ic('search')}<input id="hQ" placeholder="Tìm dự án, tên tab" value="${esc(homeQuery)}"></label>${homePick ? '<button type="button" id="hBack">Hủy</button>' : `<button type="button" id="hOpenF">Mở tệp…</button><button type="button" id="hNew" class="primary">Tạo sơ đồ mới</button>${P ? '<button type="button" id="hBack">Quay lại</button>' : ''}`}</div></header>
+    <section class="hmain"><header class="hh"><div class="lead"><button type="button" id="hSb" class="hbtn" title="Ẩn hoặc hiện thanh bên" aria-label="Thanh bên">${ic('sbl')}</button><h1>${homePick ? 'Chọn dự án cho khung phải' : esc(NAVS.find((n) => n[0] === homeNav)[1])}</h1></div><div class="hact"><label class="hsearch">${ic('search')}<input id="hQ" placeholder="Tìm dự án, tên tab" value="${esc(homeQuery)}"></label>${homePick ? '<button type="button" id="hBack">Hủy</button>' : `<button type="button" id="hOpenF">Mở tệp…</button><button type="button" id="hNew" class="primary">Tạo sơ đồ mới</button>${P ? '<button type="button" id="hBack">Quay lại</button>' : ''}`}</div><div class="phnav">${NAVS.map(([k, t]) => `<button type="button" class="${homeNav === k ? 'on' : ''}" data-n="${k}">${t}</button>`).join('')}<button type="button" id="hLib2">Kho mẫu</button><button type="button" id="hKb2">Kho tri thức</button></div></header>
     <div class="hgrid">${homePick || homeNav !== 'recent' || words.length ? '' : quickHtml()}${list.length ? list.map((p) => { const st = p.file ? (p.dirty ? ['warn', 'Chưa lưu ra tệp'] : ['ok', 'Khớp tệp trên đĩa']) : ['mute', 'Chỉ trong ứng dụng']; return `<div class="hc${homeSel.has(p.id) ? ' sel' : ''}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}"><div class="ht"><span class="hpic" data-pic="${esc(p.id)}"></span><button type="button" class="hck" title="Chọn" aria-label="Chọn">${ic('check')}</button><button type="button" class="hmore" title="Lệnh khác" aria-label="Lệnh khác">${ic('dots')}</button></div><div class="hn" title="${esc(p.name)}">${p.pinned ? ic('pin', 'pinc') : ''}${esc(p.name)}</div><div class="hmt" title="${esc(p.tabs.map((t) => t[1]).join(', '))}">${esc(fmtWhen(p.updated))} · ${p.tabs.length} tab</div><div class="hf"><span class="hst ${st[0]}"><i></i>${st[1]}</span><button type="button" class="hv">${counts[p.id] || 0} phiên bản</button></div></div>`; }).join('') : `<div class="hempty"><b>${total ? 'Không có dự án nào khớp' : 'Chưa có dự án nào'}</b><span>${total ? 'Thử từ khác hoặc chọn "Gần đây" ở bên trái.' : homePick ? 'Có thể mở bản sao của dự án đang làm, hoặc dự án ví dụ, ở khung phải.' : 'Bấm "Tạo sơ đồ mới" để bắt đầu, hoặc "Mở tệp…" để chọn một hay nhiều tệp.'}</span>${total ? '' : (homePick ? '<button type="button" id="hTwin" class="primary">Bản sao của dự án đang làm</button> ' : '') + '<button type="button" id="hDemo">Xem ví dụ</button>'}</div>`}</div>
     <div class="hcap" hidden><span></span><span class="hcb"></span></div></section></div>`;
   wireHome(list); syncHome(); const hm = document.querySelector('.hm'); hm.insertAdjacentHTML('beforeend', '<div class="rz" id="rzHs" title="Kéo để đổi cỡ thanh bên, nhấp đúp để về mặc định"></div>'); makeResizer($('rzHs'), hm, 'hs', 'left', 160, 340);
@@ -88960,13 +89112,13 @@ async function editStored(id, fn) {   // rename or pin a project that may be the
 }
 function wireHome(list) {
   const root = $('startBody'), on = (id, fn) => { if ($(id)) $(id).onclick = fn; };
-  root.querySelectorAll('.hnav[data-n]').forEach((n) => { n.onclick = () => { homeNav = n.dataset.n; buildHome(); }; }); on('hLib', openLibrary); on('hKb', () => openKnowledge()); on('hBk', openBackups); on('hOpen', hideStart); on('hBack', hideStart); on('hOpenF', spcOpenFiles); on('hNew', () => openGallery('project')); on('hSb', () => toggleUi('hs')); on('hTwin', () => { storeSheet(); openSplitWith(bodyOf(P)); }); on('hDemo', async () => { if (homePick) { await openSplitWith(makeProject('Ví dụ', demoSheets())); return; } hideStart(); await openDemo(); });
+  root.querySelectorAll('.hnav[data-n],.phnav [data-n]').forEach((n) => { n.onclick = () => { homeNav = n.dataset.n; buildHome(); }; }); on('hLib', openLibrary); on('hLib2', openLibrary); on('hKb2', () => openKnowledge()); on('hKb', () => openKnowledge()); on('hBk', openBackups); on('hOpen', hideStart); on('hBack', hideStart); on('hOpenF', spcOpenFiles); on('hNew', () => openGallery('project')); on('hSb', () => toggleUi('hs')); on('hTwin', () => { storeSheet(); openSplitWith(bodyOf(P)); }); on('hDemo', async () => { if (homePick) { await openSplitWith(makeProject('Ví dụ', demoSheets())); return; } hideStart(); await openDemo(); });
   $('hQ').oninput = (e) => { homeQuery = e.target.value; clearTimeout(buildHome.t); buildHome.t = setTimeout(async () => { await buildHome(); const i = $('hQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 180); };
   wireQuick(root); if (wireHome.io) wireHome.io.disconnect(); wireHome.io = lazyPics(root, null, async (el, id) => { if (el.closest('.quick')) { galFill(el, id); return; } const b = P && P.id === id ? P : await kv.get('p:' + id), sh = b && b.sheets[Math.min(b.active || 0, b.sheets.length - 1)]; if (sh) fillPic(el, sh, undefined, b.sheets); });
   root.querySelectorAll('.hc').forEach((c) => {
     const id = c.dataset.id, p = list.find((q) => q.id === id), open = () => (homePick ? pickSide(id) : openFromHome(id)), toggle = (many) => { if (many) homeSel.has(id) ? homeSel.delete(id) : homeSel.add(id); else homeSel = homeSel.size === 1 && homeSel.has(id) ? new Set() : new Set([id]); syncHome(); };
     const more = (x, y) => popAt(x, y, [['Mở', open], ['Mở ở khung phải', () => pickSide(id)], [p.pinned ? 'Bỏ ghim' : 'Ghim', () => editStored(id, (b) => { b.pinned = !p.pinned; })], ['Đổi tên…', async () => { const n = await askText('Tên dự án', p.name); if (n && n.trim()) await editStored(id, (b) => { b.name = n.trim(); }); }], ['Nhân bản', async () => { const b = await kv.get('p:' + id); if (!b) return; const q = makeProject(b.name + ' (bản sao)', b.sheets.map((s) => makeSheet(s.kind, clone(s.data), s.title)), { active: b.active, persisted: true }); await kv.set('p:' + q.id, q); await kv.set('i:' + q.id, indexOf(q)); buildHome(); }], ['Phiên bản…', () => openVersionBrowser(id)], p.file && nativeFiles() ? ['Hiện trong Finder', () => fileCall({ op: 'reveal', path: p.file }).catch(() => {})] : null, '-', ['Xóa khỏi ứng dụng…', async () => { if (!await askYes('Xóa dự án', 'Xóa "' + p.name + '" cùng mọi phiên bản trong ứng dụng? ' + (p.file ? ' Tệp ' + shortPath(p.file) + ' trên đĩa vẫn còn.' : ' Dự án này chưa có tệp trên đĩa.') + (nativeFiles() ? ' Các bản sao lưu tự động vẫn còn.' : ''), 'Xóa', true)) return; const mine = P && P.id === id; if (mine) P = null; await deleteProject(id); if (mine) startProject(makeProject('Dự án mẫu', demoSheets()), true); buildHome(); }, { danger: true }]]);
-    c.onclick = (ev) => { if (ev.target.closest('.hmore')) { const r = ev.target.closest('.hmore').getBoundingClientRect(); more(r.left, r.bottom + 4); return; } if (ev.target.closest('.hv')) { openVersionBrowser(id); return; } if (ev.target.closest('.hck')) { toggle(!homePick); return; } if (ev.detail === 2) { open(); return; } if (ev.detail < 2) toggle(!homePick && (ev.metaKey || ev.shiftKey || ev.ctrlKey)); };
+    c.onclick = (ev) => { if (ev.target.closest('.hmore')) { const r = ev.target.closest('.hmore').getBoundingClientRect(); more(r.left, r.bottom + 4); return; } if (ev.target.closest('.hv')) { openVersionBrowser(id); return; } if (ev.target.closest('.hck')) { toggle(!homePick); return; } if (ev.detail === 2 || (coarse.matches && !homePick)) { open(); return; } if (ev.detail < 2) toggle(!homePick && (ev.metaKey || ev.shiftKey || ev.ctrlKey)); };
     c.oncontextmenu = (ev) => { ev.preventDefault(); more(ev.clientX, ev.clientY); }; c.onkeydown = (ev) => { if (ev.target !== c) return; if (ev.key === 'Enter') { ev.preventDefault(); open(); } else if (ev.key === ' ') { ev.preventDefault(); toggle(!homePick); } };
   });
 }
@@ -88984,7 +89136,7 @@ function applyUi() {
   for (const k of ['side', 'pal', 'hs']) document.body.classList.toggle(k + '-off', !!ui[k + 'Off']); $('rzSide').hidden = !!ui.sideOff; $('rzPal').hidden = !!ui.palOff || !drawn; $('pPal').hidden = !drawn;
 }
 function saveUi() { try { localStorage.setItem(UIK, JSON.stringify(ui)); } catch (e) { /* only a preference */ } applyUi(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }
-const narrow = window.matchMedia('(max-width:820px)');   // too narrow for a panel beside the picture: the buttons slide it over the picture instead
+const narrow = window.matchMedia('(max-width:820px),(pointer:coarse) and (max-height:600px)');   // too narrow for a panel beside the picture: the buttons slide it over the picture instead
 function toggleUi(k) { if (narrow.matches && k !== 'hs') { for (const q of ['side', 'pal']) document.body.classList.toggle('over-' + q, q === k && !document.body.classList.contains('over-' + q)); return; } ui[k + 'Off'] = !ui[k + 'Off']; saveUi(); }
 narrow.addEventListener('change', () => document.body.classList.remove('over-side', 'over-pal'));
 function makeResizer(h, host, key, edge, min, max) {
@@ -89030,7 +89182,7 @@ document.querySelectorAll('[data-tool]').forEach((b) => { b.onclick = b.dataset.
 Object.assign(window, { spcSave, spcSaveAs, spcOpenFiles, spcLoadProject, spcCopyOut, spcPasteIn, spcHome: () => showHome(), spcToggleSide: () => toggleUi('side'), spcTogglePal: () => toggleUi('pal'), spcToggleHome: () => toggleUi('hs'), spcOpenJson: (name, text, path) => openEntries([{ name, text, path: path || null }], false), spcOpenEntries: (list) => openEntries(list, false),
   // leaving the app: the project is kept inside it first; → '' nothing to ask, '!' could not be kept, or the name of the linked file that is behind
   spcQuitState: async () => { if (!P) return ''; commitField(); closeInline(true); await projectSave(); const s = pSnapshot(); if (s !== pSaved && !(s === pInit && !P.persisted)) return '!'; return P.file && behindFile(P) ? shortPath(P.file) : ''; }, spcQuitSave: () => writeToDisk(false) });
-window.__ready = true; projectBoot();
+window.__ready = true; projectBoot(); if (coarse.matches) navigator.storage?.persist?.().catch(() => {});   // ask the phone not to clear the projects
 
 /* Copies of every project on the disk, made by the app itself (macOS only): ~/Library/Application Support/SPC Flowchart/Sao lưu/<id>/<day>_<hour>.spcproj.json.
    The projects live in the store of the web view; when that is lost, these files are what is left. The app chooses the place and

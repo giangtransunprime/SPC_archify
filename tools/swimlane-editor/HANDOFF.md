@@ -48,6 +48,14 @@ Cách làm và ràng buộc đã kiểm bằng `archify finalize erd` (qua đủ
 - Skill `/spc_flowchart2`: nguồn ở `tools/swimlane-editor/skill/spc_flowchart2/SKILL.md`; chép thư mục đó vào `~/.claude/skills/`.
 - Giao diện editor kiểu macOS nằm trong khối `<style>` của `swimlane-editor.src.html` (biến màu `--glass`, `--accent`...).
 
+## Bản iPhone, iPad (4.4.0)
+
+- Không có vỏ Swift cho iOS. Bản điện thoại là trang web thêm vào màn hình chính (`web-app/`, đọc `web-app/README.md`), chạy ngoại tuyến bằng service worker.
+- `touch-pane.js`: `touchOn(host, o)` giữ sự kiện `pointerType: touch`, quyết định ý của ngón tay rồi phát lại sự kiện chuột (`isTrusted` = false) cho các phần vẽ. Mỗi loại sơ đồ khai báo `probe` (chỗ này là tay nắm, đối tượng đang chọn hay không) trong `FRAME_TOUCH`; tay nắm được dò rộng thêm 19 điểm quanh ngón tay. Loại tab mới có thao tác kéo thì thêm một mục ở đó.
+- `body.touch`: thiết bị cảm ứng. `body.phone`: cạnh ngắn tối đa 600 điểm, thanh công cụ xuống đáy, danh sách và bảng thuộc tính kéo lên từ đáy. `body.looking`: chế độ Xem của điện thoại, khác với `mode === 'view'` (trang archify hoàn chỉnh, ẩn trên điện thoại).
+- Trên thiết bị cảm ứng, tệp xuất ra đi qua bảng chia sẻ (`shareOut`), in từ chính trang (`printHere`) vì Safari trên iPhone không in được khung con.
+- Mới thử bằng Chrome giả lập cảm ứng, chưa thử trên iPhone thật: bàn phím ảo khi sửa chữ, bảng chia sẻ, in, và lề an toàn quanh tai thỏ.
+
 ## Dựng và kiểm
 
 ```bash
@@ -70,7 +78,7 @@ Không còn lỗi đã biết. Các việc chưa làm, xếp theo mức cần th
 1. Bật GitHub Actions trên kho này: kiểm tra tự động chưa từng chạy ở đây.
 2. Thử trên máy thật những phần mới kiểm bằng máy: in ra máy in, mở tệp Word và Excel xuất ra bằng Office trên Windows.
 3. Cài cho máy khác: app nhắm chip Apple và ký ad-hoc, nên macOS cảnh báo khi mở. Muốn phát rộng cần chứng thư Apple Developer; máy Intel cần dựng thêm bản x86_64.
-4. Bản web cài được hoặc bản Windows: mới đánh giá là làm được, chưa bắt đầu. Phần riêng cho macOS chỉ nằm trong `mac-app/main.swift`.
+4. Bản Windows: mới đánh giá là làm được, chưa bắt đầu. Bản web trong `web-app/` cũng cài được bằng Edge hoặc Chrome, nhưng chưa lưu đè thẳng vào tệp. Phần riêng cho macOS chỉ nằm trong `mac-app/main.swift`.
 
 ## Quy tắc khi làm
 

@@ -32,6 +32,7 @@ function printPage(items, o) {   // o: {paper, cw, ch, orient, margin, fit, zoom
 }
 function sendToPrinter(r) {
   const native = window.webkit?.messageHandlers?.spcPrint; if (native) { native.postMessage({ html: r.html, paperW: r.paperW, paperH: r.paperH, landscape: r.landscape }); return; }
+  if (coarse.matches) { printHere(r.html); return; }
   const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.appendChild(fr); fr.onload = () => { fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => fr.remove(), 4000); }; fr.srcdoc = r.html;
 }
 const htmlBundle = (items) => (items.length > 1 || Core.hasUrl(items[0]) ? Core.bundleHtml(P.name, items) : items[0].html || Core.drawingHtml(items[0].title, items[0].pages));
@@ -39,7 +40,7 @@ function missedLinks(idxs) {   // tabs that the chosen ones lead to and that are
   const out = new Set(), walk = (i) => { const sh = P.sheets[i], k = kindOf(sh.kind); let map = {}; try { map = k.links ? k.links(sh.data) : {}; } catch (e) { map = {}; } for (const l of Object.values(map)) for (const q of l) { const j = P.sheets.findIndex((s) => sameTitle(s.title, q.to)); if (j >= 0 && !idxs.includes(j) && !out.has(j)) { out.add(j); walk(j); } } };
   idxs.forEach(walk); return [...out];
 }
-function downloadBlob(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function downloadBlob(name, blob) { if (shareOut(name, blob)) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 function svgToPng(pg, scale, transparent) {
   return new Promise((res, rej) => {
     const w = Math.round(pg.w), h = Math.round(pg.h), img = new Image();

@@ -124,7 +124,7 @@ function hit(x, y, scale) {
       if (Math.hypot(x - p1[0], y - p1[1]) < 11 * k) return { t: 'ehandle', index: sel.index, end: 'to' }; }
   }
   if (sel?.kind === 'step') {
-    const s = stepRep(sel.id);
+    const s = stepRep(sel.id); if (s && Math.abs(x - s.x - s.width / 2) < s.width * .3 && Math.abs(y - s.y - s.height / 2) < s.height * .28) return { t: 'step', id: s.id };   // zoomed out, the handles would cover the whole step
     if (s) for (const g of grips(s)) if (Math.abs(x - g.x) < 9 * k && Math.abs(y - g.y) < 9 * k) return { t: 'rz', id: s.id, side: g.side };
     if (s) for (const sd of SIDES) { const [hx, hy] = anchor(s, sd); if (Math.hypot(x - hx, y - hy) < 11 * k) return { t: 'handle', id: s.id, side: sd }; }
   }

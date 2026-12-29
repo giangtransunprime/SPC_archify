@@ -42,11 +42,11 @@ function galDialog(o) {
     if (to === undefined) return; ev.preventDefault(); if (to) pick(to.dataset.id, true); else if (ev.key === 'ArrowUp') input.focus();
   });
   input.oninput = list; input.addEventListener('keydown', (ev) => { if (ev.isComposing) return; if (ev.key === 'ArrowDown') { ev.preventDefault(); const c = cards.querySelector('.gcard.on') || cards.querySelector('.gcard'); if (c) pick(c.dataset.id, true); } else if (ev.key === 'Enter' && cur) { ev.preventDefault(); run(0, cur); } });
-  box.onclosed = () => { if (io) io.disconnect(); }; list(); input.focus(); return box;
+  box.onclosed = () => { if (io) io.disconnect(); }; list(); if (!coarse.matches) input.focus(); return box;
 }
 
 async function galCreate(id, where) {
-  let g; try { g = galDoc(id); } catch (e) { say(e.message, true); return; } hideStart();
+  let g; try { g = galDoc(id); } catch (e) { say(e.message, true); return; } hideStart(); setPhoneEdit(true);
   if (where === 'tab' && P) { addSheet(g.kind, g.data, g.title); say('Đã thêm tab "' + P.sheets[P.active].title + '". Nội dung là ví dụ, sửa trực tiếp trên hình.'); } else { await beginProject(makeProject(g.title, [makeSheet(g.kind, g.data, g.title)]), true); say('Đã tạo dự án "' + P.name + '"' + (id.startsWith('blank:') ? '' : '. Nội dung là ví dụ, sửa trực tiếp trên hình.')); }
 }
 function galInsert(id) {   // onto the open drawing page: loose shapes where that is possible, otherwise a new tab shown in a block

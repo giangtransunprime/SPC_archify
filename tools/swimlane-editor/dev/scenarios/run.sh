@@ -61,6 +61,12 @@ act-rev.mjs print
 act-rev.mjs copy
 act-tree.mjs
 act-bad.mjs
+act-touch.mjs home
+act-touch.mjs flow
+act-touch.mjs free
+act-touch.mjs erd
+act-touch.mjs dia
+act-touch.mjs more
 L
 echo "Đạt $(grep -c '^đạt' "$SPC_SCENARIO_OUT/summary.txt"), hỏng $(grep -c '^HỎNG' "$SPC_SCENARIO_OUT/summary.txt")"
 ! grep -q '^HỎNG' "$SPC_SCENARIO_OUT/summary.txt"

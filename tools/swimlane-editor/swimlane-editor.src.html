@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>SPC Flowchart</title>
 <style>
 /* SPC Flowchart: macOS-like look. Translucent toolbar and inspector, system blue, rounded controls, light and dark. */
@@ -237,8 +237,28 @@ body.viewing .side{opacity:1}
 .lkr{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:5px;margin-bottom:6px}.lkr .row2{gap:5px;margin-top:5px}.lkr .row2 select{padding:4px 5px;font-size:12px}.lkr .hint{margin:4px 6px 2px}.lkr .lkn{flex:1;min-width:0;display:flex;align-items:center;gap:7px;border:0;background:transparent;box-shadow:none;text-align:left;padding:3px 6px;font-weight:600}.lkr .lkn:hover{background:var(--accent-soft)}.lkr .lkn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lkr [data-lkdel],.lkr [data-lkedit]{flex:none;border:0;background:transparent;box-shadow:none;color:var(--muted);padding:3px 8px}
 .tabpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;max-height:56vh;overflow:auto;padding:3px}.tabpick .gth{height:112px}.tabpick .gcard b{display:flex;align-items:center;gap:6px;font-weight:600}.tabpick .more .gth{color:var(--accent);background:var(--accent-soft)}
 /* narrow windows: side panels fold away on their own so the canvas keeps the room (the toggles still work above this width) */
-@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr) 0!important}body:not(.over-side) .side,#rzSide{display:none}body.over-side .side{display:block;position:absolute;z-index:32;top:0;right:0;bottom:0;width:min(290px,84vw);box-sizing:border-box;background:var(--panel)}#freeStage{grid-template-columns:0 minmax(0,1fr)!important}#freeStage>.freepal~*{grid-column:2}body.over-pal .freepal{visibility:visible!important;overflow:auto!important;position:absolute;z-index:31;top:0;left:0;bottom:0;width:min(230px,70vw)!important;box-sizing:border-box;padding:10px 8px 14px!important;border-right:1px solid var(--line)!important;box-shadow:var(--shadow)}.freepal,#rzPal{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}.hm{grid-template-columns:0 minmax(0,1fr)!important}.hs,#rzHs{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}.projbar input#pName{width:110px}}
+@media (max-width:820px),(pointer:coarse) and (max-height:600px){.main{grid-template-columns:minmax(0,1fr) 0!important}body:not(.over-side) .side,#rzSide{display:none}body.over-side .side{display:block;position:absolute;z-index:32;top:0;right:0;bottom:0;width:min(290px,84vw);box-sizing:border-box;background:var(--panel)}#freeStage{grid-template-columns:0 minmax(0,1fr)!important}#freeStage>.freepal~*{grid-column:2}body.over-pal .freepal{visibility:visible!important;overflow:auto!important;position:absolute;z-index:31;top:0;left:0;bottom:0;width:min(230px,70vw)!important;box-sizing:border-box;padding:10px 8px 14px!important;border-right:1px solid var(--line)!important;box-shadow:var(--shadow)}.freepal,#rzPal{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}.hm{grid-template-columns:0 minmax(0,1fr)!important}.hs,#rzHs{visibility:hidden;overflow:hidden;padding:0;border:0;width:0}.projbar input#pName{width:110px}}
 @media (max-width:560px){.projbar{flex-wrap:wrap}.projbar input#pName{width:90px}}
+/* ---- phone: tools under the thumb, lists as sheets ---- */
+.ph{display:none!important}body.touch{-webkit-touch-callout:none}body.touch .hmore,body.touch .hck{opacity:1}body.touch .side input,body.touch .side select,body.touch .side textarea,body.touch .dlg input,body.touch .dlg select,body.touch .dlg textarea{font-size:16px}
+body.phone{overscroll-behavior:none;position:fixed;inset:0}body.phone .app{height:100%;grid-template-rows:auto auto minmax(0,1fr) auto}body.phone .ph{display:inline-flex!important}body.phone .ph[hidden],body.phone #phPal[hidden]{display:none!important}
+body.phone .projbar{padding:calc(env(safe-area-inset-top) + 6px) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));flex-wrap:wrap;gap:6px}body.phone .projbar input#pName{flex:1 1 0;width:0!important;min-width:60px;font-size:16px;padding:4px 2px}body.phone .projbar>button,body.phone .projbar>.mnu>button{height:34px}
+body.phone #pHome{order:1;font-size:0;width:36px;padding:0}body.phone #pHome:before{content:"‹";font-size:26px;line-height:28px}body.phone #pName{order:2}body.phone #phMode{order:3}body.phone .projbar>.mnu{order:4}body.phone #pSave{order:8}body.phone #docTabs{order:6;flex:1 1 0;min-width:180px}body.phone #pAdd{order:7}
+body.phone .projbar>.sep,body.phone .tabarrow,body.phone #pSideT,body.phone #pPal,body.phone #pSplit,body.phone #zOut,body.phone #zIn,body.phone #bMode,body.phone .brand,body.phone .bar .sep,body.phone .rz,body.phone .dtab .dx,body.phone.looking #pAdd,body.phone.looking .bar .grp,body.phone.looking .phtool,body.phone.looking #barFlow,body.phone.looking #barErd,body.phone.looking #barDia,body.phone.looking #barFree,body.phone:not(.looking) .phlook{display:none!important}
+body.phone .dtab{padding:7px 12px}body.phone .seg3 button{height:30px;padding:0 13px}
+body.phone .bar{order:9;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border:0;border-top:1px solid var(--line);padding:7px max(10px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 7px) max(10px,env(safe-area-inset-left))}body.phone .bar::-webkit-scrollbar{display:none}body.phone .bar button{flex:none;height:40px;white-space:nowrap;font-size:14px}body.phone .bar .ibtn{width:40px}body.phone .bar .grp,body.phone .bar .ph,body.phone .bar .right{flex:none;display:inline-flex;gap:6px}body.phone #phMany.on{background:var(--accent);color:#fff}
+body.phone .stage{margin:0;border-radius:0;border-width:1px 0 0;box-shadow:none}body.phone .zpill{right:10px;bottom:10px}body.phone .zpill button{height:36px}body.phone.looking .freepages button:last-child{display:none}
+body.phone .pop.show{left:8px!important;right:8px;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:62vh!important;padding:8px;border-radius:16px}body.phone .pop button,body.phone .pop label,body.phone .ctx button{min-height:44px;font-size:16px}body.phone .ctx{min-width:240px;max-height:56vh;border-radius:14px}
+body.phone.over-side .side,body.phone.over-pal .freepal{position:absolute!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:min(62%,460px);margin:0;padding:52px 16px 20px!important;border-radius:16px 16px 0 0;background:var(--panel);border:0;border-top:1px solid var(--line)!important;box-shadow:0 -8px 30px rgba(0,0,0,.18);-webkit-overflow-scrolling:touch}body.phone.over-pal .stage{overflow:visible}
+body.phone #phClose{position:absolute;right:12px;bottom:calc(min(62%,460px) - 44px);z-index:40;height:34px;color:var(--accent);border:0;background:transparent;box-shadow:none;font-size:16px;font-weight:600}body.phone:not(.over-side):not(.over-pal) #phClose{display:none!important}body.phone .side button{min-height:36px}
+body.phone #msg{bottom:calc(env(safe-area-inset-bottom) + 126px);width:max-content;max-width:88vw}body.phone .shb button{white-space:nowrap;flex:none}body.phone .shb [data-f]{display:none}body.phone .hf{flex-wrap:wrap;gap:2px 8px}
+body.phone .dlg .startbox{width:100vw!important;max-width:none;height:100%;max-height:none;border-radius:0;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);overflow:auto}body.phone .dlg .startx{top:calc(env(safe-area-inset-top) + 10px);width:40px;height:40px}
+body.phone .gal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:calc(100% - 60px)}body.phone .galn{flex-direction:row;overflow-x:auto;padding:0 0 4px}body.phone .galn button{flex:none}body.phone .galn hr{display:none}body.phone .galc{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.phone .vbmain,body.phone .mmg{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}body.phone .mmg>*{min-height:34vh}body.phone .vbhead{flex-wrap:wrap}body.phone .vbhead .seg3 button{white-space:nowrap}body.phone .vbtabs button{white-space:nowrap}body.phone .vbprev{min-height:40vh}body.phone #ddX{position:sticky;right:-10px;background:var(--panel);width:44px;height:36px}body.phone .ddh button{height:36px;font-size:14px}
+body.phone .lbody{grid-template-columns:1fr;max-height:none}body.phone .shb{bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:96vw;overflow-x:auto}
+body.phone .hm,body.phone .hmain,body.phone .start.home .startbox{height:100%}body.phone .hh{flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;gap:10px}body.phone .hact{flex-wrap:wrap;width:100%}body.phone .hsearch{flex:1 1 100%;height:38px}body.phone .hsearch input{font-size:16px}body.phone .hact button{flex:1;height:40px;white-space:nowrap}body.phone .hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:8px 16px calc(env(safe-area-inset-bottom) + 30px)}body.phone .quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body.phone .quick .gth{height:64px}body.phone #hSb,body.phone .hck,body.phone .hcap{display:none}
+.phnav{display:none}body.phone .phnav{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none}body.phone .phnav button{flex:none;height:34px;border-radius:99px}body.phone .phnav button.on{background:var(--accent-soft);color:var(--accent)}
+@media screen{#printRoot{display:none}}
 </style>
 </head>
 <body>
@@ -326,7 +346,7 @@ function say(t, bad, act) {   // a short message at the bottom of the window; ac
   if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act[0]; b.onclick = () => { m.textContent = ''; act[1](); }; m.appendChild(b); }
   sayTimer = setTimeout(() => { m.textContent = ''; }, Math.min(15000, (bad || act ? 7000 : 4000) + String(t).length * 35));
 }
-function save(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function save(name, text, type) { if (shareOut(name, new Blob([text], { type }))) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 /*__KINDS_PANE__*/
 /*__GRID_PANE__*/
 /*__FLOW_PANE__*/
@@ -342,6 +362,7 @@ function save(name, text, type) { const a = document.createElement('a'); a.href 
 /*__EXPORT_PANE__*/
 /*__LIBRARY_PANE__*/
 /*__GALLERY_PANE__*/
+/*__TOUCH_PANE__*/
 /*__HOME_PANE__*/
 /*__BACKUP_PANE__*/
 /*__KNOWLEDGE_PANE__*/
